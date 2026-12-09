@@ -1,0 +1,122 @@
+/* Roxborough CF is a commercial font: drop the files into /public/fonts.
+   Until then the italic falls back to Instrument Serif. */
+@font-face {
+  font-family: 'Roxborough CF';
+  src: url('/fonts/RoxboroughCF-RegularItalic.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --bg: #ebebeb;
+  --surface: #f5f4f3;
+  --ink: #1e1e1e;
+  --ink-2: #29292b;
+  --ink-3: #090909;
+  --muted: #5c5c6a;
+  --accent: #ff462e;
+  --accent-2: #fe3a01;
+  --line: rgba(0, 0, 0, 0.18);
+  --card-border: #c7c6c4;
+
+  --font-display: 'Inter Display', 'Inter', system-ui, sans-serif;
+  --font-tight: 'Inter Tight', 'Inter', system-ui, sans-serif;
+  --font-serif: 'Roxborough CF', 'Instrument Serif', Georgia, serif;
+  --font-mono: 'Manrope', system-ui, sans-serif;
+
+  --gutter: clamp(16px, 4vw, 48px);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+.serif {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* Big section titles: "Featured Work", "Other works", "My Philosophy" */
+.mega {
+  position: relative;
+  z-index: 0;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(64px, 10.4vw, 150px);
+  line-height: 1.3;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0) 0%, #3b3b3b 70%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  pointer-events: none;
+}
+.mega .serif {
+  letter-spacing: -0.04em;
+  padding-right: 0.06em;
+}
+
+/* Scroll reveal */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.8s var(--ease),
+    transform 0.8s var(--ease);
+  transition-delay: var(--d, 0s);
+}
+[data-reveal].in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

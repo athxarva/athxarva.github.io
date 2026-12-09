@@ -1,0 +1,146 @@
+// Single place for copy, links and image paths used across the site.
+// Images live in /public/images — see public/images/README.md for the list.
+
+export const site = {
+  name: 'Atharva',
+  fullName: 'Atharva Wagh',
+  title: 'Atharva Portfolio',
+  email: 'a3wagh@gmail.com',
+  resume: 'https://drive.google.com/file/d/1bJl9N0FVKreh15LrT9fJxT6OkN0PfkJg/view?usp=sharing',
+  linkedin: 'https://www.linkedin.com/in/atharvawagh/',
+  status: 'Open to work',
+};
+
+export const nav = [
+  { label: 'Work', href: '/' },
+  { label: 'Projects', href: '/#case-studies' },
+  { label: 'About', href: '/about' },
+  { label: 'Creative corner', href: '/creative' },
+];
+
+export type Featured = {
+  slug: string;
+  href: string;
+  company: string;
+  title: string;
+  year: string;
+  tags: string[];
+  cover: string;
+  coverBg: string;
+};
+
+export const featured: Featured[] = [
+  {
+    slug: 'sorcea',
+    href: '/projects/sorcea',
+    company: 'SORCEA LABS',
+    title: 'From raw data mess to insights workflow',
+    year: '2025',
+    tags: ['B2B', 'Dashboards'],
+    cover: '/images/projects/sorcea.png',
+    coverBg: 'linear-gradient(180deg,#f7f7a8 0%,#f3f39a 100%)',
+  },
+  {
+    slug: 'aibi',
+    href: '/projects/aibi',
+    company: 'STEALTH STARTUP - AiBi',
+    title: 'From sending dozen of emails to a 3-clicks workflow',
+    year: '2026',
+    tags: ['Shipped', 'B2B', 'SaaS'],
+    cover: '/images/projects/aibi.png',
+    coverBg: 'linear-gradient(180deg,#b9a2f2 0%,#9b6ee6 100%)',
+  },
+  {
+    slug: 'careercatalyst',
+    href: '/projects/careercatalyst',
+    company: 'ASU NAVIGATOR',
+    title: 'From choice overload to personalized recommendations',
+    year: '2025',
+    tags: ['B2C', 'AI workflow', 'Shipped'],
+    cover: '/images/projects/careercatalyst.png',
+    coverBg: 'linear-gradient(180deg,#e0607e 0%,#b8324f 100%)',
+  },
+  {
+    slug: 'azwaterchatbot',
+    href: '/projects/azwaterchatbot',
+    company: 'ARIZONA WATER CHATBOT',
+    title: 'From complex water data to clear answers',
+    year: '2024',
+    tags: ['AI', 'Research', 'Shipped'],
+    cover: '/images/projects/azwater.png',
+    coverBg: 'linear-gradient(180deg,#5d8ff0 0%,#2f5fd3 100%)',
+  },
+];
+
+export type Other = {
+  href: string;
+  title: string;
+  subtitle: string;
+  tag: string;
+  cover: string;
+  external?: boolean;
+};
+
+export const others: Other[] = [
+  {
+    href: '/projects/finsync',
+    title: 'Finsync',
+    subtitle: 'How I design managing finaces',
+    tag: 'Data Viz',
+    cover: '/images/projects/finsync.png',
+  },
+  {
+    href: 'https://www.behance.net/gallery/224792875/AMA-Phoenix-UX-Development',
+    title: 'AMA Phoenix Website Redesign',
+    subtitle: 'How I revamped web design for AMA',
+    tag: 'B2C',
+    cover: '/images/projects/ama.png',
+    external: true,
+  },
+  {
+    href: '/projects/tesla',
+    title: 'Tesla Usability Study',
+    subtitle: 'How I made a great website better',
+    tag: 'Coursework',
+    cover: '/images/projects/tesla.png',
+  },
+];
+
+// Tool icons shown in the hero marquee (40×40).
+export const tools = [
+  '/images/tools/tool-1.png',
+  '/images/tools/tool-2.png',
+  '/images/tools/tool-3.png',
+  '/images/tools/tool-4.png',
+  '/images/tools/tool-5.png',
+  '/images/tools/tool-6.png',
+  '/images/tools/tool-7.png',
+  '/images/tools/tool-8.png',
+];
+
+// "Also worked with" logos.
+export const brands = [
+  { src: '/images/brands/asu.png', alt: 'ASU', w: 54 },
+  { src: '/images/brands/brand-2.png', alt: '', w: 80 },
+  { src: '/images/brands/uber.png', alt: 'Uber', w: 117 },
+  { src: '/images/brands/ama.png', alt: 'American Marketing Association', w: 94 },
+  { src: '/images/brands/tedx.png', alt: 'TEDx', w: 111 },
+];
+
+export const philosophy = [
+  {
+    n: '01',
+    title: 'Never Stop iterating',
+    body: 'Embracing continuous improvement to refine and enhance design',
+  },
+  {
+    n: '02',
+    title: 'Always Seek Clarity',
+    body: 'Prioritizing understanding and transparency in every aspect of the design process.',
+  },
+  {
+    n: '03',
+    title: 'More Questions\nLess Assumptions',
+    body: 'Challenging preconceived notions to ensure designs are grounded in research and user needs.',
+  },
+];

@@ -1,0 +1,79 @@
+---
+// The "■ Projects   (AW® — 01)   2023 - 2025" strip with the + divider above it.
+interface Props {
+  label: string;
+  index: string;
+  meta: string;
+  id?: string;
+}
+const { label, index, meta, id } = Astro.props;
+---
+
+<div class="divider" aria-hidden="true"><span>+</span></div>
+<div class="bar" id={id}>
+  <span class="lbl"><i></i>{label}</span>
+  <span class="idx">(AW® — {index})</span>
+  <span class="meta">{meta}</span>
+</div>
+
+<style>
+  .divider {
+    position: relative;
+    margin: 0 var(--gutter);
+    height: 1px;
+    background: var(--line);
+  }
+  .divider span {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    padding: 0 8px;
+    background: var(--bg);
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    align-items: center;
+    padding: 30px var(--gutter);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 26px;
+    letter-spacing: -0.1px;
+    color: var(--ink-2);
+    pointer-events: none;
+  }
+  .lbl {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .lbl i {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    background: var(--accent);
+  }
+  .idx {
+    text-align: center;
+  }
+  .meta {
+    text-align: right;
+  }
+  @media (max-width: 860px) {
+    .bar {
+      position: relative;
+    }
+  }
+  @media (max-width: 640px) {
+    .bar {
+      font-size: 14px;
+      padding: 20px var(--gutter);
+    }
+  }
+</style>

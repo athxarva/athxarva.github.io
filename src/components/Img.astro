@@ -1,0 +1,47 @@
+---
+// Renders the image if the file exists in /public, otherwise a labelled
+// placeholder so the layout holds until real assets are dropped in.
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+interface Props {
+  src: string;
+  alt?: string;
+  class?: string;
+  style?: string;
+  loading?: 'lazy' | 'eager';
+  width?: number;
+  height?: number;
+}
+
+const { src, alt = '', class: cls = '', style, loading = 'lazy', width, height } = Astro.props;
+const exists = existsSync(join(process.cwd(), 'public', src));
+const label = src.split('/').pop();
+---
+
+{exists ? (
+  <img src={src} alt={alt} class={cls} style={style} loading={loading} width={width} height={height} decoding="async" />
+) : (
+  <div class:list={['img-ph', cls]} style={style} role="img" aria-label={alt} data-missing={src}>
+    <span>{label}</span>
+  </div>
+)}
+
+<style>
+  .img-ph {
+    display: grid;
+    place-items: center;
+    background: repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.04) 0 8px, rgba(0, 0, 0, 0.07) 8px 16px);
+    border: 1px dashed rgba(0, 0, 0, 0.2);
+    color: rgba(0, 0, 0, 0.45);
+    font: 500 11px/1.2 var(--font-mono, ui-monospace, monospace);
+    min-width: 24px;
+    min-height: 24px;
+    overflow: hidden;
+  }
+  .img-ph span {
+    padding: 4px;
+    text-align: center;
+    word-break: break-all;
+  }
+</style>
