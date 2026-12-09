@@ -1,0 +1,83 @@
+---
+import Img from '../Img.astro';
+
+interface Props {
+  quotes: { name: string; role: string; text: string; avatar: string }[];
+}
+const { quotes } = Astro.props;
+const loop = [...quotes, ...quotes];
+---
+
+<div class="qm">
+  <ul>
+    {loop.map((q, i) => (
+      <li aria-hidden={i >= quotes.length ? 'true' : undefined}>
+        <div class="who">
+          <Img src={q.avatar} alt="" style="width:40px;height:40px;border-radius:50%" />
+          <div>
+            <b>{q.name}</b>
+            <span>{q.role}</span>
+          </div>
+        </div>
+        <p>“{q.text}”</p>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .qm {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  ul {
+    display: flex;
+    gap: 16px;
+    width: max-content;
+    margin: 0;
+    padding: 4px 0;
+    list-style: none;
+    animation: qm 50s linear infinite;
+  }
+  .qm:hover ul {
+    animation-play-state: paused;
+  }
+  @keyframes qm {
+    to {
+      transform: translateX(calc(-50% - 8px));
+    }
+  }
+  li {
+    width: 356px;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #ececec;
+    background: #fff;
+  }
+  .who {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .who b {
+    display: block;
+    font: 500 15px/1.3 'Inter', sans-serif;
+  }
+  .who span {
+    font: 400 13px/1.3 'Inter', sans-serif;
+    color: #777;
+  }
+  p {
+    margin-top: 14px;
+    font: 400 15px/1.5 'Inter', sans-serif;
+    color: #222;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    ul {
+      animation: none;
+      flex-wrap: wrap;
+      width: auto;
+    }
+  }
+</style>

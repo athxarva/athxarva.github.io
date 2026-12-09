@@ -1,0 +1,88 @@
+---
+import Img from '../Img.astro';
+
+interface Props {
+  images: { src: string; alt: string }[];
+}
+const { images } = Astro.props;
+---
+
+<div class="car" data-carousel>
+  <div class="track" data-track>
+    {images.map((im) => (
+      <figure>
+        <Img src={im.src} alt={im.alt} />
+      </figure>
+    ))}
+  </div>
+  <button class="nav prev" type="button" aria-label="Previous" data-prev>
+    <svg viewBox="0 0 16 16" width="16" height="16"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+  </button>
+  <button class="nav next" type="button" aria-label="Next" data-next>
+    <svg viewBox="0 0 16 16" width="16" height="16"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+  </button>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((c) => {
+    const track = c.querySelector<HTMLElement>('[data-track]')!;
+    const by = (dir: number) => {
+      const card = track.querySelector('figure');
+      track.scrollBy({ left: dir * ((card?.clientWidth ?? 600) + 16), behavior: 'smooth' });
+    };
+    c.querySelector('[data-prev]')!.addEventListener('click', () => by(-1));
+    c.querySelector('[data-next]')!.addEventListener('click', () => by(1));
+  });
+</script>
+
+<style>
+  .car {
+    position: relative;
+  }
+  .track {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 0 max(var(--gutter), calc((100vw - 1100px) / 2));
+    scrollbar-width: none;
+  }
+  .track::-webkit-scrollbar {
+    display: none;
+  }
+  figure {
+    flex: none;
+    width: min(800px, 86vw);
+    margin: 0;
+    scroll-snap-align: center;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  figure :global(img),
+  figure :global(.img-ph) {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+  .nav {
+    position: absolute;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    color: #111;
+    cursor: pointer;
+    transform: translateY(-50%);
+  }
+  .prev {
+    left: max(12px, calc((100vw - 1100px) / 2 - 20px));
+  }
+  .next {
+    right: max(12px, calc((100vw - 1100px) / 2 - 20px));
+  }
+</style>

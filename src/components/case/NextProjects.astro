@@ -1,0 +1,83 @@
+---
+interface Props {
+  items: { title: string; kind: string; href: string }[];
+}
+const { items } = Astro.props;
+---
+
+<footer class="next">
+  <h2>Jump to other Projects</h2>
+  <ul>
+    {items.map((p) => (
+      <li>
+        <a href={p.href}>
+          <span class="t">{p.title}</span>
+          <span class="k">{p.kind}</span>
+          <span class="v">View Project <span aria-hidden="true">→</span></span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <p class="copy">© {new Date().getFullYear()} Atharva W Portfolio</p>
+</footer>
+
+<style>
+  .next {
+    max-width: 1164px;
+    margin: 0 auto;
+    padding: 120px var(--gutter) 40px;
+  }
+  h2 {
+    margin-bottom: 36px;
+    text-align: center;
+    font: 500 20px/1.2 'Inter', sans-serif;
+    color: #141414;
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li a {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    align-items: center;
+    padding: 26px 0;
+    border-bottom: 1px solid #e3e3e3;
+    transition: padding 0.3s var(--ease);
+  }
+  li a:hover {
+    padding-left: 12px;
+  }
+  .t {
+    font: 500 26px/1 'Inter', sans-serif;
+    letter-spacing: -0.05em;
+    color: #000;
+  }
+  .k,
+  .v {
+    font: 500 13px/1 'Inter', sans-serif;
+    color: #222;
+  }
+  .v span {
+    display: inline-block;
+    transition: transform 0.3s var(--ease);
+  }
+  li a:hover .v span {
+    transform: translateX(4px);
+  }
+  .copy {
+    margin-top: 40px;
+    text-align: center;
+    font: 400 13px/1 'Inter', sans-serif;
+    color: #333;
+  }
+  @media (max-width: 640px) {
+    li a {
+      grid-template-columns: 1fr auto;
+    }
+    .k {
+      display: none;
+    }
+  }
+</style>

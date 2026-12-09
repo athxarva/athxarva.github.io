@@ -1,0 +1,314 @@
+---
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import CaseHero from '../../components/case/CaseHero.astro';
+import Methodology from '../../components/case/Methodology.astro';
+import QuoteMarquee from '../../components/case/QuoteMarquee.astro';
+import Carousel from '../../components/case/Carousel.astro';
+import Img from '../../components/Img.astro';
+
+const I = (f: string) => `/images/tesla/${f}`;
+
+const icon = {
+  chart: '<path d="M2 14h12M4 12V7M8 12V3M12 12V9" stroke="currentColor" stroke-width="1.6" fill="none"/>',
+  access: '<rect x="2" y="3" width="12" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 8h6M8 5.5v5" stroke="currentColor" stroke-width="1.5"/>',
+  doc: '<path d="M4 2h6l3 3v9H4z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 8h5M6 11h5" stroke="currentColor" stroke-width="1.3"/>',
+  book: '<path d="M3 3h4a2 2 0 0 1 2 2v9a2 2 0 0 0-2-2H3zM13 3H9" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+  cal: '<rect x="2" y="3" width="12" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 7h12M5 1.5v3M11 1.5v3" stroke="currentColor" stroke-width="1.5"/>',
+  laptop: '<rect x="3" y="3" width="10" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1 13h14" stroke="currentColor" stroke-width="1.6"/>',
+  figma: '<path d="M6 2h4a2 2 0 0 1 0 4H6zM6 6h4a2 2 0 0 1 0 4H6zM6 10h0a2 2 0 1 0 2 2v-2zM6 2a2 2 0 0 0 0 4M6 6a2 2 0 0 0 0 4" fill="none" stroke="currentColor" stroke-width="1.4"/>',
+  video: '<rect x="1.5" y="4" width="9" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.5 7 4-2v6l-4-2" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+};
+
+const brief = [
+  { h: 'Objectives', items: [['chart', 'Identify Usability Issues'], ['access', 'Assess Accessibility'], ['doc', 'Elevate User Experience.']] },
+  { h: 'Project Details', items: [['book', 'Coursework'], ['cal', 'Aug - Dec 2023'], ['laptop', 'Desktop designs']] },
+  { h: 'Tools', items: [['figma', 'Figma'], ['doc', 'Google docs'], ['video', 'Zoom']] },
+] as const;
+
+const steps = [
+  { label: 'Heuristic and Accessibility Audit', text: 'Systematic assessment of the Tesla website against established usability principles, identifying strengths and weaknesses.' },
+  { label: 'User Research', text: 'User Interview questionnaire to understand which the Tesla website accommodates and engages a diverse audience, considering varying preferences and demographics.' },
+  { label: 'User Personas and Stories', text: '3 detailed representations of target users and their narratives (namely buyer, owner and car enthusiast), aiding in designing and evaluating features based on realistic user scenarios.' },
+  { label: 'Usability Testing', text: 'Methodical evaluation process involving real users interacting with the Tesla website to assess its effectiveness, efficiency, and satisfaction.' },
+];
+
+const severity = [
+  'No usability issues present',
+  'Cosmetic issue, issues do not affect usability but must be fixed',
+  'Minor issue, users can easily find a workaround but issue should be fixed when possible',
+  'major issue, users find workaround with some difficulty so issue should be fixed as soon as possible',
+  'Catastrophic issue, users can’t find a workaround so issue should be fixed immediately',
+];
+
+const quotes = [
+  { name: 'Emily Rodriguez', role: 'Participant 1', text: 'Constant videos playing make me feel like a lot is going on at the same time', avatar: I('avatar-1.png') },
+  { name: 'Michael Chang', role: 'Participant 2', text: 'The choose me is really great and should be highlighted!', avatar: I('avatar-2.png') },
+  { name: 'Alexa Patel', role: 'Participant 3', text: 'How would I know that I have to scroll if there is no indication that more options are below?', avatar: I('avatar-3.png') },
+  { name: 'Jessica Lee', role: 'Participant 4', text: 'Will this be reserved or directly bought if I just add my card because it mentions estimated delivery?', avatar: I('avatar-4.png') },
+];
+
+const next = [
+  { title: 'AZ Water Chatbot', kind: 'UX research, Redesign', href: '/projects/azwaterchatbot' },
+  { title: 'Finsync', kind: 'Concept Project', href: '/projects/finsync' },
+  { title: 'SneakerVerse', kind: 'Concept Project', href: '/projects/sneakerverse' },
+];
+---
+
+<CaseStudy title="Tesla Usability Study" description="A usability, accessibility and redesign study of Tesla.com's vehicle section." next={next}>
+  <CaseHero
+    title="Tesla Usability Study"
+    year="2023"
+    image={I('hero.png')}
+    intro="Imagine a world where shopping for a Tesla feels as smooth and exhilarating as driving one. That's the vision behind this in-depth study aimed at refining the user experience (UX) of Tesla.com. It zeroes in on the Tesla website's vehicle section, scrutinizing navigation, customization, and overall accessibility."
+    tags={['Coursework', 'E-Commerce', 'User Research', 'User Testing', 'Redesign']}
+  />
+
+  <!-- Brief -->
+  <section class="wrap block center" id="brief" style="padding-top:70px">
+    <h2 class="h-lg">Brief</h2>
+    <div class="brief" style="text-align:left">
+      {brief.map((c) => (
+        <div class="brief-card" data-reveal>
+          <h3>{c.h}</h3>
+          <ul>
+            {c.items.map(([ic, t]) => (
+              <li><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" set:html={icon[ic]} />{t}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- Challenge -->
+  <section class="wrap block center challenge" style="padding-top:220px">
+    <h2 class="h-lg" data-reveal>The Challenge</h2>
+    <p class="quote" data-reveal>"How to make something already so good, <em>better"</em></p>
+    <p class="sub" data-reveal>Everyone knows how good teslas website is, in this case study I make it <span class="shimmer">even better</span></p>
+  </section>
+
+  <Methodology steps={steps} />
+
+  <!-- Heuristic evaluation -->
+  <section class="wrap block">
+    <h2 class="h-xl" data-reveal>Evaluating the current website</h2>
+    <p class="prose" style="margin-top:28px" data-reveal>
+      Conducted heuristic evaluation on the Tesla website following Nielsen's 10 Heuristics for Usability Evaluation.
+    </p>
+    <ul class="legend" data-reveal>
+      {severity.map((s, i) => <li><span class={`sev sev-${i}`}>{i}</span>{s}</li>)}
+    </ul>
+
+    <article class="issue" data-reveal>
+      <div class="issue-head"><span class="sev sev-0">0</span>No usability issues present</div>
+      <div>
+        <h3>Minimalism and aesthetics</h3>
+        <p>The website features a sleek, minimalistic black-and-white design with modern typography, enhanced by high-quality images, videos, and animations.</p>
+        <p>Minor Issue - The landing pages of cars or the company can improve the UI in terms of balance and white space utilization.</p>
+      </div>
+      <div class="issue-media">
+        <Img src={I('minimalism-1.png')} alt="Model S landing page" style="width:203px;height:208px" />
+        <Img src={I('minimalism-2.png')} alt="Model X landing page" style="width:380px;max-width:100%;height:135px" />
+      </div>
+    </article>
+
+    <article class="issue" data-reveal>
+      <div class="issue-head"><span class="sev sev-3">3</span>Major Issue</div>
+      <div>
+        <h3>Visibility of system status</h3>
+        <p>The Tesla website lacks clarity which gives a substandard experience.</p>
+        <ol>
+          <li>Status of availability is not mentioned anywhere , only a singular option of a car with similar specs is suggested.</li>
+          <li>The website does not have transparent pricing for the cars, the actual price of the car is hidden with gas savings throughout the website.</li>
+        </ol>
+      </div>
+      <div class="issue-media">
+        <Img src={I('visibility-1.png')} alt="Model S price after estimated gas savings" style="width:381px;max-width:100%;height:256px" />
+        <Img src={I('visibility-2.png')} alt="Estimated delivery window" style="width:385px;max-width:100%;height:198px" />
+      </div>
+    </article>
+
+    <article class="issue red" data-reveal>
+      <div class="issue-head"><span class="sev sev-4">4</span>Catastrophic issue</div>
+      <div>
+        <h3>Recognition rather than recall</h3>
+        <p>Recognition is one of the weakest assets of the website.</p>
+        <ol>
+          <li>There is no browsed items history or recommendations page when the user goes to check the availability of a car.</li>
+          <li>While trying to find a car with specifications to their liking they must first recall what specs initially picked out at the ordering window or signup to save the design.</li>
+        </ol>
+      </div>
+      <div class="issue-media">
+        <Img src={I('recognition.png')} alt="Save your design dialog" style="width:334px;max-width:100%;height:233px" />
+      </div>
+    </article>
+  </section>
+
+  <!-- Accessibility -->
+  <section class="wrap block" style="padding-top:20px">
+    <h2 class="h-xl" data-reveal>How well does it do in terms of accessibility ?</h2>
+    <div class="prose" style="margin-top:28px" data-reveal>
+      <p>During the accessibility audit conducted for the Tesla website, it was identified that there were several issues with compliance according to the WCAG standards. Notable issues included the lack of essential features such as a search button, back button, scrollbar, and a consistent chatbot across pages, identified during usability testing. While the audit found that the website met the criteria for WCAG level A, it did not meet the higher standards of AA and AAA compliance.</p>
+      <p><b>Overall, the compliance level for the website was determined to be at level A</b>, with room for improvement in meeting AA and AAA accessibility standards.</p>
+      <p>WCAG 2.0 conformance levels<br />WCAG 2.0 guidelines are categorized into three levels of conformance in order to meet the needs of different groups and different situations:</p>
+    </div>
+    <ul class="levels" data-reveal>
+      <li>A (lowest)</li>
+      <li>AA ( mid- range)</li>
+      <li>AAA (highest)</li>
+    </ul>
+    <div class="panel" data-reveal>
+      <Img src={I('wcag-audit.png')} alt="WCAG audit table" style="aspect-ratio:1008/350" />
+    </div>
+  </section>
+
+  <!-- User research -->
+  <section class="wrap block">
+    <h2 class="h-xl" data-reveal>User Research</h2>
+    <div class="prose" style="margin-top:28px" data-reveal>
+      <p>I conducted this user research survey with the primary objective of gaining a comprehensive understanding of the user base for Tesla.</p>
+      <p>The rationale behind this research was multifaceted:</p>
+      <p><b>1. User Profiling:</b> By gathering demographic information and usage patterns, I aimed to profile the diverse user base of these Adobe products.</p>
+      <p><b>2. Identifying Pain Points:</b> Understanding users' likes and dislikes, challenges, and pain points with Tesla's website is crucial.</p>
+      <p><b>3. Uncovering Needs:</b> Through the survey responses, I sought to uncover the specific needs, preferences, and expectations of Adobe software users.</p>
+      <p>In summary, the user research survey was conducted to profile users, identify pain points and needs, and pave the way for creating user personas.</p>
+    </div>
+    <h3 class="h-md" style="margin-top:56px" data-reveal>Some interesting insights -</h3>
+    <div class="insights" data-reveal>
+      <figure>
+        <Img src={I('insight-preference.png')} alt="Pie chart: showroom vs website" />
+        <h4>Purchasing Preferance</h4>
+        <p>The respondents' strong preference for showrooms (81%) over websites.</p>
+      </figure>
+      <figure>
+        <Img src={I('insight-parameters.png')} alt="Bar chart: purchasing parameters" />
+        <h4>Purchasing Parameters</h4>
+        <p>The study respondents' top three considerations for acquiring a vehicle were price, mileage, and reliability, indicating a consistent set of preferences among automobile purchasers.</p>
+      </figure>
+      <figure>
+        <Img src={I('insight-ev.png')} alt="Pie chart: EV interest" />
+        <h4>EV Interest</h4>
+        <p>The majority of respondents/ tesla's customers expressed a strong interest in EVs.</p>
+      </figure>
+      <figure>
+        <Img src={I('insight-experience.png')} alt="Bar chart: satisfaction with the Tesla website" />
+        <h4>Experience with Tesla</h4>
+        <p>The large range of satisfaction ratings from 2 to 10 indicates a wide range of user experiences and opinions regarding the website.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Personas -->
+  <section class="block center" style="padding-bottom:40px">
+    <div class="wrap">
+      <h2 class="h-xl" data-reveal>User Persona</h2>
+      <p class="lead" data-reveal>I identified 3 distinct user segments, including tech-savvy professionals, environmentally conscious consumers, and individuals seeking innovative transportation solutions. Each persona offers unique perspectives, preferences, and goals, influencing their interactions with the website and guiding design decisions.</p>
+    </div>
+    <div style="margin-top:50px" data-reveal>
+      <Carousel images={[
+        { src: I('persona-buyer.png'), alt: 'Persona: Ravi, buyer' },
+        { src: I('persona-owner.png'), alt: 'Persona: Emily, owner' },
+        { src: I('persona-enthusiast.png'), alt: 'Persona: Aditya, enthusiast' },
+      ]} />
+    </div>
+  </section>
+
+  <section class="wrap block stories" style="padding-top:60px">
+    <h2 class="h-xl" data-reveal>User Stories</h2>
+    <div data-reveal>
+      <h4>Buyer (Ravi)</h4>
+      <p>As a new car buyer, I want to explore and compare different Tesla models so that I can make an informed decision that fits my budget and needs.</p>
+      <h4>Owner (Emily)</h4>
+      <p>As a Tesla owner, I want detailed information about my vehicle's specifications and features so that I can better understand its capabilities.</p>
+      <h4>Enthusiast (Aditya)</h4>
+      <p>As a prospective Tesla buyer, I want to customize my dream Tesla with various features so that I can enjoy the car enthusiast experience and I want to know the availability and delivery times for Tesla models.</p>
+    </div>
+  </section>
+
+  <!-- Usability testing -->
+  <section class="wrap block center">
+    <span class="chip">User testing</span>
+    <h2 class="h-xl" data-reveal>Usability Dashboard</h2>
+    <p class="lead" data-reveal>The usability testing dashboard served as a central hub for monitoring and analyzing user interactions during the testing phase. It provided real-time insights into participants' navigation patterns, task completion rates, and feedback.</p>
+
+    <div class="dash" data-reveal>
+      <h3 class="h-xl" style="font-weight:500">Testing Insights</h3>
+      <ul class="stats" style="text-align:left">
+        <li><span class="num" data-count="7"><span>7</span><i>+</i></span><span class="lbl">Test Participants</span></li>
+        <li><span class="num" data-count="77"><span>77</span><i>%+</i></span><span class="lbl">Task Success Rate</span></li>
+        <li><span class="num" data-count="6"><span>6</span><i>+</i></span><span class="lbl">Areas Tested</span></li>
+        <li><span class="num" data-count="25"><span>25</span><i>+</i></span><span class="lbl">Usability Issues</span></li>
+      </ul>
+      <div class="donut-row">
+        <div class="donut-wrap"><div class="donut" role="img" aria-label="Issue breakdown chart"></div></div>
+        <ul class="donut-legend" style="text-align:left">
+          <li><i style="background:#e2524a"></i>59.0 % Minor Issues</li>
+          <li><i style="background:#7d7d7d"></i>30.3 % Major Issues</li>
+          <li><i style="background:radial-gradient(circle,#bdbdbd 2px,transparent 2.5px) 0 0/7px 7px"></i>20.7 % Blocker Issue</li>
+        </ul>
+      </div>
+
+      <h3 class="h-xl" style="font-weight:500;margin-top:70px">Testing Comments</h3>
+      <p class="h-lg" style="font-weight:500;margin:34px auto 40px;max-width:640px;line-height:1.3">" 100% of participants felt that navigation had massive room for improvement "</p>
+      <QuoteMarquee quotes={quotes} />
+    </div>
+  </section>
+
+  <!-- Low-fi -->
+  <section class="wrap block center" style="padding-top:20px">
+    <span class="chip">Design</span>
+    <h2 class="h-xl" data-reveal>Low-Fi prototypes</h2>
+    <div class="lofi" style="text-align:left">
+      <figure class="tall" data-reveal>
+        <figcaption style="margin:0 0 12px">Additional navigation with saved items, profile and search</figcaption>
+        <Img src={I('lofi-build.png')} alt="Low-fi wireframe: build your own Model S" />
+        <figcaption>Save for later, recently viewed, share functionality added</figcaption>
+      </figure>
+      <div class="col">
+        <figure data-reveal>
+          <figcaption style="margin:0 0 12px">Dedicated pages for car listing</figcaption>
+          <Img src={I('lofi-listing.png')} alt="Low-fi wireframe: car listing page" />
+        </figure>
+        <figure data-reveal>
+          <figcaption style="margin:0 0 12px">Improved navigation labels and breadcrumb navigation</figcaption>
+          <Img src={I('lofi-nav.png')} alt="Low-fi wireframe: navigation with breadcrumbs" />
+        </figure>
+        <figure data-reveal>
+          <figcaption style="margin:0 0 12px">All cars listed in the navigation</figcaption>
+          <Img src={I('lofi-menu.png')} alt="Low-fi wireframe: vehicles menu" />
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hi-fi -->
+  <section class="wrap block center hifi" style="padding-top:20px">
+    <span class="chip">Design</span>
+    <h2 class="h-xl" data-reveal>Redesign Hi-Fidelity</h2>
+    <figure class="tall" data-reveal>
+      <figcaption>Car Dashboard</figcaption>
+      <Img src={I('hifi-dashboard.png')} alt="Redesigned Model S page" />
+    </figure>
+    <figure data-reveal>
+      <figcaption>Order Page</figcaption>
+      <Img src={I('hifi-order.png')} alt="Redesigned order page" />
+    </figure>
+    <a
+      class="proto"
+      href="https://www.figma.com/proto/uWeG4TfI0TJJsUI8O4UQH8/Tesla?page-id=0%3A1&node-id=567-736&node-type=instance&viewport=1728%2C-550%2C0.08&t=PtSJuierjkAmGbs5-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=940%3A335&show-proto-sidebar=1"
+      target="_blank"
+      rel="noopener"
+    >
+      <svg viewBox="0 0 60 30" width="60" height="30" aria-hidden="true"><path d="M2 28c8-2 10-14 18-12s6 10 14 6 10-16 22-20M48 2h8v8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      Link to prototype
+    </a>
+  </section>
+
+  <!-- Learning -->
+  <section class="wrap block" style="padding-top:40px;padding-bottom:0">
+    <h2 class="h-xl" data-reveal>My Learning</h2>
+    <p class="prose" style="margin-top:28px" data-reveal>
+      This comprehensive study of the Tesla website involved heuristic evaluations, unveiling UX issues seamlessly addressed by outstanding UI design. The accessibility audit underscored the importance of adhering to WCAG guidelines. User research provided diverse perspectives, influencing user stories that delved into various scenarios. In-person usability testing revealed real-time user struggles, culminating in refreshing prototype redesigns. In essence, the challenge was improving something already excellent—how to enhance greatness.
+    </p>
+  </section>
+</CaseStudy>
