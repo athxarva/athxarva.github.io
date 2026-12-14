@@ -1,0 +1,587 @@
+---
+// AiBi case study (direction A: "the tracker").
+// NDA: noindex now; gate it on the server before it ever goes live.
+import { Image, Picture } from 'astro:assets';
+import AnnoFigure from '../../components/case/aibi/AnnoFigure.astro';
+import ScreenV1 from '../../components/case/aibi/ScreenV1.astro';
+import DroppedMock from '../../components/case/aibi/DroppedMock.astro';
+import ScreenV2 from '../../components/case/aibi/ScreenV2.astro';
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import CaseSidebar from '../../components/case/CaseSidebar.astro';
+import { aibiSections as sections, aibiOverview as ov, aibiNext, aibiProblem as pb, aibiBefore as bf, aibiBet as bt } from '../../data/aibi';
+import { aibiTries as tr, aibiDropped as dr, aibiFlow as fl, aibiPrinciples as pr, aibiResults as rs } from '../../data/aibi';
+import PixelPond from '../../components/case/PixelPond.astro';
+import '../../styles/aibi.css';
+import completedShot from '../../assets/aibi/completed.png';
+import startShot from '../../assets/aibi/admin-zero-state.png';
+import answerShot from '../../assets/aibi/declare-screen.png';
+import trackShot from '../../assets/aibi/tracking-zero.png';
+import remindShot from '../../assets/aibi/statuses.png';
+import letterShot from '../../assets/aibi/letter-builder.png';
+// Screenshots used below; client names are swapped (scripts/swap-client-name.mjs).
+// Stroke icons for the flow's chapter buttons, keyed by step image.
+const FLOW_ICONS: Record<string, string> = {
+  start: '<path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7Z" />',
+  answer: '<rect x="3.5" y="3.5" width="17" height="17" rx="4" /><path d="m8 12.5 2.8 2.8L16.5 9" />',
+  track: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />',
+  remind: '<path d="M6 9a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9Z" /><path d="M10 19.5a2 2 0 0 0 4 0" />',
+  letter: '<rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m3.5 7 8.5 6 8.5-6" />',
+};
+const SHOTS = { start: startShot, answer: answerShot, track: trackShot, remind: remindShot, letter: letterShot };
+
+// Illustrative content for the opening (not real data).
+const steps = [
+  { label: 'The audit', setup: 'Before an audit, everyone on the team signs one form.', lead: 'The form took', hl: 'minutes.', detail: 'Independence declaration · one question' },
+  { label: 'The chase', setup: 'Then someone has to collect every answer.', lead: 'The chasing took', hl: 'days.', detail: 'Emails · calls · tracker sheet v3' },
+  { label: 'With AiBi', setup: 'I put the whole job on one screen.', lead: 'Now it’s', hl: '3 clicks.', detail: 'Send · track · send the letter' },
+];
+const reminders = [
+  { day: 'Day 1', text: 'Reminder sent to 6 people' },
+  { day: 'Day 2', text: '“Which form was this again?”' },
+  { day: 'Day 3', text: 'Resent to James. Alice is out.' },
+  { day: 'Day 4', text: 'Still waiting on 3 people', late: true },
+];
+const pad = (n: number) => String(n).padStart(2, '0');
+// Line icons for the loop's tools (24×24, stroked).
+const ICONS: Record<string, string> = {ask: `<path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/>`, wait: `<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5 5h14l2 8v6H3v-6z"/>`, chase: `<path d="M4 5h16v10H9l-5 4z"/>`, log: `<path d="M3 4h18v16H3z"/><path d="M3 9h18M3 14h18M9 4v16"/>`};
+// Tool logos for "How it worked". Shared drive has no logo yet, so it keeps a plain folder glyph.
+import gmailLogo from '../../assets/aibi/tools/gmail.png';
+import docsLogo from '../../assets/aibi/tools/docs.png';
+import slackLogo from '../../assets/aibi/tools/slack.png';
+import phoneLogo from '../../assets/aibi/tools/phone.png';
+import sheetsLogo from '../../assets/aibi/tools/sheets.png';
+const TOOL_LOGOS: Record<string, ImageMetadata> = { Email: gmailLogo, 'Word doc': docsLogo, Chat: slackLogo, Phone: phoneLogo, Spreadsheet: sheetsLogo };
+const FOLDER = '<path d="M3 6.5h5l1.5 1.5H17v7.5H3z"/>';
+
+---
+
+<CaseStudy title="AiBi" description="How I helped audit teams get everyone cleared for an engagement without days of chasing." next={aibiNext} bodyClass="aibi nav-in" showHeader={false}>
+  <Fragment slot="head">
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400;500&display=swap" />
+  </Fragment>
+
+  <CaseSidebar
+    name="AiBi"
+    sections={sections.map(({ id, label }) => ({ id, label }))}
+  />
+
+  <main class="ab-main">
+    <!-- Overview opens the page, beside the sidebar. The story stage comes in after it. -->
+    <section class="ab-card ab-sec" id="overview">
+      <div class="ab-ov">
+        <div class="ab-ov-text">
+          <p class="ab-eyebrow">{ov.eyebrow}</p>
+          <h2 class="ab-h">{ov.h1}</h2>
+          <p class="ab-lead">{ov.lead}</p>
+          <p class="ab-lead">{ov.did}</p>
+          <dl class="ab-meta">{ov.meta.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          <p class="ab-note">{ov.nda}</p>
+        </div>
+        <!-- Tilted in 3D at rest; straightens and fits fully on hover or keyboard focus. -->
+        <figure class="ab-tilt" tabindex="0" aria-label="Finished tracker screenshot. Hover or focus to see it straight.">
+          <div class="ab-tilt-card">
+            <Picture src={completedShot} formats={['avif', 'webp']} fallbackFormat="webp" widths={[800, 1280, 1920]} sizes="(min-width: 1200px) 900px, 92vw" alt="The finished tracker with everyone answered and the independence letter ready." />
+          </div>
+          <figcaption>Everyone has answered, so the letter to the audit committee is ready to send.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Opening: one framed stage, one centred idea per step. Pinned while you scroll. -->
+    <section class="ab-story" data-story aria-label="The story in brief">
+      <div class="ab-pin">
+        <div class="ab-frame" data-beat="1" data-frame>
+          <PixelPond color="#6a0dad" paper="#ffffff" settleTo=".ab-ui" density={1.6} />
+
+          <h1 class="sr-only">The form took minutes. The chasing took days. With AiBi it takes three clicks.</h1>
+          <div class="ab-heads" aria-hidden="true">
+            {steps.map((s, i) => (
+              <div class={`ab-step s${i + 1}`}>
+                <p class="ab-label">{s.label}</p>
+                <p class="ab-setup">{s.setup}</p>
+                <p class="ab-state">{s.lead} <span>{s.hl}</span></p>
+                <p class="ab-detail">{s.detail}</p>
+              </div>
+            ))}
+          </div>
+
+          <!-- One small piece of UI that changes with the story -->
+          <div class="ab-ui" aria-hidden="true">
+            <div class="ab-ui-top"><b>Independence declaration</b><span>Acme Corp, Q3’25</span></div>
+            <div class="ab-ui-form">
+              <p>Are you independent of this client?</p>
+              <div class="ab-opts">
+                <span class="opt on"><i></i>Yes, I’m independent</span>
+                <span class="opt"><i></i>No, I have a conflict</span>
+              </div>
+            </div>
+            <ol class="ab-rem">
+              {reminders.map((r, i) => (
+                <li class:list={{ late: r.late }} data-rem={i}><span>{r.text}</span><time>{r.day}</time></li>
+              ))}
+            </ol>
+            <div class="ab-done">
+              <div class="ab-done-row"><span>Team responses</span><b>7 of 7 independent</b></div>
+              <div class="ab-bar"><i></i></div>
+              <p class="ab-chip"><b>~75%</b> fewer manual follow-ups</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    {sections.slice(1).map((s, i) => (
+      <section class:list={['ab-card', 'ab-sec', { dark: s.dark }]} id={s.id}>
+        <p class="ab-eyebrow">{pad(i + 1)} · {s.label}</p>
+        <h2 class="ab-h">{s.h}</h2>
+        {s.id === 'problem' ? (
+          <Fragment>
+            {pb.leads.map((t) => <p class="ab-lead">{t}</p>)}
+            <!-- The loop, drawn through the tools the lead actually used. A dot travels
+                 Email → Inbox → Chat and phone → Spreadsheet and back; each lap is a day,
+                 and the tallies in the middle keep climbing until the team is clear. -->
+            <figure class="ab-loop" data-loop data-team={JSON.stringify(pb.team)} data-noise={JSON.stringify(pb.noise)} aria-label="Illustration: one lead emails the team, waits on the inbox, chases by chat and phone, and logs answers in a spreadsheet, lap after lap, for five days until all eight people have answered.">
+              <svg class="ab-loop-path" aria-hidden="true">
+                <path class="track" data-track />
+                <path class="trail" data-trail />
+                <g data-arrows></g>
+                <text class="again" text-anchor="middle" dominant-baseline="middle" data-again>again tomorrow ↺</text>
+                <circle class="dot" r="6" data-dot />
+              </svg>
+              <div class="ab-loop-grid">
+                {pb.stations.map((st, i) => (
+                  <article class:list={['tool', `t-${st.id}`]} data-station={i}>
+                    <header>
+                      <svg viewBox="0 0 24 24" aria-hidden="true" set:html={ICONS[st.id]} />
+                      <span>{st.tool}</span>
+                      <em>{String(i + 1).padStart(2, '0')} {st.step}</em>
+                    </header>
+                    <div class="tool-body" data-body></div>
+                  </article>
+                ))}
+                <div class="hub" data-hub>
+                  <p class="hub-day"><small>Day</small><b data-day>1</b></p>
+                  <p class="hub-status" data-status>0 of {pb.team.length} cleared</p>
+                  <p class="hub-tally"><span><b data-t="emails">0</b>emails</span><span><b data-t="pings">0</b>pings</span><span><b data-t="calls">0</b>calls</span></p>
+                </div>
+              </div>
+              <figcaption>Illustration of a typical week for one audit lead. Names are made up.</figcaption>
+            </figure>
+            <blockquote class="ab-quote">
+              <p>“{pb.quote}”</p>
+              <cite>{pb.quoteBy}</cite>
+            </blockquote>
+            <p class="ab-eyebrow ab-sub">{pb.painsTitle}</p>
+            <ol class="ab-pains">
+              {pb.pains.map(([h, t], i) => <li><span>{pad(i + 1)}</span><b>{h}</b><p>{t}</p></li>)}
+            </ol>
+          </Fragment>
+        ) : s.id === 'before' ? (
+          <Fragment>
+            {bf.leads.map((t) => <p class="ab-lead">{t}</p>)}
+            <!-- The old workflow as a map: each step, the tools it lived in, and where it broke. -->
+            <figure class="ab-map" aria-label="The old workflow: six steps spread across six tools.">
+              <p class="ab-map-top">
+                <b>{new Set(bf.steps.flatMap((x) => x.tools)).size} tools</b> for one job
+              </p>
+              <ol>
+                {bf.steps.map((x, i) => (
+                  <li>
+                    <span class="n">{pad(i + 1)}</span>
+                    <b>{x.step}</b>
+                    <span class="tools">{x.tools.map((t) => <span class="chip">{TOOL_LOGOS[t] ? <Image src={TOOL_LOGOS[t]} alt="" width={36} height={36} class="logo" /> : <svg class="logo glyph" viewBox="0 0 20 20" aria-hidden="true" set:html={FOLDER} />}{t}</span>)}</span>
+                    <p>{x.broke}</p>
+                  </li>
+                ))}
+              </ol>
+            </figure>
+            <p class="ab-reframe">{bf.reframe[0]} <span>{bf.reframe[1]}</span></p>
+          </Fragment>
+        ) : s.id === 'bet' ? (
+          <Fragment>
+            <p class="ab-hmw">{bt.hmw}</p>
+            <p class="ab-lead">{bt.lead}</p>
+            <!-- Six tools fold into one place: the chips slide into the window when it scrolls into view. -->
+            <figure class="ab-merge" data-merge aria-label="Six separate tools fold into one place with request, track, remind, conflicts and letter.">
+              <ul class="ab-merge-from">
+                {[...new Set(bf.steps.flatMap((x) => x.tools))].map((t, i) => <li style={`--i:${i}`}>{t}</li>)}
+              </ul>
+              <span class="ab-merge-arrow" aria-hidden="true">→</span>
+              <div class="ab-merge-to">
+                <p class="bar"><i></i><i></i><i></i><span>AiBi</span></p>
+                <ul>
+                  {bt.merged.map((m, i) => <li style={`--i:${i}`}><span class="tick" aria-hidden="true"></span>{m}</li>)}
+                </ul>
+              </div>
+            </figure>
+            <p class="ab-eyebrow ab-sub">{bt.heardTitle}</p>
+            <ol class="ab-heard">
+              {bt.heard.map(([h, d]) => (
+                <li>
+                  <p class="q">{h}</p>
+                  <span class="to" aria-hidden="true">→</span>
+                  <p>{d}</p>
+                </li>
+              ))}
+            </ol>
+            <p class="ab-note">{bt.heardNote}</p>
+            <p class="ab-lead ab-proto"><span class="ab-eyebrow">Testing the bet</span>{bt.proto}</p>
+          </Fragment>
+        ) : s.id === 'tries' ? (
+          <Fragment>
+            <p class="ab-lead">{tr.lead}</p>
+            {tr.versions.map((v) => (
+              <Fragment>
+                <p class="ab-try-head"><span class="tag">{v.tag}</span>{v.title}</p>
+                <AnnoFigure notes={v.notes as any} width={1213} height={v.screen === 'v2' ? 830 : 600} label={v.alt}>
+                  {v.screen === 'v2' ? <ScreenV2 /> : <ScreenV1 />}
+                </AnnoFigure>
+                <div class="ab-verdict">
+                  <div><p class="ab-eyebrow">What it solved</p><ul class="ok">{v.solved.map((x) => <li>{x}</li>)}</ul></div>
+                  <div><p class="ab-eyebrow">What it didn’t</p><ul class="no">{v.missed.map((x) => <li>{x}</li>)}</ul></div>
+                </div>
+                <p class="ab-heardline"><span>What leads told us</span>{v.heard}</p>
+              </Fragment>
+            ))}
+            <p class="ab-reframe"><span>{tr.turn}</span></p>
+          </Fragment>
+        ) : s.id === 'skipped' ? (
+          <ul class="ab-dropped">
+            {dr.map((d) => (
+              <li>
+                <div class="thumb"><DroppedMock kind={d.mock} /><span class="stamp">Dropped</span></div>
+                <b>{d.h}</b>
+                <p>{d.t}</p>
+              </li>
+            ))}
+          </ul>
+        ) : s.id === 'flow' ? (
+          <div class="ab-flow" data-flow>
+            <!-- Plays like a screen recording on a MacBook: a cursor clicks through each screen.
+                 The icons beside the laptop are chapters; each one's ring fills as its step plays.
+                 Plays while in view, unless someone pauses it. -->
+            <p class="ab-flow-cap" aria-live="polite"><span class="n" data-flow-n>01</span><b data-flow-now>{fl[0].title}</b><span data-flow-desc>{fl[0].text}</span></p>
+            <div class="ab-flow-rail">
+              <ol class="ab-flow-steps" aria-label="The flow, step by step">
+                {fl.map((f, i) => (
+                  <li data-text={f.text}>
+                    <button type="button" aria-current={i === 0 ? 'step' : undefined} data-flow-tab={i} aria-label={`${pad(i + 1)} ${f.title}`}>
+                      <span class="ico">
+                        <svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" /><circle class="fill" cx="24" cy="24" r="22" pathLength="100" /></svg>
+                        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true" set:html={FLOW_ICONS[f.img]} />
+                      </span>
+                      <span class="lbl">{f.title}</span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+              <button type="button" class="pp" data-flow-pp aria-label="Pause">
+                <svg class="pause" viewBox="0 0 16 16" width="12" height="12"><rect x="3" y="2" width="3.5" height="12" rx="1" /><rect x="9.5" y="2" width="3.5" height="12" rx="1" /></svg>
+                <svg class="play" viewBox="0 0 16 16" width="12" height="12"><path d="M4 2.2v11.6a.8.8 0 0 0 1.2.7l9-5.8a.8.8 0 0 0 0-1.4l-9-5.8a.8.8 0 0 0-1.2.7Z" /></svg>
+              </button>
+            </div>
+            <div class="ab-flow-stage">
+              <!-- MacBook lid, cut off by the bottom of the dark stage like the First tries boards. -->
+              <div class="ab-flow-lid">
+                <i class="notch" aria-hidden="true"></i>
+                <div class="ab-flow-screen" data-flow-screen role="img" aria-label={fl[0].alt}>
+                  <div class="mbar" aria-hidden="true">
+                    <span class="l">
+                      <svg class="apple" viewBox="0 0 14 17"><path d="M11.6 9c0-2 1.6-2.9 1.7-3a3.7 3.7 0 0 0-2.9-1.6c-1.2-.1-2.4.7-3 .7s-1.6-.7-2.6-.7A3.9 3.9 0 0 0 1.5 6.4C.1 8.8 1.1 12.4 2.5 14.4c.7 1 1.5 2 2.5 2s1.4-.6 2.6-.6 1.5.6 2.6.6 1.7-1 2.4-2a8 8 0 0 0 1.1-2.2A3.4 3.4 0 0 1 11.6 9ZM9.6 3.1A3.4 3.4 0 0 0 10.4.6a3.5 3.5 0 0 0-2.3 1.2 3.3 3.3 0 0 0-.8 2.4 2.9 2.9 0 0 0 2.3-1.1Z" /></svg>
+                      <b>AiBi</b><span>File</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span>
+                    </span>
+                    <span class="r">
+                      <svg viewBox="0 0 18 16"><path d="M1.5 6.5a11 11 0 0 1 15 0M4 9.3a7.3 7.3 0 0 1 10 0M6.6 12a3.4 3.4 0 0 1 4.8 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /><circle cx="9" cy="14.2" r="1" /></svg>
+                      <svg viewBox="0 0 26 13"><rect x=".7" y=".7" width="21" height="11.6" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".55" /><rect x="2.4" y="2.4" width="16" height="8.2" rx="1.8" /><path d="M23.4 4.3v4.4a2.2 2.2 0 0 0 0-4.4Z" opacity=".55" /></svg>
+                      <time>Fri Aug 15&nbsp;&nbsp;10:42 AM</time>
+                    </span>
+                  </div>
+                  <div class="ab-flow-view">
+                    {fl.map((f, i) => {
+                      const img = SHOTS[f.img as keyof typeof SHOTS];
+                      return (
+                        <div class:list={['ab-flow-shot', { on: i === 0 }]} data-flow-panel={i} data-play={JSON.stringify(f.play)} data-zoom={f.zoom ?? 1} data-alt={f.alt} style={`--ar:${img.width}/${img.height};--r:${img.width / img.height};--k:${f.scale ?? 1}`}>
+                          <Picture src={img} formats={['avif', 'webp']} fallbackFormat="webp" widths={[640, 1024, 1600]} sizes="(min-width: 1200px) 860px, 92vw" alt="" loading="lazy" />
+                          {f.fx.map((x) =>
+                            x.kind === 'toast' ? (
+                              <span class="fx toast" data-fx={x.key}><i></i>{x.text}</span>
+                            ) : (
+                              <span class:list={['fx', x.kind, { hl: x.hl }]} data-fx={x.key} style={`left:${x.box![0] * 100}%;top:${x.box![1] * 100}%;width:${x.box![2] * 100}%;height:${x.box![3] * 100}%;--fs:${x.size ?? 1}cqw`}>{x.kind === 'fill' ? x.text : ''}</span>
+                            ),
+                          )}
+                        </div>
+                      );
+                    })}
+                    <span class="ab-cursor" data-cursor aria-hidden="true">
+                      <svg viewBox="0 0 20 24" width="20" height="24"><path d="M2 1.5v18.2l4.6-4.3 3.1 7 3-1.3-3-6.9h6.4Z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round" /></svg>
+                      <i class="ripple"></i>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : s.id === 'principles' ? (
+          <ol class="ab-principles">
+            {pr.map(([h, t], i) => (
+              <li><span class="n">{pad(i + 1)}</span><div><b>{h}</b><p>{t}</p></div></li>
+            ))}
+          </ol>
+        ) : s.id === 'results' ? (
+          <Fragment>
+            <dl class="ab-stats">
+              {rs.stats.map(([n, l]) => <div><dt>{l}</dt><dd>{n}</dd></div>)}
+            </dl>
+            <p class="ab-note">{rs.note}</p>
+            <p class="ab-eyebrow ab-sub">What I’m taking with me</p>
+            <ol class="ab-pains">
+              {rs.learned.map(([h, t], i) => <li><span>{pad(i + 1)}</span><b>{h}</b><p>{t}</p></li>)}
+            </ol>
+          </Fragment>
+        ) : (
+          <div class="ab-todo">Next up</div>
+        )}
+      </section>
+    ))}
+  </main>
+</CaseStudy>
+
+<script>
+  import Lenis from 'lenis';
+  import 'lenis/dist/lenis.css';
+  import { initFlow } from '../../scripts/flow-player';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce) (window as any).__lenis = new Lenis({ autoRaf: true, lerp: 0.1 });
+
+  // Opening: step 1 the form, step 2 reminders pile up and more envelopes
+  // swim in, step 3 the envelopes swim into the card and disappear.
+  const story = document.querySelector<HTMLElement>('[data-story]')!;
+  const frame = story.querySelector<HTMLElement>('[data-frame]')!;
+  const rems = [...story.querySelectorAll<HTMLElement>('[data-rem]')];
+  const update = () => {
+    const r = story.getBoundingClientRect();
+    const p = reduce ? 0.9 : Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+    frame.dataset.beat = p < 0.28 ? '1' : p < 0.66 ? '2' : '3';
+    const shown = p < 0.3 || p >= 0.66 ? 0 : Math.min(rems.length, Math.floor((p - 0.3) / 0.075) + 1);
+    rems.forEach((el, i) => el.classList.toggle('on', i < shown));
+    frame.dataset.visibleP = String(p < 0.3 ? 0.25 : p < 0.66 ? 0.25 + shown * 0.19 : 1);
+    frame.dataset.settleP = String(Math.min(1, Math.max(0, (p - 0.66) / 0.14)));
+  };
+  update();
+  addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', update);
+
+  // 06 · The flow: the scripted screen recording (src/scripts/flow-player.ts).
+  const flow = document.querySelector<HTMLElement>('[data-flow]');
+  if (flow) initFlow(flow, reduce);
+
+  // 03 · The bet: fold the six tools into one place once it is on screen.
+  const merge = document.querySelector<HTMLElement>('[data-merge]');
+  if (merge) {
+    if (reduce) merge.classList.add('in');
+    else
+      new IntersectionObserver(
+        ([e], o) => {
+          if (e.isIntersecting) {
+            merge.classList.add('in');
+            o.disconnect();
+          }
+        },
+        { threshold: 0.6 },
+      ).observe(merge);
+  }
+
+  // 01 · The problem: the loop through the tools. One step every 1.5s, one lap
+  // per day. Replies land in the inbox on a person's day and get logged in the
+  // sheet; everyone else is emailed again and chased by chat (and, later, phone).
+  const loop = document.querySelector<HTMLElement>('[data-loop]');
+  if (loop) {
+    type Person = [string, string, number];
+    const team: Person[] = JSON.parse(loop.dataset.team!);
+    const noise: [string, string][] = JSON.parse(loop.dataset.noise!);
+    const cards = [...loop.querySelectorAll<HTMLElement>('[data-station]')];
+    const bodies = cards.map((c) => c.querySelector<HTMLElement>('[data-body]')!);
+    const svg = loop.querySelector<SVGSVGElement>('.ab-loop-path')!;
+    const track = loop.querySelector<SVGPathElement>('[data-track]')!;
+    const trail = loop.querySelector<SVGPathElement>('[data-trail]')!;
+    const arrows = loop.querySelector<SVGGElement>('[data-arrows]')!;
+    const dot = loop.querySelector<SVGCircleElement>('[data-dot]')!;
+    const dayEl = loop.querySelector<HTMLElement>('[data-day]')!;
+    const statusEl = loop.querySelector<HTMLElement>('[data-status]')!;
+    const tally = (k: string) => loop.querySelector<HTMLElement>(`[data-t="${k}"]`)!;
+    const lastDay = Math.max(...team.map((p) => p[2]));
+    const first = (n: string) => n.split(' ')[0];
+    const esc = (t: string) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+
+    // ── The path: a closed loop through the four cards' centres, in order.
+    let pts: [number, number][] = [];
+    let stationAt: number[] = []; // distance along the loop at each station
+    let total = 1;
+    const layout = () => {
+      const box = loop.getBoundingClientRect();
+      svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+      const c = cards.map((el) => {
+        const r = el.getBoundingClientRect();
+        return [r.left - box.left + r.width / 2, r.top - box.top + r.height / 2] as [number, number];
+      });
+      const column = Math.abs(c[0][0] - c[1][0]) < 4;
+      if (column) {
+        // Phone: straight down through the cards, then back up a lane on the left.
+        const lane = 14;
+        pts = [c[0], c[1], c[2], c[3], [lane, c[3][1]], [lane, c[0][1]]];
+        stationAt = [0, 1, 2, 3];
+      } else {
+        pts = [c[0], c[1], c[2], c[3]];
+        stationAt = [0, 1, 2, 3];
+      }
+      const seg: number[] = [0];
+      for (let i = 1; i <= pts.length; i++) {
+        const [ax, ay] = pts[i - 1], [bx, by] = pts[i % pts.length];
+        seg.push(seg[i - 1] + Math.hypot(bx - ax, by - ay));
+      }
+      total = seg[pts.length];
+      stationAt = stationAt.map((i) => seg[i]);
+      const d = 'M' + pts.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join(' L') + ' Z';
+      track.setAttribute('d', d);
+      trail.setAttribute('d', d);
+      // A chevron halfway along each leg, pointing the way the loop runs.
+      const backLeg = column ? 4 : 3;
+      arrows.innerHTML = pts
+        .map((p, i) => {
+          if (i === backLeg) return '';
+          const q = pts[(i + 1) % pts.length];
+          const x = (p[0] + q[0]) / 2, y = (p[1] + q[1]) / 2;
+          const a = (Math.atan2(q[1] - p[1], q[0] - p[0]) * 180) / Math.PI;
+          return `<path d="M-5 -6 L3 0 L-5 6" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)})" />`;
+        })
+        .join('');
+      // Label the leg that closes the loop: from the sheet back to email.
+      const again = loop.querySelector<SVGTextElement>('[data-again]')!;
+      const back = column ? [pts[4], pts[5]] : [pts[3], pts[0]];
+      const mx = (back[0][0] + back[1][0]) / 2, my = (back[0][1] + back[1][1]) / 2;
+      const vertical = Math.abs(back[0][0] - back[1][0]) < 4;
+      again.setAttribute('transform', `translate(${mx.toFixed(1)} ${(my + (vertical ? 0 : 0)).toFixed(1)})${vertical ? ' rotate(-90)' : ''}`);
+      place(dist);
+    };
+    const pointAt = (s: number): [number, number] => {
+      s = ((s % total) + total) % total;
+      let acc = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % pts.length];
+        const l = Math.hypot(bx - ax, by - ay);
+        if (acc + l >= s) {
+          const k = l ? (s - acc) / l : 0;
+          return [ax + (bx - ax) * k, ay + (by - ay) * k];
+        }
+        acc += l;
+      }
+      return pts[0];
+    };
+    let dist = 0;
+    const place = (s: number) => {
+      const [x, y] = pointAt(s);
+      dot.setAttribute('cx', x.toFixed(1));
+      dot.setAttribute('cy', y.toFixed(1));
+      trail.style.strokeDasharray = `${Math.max(0, s)} ${total * 2}`;
+    };
+    let anim = 0;
+    const travel = (to: number) => {
+      cancelAnimationFrame(anim);
+      const from = dist > to ? 0 : dist; // a new lap starts the trail again
+      const t0 = performance.now();
+      const run = (now: number) => {
+        const k = Math.min(1, (now - t0) / 650);
+        const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+        dist = from + (to - from) * e;
+        place(dist);
+        if (k < 1) anim = requestAnimationFrame(run);
+      };
+      anim = requestAnimationFrame(run);
+    };
+
+    // ── What each tool shows on a given day and step.
+    const render = (day: number, step: number) => {
+      const replied = (p: Person) => p[2] < day || (p[2] === day && step >= 1);
+      const logged = (p: Person) => p[2] < day || (p[2] === day && step >= 3);
+      const outAt = (k: number) => team.filter((p) => p[2] >= k); // still out when day k starts
+      const passed = (k: number, st: number) => k < day || (k === day && step >= st);
+      let emails = 0, pings = 0, calls = 0;
+      for (let k = 1; k <= day; k++) {
+        if (passed(k, 0)) emails += outAt(k).length;
+        if (passed(k, 2)) {
+          pings += team.filter((p) => p[2] > k).length;
+          if (k >= 3) calls += 1;
+        }
+      }
+      const chasedTimes = (p: Person) => Math.max(0, Math.min(p[2] - 1, day - (step >= 2 ? 0 : 1)));
+      const cleared = team.filter(logged).length;
+      const done = cleared === team.length;
+
+      // Each tool shows one line, so the loop itself is what reads.
+      // Email: the ask on day 1, then a reminder to whoever is left.
+      const out = outAt(day);
+      bodies[0].innerHTML =
+        day === 1
+          ? `<p>Please sign your declaration</p><p class="meta">to ${team.length} people</p>`
+          : `<p>Reminder #${day - 1}: still open</p><p class="meta">to ${out.length} people</p>`;
+
+      // Inbox: the day's noise if there is any, else the latest answer.
+      const [who, msg] = noise[day - 1] ?? ['', ''];
+      const today = team.filter((p) => p[2] === day);
+      const silent = team.filter((p) => !replied(p)).length;
+      bodies[1].innerHTML =
+        (step < 1 ? `<p class="muted">Waiting…</p>` : who ? `<p>“${esc(msg)}”</p>` : `<p>${esc(today[0]?.[0] ?? '')} signed</p>`) +
+        `<p class="meta">${silent ? `${silent} silent` : 'all replied'}</p>`;
+
+      // Chat and phone: nudge whoever is still out.
+      const cday = step >= 2 ? day : day - 1;
+      const left = team.filter((p) => p[2] > cday);
+      bodies[2].innerHTML =
+        cday < 1 || !left.length
+          ? `<p class="muted">${cday < 1 ? 'Nobody yet' : 'Nobody left'}</p>`
+          : `<p>“Hi ${esc(first(left[0][0]))}, quick nudge?”</p><p class="meta">${left.length} pinged${cday >= 3 ? ' · 1 call, no answer' : ''}</p>`;
+
+      // Spreadsheet: one cell per person.
+      bodies[3].innerHTML =
+        `<p class="cells">${team
+          .map((p) => `<i class="${logged(p) ? 'ok' : chasedTimes(p) ? 'late' : ''}" title="${esc(p[0])}"></i>`)
+          .join('')}</p><p class="meta">${cleared} of ${team.length} signed</p>`;
+
+      cards.forEach((c, i) => c.classList.toggle('on', !done && i === step));
+      dayEl.textContent = String(day);
+      statusEl.textContent = done ? 'Team clear. Next audit, same loop.' : `${cleared} of ${team.length} cleared`;
+      tally('emails').textContent = String(emails);
+      tally('pings').textContent = String(pings);
+      tally('calls').textContent = String(calls);
+      loop.classList.toggle('clear', done);
+    };
+
+    let tick = 0;
+    let timer = 0;
+    const totalSteps = lastDay * 4;
+    const next = () => {
+      if (tick >= totalSteps + 2) tick = 0; // hold "Team clear", then start over
+      const t = Math.min(tick, totalSteps - 1);
+      const day = Math.floor(t / 4) + 1, step = t % 4;
+      render(day, step);
+      if (tick < totalSteps) travel(stationAt[step]);
+      tick++;
+    };
+    layout();
+    new ResizeObserver(layout).observe(loop);
+    if (reduce) {
+      render(3, 2);
+      dist = stationAt[2];
+      place(dist);
+    } else {
+      render(1, 0);
+      tick = 1;
+      new IntersectionObserver(([e]) => {
+        clearInterval(timer);
+        if (e.isIntersecting) timer = window.setInterval(next, 1500);
+      }).observe(loop);
+    }
+  }
+</script>

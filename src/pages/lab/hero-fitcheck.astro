@@ -1,0 +1,541 @@
+---
+// Lab: "Fit check" hero. A flat lay of Atharva's outfit and everyday things, shot from above,
+// with Instagram-style product tags. Hover or tap an item for its tag; "Show tags" shows them all.
+// Items and photo slots live in src/data/fitcheck.ts. Placeholder shapes until real photos exist.
+// Local only, noindex.
+import Base from '../../layouts/Base.astro';
+import { fitItems } from '../../data/fitcheck';
+
+const SW = 1200;
+const SH = 660;
+---
+
+<Base title="Lab · Fit check hero">
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+
+  <section class="fc" data-fc>
+    <div class="fc-copy">
+      <h1>Fit check: a product designer, laid out.</h1>
+      <p>I design AI products and complex SaaS workflows from 0 to 1. Off the clock it’s fits, films, food and the gym. Hover anything to see why it’s here.</p>
+    </div>
+
+    <div class="fc-fit" data-fit style={`--sw:${SW};--sh:${SH}`}>
+      <div class="floor" data-floor>
+        {fitItems.map((it, i) => (
+          <div
+            class:list={['item', `i-${it.id}`, { photo: it.photo }]}
+            data-item={it.id}
+            data-name={it.name}
+            data-note={it.note}
+            style={`--x:${it.x}px;--y:${it.y}px;--w:${it.w}px;--h:${it.h}px;--r:${it.r}deg;--d:${i * 70}ms`}
+            tabindex="0"
+            role="button"
+            aria-label={`${it.name}. ${it.note}`}
+          >
+            <div class="art">
+              {it.photo ? <img src={it.photo} alt="" draggable="false" /> : <span class="ph" aria-hidden="true"></span>}
+            </div>
+            <span class="tag" style={`left:${it.tag[0] * 100}%;top:${it.tag[1] * 100}%`} aria-hidden="true">
+              <span class="dot"></span>
+              <span class="bubble">{it.name}</span>
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="fc-bar">
+      <p class="cap" aria-live="polite" data-cap>
+        <b>Atharva Wagh</b> <span data-cap-text>Fit check, December 2026. Hover or tap anything.</span>
+      </p>
+      <button type="button" class="tags-btn" data-tags aria-pressed="false">Show tags</button>
+    </div>
+  </section>
+
+  <section class="fc-after">
+    <p>Projects would start here.</p>
+  </section>
+</Base>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-fc]')!;
+  const fit = root.querySelector<HTMLElement>('[data-fit]')!;
+  const floor = root.querySelector<HTMLElement>('[data-floor]')!;
+  const capName = root.querySelector<HTMLElement>('[data-cap] b')!;
+  const capText = root.querySelector<HTMLElement>('[data-cap-text]')!;
+  const tagsBtn = root.querySelector<HTMLButtonElement>('[data-tags]')!;
+  const items = [...floor.querySelectorAll<HTMLElement>('[data-item]')];
+  const SW = 1200;
+  const defaultName = capName.textContent;
+  const defaultText = capText.textContent;
+
+  // Scale the 1200-wide design to the available width.
+  const resize = () => fit.style.setProperty('--s', String(Math.min(fit.clientWidth / SW, 1.2)));
+  new ResizeObserver(resize).observe(fit);
+  resize();
+
+  let active: HTMLElement | null = null;
+  function activate(el: HTMLElement | null) {
+    if (active === el) return;
+    active?.classList.remove('on');
+    active = el;
+    floor.classList.toggle('focusing', !!el);
+    if (el) {
+      el.classList.add('on');
+      capName.textContent = el.dataset.name!;
+      capText.textContent = el.dataset.note!;
+    } else {
+      capName.textContent = defaultName;
+      capText.textContent = defaultText;
+    }
+  }
+
+  for (const el of items) {
+    el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') activate(el); });
+    el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') activate(null); });
+    el.addEventListener('click', () => activate(active === el ? null : el));
+    el.addEventListener('focus', () => activate(el));
+    el.addEventListener('blur', () => activate(null));
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { activate(null); el.blur(); }
+    });
+  }
+
+  tagsBtn.addEventListener('click', () => {
+    const on = floor.classList.toggle('all-tags');
+    tagsBtn.setAttribute('aria-pressed', String(on));
+    tagsBtn.textContent = on ? 'Hide tags' : 'Show tags';
+  });
+
+  // One orchestrated moment: things get laid down one by one once the page is ready.
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('ready')));
+</script>
+
+<style>
+  .fc {
+    --floor: #d5d6d1;
+    --ink: #1e1e1e;
+    --muted: #6b6c68;
+    /* Fit the whole hero (copy + floor + caption) in one screen where possible. */
+    --fw: min(100%, max(560px, (100svh - 330px) * 1200 / 660));
+    padding: 96px 24px 40px;
+    max-width: 1540px;
+    margin: 0 auto;
+  }
+
+  .fc-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 24px 48px;
+    align-items: end;
+    width: var(--fw);
+    margin: 0 auto 32px;
+  }
+  .fc h1 {
+    margin: 0;
+    font: 500 clamp(32px, 4vw, 56px)/1.02 var(--font-tight);
+    letter-spacing: -0.035em;
+    color: var(--ink);
+    max-width: 16ch;
+  }
+  .fc-copy p {
+    margin: 0;
+    max-width: 44ch;
+    justify-self: end;
+    font: 400 16px/1.5 var(--font-display);
+    color: var(--muted);
+  }
+
+  /* ───── Floor (the photo surface) ───── */
+  .fc-fit {
+    --s: 1;
+    position: relative;
+    width: var(--fw);
+    margin: 0 auto;
+    aspect-ratio: 1200 / 660;
+    border-radius: 6px;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      radial-gradient(120% 90% at 30% 20%, #e1e2dd, var(--floor) 70%, #c9cac4);
+  }
+  .floor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1200px;
+    height: 660px;
+    transform: scale(var(--s));
+    transform-origin: 0 0;
+  }
+
+  .item {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--w);
+    height: var(--h);
+    transform: rotate(var(--r));
+    cursor: pointer;
+    outline: none;
+    transition: opacity 0.25s, filter 0.25s;
+  }
+  .art {
+    position: absolute;
+    inset: 0;
+    filter: drop-shadow(0 2px 2px rgba(20, 22, 18, 0.22)) drop-shadow(0 10px 18px rgba(20, 22, 18, 0.16));
+    transition: transform 0.3s var(--ease), filter 0.3s;
+  }
+  .art img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    user-select: none;
+  }
+  .ph {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+
+  /* Lay-down entrance */
+  .fc:not(.ready) .art {
+    opacity: 0;
+    transform: translateY(-10px) scale(1.04);
+  }
+  .fc.ready .art {
+    transition: opacity 0.4s var(--d), transform 0.55s var(--ease) var(--d), filter 0.3s;
+  }
+
+  /* Hover / focus: lift the item, quiet the rest */
+  .floor.focusing .item:not(.on) {
+    opacity: 0.55;
+  }
+  .item.on {
+    z-index: 5;
+  }
+  .item.on .art {
+    transform: translateY(-4px) scale(1.03);
+    filter: drop-shadow(0 4px 4px rgba(20, 22, 18, 0.2)) drop-shadow(0 22px 30px rgba(20, 22, 18, 0.22));
+  }
+  .item:focus-visible .art {
+    outline: 2px solid var(--ink);
+    outline-offset: 6px;
+    border-radius: 8px;
+  }
+
+  /* ───── Instagram-style tags ───── */
+  .tag {
+    position: absolute;
+    width: 0;
+    height: 0;
+    transform: rotate(calc(var(--r) * -1));
+    pointer-events: none;
+    z-index: 2;
+  }
+  .dot {
+    position: absolute;
+    left: -9px;
+    top: -9px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity 0.2s, transform 0.25s var(--ease);
+  }
+  .dot::after {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+  .bubble {
+    position: absolute;
+    left: 0;
+    bottom: 16px;
+    transform: translate(-50%, 4px);
+    padding: calc(6px / var(--s)) calc(10px / var(--s));
+    border-radius: calc(6px / var(--s));
+    background: rgba(20, 20, 20, 0.86);
+    color: #fff;
+    white-space: nowrap;
+    font: 500 calc(13px / var(--s))/1 var(--font-display);
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.25s var(--ease);
+  }
+  .bubble::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    margin-left: -5px;
+    border: 5px solid transparent;
+    border-top-color: rgba(20, 20, 20, 0.86);
+  }
+  .item.on .dot,
+  .all-tags .dot {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .item.on .bubble,
+  .all-tags .bubble {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  .all-tags .item:not(.on) {
+    opacity: 1;
+  }
+
+  /* ───── Caption bar ───── */
+  .fc-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 24px;
+    width: var(--fw);
+    margin: 16px auto 0;
+  }
+  .cap {
+    margin: 0;
+    min-height: 3em;
+    font: 400 15px/1.5 var(--font-display);
+    color: var(--muted);
+  }
+  .cap b {
+    color: var(--ink);
+    font-weight: 500;
+    margin-right: 6px;
+  }
+  .tags-btn {
+    flex: none;
+    appearance: none;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    background: transparent;
+    color: var(--ink);
+    padding: 9px 14px;
+    border-radius: 999px;
+    font: 500 14px/1 var(--font-display);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .tags-btn:hover {
+    background: rgba(0, 0, 0, 0.05);
+  }
+  .tags-btn[aria-pressed='true'] {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+  .tags-btn:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  .fc-after {
+    min-height: 60vh;
+    display: grid;
+    place-items: center;
+    color: #8a8a84;
+    font: 400 15px var(--font-display);
+  }
+
+  /* ───── Placeholder art (replaced by photos via fitcheck.ts) ───── */
+  .i-overshirt .ph {
+    background: linear-gradient(90deg, transparent 49.4%, #1f2d45 49.4% 50.6%, transparent 50.6%), #2e4266;
+    clip-path: polygon(32% 0, 68% 0, 100% 10%, 100% 40%, 85% 42%, 85% 100%, 15% 100%, 15% 42%, 0 40%, 0 10%);
+  }
+  .i-overshirt .ph::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 8%;
+    width: 4px;
+    height: 80%;
+    margin-left: 6px;
+    background: radial-gradient(circle, #d9d4c6 2.5px, transparent 3px) 0 0 / 4px 52px;
+  }
+
+  .i-watch .ph {
+    background: linear-gradient(90deg, transparent 30%, #3a3a3a 30% 70%, transparent 70%);
+    border-radius: 6px;
+  }
+  .i-watch .ph::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 78px;
+    height: 78px;
+    margin: -39px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #f4f2ec 60%, #b9b4a7 62% 70%, #8d887c 72%);
+  }
+
+  .i-sketchbook .ph {
+    background: #26272b;
+    border-radius: 6px 12px 12px 6px;
+  }
+  .i-sketchbook .ph::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 30px;
+    width: 10px;
+    background: #e2553b;
+  }
+
+  .i-chai .ph {
+    border-radius: 50%;
+    background: radial-gradient(circle, #b9824f 0 52%, #a06d3e 54%, #fafaf6 56% 70%, #e7e5de 71%);
+  }
+  .i-chai .ph::after {
+    content: '';
+    position: absolute;
+    right: -26px;
+    top: 50%;
+    width: 34px;
+    height: 44px;
+    margin-top: -22px;
+    border: 9px solid #fafaf6;
+    border-left: 0;
+    border-radius: 0 22px 22px 0;
+  }
+
+  .i-controller .ph {
+    background: #3a3d45;
+    border-radius: 70px 70px 80px 80px / 60px 60px 100px 100px;
+  }
+  .i-controller .ph::before {
+    content: '';
+    position: absolute;
+    left: 44px;
+    top: 52px;
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(#1f2126, #1f2126) center / 16px 48px no-repeat, linear-gradient(#1f2126, #1f2126) center / 48px 16px no-repeat;
+  }
+  .i-controller .ph::after {
+    content: '';
+    position: absolute;
+    right: 52px;
+    top: 50px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #e2553b;
+    box-shadow: 20px 20px 0 #eef37a, -20px 20px 0 #6fb7e8, 0 40px 0 #9ad27c;
+  }
+
+  .i-headphones .ph {
+    border: 16px solid #1f1f22;
+    border-bottom: 0;
+    border-radius: 95px 95px 0 0;
+    height: 70%;
+  }
+  .i-headphones .ph::before,
+  .i-headphones .ph::after {
+    content: '';
+    position: absolute;
+    bottom: -76px;
+    width: 58px;
+    height: 84px;
+    border-radius: 22px;
+    background: #2b2b30;
+  }
+  .i-headphones .ph::before {
+    left: -30px;
+  }
+  .i-headphones .ph::after {
+    right: -30px;
+  }
+
+  .i-ticket .ph {
+    border-radius: 4px;
+    background:
+      radial-gradient(circle at 0 50%, transparent 10px, #ffd79a 10.5px) left / 51% 100% no-repeat,
+      radial-gradient(circle at 100% 50%, transparent 10px, #ffd79a 10.5px) right / 51% 100% no-repeat;
+  }
+  .i-ticket .ph::after {
+    content: 'ADMIT ONE';
+    position: absolute;
+    left: 26px;
+    top: 36px;
+    font: 700 13px/1 var(--font-display);
+    letter-spacing: 0.12em;
+    color: #8a5a17;
+  }
+
+  .i-tin .ph {
+    border-radius: 50%;
+    background: radial-gradient(circle, #1f1f1f 0 46%, #b8a27a 47% 88%, #9c8762 89%);
+  }
+
+  .i-tiger .ph {
+    border-radius: 44% 44% 40% 40%;
+    background:
+      radial-gradient(circle at 34% 44%, #1e1e1e 5px, transparent 5.5px),
+      radial-gradient(circle at 66% 44%, #1e1e1e 5px, transparent 5.5px),
+      radial-gradient(ellipse 20px 14px at 50% 66%, #fff3e2 98%, transparent),
+      radial-gradient(circle at 50% 61%, #1e1e1e 4px, transparent 4.5px),
+      linear-gradient(90deg, transparent 20%, #1e1e1e 20% 26%, transparent 26% 74%, #1e1e1e 74% 80%, transparent 80%) top / 100% 26% no-repeat,
+      linear-gradient(#1e1e1e, #1e1e1e) 50% 8px / 8px 22px no-repeat,
+      #e8761c;
+  }
+
+  .i-sneakers .ph {
+    background:
+      linear-gradient(#f7f7f4, #f7f7f4) 0 0 / 100% 46% no-repeat,
+      linear-gradient(#f7f7f4, #f7f7f4) 0 100% / 100% 46% no-repeat;
+    border-radius: 30px 70px 30px 20px;
+    clip-path: inset(0 round 24px 80px 40px 20px);
+  }
+  .i-sneakers .ph::before,
+  .i-sneakers .ph::after {
+    content: '';
+    position: absolute;
+    left: 150px;
+    width: 80px;
+    height: 34px;
+    border-radius: 8px;
+    background: repeating-linear-gradient(90deg, #a3a39c 0 2px, transparent 2px 14px);
+  }
+  .i-sneakers .ph::before {
+    top: 10px;
+  }
+  .i-sneakers .ph::after {
+    bottom: 10px;
+  }
+
+  @media (max-width: 760px) {
+    .fc {
+      padding: 80px 16px 32px;
+    }
+    .fc-copy {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .fc-copy p {
+      justify-self: start;
+    }
+    .fc-bar {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fc:not(.ready) .art {
+      opacity: 1;
+      transform: none;
+    }
+    .art,
+    .item,
+    .dot,
+    .bubble {
+      transition: none !important;
+    }
+  }
+</style>

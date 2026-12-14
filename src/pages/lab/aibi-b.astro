@@ -1,0 +1,312 @@
+---
+// Direction B · "The case file": the case study as a beautifully set audit file.
+// Serif headings, an index with reference numbers, highlighter marks, a sign-off
+// box, and a "Cleared" stamp that lands at the end of each section.
+import { Picture } from 'astro:assets';
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import { aibiSections as sections, aibiOverview as ov, aibiNext } from '../../data/aibi';
+import formShot from '../../assets/aibi/declare-independent.png';
+import completedShot from '../../assets/aibi/completed.png';
+
+const ref = (i: number) => `5.${i}`;
+const pg = (i: number) => String(i + 1).padStart(2, '0');
+
+// Illustrative follow-up notes for the opening (not real data).
+const slips = [
+  { day: 'Day 1', text: 'Reminder sent to 6 people.', r: -4, x: -38, y: 18 },
+  { day: 'Day 2', text: '“Which form was this again?”', r: 3, x: 30, y: 34 },
+  { day: 'Day 3', text: 'Tracker sheet v3. Alice is out.', r: -2, x: -20, y: 52 },
+  { day: 'Day 4', text: 'Still waiting on three people.', r: 5, x: 26, y: 70, late: true },
+];
+---
+
+<CaseStudy title="AiBi · Direction B" description="Design exploration" next={aibiNext} bodyClass="aibi-b" showHeader={false}>
+  <Fragment slot="head">
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&family=Geist:wght@400..600&family=Geist+Mono:wght@400;500&display=swap" />
+  </Fragment>
+
+  <!-- Sidebar: the file's index -->
+  <aside class="ix" data-ix aria-label="Case study contents">
+    <a class="ix-back" href="/#case-studies"><span aria-hidden="true">←</span> All work</a>
+    <p class="ix-kicker">Engagement file</p>
+    <p class="ix-name">AiBi</p>
+    <p class="ix-sub">Independence portal · 2026</p>
+
+    <p class="ix-label">Index</p>
+    <nav class="ix-nav" id="ix-nav">
+      {sections.map((s, i) => (
+        <a href={`#${s.id}`} data-ix-link={s.id}>
+          <span class="r">{ref(i)}</span>
+          <span class="t"><span>{s.label}</span></span>
+          <span class="lead" aria-hidden="true"></span>
+          <span class="p">p.{pg(i)}</span>
+        </a>
+      ))}
+    </nav>
+
+    <div class="ix-sign">
+      <p class="ix-label">Sign-off</p>
+      <p><span>Prepared</span><b>Atharva W.</b></p>
+      <p data-reviewed><span>Reviewed</span><b class="pending">Pending</b><b class="done">You, just now</b></p>
+    </div>
+
+    <button class="ix-toggle" type="button" aria-expanded="false" aria-controls="ix-nav">
+      <span class="r" data-ix-ref>5.0</span>
+      <span data-ix-cur>Overview</span>
+      <span class="ix-open">Index</span>
+    </button>
+  </aside>
+
+  <main class="b-main">
+    <!-- Opening: one form, a pile of follow-ups, then the stamp -->
+    <section class="b-story" data-story aria-label="The story in brief">
+      <div class="b-pin">
+        <div class="b-stage" data-beat="1">
+          <div class="b-heads">
+            <p class="b-h b1">The form took <mark>minutes.</mark></p>
+            <p class="b-h b2">The chasing took <mark>days.</mark></p>
+            <p class="b-h b3">Now it’s <mark>three clicks.</mark></p>
+          </div>
+          <p class="b-sub">
+            <span class="b1">Before an audit, everyone on the team confirms they have no ties to the client.</span>
+            <span class="b2">Then someone has to collect every answer, by email, by phone, by spreadsheet.</span>
+            <span class="b3">~75% fewer manual follow-ups for audit leads, after AiBi shipped.</span>
+          </p>
+
+          <div class="b-sheet">
+            <p class="b-sheet-top"><span>Ref. 5.3 / 5.4 · Independence</span><span>Acme Corp, Q3’25</span></p>
+            <Picture src={formShot} formats={['avif', 'webp']} fallbackFormat="webp" widths={[640, 1270]} sizes="560px" alt="The independence declaration form: one question, are you independent of this client, with yes and no options." loading="eager" />
+            <p class="b-note">Signed in two minutes.</p>
+
+            {slips.map((s, i) => (
+              <div class:list={['b-slip', { late: s.late }]} data-slip={i} style={`--r:${s.r}deg; --x:${s.x}px; --y:${s.y}%`}>
+                <b>{s.day}</b>
+                <span>{s.text}</span>
+              </div>
+            ))}
+
+            <div class="b-stamp" aria-hidden="true">Cleared</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="b-wrap">
+      <section class="b-sec" id="overview" data-sec>
+        <p class="b-ref">{ref(0)} · {ov.eyebrow}</p>
+        <h1 class="b-h2">I designed a tool that gets an audit team cleared <mark data-mark>without anyone chasing emails.</mark></h1>
+        <p class="b-lead">{ov.lead}</p>
+        <dl class="b-fields">{ov.meta.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        <p class="b-lead">{ov.did}</p>
+        <p class="b-foot">{ov.nda}</p>
+        <figure class="b-fig">
+          <Picture src={completedShot} formats={['avif', 'webp']} fallbackFormat="webp" widths={[800, 1280, 1920]} sizes="(min-width: 1200px) 820px, 90vw" alt="The finished tracker with everyone answered and the independence letter ready." />
+          <figcaption><span>Fig. 1</span> Everyone has answered, so the letter to the audit committee is ready to send.</figcaption>
+        </figure>
+        <div class="b-cleared" aria-hidden="true">Cleared</div>
+      </section>
+
+      {sections.slice(1).map((s, i) => (
+        <section class:list={['b-sec', { dark: s.dark }]} id={s.id} data-sec>
+          <p class="b-ref">{ref(i + 1)} · {s.label}</p>
+          <h2 class="b-h2">{s.h}</h2>
+          <div class="b-todo">To be filed next</div>
+          <div class="b-cleared" aria-hidden="true">Cleared</div>
+        </section>
+      ))}
+    </div>
+  </main>
+</CaseStudy>
+
+<script>
+  import Lenis from 'lenis';
+  import 'lenis/dist/lenis.css';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce) (window as any).__lenis = new Lenis({ autoRaf: true, lerp: 0.1 });
+
+  // ── Index: active row, mobile chip, sign-off at the end.
+  const ix = document.querySelector<HTMLElement>('[data-ix]')!;
+  const rows = [...ix.querySelectorAll<HTMLAnchorElement>('[data-ix-link]')];
+  const targets = rows.map((a) => document.getElementById(a.dataset.ixLink!)!);
+  const updateSide = () => {
+    const line = innerHeight * 0.4;
+    let cur = 0;
+    targets.forEach((t, i) => t.getBoundingClientRect().top <= line && (cur = i));
+    rows.forEach((r, i) => (i === cur ? r.setAttribute('aria-current', 'location') : r.removeAttribute('aria-current')));
+    ix.querySelector('[data-ix-ref]')!.textContent = rows[cur].querySelector('.r')!.textContent;
+    ix.querySelector('[data-ix-cur]')!.textContent = rows[cur].querySelector('.t')!.textContent;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    ix.querySelector<HTMLElement>('[data-reviewed]')!.classList.toggle('ok', scrollY > max - 40);
+    ix.classList.toggle('show', scrollY > innerHeight * 0.4);
+  };
+
+  // ── Opening: slips pile onto the form, then the stamp lands.
+  const story = document.querySelector<HTMLElement>('[data-story]')!;
+  const stage = story.querySelector<HTMLElement>('.b-stage')!;
+  const slips = [...story.querySelectorAll<HTMLElement>('[data-slip]')];
+  const updateStory = () => {
+    const r = story.getBoundingClientRect();
+    const p = reduce ? 0.9 : Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+    stage.dataset.beat = p < 0.28 ? '1' : p < 0.72 ? '2' : '3';
+    // Slips land one by one between p = 0.3 and 0.62.
+    const shown = p < 0.28 || p >= 0.72 ? 0 : Math.min(slips.length, Math.floor((p - 0.28) / 0.08) + 1);
+    slips.forEach((s, i) => s.classList.toggle('on', i < shown));
+  };
+
+  const onScroll = () => {
+    updateSide();
+    updateStory();
+  };
+  onScroll();
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+
+  // ── Highlighter sweeps and end-of-section stamps, once each.
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    },
+    { rootMargin: '0px 0px -25% 0px' },
+  );
+  document.querySelectorAll('[data-mark], .b-cleared').forEach((el) => io.observe(el));
+
+  const toggle = ix.querySelector<HTMLButtonElement>('.ix-toggle')!;
+  toggle.addEventListener('click', () => toggle.setAttribute('aria-expanded', String(ix.classList.toggle('open'))));
+  rows.forEach((a) =>
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      ix.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+      const t = document.getElementById(a.dataset.ixLink!)!;
+      const lenis = (window as any).__lenis;
+      lenis ? lenis.scrollTo(t, { offset: -24 }) : t.scrollIntoView({ behavior: 'smooth' });
+    }),
+  );
+</script>
+
+<style is:global>
+  body.aibi-b {
+    --side: 268px;
+    --paper: #fbfaf6;
+    --desk: #efece4;
+    --ink: #1f1d1a;
+    --ink-2: #57534c;
+    --muted: #918c83;
+    --rule: #e2ded4;
+    --brand: #6a0dad;
+    --hl: #e8dbf8;
+    --serif: 'Newsreader', Georgia, serif;
+    --mono: 'Geist Mono', ui-monospace, monospace;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 17px/1.65 'Geist', 'Inter', system-ui, sans-serif;
+  }
+  html:has(body.aibi-b), body.aibi-b { overflow-x: clip; }
+  html.lenis { scroll-behavior: auto; }
+  @media (min-width: 900px) { body.aibi-b { padding-left: var(--side); } }
+
+  /* Highlighter: sweeps in from the left */
+  .aibi-b mark { color: inherit; background: linear-gradient(transparent 12%, var(--hl) 12%, var(--hl) 88%, transparent 88%) no-repeat 0 0 / 0% 100%; transition: background-size 0.9s var(--ease); padding: 0 0.06em; }
+  .aibi-b mark.in, .b-stage[data-beat='1'] .b1 mark, .b-stage[data-beat='2'] .b2 mark, .b-stage[data-beat='3'] .b3 mark { background-size: 100% 100%; }
+
+  /* Index */
+  .ix { position: fixed; inset: 0 auto 0 0; z-index: 30; width: var(--side); display: flex; flex-direction: column; padding: 28px 24px; background: var(--paper); border-right: 1px solid var(--rule); box-shadow: inset -4px 0 0 -3px var(--rule); }
+  .ix-back { font-size: 13px; color: var(--muted); }
+  .ix-back:hover { color: var(--ink); }
+  .ix-kicker { margin-top: 26px; font: 500 11px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .ix-name { margin-top: 8px; font: 400 40px/1 var(--serif); letter-spacing: -0.03em; }
+  .ix-sub { margin-top: 6px; font: italic 400 15px/1.3 var(--serif); color: var(--ink-2); }
+  .ix-label { margin-top: 30px; padding-bottom: 8px; border-bottom: 1px solid var(--ink); font: 500 11px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+  .ix-nav { display: flex; flex-direction: column; }
+  .ix-nav a { display: flex; align-items: baseline; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--rule); font-size: 14px; color: var(--ink-2); }
+  .ix-nav .r { width: 24px; font: 400 11px/1 var(--mono); color: var(--muted); }
+  .ix-nav .t span { background: linear-gradient(var(--hl), var(--hl)) no-repeat 0 60% / 0% 70%; transition: background-size 0.5s var(--ease); }
+  .ix-nav .lead { flex: 1; border-bottom: 1px dotted #c9c3b6; transform: translateY(-4px); }
+  .ix-nav .p { font: 400 11px/1 var(--mono); color: var(--muted); }
+  .ix-nav a:hover { color: var(--ink); }
+  .ix-nav a[aria-current] { color: var(--ink); }
+  .ix-nav a[aria-current] .t span { background-size: 100% 70%; }
+  .ix-sign { margin-top: auto; }
+  .ix-sign p:not(.ix-label) { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--rule); font-size: 13px; }
+  .ix-sign span { color: var(--muted); }
+  .ix-sign b { font-weight: 500; }
+  .ix-sign .pending { color: #b0661c; }
+  .ix-sign .done, [data-reviewed].ok .pending { display: none; }
+  [data-reviewed].ok .done { display: inline; color: var(--brand); }
+  .ix-toggle { display: none; }
+  .ix a:focus-visible, .ix-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+  /* Opening */
+  .b-story { position: relative; height: 380vh; }
+  .b-pin { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--desk); background-image: radial-gradient(rgba(0,0,0,0.035) 1px, transparent 1px); background-size: 3px 3px; }
+  .b-stage { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; padding-top: clamp(56px, 9vh, 96px); }
+  .b-heads { position: relative; width: 100%; height: clamp(56px, 7vw, 92px); text-align: center; }
+  .b-h { position: absolute; inset: 0; font: 400 clamp(40px, 5.6vw, 80px)/1 var(--serif); letter-spacing: -0.035em; opacity: 0; transform: translateY(12px); transition: opacity 0.5s, transform 0.7s var(--ease); }
+  .b-sub { position: relative; width: min(520px, 90%); height: 3.2em; margin-top: 18px; text-align: center; color: var(--ink-2); font-size: 16px; }
+  .b-sub span { position: absolute; inset: 0; opacity: 0; transition: opacity 0.5s; }
+  .b-stage[data-beat='1'] .b1, .b-stage[data-beat='2'] .b2, .b-stage[data-beat='3'] .b3 { opacity: 1; transform: none; }
+
+  .b-sheet { position: relative; width: min(560px, 88vw); margin-top: clamp(20px, 4vh, 40px); padding: 22px 26px 28px; background: #fff; box-shadow: 0 1px 0 rgba(0,0,0,0.04), 0 30px 60px -30px rgba(40,30,10,0.3); transform: rotate(-1.2deg); }
+  .b-sheet::before { content: ''; position: absolute; inset: 8px; border: 1px solid #f0ede5; pointer-events: none; }
+  .b-sheet-top { display: flex; justify-content: space-between; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--rule); font: 400 11px/1 var(--mono); letter-spacing: 0.04em; color: var(--muted); }
+  .b-sheet img { width: 100%; height: auto; }
+  .b-note { margin-top: 10px; font: italic 400 18px/1 var(--serif); color: var(--brand); transform: rotate(-2deg); }
+
+  .b-slip { position: absolute; left: 50%; top: var(--y); width: 250px; padding: 12px 14px; background: #fffdf4; border: 1px solid #eee6cc; box-shadow: 0 12px 24px -12px rgba(40,30,10,0.35); font-size: 14px; line-height: 1.35; opacity: 0; transform: translate(calc(-50% + var(--x)), -60px) rotate(calc(var(--r) * 3)); transition: opacity 0.35s, transform 0.6s var(--ease); }
+  .b-slip b { display: block; margin-bottom: 2px; font: 500 11px/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .b-slip.late { background: #fff4e9; border-color: #f2d3ad; }
+  .b-slip.late b { color: #b0661c; }
+  .b-slip.on { opacity: 1; transform: translate(calc(-50% + var(--x)), 0) rotate(var(--r)); }
+
+  .b-stamp { position: absolute; right: 24px; top: 38%; padding: 6px 16px; border: 3px solid var(--brand); border-radius: 6px; color: var(--brand); font: 600 34px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; opacity: 0; transform: rotate(-12deg) scale(1.8); transition: opacity 0.2s, transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); mix-blend-mode: multiply; }
+  .b-stage[data-beat='3'] .b-stamp { opacity: 0.92; transform: rotate(-12deg) scale(1); }
+
+  /* Content */
+  .b-wrap { max-width: 860px; margin: 0 auto; padding: 0 clamp(20px, 5vw, 64px); }
+  .b-sec { position: relative; padding: 104px 0 88px; border-bottom: 1px solid var(--rule); scroll-margin-top: 16px; }
+  .b-sec.dark { margin: 0 calc(-1 * clamp(20px, 5vw, 64px)); padding-left: clamp(20px, 5vw, 64px); padding-right: clamp(20px, 5vw, 64px); background: #1f1d1a; color: #f4f1ea; border: 0; }
+  .b-ref { font: 500 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .b-h2 { margin-top: 18px; max-width: 18em; font: 400 clamp(32px, 3.6vw, 46px)/1.1 var(--serif); letter-spacing: -0.03em; }
+  .b-lead { margin-top: 20px; max-width: 38em; color: var(--ink-2); }
+  .b-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 20px; margin: 32px 0 12px; }
+  .b-fields dt { font: 500 10.5px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .b-fields dd { margin: 10px 0 0; padding-bottom: 6px; border-bottom: 1px solid var(--ink); font: 400 19px/1.2 var(--serif); }
+  .b-foot { margin-top: 10px; font: italic 400 14px/1.4 var(--serif); color: var(--muted); }
+  .b-fig { margin: 36px 0 0; }
+  .b-fig img { width: 100%; height: auto; border: 1px solid var(--rule); background: #fff; padding: 10px; }
+  .b-fig figcaption { margin-top: 10px; font-size: 13px; color: var(--ink-2); }
+  .b-fig figcaption span { margin-right: 8px; font: 500 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .b-todo { display: grid; place-items: center; min-height: 220px; margin-top: 28px; border: 1px dashed #d6d0c3; font: italic 400 16px/1 var(--serif); color: var(--muted); }
+  .dark .b-todo { border-color: #45413a; }
+  .dark .b-ref { color: #a39d91; }
+  .b-cleared { position: absolute; right: 0; bottom: 26px; padding: 3px 10px; border: 2px solid var(--brand); border-radius: 4px; color: var(--brand); font: 600 13px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; opacity: 0; transform: rotate(-8deg) scale(1.6); transition: opacity 0.15s, transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1); }
+  .b-cleared.in { opacity: 0.85; transform: rotate(-8deg) scale(1); }
+  .dark .b-cleared { right: clamp(20px, 5vw, 64px); border-color: #c9a5f0; color: #c9a5f0; }
+
+  @media (max-width: 899px) {
+    .ix { inset: auto auto 16px 50%; width: min(360px, calc(100vw - 32px)); padding: 0; border: 0; box-shadow: none; background: none; transform: translate(-50%, 12px); opacity: 0; pointer-events: none; transition: opacity 0.35s var(--ease), transform 0.35s var(--ease); }
+    .ix.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+    .ix-back, .ix-kicker, .ix-name, .ix-sub, .ix-label, .ix-sign { display: none; }
+    .ix-toggle { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border: 1px solid var(--rule); background: var(--paper); box-shadow: 0 10px 30px rgba(40,30,10,0.15); font: inherit; font-size: 15px; color: var(--ink); cursor: pointer; text-align: left; }
+    .ix-toggle .r { font: 400 11px/1 var(--mono); color: var(--muted); }
+    .ix-open { margin-left: auto; font: 500 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--brand); }
+    .ix-nav { position: absolute; bottom: calc(100% + 6px); left: 0; right: 0; padding: 6px 14px; background: var(--paper); border: 1px solid var(--rule); box-shadow: 0 12px 30px rgba(40,30,10,0.12); opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s; }
+    .ix.open .ix-nav { opacity: 1; visibility: visible; }
+    .b-h { font-size: 34px; padding: 0 16px; }
+    .b-sub { font-size: 15px; height: 4.8em; }
+    .b-slip { width: 200px; font-size: 13px; }
+    .b-stamp { font-size: 24px; right: 12px; }
+    .b-fields { grid-template-columns: 1fr 1fr; gap: 18px 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .b-story { height: auto; }
+    .b-pin { position: static; }
+    .aibi-b mark { background-size: 100% 100%; transition: none; }
+    .b-cleared { opacity: 0.85; transform: rotate(-8deg); transition: none; }
+  }
+</style>

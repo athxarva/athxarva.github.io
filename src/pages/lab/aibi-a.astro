@@ -1,0 +1,368 @@
+---
+// Direction A · "The tracker": the case study behaves like AiBi itself.
+// The sidebar is AiBi's progress panel; each section is a row whose status chip
+// goes Pending → Reading → Cleared as you read. The opening is an email chain
+// that grows as you scroll, then folds into the product.
+import { Picture } from 'astro:assets';
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import { aibiSections as sections, aibiOverview as ov, aibiNext } from '../../data/aibi';
+import trackerShot from '../../assets/aibi/hero-browser.png';
+import completedShot from '../../assets/aibi/completed.png';
+
+// Illustrative email chain for the opening (not real data).
+const emails = [
+  { day: 1, time: '9:02 am', from: 'You', ini: 'YO', subject: 'Independence declaration for Acme Corp', body: 'Hi all, please confirm your independence before Friday.' },
+  { day: 1, time: '4:40 pm', from: 'Maria Park', ini: 'MP', subject: 'Re: Independence declaration', body: 'Done. Sent it back signed.', reply: true },
+  { day: 2, time: '10:15 am', from: 'You', ini: 'YO', subject: 'Reminder: declaration still open', body: 'Still need five of you. Fieldwork starts Monday.' },
+  { day: 3, time: '8:30 am', from: 'James Turner', ini: 'JT', subject: 'Re: Re: Reminder', body: 'Which form was this again? Can you resend?', reply: true },
+  { day: 3, time: '2:05 pm', from: 'You', ini: 'YO', subject: 'Fwd: tracker sheet v3', body: 'Updated the spreadsheet. Alice is out until Tuesday.' },
+  { day: 4, time: '9:00 am', from: 'You', ini: 'YO', subject: 'Re: Re: Re: Still waiting', body: 'Last call. We can’t start without this.', late: true },
+];
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<CaseStudy title="AiBi · Direction A" description="Design exploration" next={aibiNext} bodyClass="aibi-a" showHeader={false}>
+  <Fragment slot="head">
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@500&display=swap" />
+  </Fragment>
+
+  <!-- Sidebar: AiBi's own tracking panel -->
+  <aside class="tk" data-tk aria-label="Case study contents">
+    <a class="tk-back" href="/#case-studies"><span aria-hidden="true">←</span> All work</a>
+    <p class="tk-name">AiBi</p>
+    <p class="tk-sub">Independence tracking · 2026</p>
+
+    <div class="tk-panel">
+      <p class="tk-h">Reading progress</p>
+      <p class="tk-pct"><span data-tk-pct>0</span>%</p>
+      <div class="tk-bar"><i data-tk-bar></i></div>
+      <p class="tk-of"><span data-tk-done>0</span> of {sections.length} cleared</p>
+      <ul class="tk-legend">
+        <li><i class="dot ok"></i>Cleared <b data-tk-n="ok">0</b></li>
+        <li><i class="dot now"></i>Reading <b data-tk-n="now">1</b></li>
+        <li><i class="dot wait"></i>Pending <b data-tk-n="wait">{sections.length - 1}</b></li>
+      </ul>
+    </div>
+
+    <nav class="tk-list" id="tk-list">
+      {sections.map((s) => (
+        <a href={`#${s.id}`} data-tk-link={s.id} data-state="wait">
+          <span class="av" aria-hidden="true">{s.short.slice(0, 2).toUpperCase()}</span>
+          <span class="nm">{s.label}</span>
+          <span class="st"><span class="c-wait">Pending</span><span class="c-now">Reading</span><span class="c-ok">Cleared</span></span>
+        </a>
+      ))}
+    </nav>
+
+    <button class="tk-toggle" type="button" aria-expanded="false" aria-controls="tk-list">
+      <span class="chip-now">Reading</span>
+      <span data-tk-cur>Overview</span>
+      <span class="tk-count"><span data-tk-done2>0</span>/{sections.length}</span>
+    </button>
+  </aside>
+
+  <main class="a-main">
+    <!-- Opening: the email chain -->
+    <section class="a-story" data-story aria-label="The story in brief">
+      <div class="a-pin">
+        <div class="a-stage" data-beat="1">
+          <div class="a-copy">
+            <div class="a-beat b1">
+              <p class="a-eyebrow">The audit</p>
+              <h1 class="a-big">The form took minutes.<br /><span>The chasing took days.</span></h1>
+              <p class="a-sub">Before any audit, every person on the team has to confirm they have no ties to the client. Somebody has to collect those answers.</p>
+            </div>
+            <div class="a-beat b2">
+              <p class="a-eyebrow">The fix</p>
+              <p class="a-big">So I put the whole job in&nbsp;one&nbsp;place.</p>
+              <p class="a-sub">Send the request, see who has answered, nudge who hasn’t, and handle conflicts. All on one screen.</p>
+            </div>
+            <div class="a-beat b3">
+              <p class="a-eyebrow">Shipped · 2026</p>
+              <p class="a-stat">~75%</p>
+              <p class="a-sub">fewer manual follow-ups for audit leads.</p>
+            </div>
+          </div>
+
+          <div class="a-window">
+            <div class="a-bar">
+              <span class="a-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="a-title">Inbox · Acme Corp, Q3’25</span>
+              <span class="a-day">Day <b data-day>1</b></span>
+            </div>
+            <div class="a-tally">
+              <span>Replies <b data-replies>0</b> of 7</span>
+              <span class="a-pending"><b data-pending>7</b> still pending</span>
+            </div>
+            <ol class="a-mails">
+              {emails.map((m, i) => (
+                <li class:list={['a-mail', { late: m.late }]} data-mail={i} data-day={m.day} data-reply={m.reply ? '1' : undefined}>
+                  <span class="av" aria-hidden="true">{m.ini}</span>
+                  <span class="a-m-top"><b>{m.from}</b><time>Day {m.day} · {m.time}</time></span>
+                  <span class="a-m-sub">{m.subject}</span>
+                  <span class="a-m-body">{m.body}</span>
+                </li>
+              ))}
+            </ol>
+            <figure class="a-shot">
+              <Picture
+                src={trackerShot}
+                formats={['avif', 'webp']}
+                fallbackFormat="webp"
+                widths={[800, 1280, 1600]}
+                sizes="(min-width: 1200px) 700px, 90vw"
+                alt="The AiBi tracker: the audit team with each person's status, and a progress panel."
+                loading="eager"
+              />
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Overview -->
+    <section class="a-card a-sec" id="overview">
+      <p class="a-eyebrow">{ov.eyebrow}</p>
+      <h2 class="a-h">{ov.h1}</h2>
+      <p class="a-lead">{ov.lead}</p>
+      <dl class="a-meta">{ov.meta.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <p class="a-lead">{ov.did}</p>
+      <p class="a-note">{ov.nda}</p>
+      <figure class="a-panel">
+        <Picture src={completedShot} formats={['avif', 'webp']} fallbackFormat="webp" widths={[800, 1280, 1920]} sizes="(min-width: 1200px) 860px, 90vw" alt="The finished tracker with everyone answered and the independence letter ready." />
+        <figcaption>Everyone has answered, so the letter to the audit committee is ready to send.</figcaption>
+      </figure>
+    </section>
+
+    {sections.slice(1).map((s, i) => (
+      <section class:list={['a-card', 'a-sec', { dark: s.dark }]} id={s.id}>
+        <p class="a-eyebrow">{pad(i + 1)} · {s.label}</p>
+        <h2 class="a-h">{s.h}</h2>
+        <div class="a-todo">Next up</div>
+      </section>
+    ))}
+  </main>
+</CaseStudy>
+
+<script>
+  import Lenis from 'lenis';
+  import 'lenis/dist/lenis.css';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce) (window as any).__lenis = new Lenis({ autoRaf: true, lerp: 0.1 });
+
+  // ── Sidebar: each section's status follows your reading position.
+  const tk = document.querySelector<HTMLElement>('[data-tk]')!;
+  const rows = [...tk.querySelectorAll<HTMLAnchorElement>('[data-tk-link]')];
+  const targets = rows.map((a) => document.getElementById(a.dataset.tkLink!)!);
+  const $ = (s: string) => tk.querySelector<HTMLElement>(s)!;
+  const updateSide = () => {
+    const line = innerHeight * 0.4;
+    let idx = -1;
+    targets.forEach((t, i) => t.getBoundingClientRect().top <= line && (idx = i));
+    // Before the overview, you're still in the opening: overview counts as "reading".
+    const cur = Math.max(0, idx);
+    rows.forEach((r, i) => {
+      r.dataset.state = i < cur ? 'ok' : i === cur ? 'now' : 'wait';
+      i === cur ? r.setAttribute('aria-current', 'location') : r.removeAttribute('aria-current');
+    });
+    const done = cur;
+    const pct = Math.round((done / rows.length) * 100);
+    $('[data-tk-pct]').textContent = String(pct);
+    $('[data-tk-bar]').style.width = `${pct}%`;
+    $('[data-tk-done]').textContent = String(done);
+    $('[data-tk-done2]').textContent = String(done);
+    $('[data-tk-n="ok"]').textContent = String(done);
+    $('[data-tk-n="wait"]').textContent = String(rows.length - done - 1);
+    $('[data-tk-cur]').textContent = rows[cur].querySelector('.nm')!.textContent;
+    tk.classList.toggle('show', scrollY > innerHeight * 0.4);
+  };
+
+  // ── Opening: emails arrive with scroll, then fold away into the product.
+  const story = document.querySelector<HTMLElement>('[data-story]')!;
+  const stage = story.querySelector<HTMLElement>('.a-stage')!;
+  const mails = [...story.querySelectorAll<HTMLElement>('[data-mail]')];
+  const dayEl = story.querySelector<HTMLElement>('[data-day]')!;
+  const repEl = story.querySelector<HTMLElement>('[data-replies]')!;
+  const penEl = story.querySelector<HTMLElement>('[data-pending]')!;
+  const updateStory = () => {
+    const r = story.getBoundingClientRect();
+    const p = reduce ? 0.5 : Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+    stage.dataset.beat = p < 0.55 ? '1' : p < 0.8 ? '2' : '3';
+    // Emails 1..6 appear between p = 0.02 and 0.48.
+    const shown = reduce ? mails.length : Math.min(mails.length, Math.floor((p - 0.02) / 0.075) + 1);
+    let day = 1;
+    let replies = 0;
+    mails.forEach((m, i) => {
+      const on = i < shown;
+      m.classList.toggle('on', on);
+      if (on) {
+        day = Number(m.dataset.day);
+        if (m.dataset.reply) replies++;
+      }
+    });
+    dayEl.textContent = String(day);
+    repEl.textContent = String(replies);
+    penEl.textContent = String(7 - replies);
+  };
+
+  const onScroll = () => {
+    updateSide();
+    updateStory();
+  };
+  onScroll();
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+
+  // Mobile list toggle + smooth jumps.
+  const toggle = tk.querySelector<HTMLButtonElement>('.tk-toggle')!;
+  toggle.addEventListener('click', () => toggle.setAttribute('aria-expanded', String(tk.classList.toggle('open'))));
+  rows.forEach((a) =>
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      tk.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+      const t = document.getElementById(a.dataset.tkLink!)!;
+      const lenis = (window as any).__lenis;
+      lenis ? lenis.scrollTo(t, { offset: -24 }) : t.scrollIntoView({ behavior: 'smooth' });
+    }),
+  );
+</script>
+
+<style is:global>
+  body.aibi-a {
+    --side: 272px;
+    --canvas: #f5f5f7;
+    --ink: #1b1a1f;
+    --ink-2: #55535c;
+    --muted: #8b8993;
+    --line: #e7e6eb;
+    --brand: #6a0dad;
+    --brand-soft: #f3ecfb;
+    --ok: #2f7d4f;
+    --ok-soft: #eaf5ee;
+    --wait: #b3661b;
+    --wait-line: #f0c58e;
+    background: var(--canvas);
+    color: var(--ink);
+    font: 400 16px/1.6 'Geist', 'Inter', system-ui, sans-serif;
+  }
+  html:has(body.aibi-a), body.aibi-a { overflow-x: clip; }
+  html.lenis { scroll-behavior: auto; }
+  @media (min-width: 900px) { body.aibi-a { padding-left: var(--side); } }
+
+  /* Sidebar */
+  .tk { position: fixed; inset: 0 auto 0 0; z-index: 30; width: var(--side); display: flex; flex-direction: column; padding: 26px 18px; background: #fff; border-right: 1px solid var(--line); overflow-y: auto; }
+  .tk-back { font-size: 13px; color: var(--muted); }
+  .tk-back:hover { color: var(--ink); }
+  .tk-name { margin-top: 22px; font-size: 22px; font-weight: 600; letter-spacing: -0.03em; }
+  .tk-sub { font-size: 13px; color: var(--muted); }
+  .tk-panel { margin-top: 22px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; }
+  .tk-h { font-size: 12px; color: var(--muted); }
+  .tk-pct { font-size: 28px; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .tk-bar { height: 6px; border-radius: 6px; background: var(--brand-soft); overflow: hidden; }
+  .tk-bar i { display: block; height: 100%; width: 0; background: var(--brand); border-radius: 6px; transition: width 0.5s var(--ease); }
+  .tk-of { margin-top: 6px; font-size: 12px; color: var(--muted); }
+  .tk-legend { margin: 12px 0 0; padding: 8px 10px; list-style: none; border: 1px solid var(--line); border-radius: 8px; font-size: 12.5px; }
+  .tk-legend li { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+  .tk-legend b { margin-left: auto; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid; }
+  .dot.ok { border-color: var(--ok); }
+  .dot.now { border-color: var(--brand); }
+  .dot.wait { border-color: var(--wait); }
+
+  .tk-list { display: flex; flex-direction: column; margin-top: 18px; }
+  .tk-list a { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 10px; padding: 6px 6px; border-radius: 8px; font-size: 13.5px; line-height: 1.25; color: var(--ink-2); transition: background 0.2s; }
+  .tk-list a:hover { background: var(--canvas); }
+  .tk-list a[aria-current] { background: var(--brand-soft); color: var(--ink); }
+  .av { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #efeaf7; color: var(--brand); font: 500 10.5px/1 'Geist Mono', monospace; }
+  .st { font-size: 11px; line-height: 1; white-space: nowrap; }
+  .st > span { display: none; padding: 4px 7px; border-radius: 6px; border: 1px solid; }
+  [data-state='wait'] .c-wait { display: inline-block; color: var(--wait); border-color: var(--wait-line); }
+  [data-state='now'] .c-now { display: inline-block; color: var(--brand); border-color: #d8c3f0; background: #fff; }
+  [data-state='ok'] .c-ok { display: inline-block; color: var(--ok); border-color: #b9dcc6; background: var(--ok-soft); }
+  .tk-toggle { display: none; }
+  .tk a:focus-visible, .tk-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+  /* Opening */
+  .a-story { position: relative; height: 380vh; }
+  .a-pin { position: sticky; top: 0; height: 100svh; display: grid; align-items: center; padding: 24px clamp(20px, 4vw, 56px); }
+  .a-stage { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(24px, 4vw, 64px); align-items: center; max-width: 1180px; width: 100%; margin: 0 auto; }
+  .a-copy { position: relative; min-height: 340px; }
+  .a-beat { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; opacity: 0; transform: translateY(14px); transition: opacity 0.5s var(--ease), transform 0.7s var(--ease); pointer-events: none; }
+  .a-stage[data-beat='1'] .b1, .a-stage[data-beat='2'] .b2, .a-stage[data-beat='3'] .b3 { opacity: 1; transform: none; pointer-events: auto; }
+  .a-eyebrow { font: 500 12px/1 'Geist Mono', monospace; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .a-big { margin-top: 16px; font-size: clamp(34px, 3.8vw, 54px); font-weight: 500; line-height: 1.05; letter-spacing: -0.04em; }
+  .a-big span { color: var(--brand); }
+  .a-sub { margin-top: 18px; max-width: 26em; color: var(--ink-2); }
+  .a-stat { margin-top: 10px; font-size: clamp(80px, 9vw, 132px); font-weight: 500; line-height: 1; letter-spacing: -0.06em; color: var(--brand); }
+
+  .a-window { position: relative; height: min(560px, 72svh); border: 1px solid var(--line); border-radius: 16px; background: #fff; overflow: hidden; box-shadow: 0 40px 80px -40px rgba(40, 16, 70, 0.18); }
+  .a-bar { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .a-dots { display: flex; gap: 5px; }
+  .a-dots i { width: 9px; height: 9px; border-radius: 50%; background: #e4e3e8; }
+  .a-title { color: var(--ink-2); }
+  .a-day { margin-left: auto; padding: 3px 8px; border-radius: 6px; background: #fff4e8; color: var(--wait); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .a-tally { display: flex; justify-content: space-between; padding: 10px 16px; font-size: 12.5px; color: var(--ink-2); border-bottom: 1px solid var(--line); background: #fcfcfd; }
+  .a-tally b { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .a-pending b { color: var(--wait); }
+  .a-mails { margin: 0; padding: 6px 0; list-style: none; transition: opacity 0.5s var(--ease), transform 0.6s var(--ease); }
+  .a-mail { display: grid; grid-template-columns: 34px 1fr; column-gap: 12px; padding: 10px 16px; border-bottom: 1px solid #f1f0f4; opacity: 0; transform: translateY(-8px); max-height: 0; overflow: hidden; transition: opacity 0.4s var(--ease), transform 0.5s var(--ease), max-height 0.5s var(--ease); }
+  .a-mail.on { opacity: 1; transform: none; max-height: 90px; }
+  .a-mail .av { grid-row: span 3; width: 32px; height: 32px; }
+  .a-mail.late .av { background: #fff1e4; color: var(--wait); }
+  .a-m-top { display: flex; justify-content: space-between; font-size: 13px; }
+  .a-m-top b { font-weight: 500; }
+  .a-m-top time { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .a-m-sub { font-size: 13px; font-weight: 500; }
+  .a-mail.late .a-m-sub { color: var(--wait); }
+  .a-m-body { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .a-shot { position: absolute; inset: 52px 0 0; margin: 0; display: grid; place-items: center; padding: 18px; background: var(--canvas); opacity: 0; transform: scale(0.96); transition: opacity 0.6s var(--ease), transform 0.8s var(--ease); }
+  .a-shot img { width: 100%; height: auto; }
+  .a-stage:not([data-beat='1']) .a-shot { opacity: 1; transform: none; }
+  .a-stage:not([data-beat='1']) .a-mails { opacity: 0; transform: translateY(-20px) scale(0.98); }
+  .a-stage:not([data-beat='1']) .a-tally { opacity: 0; }
+  .a-stage:not([data-beat='1']) .a-day { background: var(--ok-soft); color: var(--ok); }
+
+  /* Content cards */
+  .a-main { padding-bottom: 40px; }
+  .a-card { max-width: 980px; margin: 0 auto 20px; padding: clamp(24px, 5vw, 56px); background: #fff; border: 1px solid var(--line); border-radius: 18px; }
+  .a-card.dark { background: #14121a; border-color: #14121a; color: #f3f1f7; }
+  .a-sec { scroll-margin-top: 20px; }
+  .a-h { margin-top: 14px; max-width: 22em; font-size: clamp(24px, 2.4vw, 30px); font-weight: 500; line-height: 1.2; letter-spacing: -0.03em; }
+  .a-lead { margin-top: 16px; max-width: 42em; color: var(--ink-2); }
+  .a-meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 28px 0 8px; }
+  .a-meta div { padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+  .a-meta dt { font: 500 11px/1 'Geist Mono', monospace; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .a-meta dd { margin: 8px 0 0; font-size: 14px; }
+  .a-note { margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .a-panel { margin: 28px 0 0; padding: clamp(12px, 3vw, 32px); border-radius: 14px; background: var(--canvas); }
+  .a-panel img { width: 100%; height: auto; border-radius: 8px; }
+  .a-panel figcaption { margin-top: 12px; font-size: 12px; color: var(--muted); }
+  .a-todo { display: grid; place-items: center; min-height: 220px; margin-top: 28px; border: 1px dashed var(--line); border-radius: 12px; font-size: 12px; color: var(--muted); }
+  .dark .a-todo { border-color: #34303d; }
+  .dark .a-eyebrow { color: #8e8a99; }
+
+  @media (max-width: 899px) {
+    .tk { inset: auto auto 16px 50%; width: min(360px, calc(100vw - 32px)); padding: 0; border: 0; background: none; overflow: visible; transform: translate(-50%, 12px); opacity: 0; pointer-events: none; transition: opacity 0.35s var(--ease), transform 0.35s var(--ease); }
+    .tk.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+    .tk-back, .tk-name, .tk-sub, .tk-panel { display: none; }
+    .tk-toggle { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; box-shadow: 0 10px 30px rgba(0,0,0,0.1); font: inherit; font-size: 14px; color: var(--ink); cursor: pointer; text-align: left; }
+    .chip-now { padding: 3px 7px; border: 1px solid #d8c3f0; border-radius: 6px; font-size: 11px; color: var(--brand); }
+    .tk-count { margin-left: auto; font: 500 12px/1 'Geist Mono', monospace; color: var(--muted); }
+    .tk-list { position: absolute; bottom: calc(100% + 8px); left: 0; right: 0; margin: 0; padding: 6px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,0.1); opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s; }
+    .tk.open .tk-list { opacity: 1; visibility: visible; }
+    .a-stage { grid-template-columns: 1fr; gap: 16px; }
+    .a-copy { min-height: 230px; }
+    .a-big { font-size: 32px; }
+    .a-sub { font-size: 15px; margin-top: 10px; }
+    .a-window { height: 46svh; }
+    .a-meta { grid-template-columns: 1fr 1fr; }
+    .a-card { margin: 0 12px 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .a-story { height: auto; }
+    .a-pin { position: static; height: auto; }
+    .a-beat, .a-mail, .a-shot, .tk-bar i { transition: none; }
+  }
+</style>

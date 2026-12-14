@@ -1,0 +1,60 @@
+---
+// AiBi, second iteration (V2): tracker plus an activity log and a full letter preview.
+// Built at 1213 × 900 and cut off partway down the letter, as in the original board.
+// Shared parts use the Figma values; the activity panel and letter follow the V2 image.
+// `data-spot` marks what the annotations point at: list, activity, letter.
+import ScreenTop from './ScreenTop.astro';
+import MemberTable from './MemberTable.astro';
+import send from '../../../assets/aibi/ui/send.svg';
+
+const rows: any[] = [
+  { i: 'RT', name: 'Ruth Thomas', role: 'Sr. Auditor', status: 'none', action: 'Send Request' },
+  { i: 'SH', name: 'Stephen Hopkins', role: 'Partner', status: 'pending', action: 'Send Reminder' },
+  { i: 'JT', name: 'James Turner', role: 'Manager', status: 'ok' },
+  { i: 'AL', name: 'Alice Lee', role: 'Project Coordinator', status: 'ok' },
+  { i: 'MC', name: 'Michael Chen', role: 'Sr. Auditor', status: 'conflict', action: 'Review', dim: true },
+];
+// Newest first. Kept in step with the table above.
+const activity = [
+  ['Ruth Thomas submitted a disclosure for review', 'Aug 15, 10:42am'],
+  ['Reminder sent to Stephen Hopkins', 'Aug 14, 9:30am'],
+  ['James Turner confirmed independence', 'Aug 13, 2:15pm'],
+  ['Alice Lee confirmed independence', 'Aug 13, 11:08am'],
+  ['Independence requests sent to 5 team members', 'Aug 12, 8:00am'],
+];
+---
+
+<div class="scr v2" aria-hidden="true">
+  <ScreenTop />
+
+  <div class="scr-cards">
+    <section class="card team">
+      <div class="card-head">
+        <div>
+          <b>Team responses</b>
+          <span>All status are updated according to responses collected in declaration</span>
+        </div>
+        <span class="btn send"><img src={send.src} alt="" width="16" height="16" />Send declaration requests</span>
+      </div>
+      <MemberTable rows={rows} />
+    </section>
+
+    <section class="card activity" data-spot="activity">
+      <div class="card-head"><b>Activity Panel</b></div>
+      <ol class="log">
+        {activity.map(([t, d]) => <li><span>{t}</span><time>{d}</time></li>)}
+      </ol>
+    </section>
+  </div>
+
+  <section class="card letter" data-spot="letter">
+    <div class="card-head"><b>Independence letter preview</b><span class="btn soft">Start draft</span></div>
+    <div class="paper">
+      <p>WWC CPA<br />1234 Main Street, Suite 500<br />Dallas, TX 75201</p>
+      <p>Mar 7, 2026<br />[Members of Client Audit Committee]</p>
+      <p>PCAOB Rule 3526, Communication with Audit Committees Concerning Independence, requires that we disclose to you in writing, at least annually, all relationships between our firm and any affiliates and your company and its related entities or persons in financial reporting oversight roles at your company that may reasonably be thought to bear on independence.</p>
+      <p>The following is a description of such relationships as of <i>[Date]</i> of which we are aware that<br />are relevant to our audits of the company’s financial statements and internal control over<br />financial reporting for the year ending <i>[Date]</i></p>
+      <p><i>[Describe all potential independence issues]:</i></p>
+    </div>
+  </section>
+</div>

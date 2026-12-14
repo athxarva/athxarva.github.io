@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" fill="none">
+  <!-- Sorcea hero construction grid, measured on a 1440x900 screen. Teal band starts at y=435, x=220. -->
+  <defs>
+    <clipPath id="page"><rect width="1440" height="435"/></clipPath>
+    <clipPath id="band"><rect x="220" y="435" width="1220" height="465"/></clipPath>
+  </defs>
+  <g id="grid-on-page" clip-path="url(#page)" stroke="#34505C" stroke-opacity="0.2">
+    <line x1="275.5" y1="0" x2="275.5" y2="900"/>
+    <line x1="1312.5" y1="0" x2="1312.5" y2="900"/>
+    <line x1="0" y1="138.5" x2="1440" y2="138.5"/>
+    <line x1="0" y1="270.5" x2="1440" y2="270.5"/>
+    <line x1="0" y1="435.5" x2="1440" y2="435.5"/>
+    <line x1="830" y1="0" x2="830" y2="900"/>
+    <line x1="-1170" y1="2270.5" x2="2830" y2="-1729.5"/>
+    <line x1="-1170" y1="-1729.5" x2="2830" y2="2270.5"/>
+    <circle cx="830" cy="270.5" r="120.4"/>
+    <circle cx="830" cy="270.5" r="228.8"/>
+    <circle cx="830" cy="270.5" r="481.6"/>
+    <circle cx="830" cy="270.5" r="529.8"/>
+  </g>
+  <g id="grid-on-band" clip-path="url(#band)" stroke="#FFFFFF" stroke-opacity="0.18">
+    <line x1="275.5" y1="0" x2="275.5" y2="900"/>
+    <line x1="1312.5" y1="0" x2="1312.5" y2="900"/>
+    <line x1="0" y1="138.5" x2="1440" y2="138.5"/>
+    <line x1="0" y1="270.5" x2="1440" y2="270.5"/>
+    <line x1="0" y1="435.5" x2="1440" y2="435.5"/>
+    <line x1="830" y1="0" x2="830" y2="900"/>
+    <line x1="-1170" y1="2270.5" x2="2830" y2="-1729.5"/>
+    <line x1="-1170" y1="-1729.5" x2="2830" y2="2270.5"/>
+    <circle cx="830" cy="270.5" r="120.4"/>
+    <circle cx="830" cy="270.5" r="228.8"/>
+    <circle cx="830" cy="270.5" r="481.6"/>
+    <circle cx="830" cy="270.5" r="529.8"/>
+  </g>
+</svg>

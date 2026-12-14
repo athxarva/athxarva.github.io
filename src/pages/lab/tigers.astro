@@ -1,0 +1,737 @@
+---
+// Hero experiment: dithered character-grid tigers (a nod to "Wagh") prowling
+// along the bottom of a dark page, rendered like the Ascend clouds, after the
+// koi feel of daoho.dev with original tigers and copy. They stalk the cursor
+// and pounce on click.
+import { site } from '../../data/site';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Atharva Wagh · Tigers</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap" />
+  </head>
+  <body>
+    <canvas class="jungle" data-jungle aria-hidden="true"></canvas>
+
+    <nav class="nav" aria-label="Main">
+      <a href="/lab/tigers" aria-current="page">jungle</a>
+      <a href="/#case-studies">work</a>
+      <a href="/about">about</a>
+      <a href={site.resume} target="_blank" rel="noopener">resume</a>
+    </nav>
+
+    <p class="count" aria-live="polite"><span data-count>0</span> tigers<br /><small>hover to get stalked · click to pounce</small></p>
+
+    <main class="intro">
+      <p class="poem">in a jungle of noise,<br />move quietly<span class="caret" aria-hidden="true"></span></p>
+      <h1>Hi, I’m Atharva.</h1>
+      <p>Product designer. I simplify complexity and design what matters.</p>
+      <p>I work on AI-powered products and complex SaaS workflows, from 0→1.</p>
+      <p>Computer science roots, and a soft spot for systems.</p>
+      <p class="links"><a href="/#case-studies">work</a> / <a href="/about">about</a> / <a href={site.resume} target="_blank" rel="noopener">resume</a></p>
+    </main>
+
+    <script>
+      // Dithered tigers, drawn the way the Ascend clouds are: each frame the
+      // tigers are painted as smooth silhouettes into a small hidden "ink"
+      // canvas (stripes cut out as gaps), then every grid cell picks a
+      // character from · : - = + * # by how much ink it holds. A slow shimmer
+      // runs over the ink and the grid swells like a lens under the cursor.
+      const canvas = document.querySelector<HTMLCanvasElement>('[data-jungle]')!;
+      const ctx = canvas.getContext('2d')!;
+      const countEl = document.querySelector<HTMLElement>('[data-count]')!;
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+      const smooth = (a: number, b: number, v: number) => {
+        const t = clamp((v - a) / (b - a));
+        return t * t * (3 - 2 * t);
+      };
+      const perm = (() => {
+        const p = Array.from({ length: 256 }, (_, i) => i);
+        let seed = 7;
+        for (let i = 255; i > 0; i--) {
+          seed = (seed * 16807) % 2147483647;
+          const j = seed % (i + 1);
+          [p[i], p[j]] = [p[j], p[i]];
+        }
+        return Uint8Array.from([...p, ...p]);
+      })();
+      const hash = (x: number, y: number) => perm[(perm[x & 255] + y) & 255] / 255;
+      const noise = (x: number, y: number) => {
+        const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+        const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+        const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+        return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+      };
+      const fbm = (x: number, y: number) => noise(x, y) * 0.55 + noise(x * 2.03, y * 2.03) * 0.3 + noise(x * 4.1, y * 4.1) * 0.15;
+
+      const GLYPHS = ['·', ':', '-', '=', '+', '*', '#'];
+      // Ink kinds: 0 fur, 1 white fur, 2 eye, 3 shadow, 4 mist.
+      const COLORS = ['226, 128, 50', '242, 233, 220', '242, 208, 76', '128, 120, 110', '112, 124, 98'];
+
+      type Tiger = {
+        x: number;
+        ground: number;
+        s: number; // px per sketch unit
+        alpha: number; // depth: fainter tigers read further away
+        dir: 1 | -1;
+        speed: number; // units per frame
+        phase: number;
+        state: 'walk' | 'pause' | 'stalk' | 'pounce';
+        timer: number;
+        crouch: number;
+        flick: number;
+        jump: number;
+        jumpFrom: number;
+      };
+
+      let W = 0, H = 0, dpr = 1, cell = 6, cols = 0, rows = 0, glyph = 0;
+      const S = 2; // ink pixels per cell side
+      let atlas: HTMLCanvasElement | null = null;
+      const ink = document.createElement('canvas');
+      const ig = ink.getContext('2d', { willReadFrequently: true })!;
+      const scratch = document.createElement('canvas');
+      const sg = scratch.getContext('2d')!;
+      let dens = new Float32Array(0);
+      let kind = new Uint8Array(0);
+      let tigers: Tiger[] = [];
+      const pointer = { x: -9999, y: -9999, tx: -9999, ty: -9999, energy: 0, on: false };
+
+      const buildAtlas = () => {
+        glyph = Math.ceil(cell * dpr);
+        atlas = document.createElement('canvas');
+        atlas.width = glyph * GLYPHS.length;
+        atlas.height = glyph * COLORS.length;
+        const a = atlas.getContext('2d')!;
+        a.font = `500 ${Math.round(glyph * 1.02)}px 'Geist Mono', ui-monospace, monospace`;
+        a.textAlign = 'center';
+        a.textBaseline = 'middle';
+        COLORS.forEach((col, k) =>
+          GLYPHS.forEach((g, i) => {
+            a.fillStyle = `rgba(${col}, ${0.34 + i * 0.11})`;
+            a.fillText(g, i * glyph + glyph / 2, k * glyph + glyph / 2 + glyph * 0.04);
+          }),
+        );
+      };
+
+      const lanes = () =>
+        W < 640
+          ? [
+              { y: 0.7, s: 1.6, alpha: 0.6 },
+              { y: 0.9, s: 2.2, alpha: 1 },
+            ]
+          : [
+              { y: 0.64, s: 2.4, alpha: 0.5 },
+              { y: 0.8, s: 3.1, alpha: 0.75 },
+              { y: 0.96, s: 4, alpha: 1 },
+            ];
+
+      const spawn = () => {
+        tigers = lanes().map((L, i, all) => ({
+          x: W * ((i + 0.5) / all.length) + (Math.random() - 0.5) * W * 0.15,
+          ground: H * L.y,
+          s: L.s,
+          alpha: L.alpha,
+          dir: Math.random() < 0.5 ? 1 : -1,
+          speed: 0.32 + Math.random() * 0.08,
+          phase: Math.random() * 6,
+          state: 'walk',
+          timer: 300 + Math.random() * 400,
+          crouch: 0,
+          flick: 0,
+          jump: 0,
+          jumpFrom: 0,
+        }));
+        countEl.textContent = String(tigers.length);
+      };
+
+      const resize = () => {
+        const wasNarrow = W < 640;
+        dpr = Math.min(2, devicePixelRatio || 1);
+        W = innerWidth;
+        H = innerHeight;
+        cell = W < 640 ? 4 : 6;
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+        cols = Math.ceil(W / cell);
+        rows = Math.ceil(H / cell);
+        ink.width = scratch.width = cols * S;
+        ink.height = scratch.height = rows * S;
+        dens = new Float32Array(cols * rows);
+        kind = new Uint8Array(cols * rows);
+        buildAtlas();
+        if (!tigers.length || wasNarrow !== W < 640) spawn();
+        else lanes().forEach((L, i) => tigers[i] && (tigers[i].ground = H * L.y));
+      };
+
+      // ── One tiger in sketch units: facing right, ground at y = 0, up is negative.
+      // Red = fur, green = white fur, blue = eye, black = shadow; stripes are holes.
+      const backY = (x: number) => {
+        const P = [[-48, -36], [-36, -42], [-22, -42.5], [0, -40.5], [24, -44], [36, -46.5], [46, -40]];
+        for (let i = 1; i < P.length; i++)
+          if (x <= P[i][0]) return P[i - 1][1] + ((x - P[i - 1][0]) / (P[i][0] - P[i - 1][0])) * (P[i][1] - P[i - 1][1]);
+        return -40;
+      };
+
+      const paintTiger = (g: CanvasRenderingContext2D, t: Tiger, time: number) => {
+        const moving = t.state === 'walk' || (t.state === 'stalk' && t.speed > 0 && t.timer > 0);
+        const air = t.state === 'pounce' ? Math.sin(t.jump * Math.PI) : 0;
+        const lift = air * 26;
+        const bob = moving ? Math.abs(Math.sin(t.phase)) * 1.2 : 0;
+        const oy = t.crouch * 8 - bob - lift; // body offset (down is +)
+        const hd = 4 + t.crouch * 6 - air * 4; // head held low while prowling
+        const ell = (x: number, y: number, rx: number, ry: number, rot = 0) => {
+          g.beginPath();
+          g.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
+          g.fill();
+        };
+        const cut = (fn: () => void, w: number) => {
+          g.save();
+          g.globalCompositeOperation = 'destination-out';
+          g.lineWidth = w;
+          g.lineCap = 'round';
+          g.beginPath();
+          fn();
+          g.stroke();
+          g.restore();
+        };
+
+        // Shadow on the ground, smaller while airborne.
+        g.fillStyle = 'rgba(0,0,0,0.5)';
+        ell(0, 1.5, 54 - air * 22, 3.2);
+
+        const leg = (hx: number, hy: number, ph: number, hind: boolean, far: boolean) => {
+          const L = hind ? 13.5 : 12.5;
+          let fx = hx + (moving ? Math.sin(ph) * 10 : 0);
+          let fy = -(moving ? Math.max(0, Math.cos(ph)) * 4.5 : 0);
+          if (air > 0.05) {
+            fx = hx + (hind ? -18 : 18) * air;
+            fy = hy + 18 - air * 6;
+          }
+          const dx = fx - hx, dy = fy - hy, d = Math.min(Math.hypot(dx, dy), L * 2 - 0.01);
+          const h = Math.sqrt(Math.max(0, L * L - (d / 2) ** 2));
+          const bend = hind ? 1 : -1; // hind knee forward, front elbow back
+          const kx = hx + dx / 2 + (-dy / d) * h * bend;
+          const ky = hy + dy / 2 + (dx / d) * h * bend;
+          g.globalAlpha = far ? 0.55 : 1;
+          g.strokeStyle = '#f00';
+          g.fillStyle = '#f00';
+          g.lineCap = 'round';
+          g.lineWidth = hind ? 9 : 7.5;
+          g.beginPath();
+          g.moveTo(hx, hy);
+          g.lineTo(kx, ky);
+          g.stroke();
+          g.lineWidth = hind ? 5.5 : 5.5;
+          g.beginPath();
+          g.moveTo(kx, ky);
+          g.lineTo(fx, fy - 1.5);
+          g.stroke();
+          g.fillStyle = far ? '#f00' : '#0f0';
+          ell(fx + 2, fy - 2, 4.6, 2.6);
+          g.globalAlpha = 1;
+          if (!far) {
+            // Two short stripes across the lower leg.
+            for (const k of [0.35, 0.62]) {
+              const x = kx + (fx - kx) * k, y = ky + (fy - ky) * k;
+              cut(() => {
+                g.moveTo(x - 3, y);
+                g.lineTo(x + 2.5, y - 0.8);
+              }, 1.6);
+            }
+          }
+        };
+
+        // Gait: diagonal pairs move together.
+        const p = t.phase;
+        leg(-34, -24 + oy, p, true, true);
+        leg(32, -24 + oy, p + Math.PI, false, true);
+
+        // Tail: hangs back and down, tip curling up; flicks when stalking.
+        {
+          let x = -46, y = -33 + oy;
+          const sway = 0.3 + t.flick * 0.6;
+          const spd = 0.0018 + t.flick * 0.009;
+          const pts: [number, number][] = [[x, y]];
+          for (let i = 1; i <= 15; i++) {
+            const k = i / 15;
+            const a = Math.PI - 0.95 + k * 1.75 + Math.sin(time * spd - k * 3) * sway * k - air * 0.6;
+            x += Math.cos(a) * 3.1;
+            y += Math.sin(a) * 3.1;
+            pts.push([x, y]);
+          }
+          g.strokeStyle = '#f00';
+          g.lineCap = 'round';
+          for (let i = 1; i < pts.length; i++) {
+            g.lineWidth = 5.2 - (i / pts.length) * 1.8;
+            g.beginPath();
+            g.moveTo(pts[i - 1][0], pts[i - 1][1]);
+            g.lineTo(pts[i][0], pts[i][1]);
+            g.stroke();
+          }
+          for (let i = 3; i < pts.length; i += 3) {
+            const [ax, ay] = pts[i - 1], [bx, by] = pts[i];
+            const nx = -(by - ay), ny = bx - ax, n = Math.hypot(nx, ny) || 1;
+            cut(() => {
+              g.moveTo(bx - (nx / n) * 3, by - (ny / n) * 3);
+              g.lineTo(bx + (nx / n) * 3, by + (ny / n) * 3);
+            }, 1.7);
+          }
+        }
+
+        // Body.
+        g.fillStyle = '#f00';
+        g.save();
+        g.translate(0, oy);
+        g.beginPath();
+        g.moveTo(-47, -27);
+        g.bezierCurveTo(-49, -39, -38, -43, -22, -42.5);
+        g.bezierCurveTo(-6, -40, 12, -41, 24, -44);
+        g.bezierCurveTo(32, -47.5, 41, -46.5, 46, -40);
+        g.bezierCurveTo(49, -32, 47, -22, 38, -17);
+        g.bezierCurveTo(24, -12, 0, -13.5, -22, -16);
+        g.bezierCurveTo(-37, -17, -47, -18, -47, -27);
+        g.fill();
+        ell(-34, -29, 14, 12.5, -0.2); // haunch
+        ell(33, -31, 11, 13); // shoulder
+        // Neck and head.
+        g.beginPath();
+        g.moveTo(36, -45);
+        g.lineTo(54, -48 + hd);
+        g.lineTo(58, -31 + hd);
+        g.lineTo(42, -22);
+        g.closePath();
+        g.fill();
+        ell(58, -40 + hd, 11.5, 10.5);
+        ell(67, -35 + hd, 7.5, 6);
+        // Ears.
+        g.beginPath();
+        g.moveTo(50, -46 + hd);
+        g.lineTo(52.5, -54 + hd);
+        g.lineTo(57.5, -49 + hd);
+        g.moveTo(56, -49 + hd);
+        g.lineTo(59.5, -55.5 + hd);
+        g.lineTo(63.5, -47 + hd);
+        g.fill();
+        // Light falls on the back: thin the ink there so the characters
+        // run from · and : along the spine to # low on the flank.
+        g.save();
+        g.globalCompositeOperation = 'destination-out';
+        const lg = g.createLinearGradient(0, -52, 0, -22);
+        lg.addColorStop(0, 'rgba(0,0,0,0.7)');
+        lg.addColorStop(0.45, 'rgba(0,0,0,0.3)');
+        lg.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = lg;
+        g.fillRect(-70, -70, 150, 60);
+        g.restore();
+        // White fur: muzzle, chin, brow, chest, belly.
+        g.fillStyle = '#0f0';
+        ell(67, -32 + hd, 7.5, 4.5);
+        ell(61, -29.5 + hd, 6, 3);
+        ell(61, -46 + hd, 2.6, 1.4);
+        ell(43, -23, 4.5, 6);
+        ell(4, -15, 22, 2.4);
+        // Eye.
+        g.fillStyle = '#00f';
+        ell(63, -41 + hd, 2, 1.6);
+        // Stripes: tapering bands from the back down the flank.
+        const xs = [-41, -33, -25, -16, -7, 2, 11, 19, 27];
+        xs.forEach((x, i) => {
+          const top = backY(x) - 2;
+          const len = i % 2 ? 13 : 19;
+          cut(() => {
+            g.moveTo(x, top);
+            g.quadraticCurveTo(x + 3.5, top + len * 0.5, x - 0.5, top + len);
+          }, i % 3 === 1 ? 2.2 : 2.8);
+        });
+        // Haunch and shoulder arcs.
+        cut(() => g.arc(-34, -29, 8.5, Math.PI * 0.9, Math.PI * 1.45), 2);
+        cut(() => g.arc(33, -31, 7.5, Math.PI * 1.4, Math.PI * 1.9), 1.8);
+        // Face: brow lines and a cheek stripe.
+        for (const [x0, x1] of [[55, 57], [58, 59], [61, 61.5]])
+          cut(() => {
+            g.moveTo(x0, -50 + hd);
+            g.lineTo(x1, -45.5 + hd);
+          }, 1.4);
+        cut(() => {
+          g.moveTo(53, -36 + hd);
+          g.lineTo(58, -34 + hd);
+        }, 1.5);
+        g.restore();
+
+        leg(-32, -24 + oy, p + Math.PI, true, false);
+        leg(34, -24 + oy, p, false, false);
+      };
+
+      // ── Ink: paint every tiger, then measure each cell.
+      const buildInk = (time: number) => {
+        ig.setTransform(1, 0, 0, 1, 0, 0);
+        ig.clearRect(0, 0, ink.width, ink.height);
+        const k = S / cell;
+        for (const t of [...tigers].sort((a, b) => a.ground - b.ground)) {
+          sg.setTransform(1, 0, 0, 1, 0, 0);
+          sg.clearRect(0, 0, scratch.width, scratch.height);
+          sg.setTransform(k * t.s * t.dir, 0, 0, k * t.s, k * t.x, k * t.ground);
+          paintTiger(sg, t, time);
+          ig.globalAlpha = t.alpha;
+          ig.drawImage(scratch, 0, 0);
+        }
+        ig.globalAlpha = 1;
+        const data = ig.getImageData(0, 0, ink.width, ink.height).data;
+        const w = ink.width;
+        for (let r = 0; r < rows; r++)
+          for (let c = 0; c < cols; c++) {
+            let a = 0, R = 0, G = 0, B = 0;
+            for (let y = 0; y < S; y++)
+              for (let x = 0; x < S; x++) {
+                const i = ((r * S + y) * w + c * S + x) * 4;
+                const al = data[i + 3];
+                a += al;
+                R += data[i] * al;
+                G += data[i + 1] * al;
+                B += data[i + 2] * al;
+              }
+            const idx = r * cols + c;
+            if (a < 8) {
+              dens[idx] = 0;
+              continue;
+            }
+            R /= a;
+            G /= a;
+            B /= a;
+            dens[idx] = Math.min(1, (a / (S * S * 255)) * 1.1);
+            kind[idx] = B > 90 && B > R && B > G ? 2 : G > R * 0.8 && G > 60 ? 1 : R + G + B < 120 ? 3 : 0;
+            if (kind[idx] === 2) dens[idx] = 1;
+          }
+      };
+
+      const at = (c: number, r: number) => {
+        c |= 0;
+        r |= 0;
+        return c < 0 || r < 0 || c >= cols || r >= rows ? -1 : r * cols + c;
+      };
+
+      const draw = (time: number) => {
+        if (!atlas) return;
+        buildInk(time);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pointer.x += (pointer.tx - pointer.x) * 0.12;
+        pointer.y += (pointer.ty - pointer.y) * 0.12;
+        pointer.energy *= 0.97;
+        const radius = Math.min(150, W * 0.16), levels = GLYPHS.length, twinkle = Math.floor(time / 420);
+        const driftX = time * 0.00006;
+        for (let r = 0; r < rows; r++) {
+          const fy = r / rows;
+          const mistBand = smooth(0.55, 1, fy);
+          for (let c = 0; c < cols; c++) {
+            const x = c * cell, y = r * cell;
+            const dx = x - pointer.x, dy = y - pointer.y, dist = Math.sqrt(dx * dx + dy * dy);
+            let idx = r * cols + c, ripple = 0;
+            if (dist < radius) {
+              // Lens: sample a little closer to the pointer so the stripes swell.
+              const f = 1 - dist / radius, k = 1 - f * f * 0.32;
+              idx = at((pointer.x + dx * k) / cell, (pointer.y + dy * k) / cell);
+              ripple = Math.sin(dist * 0.1 - time * 0.003) * f * 0.28 * (0.35 + pointer.energy);
+            }
+            const base = idx < 0 ? 0 : dens[idx];
+            let k = idx < 0 ? 0 : kind[idx];
+            let density = 0;
+            if (base > 0.04) {
+              const shimmer = 0.9 + (fbm(c * 0.07 + time * 0.00005, r * 0.07 - time * 0.00003) - 0.5) * 0.4;
+              // Grain so neighbouring cells pick different characters, like fur.
+              const grain = k === 0 ? 0.7 + hash(c, r) * 0.38 : 1;
+              density = clamp(base * shimmer * grain + ripple * base);
+              if (k === 0 && base > 0.3 && hash(c * 7 + twinkle, r * 3 + twinkle) > 0.97) density = clamp(density + 0.25);
+            } else if (mistBand > 0) {
+              // Low jungle mist drifting along the floor.
+              const m = smooth(0.5, 0.85, fbm(c * 0.05 + driftX, r * 0.09 + 3)) * mistBand * 0.36;
+              if (m <= 0.05) continue;
+              density = m;
+              k = 4;
+            } else continue;
+            const level = Math.floor(density * levels - 0.15);
+            if (level < 0) continue;
+            ctx.drawImage(atlas, Math.min(level, levels - 1) * glyph, k * glyph, glyph, glyph, Math.round(x * dpr), Math.round(y * dpr), glyph, glyph);
+          }
+        }
+      };
+
+      // ── Behaviour: wander, pause, stalk the cursor, pounce on click.
+      const step = (t: Tiger) => {
+        const cy = t.ground - 30 * t.s;
+        const dx = pointer.tx - t.x;
+        const near = pointer.on && Math.abs(dx) < 70 * t.s && Math.abs(pointer.ty - cy) < 50 * t.s;
+        if (t.state === 'pounce') {
+          t.jump += 1 / 40;
+          t.x = t.jumpFrom + t.dir * Math.sin((t.jump * Math.PI) / 2) * 60 * t.s;
+          t.crouch *= 0.8;
+          if (t.jump >= 1) {
+            t.state = 'pause';
+            t.timer = 60;
+            t.jump = 0;
+          }
+        } else if (near) {
+          // Stalk: face the cursor, sink low, creep, tail flicking.
+          t.state = 'stalk';
+          if (Math.abs(dx) > 20 * t.s) t.dir = dx > 0 ? 1 : -1;
+          t.crouch += (1 - t.crouch) * 0.06;
+          t.flick += (1 - t.flick) * 0.08;
+          const creep = Math.abs(dx) > 40 * t.s ? 0.12 : 0;
+          t.timer = creep ? 1 : 0;
+          t.x += t.dir * creep * t.s;
+          t.phase += creep / 10;
+        } else {
+          if (t.state === 'stalk') {
+            t.state = 'walk';
+            t.timer = 300;
+          }
+          t.crouch += (0 - t.crouch) * 0.05;
+          t.flick += (0 - t.flick) * 0.04;
+          t.timer -= 1;
+          if (t.state === 'walk') {
+            t.x += t.dir * t.speed * t.s;
+            t.phase += t.speed / 10;
+            if (t.timer <= 0) {
+              t.state = 'pause';
+              t.timer = 120 + Math.random() * 180;
+            }
+          } else if (t.state === 'pause' && t.timer <= 0) {
+            t.state = 'walk';
+            t.timer = 400 + Math.random() * 600;
+            if (Math.random() < 0.4) t.dir = t.dir === 1 ? -1 : 1;
+          }
+        }
+        // Walk off one side, come back on the other.
+        const m = 80 * t.s;
+        if (t.x > W + m) t.x = -m;
+        if (t.x < -m) t.x = W + m;
+      };
+
+      let raf = 0, last = 0, clock = 20000, prev = performance.now();
+      const loop = (now: number) => {
+        const dt = Math.min(100, now - prev);
+        prev = now;
+        clock += dt;
+        tigers.forEach(step);
+        if (now - last > 30) {
+          draw(clock);
+          last = now;
+        }
+        raf = document.hidden ? 0 : requestAnimationFrame(loop);
+      };
+
+      resize();
+      addEventListener('resize', () => {
+        resize();
+        draw(clock);
+      });
+      document.fonts?.ready.then(() => {
+        buildAtlas();
+        draw(clock);
+      });
+      draw(clock);
+      if (!reduce) {
+        raf = requestAnimationFrame(loop);
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden && !raf) {
+            prev = performance.now();
+            raf = requestAnimationFrame(loop);
+          }
+        });
+      }
+
+      addEventListener('pointermove', (e) => {
+        pointer.tx = e.clientX;
+        pointer.ty = e.clientY;
+        if (pointer.x < -999) {
+          pointer.x = pointer.tx;
+          pointer.y = pointer.ty;
+        }
+        pointer.energy = Math.min(1, pointer.energy + 0.08);
+        pointer.on = e.pointerType === 'mouse';
+      });
+      document.addEventListener('pointerleave', () => {
+        pointer.tx = pointer.ty = -9999;
+        pointer.on = false;
+      });
+      // Click: the nearest tiger pounces towards the spot.
+      addEventListener('click', (e) => {
+        if ((e.target as HTMLElement).closest('a, button') || reduce) return;
+        let best: Tiger | null = null, bd = Infinity;
+        for (const t of tigers) {
+          if (t.state === 'pounce') continue;
+          const d = Math.hypot(e.clientX - t.x, e.clientY - (t.ground - 30 * t.s));
+          if (d < bd) {
+            bd = d;
+            best = t;
+          }
+        }
+        if (!best) return;
+        best.dir = e.clientX > best.x ? 1 : -1;
+        best.state = 'pounce';
+        best.jump = 0;
+        best.jumpFrom = best.x;
+      });
+    </script>
+
+    <style>
+      :root {
+        --bg: #171512;
+        --ink: #fbf3ea;
+        --muted: #9a9289;
+        --accent: #e08a45;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--ink);
+        font: 400 14px/1.75 'Geist Mono', ui-monospace, monospace;
+      }
+      body {
+        cursor: crosshair;
+      }
+      .jungle {
+        position: fixed;
+        inset: 0;
+        display: block;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      a:hover {
+        color: var(--accent);
+      }
+      a:focus-visible {
+        outline: 1px solid var(--accent);
+        outline-offset: 3px;
+      }
+      /* Text sits on small patches of the page colour so tigers pass behind it. */
+      .nav,
+      .count,
+      .intro > * {
+        position: relative;
+        z-index: 1;
+      }
+      .nav {
+        position: fixed;
+        top: 22px;
+        left: 50%;
+        display: flex;
+        gap: 22px;
+        padding: 4px 12px;
+        background: var(--bg);
+        font-size: 12px;
+        color: var(--muted);
+        transform: translateX(-50%);
+      }
+      .nav a[aria-current] {
+        color: var(--ink);
+      }
+      .count {
+        position: fixed;
+        top: 22px;
+        right: 28px;
+        margin: 0;
+        padding: 4px 8px;
+        background: var(--bg);
+        font-size: 12px;
+        line-height: 1.4;
+        text-align: right;
+        color: var(--muted);
+      }
+      .count span {
+        color: var(--ink);
+      }
+      .count small {
+        font-size: 10px;
+        opacity: 0.7;
+      }
+      .intro {
+        position: fixed;
+        left: clamp(24px, 20vw, 300px);
+        top: 16%;
+        width: min(600px, calc(100vw - 48px));
+        pointer-events: none;
+      }
+      .intro > * {
+        width: fit-content;
+        margin: 0;
+        padding: 1px 8px;
+        background: var(--bg);
+        pointer-events: auto;
+      }
+      .poem {
+        margin-bottom: 26px !important;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .caret {
+        display: inline-block;
+        width: 7px;
+        height: 13px;
+        margin-left: 4px;
+        vertical-align: -2px;
+        background: var(--ink);
+        animation: blink 1s steps(1) infinite;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+      h1 {
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .links {
+        margin-top: 16px !important;
+        color: var(--muted);
+      }
+      @media (max-width: 640px) {
+        .intro {
+          left: 16px;
+          top: 72px;
+          bottom: auto;
+          width: calc(100vw - 32px);
+          font-size: 13px;
+        }
+        .intro > * {
+          max-width: 100%;
+        }
+        .nav {
+          gap: 16px;
+          left: 16px;
+          transform: none;
+        }
+        .count {
+          right: 16px;
+        }
+        .count small {
+          display: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .caret {
+          animation: none;
+        }
+      }
+    </style>
+  </body>
+</html>

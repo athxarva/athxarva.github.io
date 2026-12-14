@@ -1,0 +1,26 @@
+---
+// The team table shared by the rebuilt screens. Marks the table as data-spot="list"
+// and the conflict pill as data-spot="conflict" for annotations.
+import sort from '../../../assets/aibi/ui/sort.svg';
+
+interface Row { i: string; name: string; role: string; status: 'none' | 'pending' | 'ok' | 'conflict'; action?: string; dim?: boolean }
+const { rows } = Astro.props as { rows: Row[] };
+const LABEL = { none: 'Not requested', pending: 'Pending', ok: 'Independent', conflict: 'Conflict' };
+---
+
+<div class="tbl" data-spot="list">
+  <div class="tr th">
+    <span>Member</span>
+    <span>Role <img src={sort.src} alt="" width="7" height="10" /></span>
+    <span>Independence Status</span>
+    <span>Actions</span>
+  </div>
+  {rows.map((r) => (
+    <div class:list={['tr', { dim: r.dim }]}>
+      <span class="who"><i>{r.i}</i>{r.name}</span>
+      <span class="role">{r.role}</span>
+      <span><em class={`pill ${r.status}`} data-spot={r.status === 'conflict' ? 'conflict' : undefined}>{LABEL[r.status]}</em></span>
+      <span>{r.action ? <a>{r.action}</a> : '-'}</span>
+    </div>
+  ))}
+</div>

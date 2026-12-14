@@ -1,0 +1,270 @@
+---
+// AMA Phoenix: the redesigned landing page from the Figma cover, rebuilt in HTML.
+// The underline draws itself, the photo fan opens and the member stats count up.
+// Photos are Unsplash stand-ins for the ones in the Figma file.
+import { Image } from 'astro:assets';
+import macbook from '../../assets/cards/macbook-air.png';
+
+const u = (id: string) => `https://images.unsplash.com/photo-${id}?w=360&h=400&fit=crop&auto=format&q=60`;
+const photos = [
+  '1557804506-669a67965ba0',
+  '1542744173-8e7e53415bb0',
+  '1522071820081-009f0129c71c',
+  '1517048676732-d65bc937f952',
+  '1521737604893-d14cc237f11d',
+];
+const stats = [
+  { to: 29, tail: ',000+', label: 'Members worldwide' },
+  { to: 90, tail: '+', label: 'Years serving marketers' },
+  { to: 65, tail: '+', label: 'Professional chapters' },
+  { to: 320, tail: '+', label: 'Collegiate chapters' },
+];
+const links = ['Events', 'Membership', 'Career', 'Resources', 'Blog', 'About Us'];
+---
+
+<div class="stage" aria-hidden="true">
+  <div class="laptop">
+    <div class="screen">
+      <div class="nav">
+        <span class="logo">AMA<small>PHOENIX</small></span>
+        <span class="links">{links.map((l) => <span>{l}</span>)}</span>
+        <span class="join">+ Join AMA</span>
+      </div>
+
+      <h4>Elevate your marketing<br /><span class="mark">career<svg viewBox="0 0 120 14" preserveAspectRatio="none"><path d="M3 9c22-5 60-8 114-4M18 12c25-3 52-4 80-2" /></svg></span> with AMA</h4>
+      <p>Whether you’re just starting out or an experienced marketer, AMA Phoenix provides the resources, community and expertise you need to advance your career.</p>
+      <span class="cta">Learn More ›</span>
+
+      <div class="fan">
+        {photos.map((id, i) => (
+          <span class="ph" style={`--k:${i - 2}`}><img src={u(id)} alt="" loading="lazy" decoding="async" /></span>
+        ))}
+      </div>
+
+      <div class="stats">
+        {stats.map((s) => (
+          <span class="st"><b class="num" style={`--to:${s.to}`} data-tail={s.tail}></b><small>{s.label}</small></span>
+        ))}
+      </div>
+    </div>
+    <Image src={macbook} alt="" widths={[700, 1200, 1700]} sizes="(max-width: 1023px) 100vw, 56vw" class="frame" />
+  </div>
+</div>
+
+<style>
+  @property --n {
+    syntax: '<integer>';
+    inherits: false;
+    initial-value: 0;
+  }
+  .stage {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background:
+      radial-gradient(140% 58% at 50% 112%, #f8ecf8 0%, #f8ecf8 24%, transparent 64%),
+      linear-gradient(180deg, #291a3b 0%, #8b5ca3 62%, #8b5ca3 100%);
+    --T: 10s;
+    font-family: var(--font-display);
+  }
+  .laptop {
+    position: absolute;
+    left: -8cqw;
+    top: 19cqw;
+    width: 116cqw;
+  }
+  .laptop :global(.frame) {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: auto;
+    pointer-events: none;
+  }
+  .screen {
+    position: absolute;
+    left: 10.16%;
+    top: 3.4%;
+    width: 79.8%;
+    height: 85.6%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    color: #fff;
+    background:
+      radial-gradient(circle, rgba(255, 255, 255, 0.13) 0.12cqw, transparent 0.16cqw) 0 0 / 2.6cqw 2.6cqw,
+      linear-gradient(180deg, #0f1d4b 0%, #0c1840 100%);
+  }
+  /* White band under the stats card */
+  .screen::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 10cqw;
+    background: #fff;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 80%;
+    margin-top: 2.8cqw;
+    padding: 0.8cqw 0.8cqw 0.8cqw 1.6cqw;
+    border-radius: 0.7cqw;
+    background: #dfe2ea;
+    color: #0f1d4b;
+  }
+  .logo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    font: 600 1.6cqw/1 var(--font-display);
+    letter-spacing: 0.02em;
+  }
+  .logo small {
+    font: 500 0.5cqw/1.2 var(--font-display);
+    letter-spacing: 0.2em;
+  }
+  .links {
+    display: flex;
+    gap: 2.6cqw;
+    font: 400 0.85cqw/1 var(--font-display);
+  }
+  .join {
+    padding: 0.8cqw 1.1cqw;
+    border-radius: 0.4cqw;
+    background: #0f1d4b;
+    color: #fff;
+    font: 500 0.85cqw/1 var(--font-display);
+  }
+
+  h4 {
+    margin: 4.2cqw 0 0;
+    font: 400 3.5cqw/1.12 var(--font-display);
+    letter-spacing: -0.015em;
+  }
+  .mark {
+    position: relative;
+    display: inline-block;
+  }
+  .mark svg {
+    position: absolute;
+    left: -2%;
+    bottom: -0.9cqw;
+    width: 104%;
+    height: 1.3cqw;
+    overflow: visible;
+  }
+  .mark path {
+    fill: none;
+    stroke: #e0322e;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-dasharray: 150;
+    stroke-dashoffset: 0;
+    animation: ama-draw var(--T) cubic-bezier(0.6, 0, 0.3, 1) infinite;
+  }
+  p {
+    width: 52%;
+    margin: 1.8cqw 0 0;
+    font: 400 1.05cqw/1.5 var(--font-display);
+    color: rgba(255, 255, 255, 0.72);
+  }
+  .cta {
+    margin-top: 1.8cqw;
+    padding: 0.9cqw 3.6cqw;
+    border-radius: 0.3cqw;
+    background: #fff;
+    color: #0f1d4b;
+    font: 500 0.95cqw/1 var(--font-display);
+  }
+
+  /* Photo fan: a curved row, centre photo largest */
+  .fan {
+    position: relative;
+    width: 100%;
+    height: 15cqw;
+    margin-top: 2.6cqw;
+    perspective: 60cqw;
+  }
+  .ph {
+    --abs: max(var(--k), calc(var(--k) * -1));
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 13cqw;
+    height: calc(15cqw - var(--abs) * 2cqw);
+    margin-left: -6.5cqw;
+    border-radius: 0.5cqw;
+    overflow: hidden;
+    background: #24345f;
+    z-index: calc(3 - var(--abs));
+    transform: translateX(calc(var(--k) * 11.5cqw)) rotateY(calc(var(--k) * -16deg));
+    box-shadow: 0 1cqw 2cqw rgba(0, 0, 0, 0.35);
+    animation: ama-fan var(--T) cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+  }
+  .ph img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .stats {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    width: 76%;
+    margin-top: -2.2cqw;
+    padding: 1.6cqw 0;
+    border-radius: 0.8cqw;
+    background: #f6f7fb;
+    box-shadow: 0 1cqw 3cqw rgba(15, 29, 75, 0.25);
+    color: #0f1d4b;
+    text-align: left;
+  }
+  .st {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5cqw;
+    padding: 0 2cqw;
+    border-left: 1px solid #dfe2ea;
+  }
+  .st:first-child {
+    border-left: 0;
+  }
+  .num {
+    font: 600 1.9cqw/1 var(--font-display);
+    letter-spacing: -0.01em;
+    color: #2a4fb6;
+    counter-reset: n var(--n);
+    --n: var(--to);
+    animation: ama-count var(--T) cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+  }
+  .num::before {
+    content: counter(n) attr(data-tail);
+  }
+  .st small {
+    font: 400 0.8cqw/1.2 var(--font-display);
+    color: #5c6480;
+  }
+
+  @keyframes ama-draw {
+    0%, 8% { stroke-dashoffset: 150; opacity: 1; }
+    24%, 92% { stroke-dashoffset: 0; opacity: 1; }
+    98%, 100% { stroke-dashoffset: 0; opacity: 0; }
+  }
+  @keyframes ama-fan {
+    0% { transform: translateX(0) rotateY(0) scale(0.92); }
+    16%, 90% { transform: translateX(calc(var(--k) * 11.5cqw)) rotateY(calc(var(--k) * -16deg)); }
+    100% { transform: translateX(0) rotateY(0) scale(0.92); }
+  }
+  @keyframes ama-count {
+    0%, 10% { --n: 0; }
+    34%, 92% { --n: var(--to); }
+    100% { --n: 0; }
+  }
+</style>

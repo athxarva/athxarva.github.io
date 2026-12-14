@@ -22,3 +22,13 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# local tool settings
+.claude/
+
+# Licensed font: not for redistribution in a public repo (unused for now)
+public/fonts/RoxboroughCF-*
+
+# NDA: unedited AiBi screenshots with the real client name.
+# Only the edited copies (made by scripts/swap-client-name.mjs) are published.
+src/assets/**/*-original.png

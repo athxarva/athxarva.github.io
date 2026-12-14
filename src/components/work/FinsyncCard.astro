@@ -1,0 +1,518 @@
+---
+// Finsync: the dark dashboard from the Figma card, rebuilt in HTML so the chart can move.
+// The spending chart switches between two years and the bars re-flow.
+// Bar heights for ’22 come from the Figma file (as % of the tallest bar); ’23 is illustrative.
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'];
+const y22 = [[70, 100], [70, 65], [31, 20], [53, 32], [42, 82], [42, 39], [31, 20], [53, 32], [42, 59]];
+const y23 = [[48, 62], [66, 90], [58, 44], [38, 71], [74, 52], [50, 84], [62, 36], [44, 77], [80, 95]];
+const nav = ['Dashboard', 'Wallet', 'Stocks', 'Splits', 'Learn'];
+---
+
+<div class="stage" aria-hidden="true">
+  <div class="panel">
+    <aside class="side">
+      <span class="logo">FINSYNC<sup>™</sup></span>
+      <ul>
+        {nav.map((n, i) => <li class:list={{ on: i === 0 }}><i></i>{n}</li>)}
+      </ul>
+      <hr />
+      <ul>
+        <li><i class="round"></i>Help</li>
+        <li><i class="round"></i>FAQ</li>
+      </ul>
+      <span class="user"><i></i>Peter Parker</span>
+    </aside>
+
+    <main class="main">
+      <div class="top">
+        <span class="hi">Good Morning, Peter</span>
+        <span class="tools"><span class="search">Search</span><i></i><i></i></span>
+      </div>
+
+      <div class="cols">
+        <div class="left">
+          <div class="stats">
+            <div class="stat">
+              <i class="ic">↙</i>
+              <span><small>Total Income</small><b>$2,747.00</b></span>
+              <em class="up">+1.29%</em>
+            </div>
+            <div class="stat">
+              <i class="ic">↗</i>
+              <span><small>Total Expense</small><b>$2,747.00</b></span>
+              <em class="down">−1.29%</em>
+            </div>
+          </div>
+
+          <div class="chart">
+            <div class="chead">
+              <span class="ctitle">Spending Statistics <span class="yr"><b class="a">’22</b><b class="b">’23</b></span> ▾</span>
+              <span class="legend"><i class="e"></i>Expense<i class="n"></i>Income</span>
+            </div>
+            <div class="plot">
+              <div class="axis"><span>$15k</span><span>$10k</span><span>$5k</span><span>$1k</span><span>$500</span></div>
+              <div class="bars">
+                {months.map((m, i) => (
+                  <div class="grp" style={`--i:${i}`}>
+                    <span class="pair">
+                      <i class="n" style={`--a:${y22[i][0]};--b:${y23[i][0]}`}></i>
+                      <i class="e" style={`--a:${y22[i][1]};--b:${y23[i][1]}`}></i>
+                    </span>
+                    <small>{m}</small>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div class="tx">
+            <span class="ctitle">Transaction</span>
+            <span class="row"><i></i>Debit Purchase<em>Jan 5, 2023</em><em>$1500</em><em class="ok">Completed</em></span>
+          </div>
+        </div>
+
+        <div class="right">
+          <div class="bal">
+            <span><small>Card Balance</small><b>$2,747.00</b></span>
+            <span><small>Due</small><b>$2,747.00</b></span>
+          </div>
+          <div class="card">
+            <span class="cname">PETER PARKER</span>
+            <span class="chip"></span>
+            <span class="cnum"><small>Card Number</small>•••• •••• •••• 9982</span>
+            <span class="cexp"><small>Expiry Date</small>08/28</span>
+            <span class="visa">VISA</span>
+          </div>
+          <div class="btns"><b>Manage Cards</b><b class="ghost">Transfer</b></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<style>
+  .stage {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background:
+      radial-gradient(140% 58% at 50% 112%, #e8f0fa 0%, #e8f0fa 24%, transparent 64%),
+      linear-gradient(180deg, #0e1730 0%, #3b5f8f 62%, #3b5f8f 100%);
+    --T: 9s;
+    font-family: var(--font-display);
+  }
+  .panel {
+    position: absolute;
+    left: 13cqw;
+    top: 9cqw;
+    width: 108cqw;
+    height: 80cqw;
+    display: flex;
+    border-radius: 1.4cqw;
+    background: #0b0b0c;
+    color: #f2f2f2;
+    box-shadow: 0 2cqw 6cqw -1cqw rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    overflow: hidden;
+  }
+
+  /* Sidebar */
+  .side {
+    position: relative;
+    flex: none;
+    width: 15cqw;
+    padding: 3cqw 1.4cqw;
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .logo {
+    display: block;
+    margin: 0 0 3.4cqw 0.6cqw;
+    font: 500 2.1cqw/1 var(--font-display);
+    letter-spacing: 0.08em;
+  }
+  .logo sup {
+    font-size: 0.6cqw;
+    letter-spacing: 0;
+  }
+  .side ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5cqw;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .side li {
+    display: flex;
+    align-items: center;
+    gap: 1cqw;
+    padding: 1cqw 0.8cqw;
+    border-radius: 0.7cqw;
+    color: rgba(255, 255, 255, 0.62);
+    font: 400 1.25cqw/1 var(--font-display);
+  }
+  .side li i {
+    width: 1.3cqw;
+    height: 1.3cqw;
+    border: 1px solid currentColor;
+    border-radius: 0.3cqw;
+  }
+  .side li i.round {
+    border-radius: 50%;
+  }
+  .side li.on {
+    background: #1e3f8f;
+    color: #fff;
+  }
+  hr {
+    margin: 1.8cqw 0;
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .user {
+    position: absolute;
+    left: 2.2cqw;
+    top: 66cqw;
+    display: flex;
+    align-items: center;
+    gap: 0.9cqw;
+    font: 400 1.2cqw/1 var(--font-display);
+    color: rgba(255, 255, 255, 0.7);
+  }
+  .user i {
+    width: 2.4cqw;
+    height: 2.4cqw;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #c2c7cf, #6e7682);
+  }
+
+  /* Main */
+  .main {
+    flex: 1;
+    min-width: 0;
+    padding: 2.8cqw 2.4cqw;
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 76cqw;
+    margin-bottom: 2.4cqw;
+  }
+  .hi {
+    font: 300 2.1cqw/1 var(--font-display);
+    letter-spacing: -0.01em;
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .tools {
+    display: flex;
+    gap: 0.8cqw;
+    align-items: center;
+  }
+  .search {
+    width: 12cqw;
+    padding: 0.8cqw 1cqw;
+    border-radius: 2cqw;
+    background: #1b1b1d;
+    color: rgba(255, 255, 255, 0.45);
+    text-align: right;
+    font: 400 1cqw/1 var(--font-display);
+  }
+  .tools i {
+    width: 2.6cqw;
+    height: 2.6cqw;
+    border-radius: 50%;
+    background: #1b1b1d;
+  }
+  .cols {
+    display: flex;
+    gap: 1.8cqw;
+  }
+  .left {
+    flex: none;
+    width: 48cqw;
+    display: flex;
+    flex-direction: column;
+    gap: 1.6cqw;
+  }
+  .stats {
+    display: flex;
+    gap: 1.6cqw;
+  }
+  .stat,
+  .chart,
+  .tx,
+  .bal,
+  .card {
+    border-radius: 1.1cqw;
+    background: #19191b;
+  }
+  .stat {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 1.4cqw;
+    padding: 2cqw;
+  }
+  .ic {
+    display: grid;
+    place-items: center;
+    width: 3.2cqw;
+    height: 3.2cqw;
+    border-radius: 0.7cqw;
+    background: #222225;
+    font: 400 1.6cqw/1 var(--font-display);
+    font-style: normal;
+  }
+  .stat span,
+  .bal span {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6cqw;
+  }
+  small {
+    font: 400 1cqw/1 var(--font-display);
+    color: rgba(255, 255, 255, 0.55);
+  }
+  .stat b,
+  .bal b {
+    font: 500 1.7cqw/1 var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  .stat em {
+    margin-left: auto;
+    align-self: flex-end;
+    padding: 0.4cqw 0.7cqw;
+    border-radius: 0.4cqw;
+    font: 500 0.85cqw/1 var(--font-display);
+    font-style: normal;
+  }
+  .up {
+    background: rgba(46, 160, 67, 0.22);
+    color: #4fd16c;
+  }
+  .down {
+    background: rgba(220, 53, 53, 0.22);
+    color: #ff6a6a;
+  }
+
+  /* Chart */
+  .chart {
+    padding: 1.8cqw 1.8cqw 1.4cqw;
+  }
+  .chead {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.8cqw;
+  }
+  .ctitle {
+    font: 400 1.25cqw/1 var(--font-display);
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .yr {
+    display: inline-grid;
+  }
+  .yr b {
+    grid-area: 1 / 1;
+    font-weight: 400;
+  }
+  .yr .a {
+    animation: fs-yrA var(--T) var(--ease) infinite;
+  }
+  .yr .b {
+    opacity: 0;
+    animation: fs-yrB var(--T) var(--ease) infinite;
+  }
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 0.6cqw;
+    font: 400 1cqw/1 var(--font-display);
+    color: rgba(255, 255, 255, 0.6);
+  }
+  .legend i {
+    width: 1cqw;
+    height: 1cqw;
+    border-radius: 50%;
+  }
+  .legend i.n {
+    margin-left: 1cqw;
+  }
+  i.e {
+    background: #2453d6;
+  }
+  i.n {
+    background: #6c6c70;
+  }
+  .plot {
+    display: flex;
+    gap: 1.2cqw;
+  }
+  .axis {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 17cqw;
+    font: 400 0.9cqw/1 var(--font-display);
+    color: rgba(255, 255, 255, 0.45);
+  }
+  .bars {
+    flex: 1;
+    display: flex;
+    justify-content: space-between;
+    background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 4.25cqw);
+  }
+  .grp {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8cqw;
+  }
+  .pair {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.45cqw;
+    height: 17cqw;
+  }
+  .pair i {
+    width: 1.25cqw;
+    height: calc(var(--a) * 1%);
+    border-radius: 0.35cqw 0.35cqw 0.1cqw 0.1cqw;
+    animation: fs-morph var(--T) cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    animation-delay: calc(var(--i) * 45ms);
+  }
+  .grp small {
+    font-size: 0.95cqw;
+  }
+
+  .tx {
+    padding: 1.8cqw;
+    display: flex;
+    flex-direction: column;
+    gap: 1.6cqw;
+  }
+  .tx .row {
+    display: flex;
+    align-items: center;
+    gap: 1cqw;
+    font: 400 1.05cqw/1 var(--font-display);
+    color: rgba(255, 255, 255, 0.8);
+  }
+  .tx .row i {
+    width: 2.2cqw;
+    height: 2.2cqw;
+    border-radius: 50%;
+    background: #2a2a2d;
+  }
+  .tx em {
+    margin-left: auto;
+    font-style: normal;
+    color: rgba(255, 255, 255, 0.55);
+  }
+  .tx em.ok {
+    color: #4fd16c;
+  }
+
+  /* Right column (runs off the edge, as in Figma) */
+  .right {
+    flex: none;
+    width: 27cqw;
+    display: flex;
+    flex-direction: column;
+    gap: 1.6cqw;
+  }
+  .bal {
+    display: flex;
+    justify-content: space-between;
+    padding: 2cqw;
+  }
+  .card {
+    position: relative;
+    height: 15cqw;
+    padding: 1.8cqw;
+    background:
+      radial-gradient(120% 90% at 85% 0%, #3a6fe6 0%, transparent 60%),
+      linear-gradient(135deg, #0d1f4d 0%, #10275f 50%, #050b1c 100%);
+    overflow: hidden;
+  }
+  .card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.16) 50%, transparent 65%);
+    translate: -100% 0;
+    animation: fs-shine var(--T) ease-in-out infinite;
+  }
+  .cname {
+    display: block;
+    font: 500 1.05cqw/1 var(--font-display);
+    letter-spacing: 0.08em;
+  }
+  .chip {
+    position: absolute;
+    right: 2cqw;
+    top: 4cqw;
+    width: 2.6cqw;
+    height: 2cqw;
+    border-radius: 0.4cqw;
+    background: linear-gradient(135deg, #d9d9d9, #8f8f8f);
+  }
+  .cnum,
+  .cexp {
+    position: absolute;
+    left: 1.8cqw;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4cqw;
+    font: 500 1.1cqw/1 var(--font-display);
+    letter-spacing: 0.06em;
+  }
+  .cnum {
+    top: 5.4cqw;
+  }
+  .cexp {
+    top: 9.8cqw;
+  }
+  .visa {
+    position: absolute;
+    right: 2cqw;
+    bottom: 1.6cqw;
+    font: italic 800 1.8cqw/1 var(--font-display);
+  }
+  .btns {
+    display: flex;
+    gap: 1cqw;
+  }
+  .btns b {
+    flex: 1;
+    padding: 1.2cqw;
+    border-radius: 0.8cqw;
+    background: #1e4fd6;
+    text-align: center;
+    font: 500 1.05cqw/1 var(--font-display);
+  }
+  .btns .ghost {
+    background: none;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+  }
+
+  @keyframes fs-morph {
+    0%, 34% { height: calc(var(--a) * 1%); }
+    46%, 84% { height: calc(var(--b) * 1%); }
+    96%, 100% { height: calc(var(--a) * 1%); }
+  }
+  @keyframes fs-yrA {
+    0%, 36% { opacity: 1; transform: none; }
+    42%, 86% { opacity: 0; transform: translateY(-0.6cqw); }
+    92%, 100% { opacity: 1; transform: none; }
+  }
+  @keyframes fs-yrB {
+    0%, 36% { opacity: 0; transform: translateY(0.6cqw); }
+    42%, 86% { opacity: 1; transform: none; }
+    92%, 100% { opacity: 0; transform: translateY(0.6cqw); }
+  }
+  @keyframes fs-shine {
+    0%, 60% { translate: -100% 0; }
+    80%, 100% { translate: 100% 0; }
+  }
+</style>

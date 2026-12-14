@@ -1,0 +1,29 @@
+---
+// Shared app chrome for the rebuilt AiBi screens: top bar and page header.
+// Values from the Figma file; the client name stands in for the real one (NDA).
+import search from '../../../assets/aibi/ui/search.svg';
+import notif from '../../../assets/aibi/ui/notif.svg';
+import translate from '../../../assets/aibi/ui/translate.svg';
+import chevron from '../../../assets/aibi/ui/chevron-down.svg';
+import toolsChevron from '../../../assets/aibi/ui/tools-chevron.svg';
+---
+
+<header class="scr-top">
+  <span class="scr-client">Acme Corp, Q3’25 Review <img src={chevron.src} alt="" width="15" height="15" /></span>
+  <span class="scr-date">As of and for the year ended December 31, 2025</span>
+  <span class="scr-icons">
+    <img src={search.src} alt="" width="24" height="24" />
+    <img src={notif.src} alt="" width="24" height="24" />
+    <img src={translate.src} alt="" width="24" height="24" />
+  </span>
+</header>
+
+<div class="scr-head">
+  <h4>Independence declaration tracking</h4>
+  <span class="scr-btns">
+    <span class="btn">Materiality</span>
+    <span class="btn">Tools <img src={toolsChevron.src} alt="" width="10" height="6" /></span>
+    <i class="div"></i>
+    <span class="btn">Export</span>
+  </span>
+</div>

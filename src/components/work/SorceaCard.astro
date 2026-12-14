@@ -1,0 +1,111 @@
+---
+// Sorcea: "from raw data mess to insights". A cursor clicks from the home screen
+// into the dataset, then into Insights, on the Studio Display from the Figma card.
+import { Image } from 'astro:assets';
+import display from '../../assets/cards/studio-display.png';
+import macStudio from '../../assets/cards/mac-studio.png';
+import dataset from '../../assets/cards/sorcea-dataset.png';
+import home from '../../assets/sorcea/final-home.png';
+import insights from '../../assets/sorcea/final-insights.png';
+
+const sizes = '(max-width: 1023px) 92vw, 46vw';
+---
+
+<div class="stage" aria-hidden="true">
+  <div class="display">
+    <Image src={display} alt="" widths={[640, 1100, 1500]} sizes={sizes} class="frame" loading="eager" />
+    <div class="screen">
+      <Image src={home} alt="" widths={[640, 1100, 1512]} sizes={sizes} class="s s1" loading="eager" />
+      <Image src={dataset} alt="" widths={[640, 1100, 1600]} sizes={sizes} class="s s2" loading="eager" />
+      <Image src={insights} alt="" widths={[640, 1100, 1512]} sizes={sizes} class="s s3" loading="eager" />
+      <svg class="cursor" viewBox="0 0 16 20"><path d="M1 1v15.5l4.2-4 2.8 6.3 2.6-1.1-2.8-6.2H14z" fill="#111" stroke="#fff" stroke-width="1.2" stroke-linejoin="round" /></svg>
+    </div>
+  </div>
+  <Image src={macStudio} alt="" widths={[400, 700]} sizes="(max-width: 1023px) 30vw, 14vw" class="mac" />
+</div>
+
+<style>
+  .stage {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: linear-gradient(170deg, #fbfdd6 0%, #f3f8a4 55%, #eaf26c 100%);
+  }
+  .display {
+    position: absolute;
+    left: 9cqw;
+    top: 8.5cqw;
+    width: 82cqw;
+  }
+  .display :global(.frame) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* Screen area measured from the display image: inside the black bezel. */
+  .screen {
+    position: absolute;
+    left: 1.21%;
+    top: 2.76%;
+    width: 97.64%;
+    height: 71.48%;
+    overflow: hidden;
+    background: #fff;
+  }
+  .s {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
+  }
+  .s2,
+  .s3 {
+    opacity: 0;
+  }
+  .s2 {
+    animation: so-s2 11s var(--ease) infinite;
+  }
+  .s3 {
+    animation: so-s3 11s var(--ease) infinite;
+  }
+  .cursor {
+    position: absolute;
+    left: 62%;
+    top: 84%;
+    width: 2.1cqw;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
+    animation: so-cur 11s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+  }
+  .mac {
+    position: absolute;
+    left: 66cqw;
+    top: 61.5cqw;
+    width: 27cqw;
+    height: auto;
+  }
+
+  /* 0–28% home · click the dataset row · 31–60% dataset · click Insights · 63–94% insights */
+  @keyframes so-s2 {
+    0%, 27% { opacity: 0; transform: scale(1.015); }
+    31%, 94% { opacity: 1; transform: none; }
+    100% { opacity: 0; }
+  }
+  @keyframes so-s3 {
+    0%, 58% { opacity: 0; transform: scale(1.015); }
+    62%, 94% { opacity: 1; transform: none; }
+    100% { opacity: 0; }
+  }
+  @keyframes so-cur {
+    0%, 6% { left: 62%; top: 84%; scale: 1; }
+    22% { left: 26%; top: 67%; scale: 1; }
+    24% { scale: 0.82; }
+    26%, 34% { left: 26%; top: 67%; scale: 1; }
+    52% { left: 6%; top: 17.5%; scale: 1; }
+    55% { scale: 0.82; }
+    57%, 70% { left: 6%; top: 17.5%; scale: 1; }
+    88% { left: 70%; top: 60%; }
+    100% { left: 62%; top: 84%; }
+  }
+</style>

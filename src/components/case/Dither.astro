@@ -1,0 +1,50 @@
+---
+// Dithered pixel frame for a "stage": dense pixels along the edges (heaviest at
+// the top-left corner) that thin out towards a clean centre. Drawn once per
+// size with an 8×8 Bayer matrix, then used as the parent's background image.
+// Usage: <figure class="stage" data-dither>…</figure> and include <Dither /> once.
+interface Props {
+  color?: string;
+  /** Pixel size in CSS px. */
+  cell?: number;
+  /** How far the pattern reaches in from the edges, in CSS px. */
+  band?: number;
+  /** 0–1: how dense the pixels get at their heaviest. */
+  strength?: number;
+}
+const { color = '#6a0dad', cell = 3, band = 64, strength = 1 } = Astro.props;
+---
+
+<script is:inline define:vars={{ color, cell, band, strength }}>
+  (() => {
+    const B = [
+      0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22, 3, 35, 11, 43, 1, 33, 9, 41,
+      51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21,
+    ];
+    const paint = (el) => {
+      const w = Math.ceil(el.clientWidth / cell);
+      const h = Math.ceil(el.clientHeight / cell);
+      if (!w || !h) return;
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = color;
+      const reach = Math.min(band, el.clientWidth * 0.08) / cell;
+      const diag = Math.hypot(w, h);
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          // Edge band: 1 at the edge, 0 at `band` px in. Stronger near the top-left.
+          const d = Math.min(x, y, w - 1 - x, h - 1 - y);
+          const edge = Math.max(0, 1 - d / reach);
+          const corner = 1 - Math.hypot(x, y) / diag;
+          const v = strength * edge * edge * (0.25 + 0.75 * corner);
+          if (v * 64 > B[(y % 8) * 8 + (x % 8)]) ctx.fillRect(x, y, 1, 1);
+        }
+      }
+      el.style.backgroundImage = `url(${c.toDataURL()})`;
+    };
+    const ro = new ResizeObserver((entries) => entries.forEach((e) => paint(e.target)));
+    document.querySelectorAll('[data-dither]').forEach((el) => ro.observe(el));
+  })();
+</script>

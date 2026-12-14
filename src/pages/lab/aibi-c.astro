@@ -1,0 +1,275 @@
+---
+// Direction C · "The inbox": pixel envelopes pile up while an unread counter
+// climbs, then everything collapses into three clicks. Mono labels, a pixel
+// counter, and a sidebar where each section fills its own row of pixels.
+import { Picture } from 'astro:assets';
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import PixelPond from '../../components/case/PixelPond.astro';
+import { aibiSections as sections, aibiOverview as ov, aibiNext } from '../../data/aibi';
+import trackerShot from '../../assets/aibi/hero-browser.png';
+import completedShot from '../../assets/aibi/completed.png';
+const pad = (n: number) => String(n).padStart(2, '0');
+const CELLS = 10;
+---
+
+<CaseStudy title="AiBi · Direction C" description="Design exploration" next={aibiNext} bodyClass="aibi-c" showHeader={false}>
+  <Fragment slot="head">
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400;500&family=Pixelify+Sans:wght@400;500&display=swap" />
+  </Fragment>
+
+  <!-- Sidebar: every section fills its own row of pixels as you read it -->
+  <aside class="px" data-px aria-label="Case study contents">
+    <a class="px-back" href="/#case-studies">← work</a>
+    <p class="px-name">AIBI<span>/</span></p>
+    <nav class="px-nav" id="px-nav">
+      {sections.map((s, i) => (
+        <a href={`#${s.id}`} data-px-link={s.id}>
+          <span class="px-lbl"><i>{pad(i)}</i>{s.short.toUpperCase()}</span>
+          <span class="px-cells" aria-hidden="true">{Array.from({ length: CELLS }, () => <b></b>)}</span>
+        </a>
+      ))}
+    </nav>
+    <p class="px-total"><span data-px-total>000</span>/100 read</p>
+    <button class="px-toggle" type="button" aria-expanded="false" aria-controls="px-nav">
+      <span data-px-n>00</span>/{pad(sections.length - 1)} <b data-px-cur>OVERVIEW</b>
+    </button>
+  </aside>
+
+  <main class="c-main">
+    <!-- Opening: the inbox -->
+    <section class="c-story" data-story aria-label="The story in brief">
+      <div class="c-pin">
+        <div class="c-stage" data-beat="1">
+          <PixelPond color="#6a0dad" paper="#ffffff" settleTo=".c-count" density={2.6} />
+
+          <p class="c-tag">Inbox · Acme Corp, Q3’25</p>
+          <h1 class="c-h1">The form took minutes.<br /><span>The chasing took days.</span></h1>
+
+          <div class="c-center">
+            <p class="c-count" aria-live="polite"><span class="c-num" data-num>0</span><span class="c-clicks">3 clicks</span></p>
+            <p class="c-unit"><span class="u1">emails to clear one audit team</span><span class="u2">to do the same job in AiBi</span></p>
+          </div>
+
+          <ol class="c-log" aria-hidden="true">
+            <li data-at="0">Day 1 · Request sent to the team</li>
+            <li data-at="0.18">Day 2 · A few replies, more reminders</li>
+            <li data-at="0.36">Day 4 · Still waiting on three people</li>
+          </ol>
+
+          <figure class="c-shot">
+            <Picture src={trackerShot} formats={['avif', 'webp']} fallbackFormat="webp" widths={[800, 1280, 1600]} sizes="(min-width: 1200px) 760px, 90vw" alt="The AiBi tracker: the audit team with each person's status, and a progress panel." loading="eager" />
+            <figcaption><b>~75%</b> fewer manual follow-ups</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <div class="c-wrap">
+      <section class="c-sec" id="overview">
+        <p class="c-eyebrow"><i></i>{ov.eyebrow}</p>
+        <h2 class="c-h">{ov.h1}</h2>
+        <p class="c-lead">{ov.lead}</p>
+        <dl class="c-meta">{ov.meta.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        <p class="c-lead">{ov.did}</p>
+        <p class="c-note">{ov.nda}</p>
+        <figure class="c-panel">
+          <Picture src={completedShot} formats={['avif', 'webp']} fallbackFormat="webp" widths={[800, 1280, 1920]} sizes="(min-width: 1200px) 900px, 90vw" alt="The finished tracker with everyone answered and the independence letter ready." />
+          <figcaption>Everyone has answered, so the letter to the audit committee is ready to send.</figcaption>
+        </figure>
+      </section>
+
+      {sections.slice(1).map((s, i) => (
+        <section class:list={['c-sec', { dark: s.dark }]} id={s.id}>
+          <p class="c-eyebrow"><i></i>{pad(i + 1)} / {s.label}</p>
+          <h2 class="c-h">{s.h}</h2>
+          <div class="c-todo">NEXT UP</div>
+        </section>
+      ))}
+    </div>
+  </main>
+</CaseStudy>
+
+<script>
+  import Lenis from 'lenis';
+  import 'lenis/dist/lenis.css';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce) (window as any).__lenis = new Lenis({ autoRaf: true, lerp: 0.1 });
+
+  // ── Sidebar: per-section pixel fill.
+  const px = document.querySelector<HTMLElement>('[data-px]')!;
+  const rows = [...px.querySelectorAll<HTMLAnchorElement>('[data-px-link]')];
+  const targets = rows.map((a) => document.getElementById(a.dataset.pxLink!)!);
+  const updateSide = () => {
+    const mid = innerHeight * 0.4;
+    let cur = 0;
+    targets.forEach((t, i) => {
+      const r = t.getBoundingClientRect();
+      // How much of this section has scrolled past the reading line.
+      const f = Math.min(1, Math.max(0, (mid - r.top) / r.height));
+      const cells = rows[i].querySelectorAll('b');
+      const n = Math.round(f * cells.length);
+      cells.forEach((c, k) => c.classList.toggle('on', k < n));
+      if (r.top <= mid) cur = i;
+    });
+    rows.forEach((r, i) => (i === cur ? r.setAttribute('aria-current', 'location') : r.removeAttribute('aria-current')));
+    const max = document.documentElement.scrollHeight - innerHeight;
+    px.querySelector('[data-px-total]')!.textContent = String(Math.round((scrollY / max) * 100)).padStart(3, '0');
+    px.querySelector('[data-px-n]')!.textContent = String(cur).padStart(2, '0');
+    px.querySelector('[data-px-cur]')!.textContent = rows[cur].querySelector('.px-lbl')!.lastChild!.textContent;
+    px.classList.toggle('show', scrollY > innerHeight * 0.4);
+  };
+
+  // ── Opening: envelopes pile up, counter climbs, then collapse into 3 clicks.
+  const story = document.querySelector<HTMLElement>('[data-story]')!;
+  const stage = story.querySelector<HTMLElement>('.c-stage')!;
+  const num = story.querySelector<HTMLElement>('[data-num]')!;
+  const logs = [...story.querySelectorAll<HTMLElement>('[data-at]')];
+  const updateStory = () => {
+    const r = story.getBoundingClientRect();
+    const p = reduce ? 0.6 : Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+    stage.dataset.beat = p < 0.55 ? '1' : p < 0.78 ? '2' : '3';
+    const pile = Math.min(1, 0.12 + p / 0.5);
+    stage.dataset.visibleP = pile.toFixed(3);
+    stage.dataset.settleP = Math.min(1, Math.max(0, (p - 0.55) / 0.12)).toFixed(3);
+    const n = Math.min(12, Math.round((p / 0.5) * 12));
+    num.textContent = n >= 12 ? '12+' : String(n);
+    logs.forEach((l) => l.classList.toggle('on', p >= Number(l.dataset.at) && p < 0.55));
+  };
+
+  const onScroll = () => {
+    updateSide();
+    updateStory();
+  };
+  onScroll();
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+
+  const toggle = px.querySelector<HTMLButtonElement>('.px-toggle')!;
+  toggle.addEventListener('click', () => toggle.setAttribute('aria-expanded', String(px.classList.toggle('open'))));
+  rows.forEach((a) =>
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      px.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+      const t = document.getElementById(a.dataset.pxLink!)!;
+      const lenis = (window as any).__lenis;
+      lenis ? lenis.scrollTo(t, { offset: -24 }) : t.scrollIntoView({ behavior: 'smooth' });
+    }),
+  );
+</script>
+
+<style is:global>
+  body.aibi-c {
+    --side: 220px;
+    --ink: #17161b;
+    --ink-2: #514f58;
+    --muted: #8e8c96;
+    --line: #e6e5ea;
+    --brand: #6a0dad;
+    --brand-2: #b48ae6;
+    --brand-soft: #f4eefc;
+    --mono: 'Geist Mono', ui-monospace, monospace;
+    --pixel: 'Pixelify Sans', 'Geist Mono', monospace;
+    background: #fff;
+    color: var(--ink);
+    font: 400 16px/1.6 'Geist', 'Inter', system-ui, sans-serif;
+  }
+  html:has(body.aibi-c), body.aibi-c { overflow-x: clip; }
+  html.lenis { scroll-behavior: auto; }
+  @media (min-width: 900px) { body.aibi-c { padding-left: var(--side); } }
+
+  /* Sidebar */
+  .px { position: fixed; inset: 0 auto 0 0; z-index: 30; width: var(--side); display: flex; flex-direction: column; padding: 26px 22px; background: #fff; border-right: 1px dashed var(--line); font-family: var(--mono); }
+  .px-back { font-size: 12px; color: var(--muted); }
+  .px-back:hover { color: var(--ink); }
+  .px-name { margin-top: 24px; font: 500 26px/1 var(--pixel); letter-spacing: 0.02em; }
+  .px-name span { color: var(--brand); }
+  .px-nav { display: flex; flex-direction: column; gap: 14px; margin-top: 34px; }
+  .px-nav a { display: flex; flex-direction: column; gap: 6px; color: var(--muted); transition: color 0.2s; }
+  .px-nav a:hover, .px-nav a[aria-current] { color: var(--ink); }
+  .px-lbl { display: flex; gap: 8px; font-size: 11px; letter-spacing: 0.06em; }
+  .px-lbl i { font-style: normal; color: var(--brand-2); }
+  .px-nav a[aria-current] .px-lbl i { color: var(--brand); }
+  .px-cells { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; }
+  .px-cells b { height: 6px; background: #efeef2; transition: background 0.15s; }
+  .px-cells b.on { background: var(--brand); }
+  .px-nav a[aria-current] .px-cells b:not(.on) { background: #e6dcf3; }
+  .px-total { margin-top: auto; font-size: 11px; color: var(--muted); letter-spacing: 0.04em; }
+  .px-toggle { display: none; }
+  .px a:focus-visible, .px-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+  /* Opening */
+  .c-story { position: relative; height: 380vh; }
+  .c-pin { position: sticky; top: 0; height: 100svh; padding: 16px; }
+  .c-stage { position: relative; height: 100%; overflow: hidden; border-radius: 4px; background-color: #fff; background-image: linear-gradient(#f3f2f6 1px, transparent 1px), linear-gradient(90deg, #f3f2f6 1px, transparent 1px); background-size: 20px 20px; outline: 1px solid var(--line); }
+  .c-stage > :not(.pond) { position: absolute; z-index: 1; }
+  .c-tag { top: 24px; left: 28px; font: 500 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .c-h1 { top: 52px; left: 28px; max-width: 14em; font-size: clamp(26px, 2.6vw, 38px); font-weight: 500; line-height: 1.1; letter-spacing: -0.035em; transition: opacity 0.5s; }
+  .c-h1 span { color: var(--brand); }
+  .c-stage[data-beat='3'] .c-h1 { opacity: 0; }
+  .c-center { inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; transition: transform 0.8s var(--ease), opacity 0.5s; }
+  .c-count { position: relative; font: 500 clamp(120px, 17vw, 240px)/0.9 var(--pixel); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .c-num { display: inline-block; padding: 0 0.08em; background: rgba(255,255,255,0.85); transition: opacity 0.4s, transform 0.5s var(--ease); }
+  .c-clicks { position: absolute; left: 50%; top: 50%; translate: -50% -50%; white-space: nowrap; font-size: 0.6em; color: var(--brand); opacity: 0; transform: scale(0.8); transition: opacity 0.4s, transform 0.6s var(--ease); }
+  .c-unit { position: relative; margin-top: 14px; height: 1.4em; font: 400 13px/1.4 var(--mono); letter-spacing: 0.04em; color: var(--ink-2); }
+  .c-unit span { position: absolute; left: 50%; translate: -50% 0; white-space: nowrap; padding: 2px 6px; background: #fff; transition: opacity 0.4s; }
+  .c-unit .u2 { opacity: 0; }
+  .c-stage:not([data-beat='1']) .c-num { opacity: 0; transform: scale(0.85); }
+  .c-stage:not([data-beat='1']) .c-clicks { opacity: 1; transform: none; }
+  .c-stage:not([data-beat='1']) .u1 { opacity: 0; }
+  .c-stage:not([data-beat='1']) .u2 { opacity: 1; }
+  .c-stage[data-beat='3'] .c-center { transform: translateY(-30vh) scale(0.55); }
+  .c-log { left: 28px; bottom: 26px; margin: 0; padding: 0; list-style: none; font: 400 12px/1.9 var(--mono); color: var(--muted); }
+  .c-log li { opacity: 0.25; transition: opacity 0.3s, color 0.3s; }
+  .c-log li.on { opacity: 1; color: var(--ink); }
+  .c-log li.on::before { content: '■ '; color: var(--brand); }
+  .c-stage:not([data-beat='1']) .c-log { opacity: 0; }
+  .c-shot { left: 50%; bottom: 0; width: min(820px, 86%); margin: 0; translate: -50% 0; transform: translateY(105%); transition: transform 0.9s var(--ease); }
+  .c-shot img { width: 100%; height: auto; }
+  .c-shot figcaption { position: absolute; right: 16px; top: -44px; padding: 8px 12px; background: var(--ink); color: #fff; font: 400 12px/1 var(--mono); letter-spacing: 0.04em; }
+  .c-shot figcaption b { font: 500 16px/1 var(--pixel); color: var(--brand-2); margin-right: 6px; }
+  .c-shot figcaption { opacity: 0; transition: opacity 0.4s 0.3s; }
+  .c-stage[data-beat='3'] .c-shot { transform: translateY(18%); }
+  .c-stage[data-beat='3'] .c-shot figcaption { opacity: 1; }
+
+  /* Content */
+  .c-wrap { max-width: 980px; margin: 0 auto; padding: 0 clamp(20px, 5vw, 64px); }
+  .c-sec { padding: 96px 0; border-bottom: 1px dashed var(--line); scroll-margin-top: 20px; }
+  .c-sec.dark { margin: 0 calc(-1 * clamp(20px, 5vw, 64px)); padding: 96px clamp(20px, 5vw, 64px); background: #121016; color: #f2f0f6; border: 0; }
+  .c-eyebrow { display: flex; align-items: center; gap: 10px; font: 500 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .c-eyebrow i { width: 8px; height: 8px; background: var(--brand); }
+  .c-h { margin-top: 18px; max-width: 20em; font-size: clamp(26px, 2.8vw, 36px); font-weight: 500; line-height: 1.15; letter-spacing: -0.035em; }
+  .c-lead { margin-top: 18px; max-width: 42em; color: var(--ink-2); }
+  .dark .c-lead { color: #b9b5c3; }
+  .c-meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 32px 0 8px; border-top: 1px solid var(--ink); }
+  .c-meta div { padding: 12px 12px 0 0; }
+  .c-meta dt { font: 500 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .c-meta dd { margin: 8px 0 0; font-size: 14px; }
+  .c-note { margin-top: 10px; font: 400 12px/1.5 var(--mono); color: var(--muted); }
+  .c-panel { margin: 32px 0 0; padding: clamp(12px, 3vw, 32px); background: var(--brand-soft); background-image: radial-gradient(#e3d3f6 1px, transparent 1.2px); background-size: 8px 8px; }
+  .c-panel img { width: 100%; height: auto; }
+  .c-panel figcaption { margin-top: 12px; font: 400 12px/1.5 var(--mono); color: var(--ink-2); }
+  .c-todo { display: grid; place-items: center; min-height: 220px; margin-top: 28px; border: 1px dashed var(--line); font: 500 11px/1 var(--mono); letter-spacing: 0.1em; color: var(--muted); }
+  .dark .c-todo { border-color: #34303d; }
+
+  @media (max-width: 899px) {
+    .px { inset: auto auto 16px 50%; width: min(340px, calc(100vw - 32px)); padding: 0; border: 0; background: none; transform: translate(-50%, 12px); opacity: 0; pointer-events: none; transition: opacity 0.35s var(--ease), transform 0.35s var(--ease); }
+    .px.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+    .px-back, .px-name, .px-total { display: none; }
+    .px-toggle { display: flex; gap: 10px; align-items: center; width: 100%; padding: 12px 14px; border: 0; background: var(--ink); color: #fff; font: 400 12px/1 var(--mono); letter-spacing: 0.06em; cursor: pointer; text-align: left; }
+    .px-toggle b { font-weight: 500; color: var(--brand-2); }
+    .px-nav { position: absolute; bottom: calc(100% + 6px); left: 0; right: 0; margin: 0; padding: 14px; gap: 10px; background: #fff; outline: 1px solid var(--line); box-shadow: 0 12px 30px rgba(0,0,0,0.08); opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s; }
+    .px.open .px-nav { opacity: 1; visibility: visible; }
+    .c-pin { padding: 10px; }
+    .c-h1 { left: 18px; top: 44px; font-size: 24px; }
+    .c-tag, .c-log { left: 18px; }
+    .c-count { font-size: 120px; }
+    .c-meta { grid-template-columns: 1fr 1fr; }
+    .c-shot { width: 94%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .c-story { height: auto; }
+    .c-pin { position: static; height: 100svh; }
+  }
+</style>

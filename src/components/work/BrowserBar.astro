@@ -1,0 +1,72 @@
+---
+// Minimal browser chrome for the work tiles. Sized in cqw (the tile is the container).
+interface Props {
+  url: string;
+  tone?: 'light' | 'dark';
+}
+const { url, tone = 'light' } = Astro.props;
+---
+
+<div class:list={['bar', tone]} aria-hidden="true">
+  <span class="lights"><i></i><i></i><i></i></span>
+  <span class="url">
+    <svg viewBox="0 0 10 12" aria-hidden="true"><path d="M2.5 5V3.5a2.5 2.5 0 0 1 5 0V5M1.5 5h7v6h-7z" fill="none" stroke="currentColor" stroke-width="1.2" /></svg>
+    {url}
+  </span>
+</div>
+
+<style>
+  .bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 3.6cqw;
+    padding: 0 1.4cqw;
+    background: #f1f1f2;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  }
+  .bar.dark {
+    background: #1b1b1d;
+    border-bottom-color: rgba(255, 255, 255, 0.06);
+  }
+  .lights {
+    display: flex;
+    gap: 0.55cqw;
+  }
+  .lights i {
+    width: 0.9cqw;
+    height: 0.9cqw;
+    border-radius: 50%;
+    background: #ff5f57;
+  }
+  .lights i:nth-child(2) {
+    background: #febc2e;
+  }
+  .lights i:nth-child(3) {
+    background: #28c840;
+  }
+  .url {
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5cqw;
+    min-width: 34%;
+    justify-content: center;
+    padding: 0.45cqw 1.4cqw;
+    border-radius: 0.6cqw;
+    background: rgba(0, 0, 0, 0.05);
+    color: rgba(0, 0, 0, 0.55);
+    font: 400 1.05cqw/1 var(--font-display);
+    white-space: nowrap;
+  }
+  .dark .url {
+    background: rgba(255, 255, 255, 0.07);
+    color: rgba(255, 255, 255, 0.55);
+  }
+  .url svg {
+    width: 0.75cqw;
+    height: 0.9cqw;
+  }
+</style>

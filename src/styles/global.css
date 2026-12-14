@@ -1,32 +1,74 @@
-/* Roxborough CF is a commercial font: drop the files into /public/fonts.
-   Until then the italic falls back to Instrument Serif. */
-@font-face {
-  font-family: 'Roxborough CF';
-  src: url('/fonts/RoxboroughCF-RegularItalic.woff2') format('woff2');
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
+:root {
+  --accent: #ff462e;
+  --accent-2: #fe3a01;
+
+  /* One typeface everywhere: Inter Display (loaded in Base.astro). */
+  --font-display: 'InterDisplay', 'Inter', system-ui, sans-serif;
+  --font-tight: var(--font-display);
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: var(--font-display);
+
+  --gutter: clamp(16px, 4vw, 48px);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-:root {
+/* ── Themes. Dark is the default; the switcher in the nav sets data-theme on <html>. ── */
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #151515;
+  --surface: #1d1d1d;
+  --ink: #ececec;
+  --ink-2: #d4d4d6;
+  --ink-3: #fafafa;
+  --strong: #f6f6f6;
+  --muted: #9b9ba6;
+  --ink-soft: rgba(236, 236, 236, 0.5);
+  --ink-40: rgba(236, 236, 236, 0.4);
+  --ink-60: rgba(236, 236, 236, 0.62);
+  --line: rgba(255, 255, 255, 0.16);
+  --hair: rgba(255, 255, 255, 0.12);
+  --card-border: #333;
+  --fill: rgba(255, 255, 255, 0.07);
+  --fill-2: rgba(255, 255, 255, 0.12);
+  --chip: rgba(255, 255, 255, 0.1);
+  --primary-hover: #fff;
+  --tile: #232323;
+  --hatch: rgba(255, 255, 255, 0.035);
+  --ring: #2e2e2e;
+  --dot: #3a3a3a;
+  --mega: #cfcfcf;
+  --btn-line: #5a5a5a;
+  --btn-bg: rgba(255, 255, 255, 0.04);
+  --btn-bg-hover: rgba(255, 255, 255, 0.1);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
   --bg: #ebebeb;
   --surface: #f5f4f3;
   --ink: #1e1e1e;
   --ink-2: #29292b;
   --ink-3: #090909;
+  --strong: #060608;
   --muted: #5c5c6a;
-  --accent: #ff462e;
-  --accent-2: #fe3a01;
+  --ink-soft: rgba(30, 30, 30, 0.5);
+  --ink-40: rgba(9, 9, 9, 0.4);
+  --ink-60: rgba(9, 9, 9, 0.6);
   --line: rgba(0, 0, 0, 0.18);
+  --hair: rgba(0, 0, 0, 0.14);
   --card-border: #c7c6c4;
-
-  --font-display: 'Inter Display', 'Inter', system-ui, sans-serif;
-  --font-tight: 'Inter Tight', 'Inter', system-ui, sans-serif;
-  --font-serif: 'Roxborough CF', 'Instrument Serif', Georgia, serif;
-  --font-mono: 'Manrope', system-ui, sans-serif;
-
-  --gutter: clamp(16px, 4vw, 48px);
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fill: rgba(0, 0, 0, 0.06);
+  --fill-2: rgba(0, 0, 0, 0.1);
+  --chip: rgba(0, 0, 0, 0.08);
+  --primary-hover: #000;
+  --tile: #dcdbd7;
+  --hatch: rgba(0, 0, 0, 0.035);
+  --ring: #b9b8b6;
+  --dot: #d6d4d2;
+  --mega: #3b3b3b;
+  --btn-line: #3a3a3a;
+  --btn-bg: rgba(255, 255, 255, 0.25);
+  --btn-bg-hover: rgba(255, 255, 255, 0.6);
 }
 
 *,
@@ -42,6 +84,7 @@ html {
 
 body {
   margin: 0;
+  transition: background-color 0.3s, color 0.3s;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-display);
@@ -85,7 +128,7 @@ p {
   line-height: 1.3;
   letter-spacing: -0.045em;
   white-space: nowrap;
-  background: linear-gradient(0deg, rgba(0, 0, 0, 0) 0%, #3b3b3b 70%);
+  background: linear-gradient(0deg, transparent 0%, var(--mega) 70%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

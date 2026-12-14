@@ -1,0 +1,47 @@
+---
+// A rejected component, rebuilt in the same UI language as the First tries screens.
+// Everything is sized in em off a container-relative base, so the mock scales with its card.
+// Names and counts match the tracker (5 people: 3 cleared, 1 waiting, 1 conflict).
+interface Props { kind: 'progress' | 'summary' | 'activity' }
+const { kind } = Astro.props;
+const log = [
+  ['Ruth Thomas submitted a disclosure for review', 'Aug 15, 10:42am'],
+  ['Reminder sent to Stephen Hopkins', 'Aug 14, 9:30am'],
+  ['James Turner confirmed independence', 'Aug 13, 2:15pm'],
+  ['Alice Lee confirmed independence', 'Aug 13, 11:08am'],
+];
+---
+
+<div class={`dm dm-${kind}`} aria-hidden="true">
+  {kind === 'progress' && (
+    <div class="win">
+      <p class="hd">Progress tracker</p>
+      <div class="wait">
+        <div class="art"><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="t">Waiting for confirmation</p>
+        <p class="s">Once every team member confirms their independence, you can send the letter.</p>
+        <span class="btn">Go to letter</span>
+      </div>
+    </div>
+  )}
+
+  {kind === 'summary' && (
+    <div class="win">
+      <p class="t">Independence</p>
+      <p class="count"><b>3</b> of 5 team members cleared</p>
+      <div class="bar"><i></i></div>
+      <div class="pills">
+        <span class="ok">3 Confirmed</span><span class="wt">1 Awaiting</span><span class="bad">1 Needs review</span>
+      </div>
+    </div>
+  )}
+
+  {kind === 'activity' && (
+    <div class="win">
+      <p class="hd">Activity Panel</p>
+      <ul class="feed">
+        {log.map(([a, d]) => <li><span>{a}</span><small>{d}</small></li>)}
+      </ul>
+    </div>
+  )}
+</div>

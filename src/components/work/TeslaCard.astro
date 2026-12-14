@@ -1,0 +1,294 @@
+---
+// Tesla usability study: the redesigned checkout from the Figma card, rebuilt in HTML.
+// The payment tabs cycle Cash → Lease → Loan and the price updates with them.
+// The car photo is an Unsplash stand-in; the lease and loan figures are illustrative.
+import BrowserBar from './BrowserBar.astro';
+
+const car = 'https://images.unsplash.com/photo-1617704548623-340376564e68?w=900&h=420&fit=crop&crop=bottom&auto=format&q=65';
+const summary = [
+  'Model S Dual Motor All-Wheel Drive',
+  'Deep Blue Metallic',
+  '21” Arachnid Wheels',
+  'Black and White Premium Interior',
+  'Autopilot',
+  'Full Self-Driving Capability',
+];
+const prices = [
+  { big: '$83,200', small: 'Price before est. savings' },
+  { big: '$1,129/mo', small: '36 months · 10,000 mi a year' },
+  { big: '$1,385/mo', small: '72 months · $8,320 down' },
+];
+---
+
+<div class="stage" aria-hidden="true">
+  <div class="win">
+    <BrowserBar url="tesla.com/checkout" />
+    <div class="page">
+      <header>
+        <span class="mark">TESLA</span>
+        <span class="links"><span>Vehicles</span><span>Energy</span><span>Charging</span><span>Discover</span><span>Shop</span></span>
+        <span class="icons"><i></i><i></i><i></i></span>
+      </header>
+
+      <div class="body">
+        <div class="left">
+          <div class="lhead">
+            <span><b>CHECKOUT</b><span>MODEL S 2023</span><small>Est. delivery: Jun 2025</small></span>
+            <small class="cancel">Cancel ⓧ</small>
+          </div>
+          <span class="car"><img src={car} alt="" loading="lazy" decoding="async" /></span>
+          <span class="vp"><b>$94,490</b> Vehicle price <i></i> <b>$83,200</b> After potential savings</span>
+        </div>
+
+        <div class="right">
+          <div class="tabs">
+            <span class="ind"></span>
+            <span>Cash</span><span>Lease</span><span>Loan</span>
+          </div>
+          <ul>
+            <li class="sum">Summary</li>
+            {summary.map((s) => <li>{s}</li>)}
+          </ul>
+          <div class="foot">
+            <span class="prices">
+              {prices.map((p, i) => (
+                <span class:list={['price', `p${i + 1}`]}><b>{p.big}</b><small>{p.small}</small></span>
+              ))}
+            </span>
+            <span class="buy">PROCEED TO BUY</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .stage {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background:
+      radial-gradient(140% 58% at 50% 112%, #ffecea 0%, #ffecea 24%, transparent 64%),
+      linear-gradient(180deg, #4a0708 0%, #e3262b 62%, #e3262b 100%);
+    --T: 10s;
+    font-family: var(--font-display);
+  }
+  .win {
+    position: absolute;
+    left: 9cqw;
+    top: 7.5cqw;
+    width: 82cqw;
+    border-radius: 1.1cqw;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 2cqw 6cqw -1cqw rgba(20, 40, 28, 0.5);
+    color: #171a20;
+  }
+  .page {
+    height: 52cqw;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 6cqw;
+    padding: 0 2.6cqw;
+  }
+  .mark {
+    font: 600 1.7cqw/1 var(--font-display);
+    letter-spacing: 0.5em;
+  }
+  .links {
+    display: flex;
+    gap: 1.8cqw;
+    font: 500 0.9cqw/1 var(--font-display);
+  }
+  .icons {
+    display: flex;
+    gap: 1cqw;
+  }
+  .icons i {
+    width: 1.5cqw;
+    height: 1.5cqw;
+    border: 1px solid #171a20;
+    border-radius: 50%;
+  }
+  .body {
+    flex: 1;
+    display: flex;
+    border-top: 1px solid #eee;
+  }
+  .left {
+    flex: none;
+    width: 46%;
+    display: flex;
+    flex-direction: column;
+    padding: 2.4cqw 2.4cqw 2cqw;
+    border-right: 1px solid #eee;
+  }
+  .lhead {
+    display: flex;
+    justify-content: space-between;
+  }
+  .lhead > span {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5cqw;
+    font: 500 1cqw/1 var(--font-display);
+  }
+  .lhead b {
+    font: 700 1.8cqw/1 var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  small {
+    font: 400 0.8cqw/1.2 var(--font-display);
+    color: #6b6f76;
+  }
+  .car {
+    flex: 1;
+    display: block;
+    margin: 1.6cqw 0;
+    border-radius: 0.6cqw;
+    overflow: hidden;
+    background: #e9e9e9;
+  }
+  .car img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 80%;
+  }
+  .vp {
+    display: flex;
+    align-items: center;
+    gap: 0.5cqw;
+    padding: 1cqw 1.2cqw;
+    border-radius: 0.5cqw;
+    background: #f4f4f4;
+    font: 400 0.8cqw/1 var(--font-display);
+    color: #5c5e62;
+  }
+  .vp b {
+    color: #171a20;
+    font-weight: 600;
+  }
+  .vp i {
+    width: 1px;
+    height: 1.2cqw;
+    margin: 0 0.6cqw;
+    background: #ccc;
+  }
+  .right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 2.4cqw 2.6cqw 2cqw;
+  }
+  .tabs {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 0.4cqw;
+    border-radius: 0.6cqw;
+    background: #f1f1f1;
+    font: 500 1.1cqw/1 var(--font-display);
+    text-align: center;
+  }
+  .tabs span:not(.ind) {
+    position: relative;
+    padding: 1cqw 0;
+  }
+  .ind {
+    position: absolute;
+    left: 0.4cqw;
+    top: 0.4cqw;
+    bottom: 0.4cqw;
+    width: calc((100% - 0.8cqw) / 3);
+    border-radius: 0.45cqw;
+    background: #fff;
+    box-shadow: 0 0.2cqw 0.6cqw rgba(0, 0, 0, 0.12);
+    animation: ts-tab var(--T) cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75cqw;
+    margin: 2cqw 0 0;
+    padding: 0;
+    list-style: none;
+    font: 400 0.9cqw/1.2 var(--font-display);
+    color: #5c5e62;
+  }
+  .sum {
+    color: #171a20;
+    font-weight: 500;
+  }
+  .foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 1.4cqw;
+    border-top: 1px solid #e82127;
+  }
+  .prices {
+    display: grid;
+  }
+  .price {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4cqw;
+  }
+  .price b {
+    font: 600 1.9cqw/1 var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  .p2,
+  .p3 {
+    opacity: 0;
+  }
+  .p1 {
+    animation: ts-p1 var(--T) var(--ease) infinite;
+  }
+  .p2 {
+    animation: ts-p2 var(--T) var(--ease) infinite;
+  }
+  .p3 {
+    animation: ts-p3 var(--T) var(--ease) infinite;
+  }
+  .buy {
+    padding: 1.1cqw 2.2cqw;
+    border-radius: 0.4cqw;
+    background: #3e6ae1;
+    color: #fff;
+    font: 500 0.85cqw/1 var(--font-display);
+    letter-spacing: 0.04em;
+  }
+
+  /* Cash 0–30% · Lease 33–63% · Loan 66–96% */
+  @keyframes ts-tab {
+    0%, 28% { transform: translateX(0); }
+    33%, 61% { transform: translateX(100%); }
+    66%, 94% { transform: translateX(200%); }
+    100% { transform: translateX(0); }
+  }
+  @keyframes ts-p1 {
+    0%, 28% { opacity: 1; transform: none; }
+    32%, 95% { opacity: 0; transform: translateY(-0.6cqw); }
+    100% { opacity: 1; transform: none; }
+  }
+  @keyframes ts-p2 {
+    0%, 29% { opacity: 0; transform: translateY(0.6cqw); }
+    34%, 61% { opacity: 1; transform: none; }
+    65%, 100% { opacity: 0; transform: translateY(-0.6cqw); }
+  }
+  @keyframes ts-p3 {
+    0%, 62% { opacity: 0; transform: translateY(0.6cqw); }
+    67%, 94% { opacity: 1; transform: none; }
+    98%, 100% { opacity: 0; transform: translateY(-0.6cqw); }
+  }
+</style>

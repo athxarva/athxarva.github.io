@@ -13,13 +13,21 @@ export const site = {
 
 export const nav = [
   { label: 'Work', href: '/' },
-  { label: 'Projects', href: '/#case-studies' },
+  { label: 'Play', href: '/creative' },
   { label: 'About', href: '/about' },
-  { label: 'Creative corner', href: '/creative' },
+];
+
+// "Prev." chips in the header. Add `logo` (a path to a mono PNG/SVG) to show a logo instead of initials.
+export const prev: { name: string; short: string; logo?: string }[] = [
+  { name: 'Sorcea Labs', short: 'S' },
+  { name: 'AiBi', short: 'Ai' },
+  { name: 'ASU', short: 'A' },
 ];
 
 export type Featured = {
   slug: string;
+  /** Short display name for cards, e.g. "Sorcea Labs". */
+  name: string;
   href: string;
   company: string;
   title: string;
@@ -32,6 +40,7 @@ export type Featured = {
 export const featured: Featured[] = [
   {
     slug: 'sorcea',
+    name: 'Sorcea Labs',
     href: '/projects/sorcea',
     company: 'SORCEA LABS',
     title: 'From raw data mess to insights workflow',
@@ -42,6 +51,7 @@ export const featured: Featured[] = [
   },
   {
     slug: 'aibi',
+    name: 'AiBi',
     href: '/projects/aibi',
     company: 'STEALTH STARTUP - AiBi',
     title: 'From sending dozen of emails to a 3-clicks workflow',
@@ -52,6 +62,7 @@ export const featured: Featured[] = [
   },
   {
     slug: 'careercatalyst',
+    name: 'ASU Navigator',
     href: '/projects/careercatalyst',
     company: 'ASU NAVIGATOR',
     title: 'From choice overload to personalized recommendations',
@@ -62,6 +73,7 @@ export const featured: Featured[] = [
   },
   {
     slug: 'azwaterchatbot',
+    name: 'Arizona Water Chatbot',
     href: '/projects/azwaterchatbot',
     company: 'ARIZONA WATER CHATBOT',
     title: 'From complex water data to clear answers',

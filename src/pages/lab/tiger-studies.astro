@@ -1,0 +1,744 @@
+---
+// Tiger studies: the same tiger (shape and movement) rendered in a dozen
+// styles side by side, to pick a direction for the /lab/tigers hero.
+// Local only, not indexed.
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Tiger studies</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;700&display=swap" />
+  </head>
+  <body>
+    <header class="top">
+      <p class="eyebrow">lab / tiger studies</p>
+      <h1>One tiger, twelve ways to draw it.</h1>
+      <p class="sub">Same shape, same walk. Hover a card and the tiger stalks your cursor. Click and it pounces. Tell me the numbers you like.</p>
+    </header>
+    <main class="grid" data-grid></main>
+
+    <script>
+      type Kind = 0 | 1 | 2 | 3; // fur, white fur, eye, shadow
+
+      const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+      const smooth = (a: number, b: number, v: number) => {
+        const t = clamp((v - a) / (b - a));
+        return t * t * (3 - 2 * t);
+      };
+      const perm = (() => {
+        const p = Array.from({ length: 256 }, (_, i) => i);
+        let seed = 7;
+        for (let i = 255; i > 0; i--) {
+          seed = (seed * 16807) % 2147483647;
+          const j = seed % (i + 1);
+          [p[i], p[j]] = [p[j], p[i]];
+        }
+        return Uint8Array.from([...p, ...p]);
+      })();
+      const hash = (x: number, y: number) => perm[(perm[x & 255] + y) & 255] / 255;
+      const noise = (x: number, y: number) => {
+        const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+        const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+        const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+        return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+      };
+      const fbm = (x: number, y: number) => noise(x, y) * 0.55 + noise(x * 2.03, y * 2.03) * 0.3 + noise(x * 4.1, y * 4.1) * 0.15;
+
+      // ── The tiger, in sketch units: facing right, ground at y = 0, up is negative.
+      // Red = fur, green = white fur, blue = eye, black = shadow; stripes are holes.
+      // Tiger, not cat: a big broad head carried low, cheek ruffs, small round
+      // ears, heavy forelegs and paws, a deep chest, a belly flap, and a thick
+      // tail that hangs low.
+      const backY = (x: number) => {
+        const P = [[-56, -38], [-46, -45], [-30, -46], [-10, -43.5], [12, -45], [28, -50], [40, -50], [50, -44]];
+        for (let i = 1; i < P.length; i++)
+          if (x <= P[i][0]) return P[i - 1][1] + ((x - P[i - 1][0]) / (P[i][0] - P[i - 1][0])) * (P[i][1] - P[i - 1][1]);
+        return -44;
+      };
+
+      const paintTiger = (g: CanvasRenderingContext2D, t: Tiger, time: number) => {
+        const moving = t.state === 'walk' || (t.state === 'stalk' && t.timer > 0);
+        const air = t.state === 'pounce' ? Math.sin(t.jump * Math.PI) : 0;
+        const lift = air * 26;
+        const sway = moving ? Math.sin(t.phase * 2) * 1 : 0; // shoulder blades roll
+        const oy = t.crouch * 9 - lift;
+        const hd = 7 + t.crouch * 5 - air * 6 + (moving ? Math.sin(t.phase * 2 + 1) * 0.8 : 0);
+        const hx = air * 4;
+        const ell = (x: number, y: number, rx: number, ry: number, rot = 0) => {
+          g.beginPath();
+          g.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
+          g.fill();
+        };
+        const holeFill = (fn: () => void) => {
+          g.save();
+          g.globalCompositeOperation = 'destination-out';
+          g.fillStyle = '#000';
+          g.beginPath();
+          fn();
+          g.fill();
+          g.restore();
+        };
+        const holeLine = (fn: () => void, w: number) => {
+          g.save();
+          g.globalCompositeOperation = 'destination-out';
+          g.strokeStyle = '#000';
+          g.lineWidth = w;
+          g.lineCap = 'round';
+          g.beginPath();
+          fn();
+          g.stroke();
+          g.restore();
+        };
+        // A tapering stripe: wide where it starts, sharp at the tip.
+        const stripe = (x0: number, y0: number, x1: number, y1: number, w: number, bend = 2) =>
+          holeFill(() => {
+            const nx = -(y1 - y0), ny = x1 - x0, n = Math.hypot(nx, ny) || 1;
+            const ox = (nx / n) * w * 0.5, oy2 = (ny / n) * w * 0.5;
+            const mx = (x0 + x1) / 2 + (nx / n) * bend, my = (y0 + y1) / 2 + (ny / n) * bend;
+            g.moveTo(x0 - ox, y0 - oy2);
+            g.quadraticCurveTo(mx - ox * 0.6, my - oy2 * 0.6, x1, y1);
+            g.quadraticCurveTo(mx + ox * 0.6, my + oy2 * 0.6, x0 + ox, y0 + oy2);
+            g.closePath();
+          });
+
+        // Shadow on the ground, smaller while airborne.
+        g.fillStyle = 'rgba(0,0,0,0.5)';
+        ell(0, 1.5, 60 - air * 24, 3.4);
+
+        const leg = (hipX: number, hipY: number, ph: number, hind: boolean, far: boolean) => {
+          const L = hind ? 14.5 : 13.5;
+          let fx = hipX + (moving ? Math.sin(ph) * 11 : 0);
+          let fy = -(moving ? Math.max(0, Math.cos(ph)) * 4 : 0);
+          if (air > 0.05) {
+            fx = hipX + (hind ? -20 : 20) * air;
+            fy = hipY + 20 - air * 6;
+          }
+          const dx = fx - hipX, dy = fy - hipY, d = Math.min(Math.hypot(dx, dy), L * 2 - 0.01);
+          const h = Math.sqrt(Math.max(0, L * L - (d / 2) ** 2));
+          const bend = hind ? 1 : -1;
+          const kx = hipX + dx / 2 + (-dy / d) * h * bend;
+          const ky = hipY + dy / 2 + (dx / d) * h * bend;
+          g.globalAlpha = far ? 0.55 : 1;
+          g.strokeStyle = '#f00';
+          g.fillStyle = '#f00';
+          g.lineCap = 'round';
+          g.lineWidth = hind ? 12 : 13; // forelegs are the heaviest part of a tiger
+          g.beginPath();
+          g.moveTo(hipX, hipY);
+          g.lineTo(kx, ky);
+          g.stroke();
+          g.lineWidth = hind ? 7.5 : 9.5;
+          g.beginPath();
+          g.moveTo(kx, ky);
+          g.lineTo(fx, fy - 2);
+          g.stroke();
+          // Big paws.
+          g.fillStyle = far ? '#f00' : '#0f0';
+          ell(fx + 2.5, fy - 2.4, hind ? 6 : 7, 3.4);
+          g.globalAlpha = 1;
+          if (!far) {
+            for (const k of hind ? [0.3, 0.55] : [0.25, 0.5, 0.72]) {
+              const x = kx + (fx - kx) * k, y = ky + (fy - ky) * k;
+              stripe(x - 4.5, y - 0.6, x + 2, y + 0.8, 1.8, 0.4);
+            }
+          }
+        };
+
+        const p = t.phase;
+        leg(-38, -28 + oy, p, true, true);
+        leg(30, -28 + oy + sway, p + Math.PI, false, true);
+
+        // Tail: thick, hangs low in a long J with the tip lifting a little.
+        {
+          let x = -54, y = -38 + oy;
+          const amp = 0.18 + t.flick * 0.55;
+          const spd = 0.0015 + t.flick * 0.008;
+          const pts: [number, number][] = [[x, y]];
+          for (let i = 1; i <= 16; i++) {
+            const k = i / 16;
+            const a = Math.PI - 1.35 + k * 1.55 + Math.sin(time * spd - k * 2.5) * amp * k - air * 0.7;
+            x += Math.cos(a) * 3.4;
+            y += Math.sin(a) * 3.4;
+            pts.push([x, y]);
+          }
+          g.strokeStyle = '#f00';
+          g.lineCap = 'round';
+          for (let i = 1; i < pts.length - 2; i++) {
+            g.lineWidth = 7 - (i / pts.length) * 2.2;
+            g.beginPath();
+            g.moveTo(pts[i - 1][0], pts[i - 1][1]);
+            g.lineTo(pts[i][0], pts[i][1]);
+            g.stroke();
+          }
+          for (let i = 4; i < pts.length - 2; i += 2.5) {
+            const j = Math.round(i);
+            const [ax, ay] = pts[j - 1], [bx, by] = pts[j];
+            const nx = -(by - ay), ny = bx - ax, n = Math.hypot(nx, ny) || 1;
+            holeLine(() => {
+              g.moveTo(bx - (nx / n) * 4, by - (ny / n) * 4);
+              g.lineTo(bx + (nx / n) * 4, by + (ny / n) * 4);
+            }, 2.2);
+          }
+        }
+
+        g.save();
+        g.translate(0, oy);
+        g.fillStyle = '#f00';
+        // Body: long, deep chest, shoulder hump, loose belly flap by the hind legs.
+        g.beginPath();
+        g.moveTo(-55, -30);
+        g.bezierCurveTo(-58, -42, -46, -46, -30, -46);
+        g.bezierCurveTo(-16, -45, 2, -43, 14, -45);
+        g.bezierCurveTo(24, -47, 30, -51 + sway, 40, -50 + sway);
+        g.bezierCurveTo(50, -48, 54, -38, 50, -24);
+        g.bezierCurveTo(47, -14, 38, -12, 28, -13);
+        g.bezierCurveTo(10, -14, -6, -14, -18, -11.5);
+        g.bezierCurveTo(-28, -10.5, -36, -14, -44, -17);
+        g.bezierCurveTo(-52, -20, -55, -24, -55, -30);
+        g.fill();
+        ell(-40, -31, 16, 14.5, -0.15); // haunch
+        ell(34, -32 + sway, 14, 16); // shoulder
+        // Thick neck down into a head carried below the shoulders.
+        g.beginPath();
+        g.moveTo(32, -50 + sway);
+        g.quadraticCurveTo(48, -52, 58 + hx, -46 + hd);
+        g.lineTo(64 + hx, -26 + hd);
+        g.quadraticCurveTo(52, -16, 42, -16);
+        g.closePath();
+        g.fill();
+        // Head: broad skull, square muzzle, heavy jaw.
+        ell(62 + hx, -38 + hd, 14, 12);
+        g.beginPath();
+        g.roundRect(64 + hx, -40 + hd, 15, 13, 4);
+        g.fill();
+        ell(68 + hx, -27.5 + hd, 9, 4.2);
+        // Cheek ruff: tufts sweeping back and down.
+        g.beginPath();
+        g.moveTo(56 + hx, -40 + hd);
+        g.lineTo(46 + hx, -36 + hd);
+        g.lineTo(52 + hx, -33 + hd);
+        g.lineTo(45 + hx, -29 + hd);
+        g.lineTo(52 + hx, -27 + hd);
+        g.lineTo(47 + hx, -22 + hd);
+        g.lineTo(58 + hx, -24 + hd);
+        g.closePath();
+        g.fill();
+        // Small round ears set wide.
+        ell(53 + hx, -47.5 + hd, 3.8, 3.4);
+        ell(60 + hx, -49 + hd, 3.8, 3.4);
+
+        // Light along the back: thin the ink so characters run lighter on top.
+        g.save();
+        g.globalCompositeOperation = 'destination-out';
+        const lg = g.createLinearGradient(0, -56, 0, -24);
+        lg.addColorStop(0, 'rgba(0,0,0,0.6)');
+        lg.addColorStop(0.45, 'rgba(0,0,0,0.25)');
+        lg.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = lg;
+        g.fillRect(-70, -70, 160, 60);
+        g.restore();
+
+        // White fur: muzzle, jaw, cheek, brow spot, ruff tips, chest, belly.
+        g.fillStyle = '#0f0';
+        ell(72 + hx, -31 + hd, 7.5, 4.6);
+        ell(66 + hx, -26 + hd, 8, 2.8);
+        ell(58 + hx, -31 + hd, 6, 3.6);
+        ell(65 + hx, -43.5 + hd, 3.2, 1.6);
+        ell(48 + hx, -27 + hd, 3, 2);
+        ell(46, -23, 5.5, 8);
+        ell(4, -14.5, 24, 2.6);
+        ell(53 + hx, -47 + hd, 1.6, 1.4); // white ear spot
+        // Eye: slanted, set under the brow.
+        g.fillStyle = '#00f';
+        ell(66 + hx, -39.5 + hd, 2.4, 1.4, -0.25);
+        // Nose.
+        holeFill(() => g.ellipse(78.5 + hx, -35 + hd, 1.6, 1.4, 0, 0, Math.PI * 2));
+
+        // Body stripes: thick, tapering, some paired, with breaks.
+        const xs = [-48, -40, -32, -23, -14, -5, 4, 13, 22];
+        xs.forEach((x, i) => {
+          const top = backY(x) - 3;
+          const len = [22, 16, 24, 14, 22, 17, 20, 13, 18][i];
+          stripe(x, top, x - 2 + (i % 2) * 3, top + len, 4.2, 2.5);
+          if (i % 3 === 1) stripe(x + 3.5, top + 2, x + 4, top + len * 0.55, 2.2, 1.2);
+        });
+        // Shoulder and haunch: curved, forked marks.
+        stripe(30, -48 + sway, 26, -30, 3.2, -3);
+        stripe(37, -49 + sway, 35, -36, 2.4, -2);
+        stripe(-44, -42, -50, -26, 3, 3);
+        stripe(-36, -38, -42, -22, 2.4, 3);
+        // Face: forehead marks, cheek stripes running into the ruff, a line under the eye.
+        stripe(58 + hx, -50 + hd, 60 + hx, -44 + hd, 2, 0.5);
+        stripe(62 + hx, -51 + hd, 63 + hx, -46 + hd, 1.6, 0.3);
+        stripe(55 + hx, -46 + hd, 58.5 + hx, -42 + hd, 1.6, 0.3);
+        stripe(50 + hx, -34 + hd, 60 + hx, -33 + hd, 2, -0.8);
+        stripe(50 + hx, -29.5 + hd, 59 + hx, -29 + hd, 1.8, 0.8);
+        stripe(68 + hx, -37 + hd, 73 + hx, -36 + hd, 1.2, 0.3);
+        // Dark ear backs.
+        holeFill(() => g.ellipse(60.5 + hx, -49.5 + hd, 2, 1.8, 0, 0, Math.PI * 2));
+        g.restore();
+
+        leg(-36, -28 + oy, p + Math.PI, true, false);
+        leg(32, -28 + oy + sway, p, false, false);
+      };
+
+      type Tiger = {
+        x: number; ground: number; s: number; dir: 1 | -1; speed: number; phase: number;
+        state: 'walk' | 'pause' | 'stalk' | 'pounce'; timer: number; crouch: number; flick: number; jump: number; jumpFrom: number;
+      };
+
+      type Field = { cols: number; rows: number; cell: number; dens: Float32Array; kind: Uint8Array };
+      type Style = {
+        name: string;
+        note: string;
+        cell: number; // sample size in CSS px
+        bg?: string;
+        light?: boolean;
+        render: (ctx: CanvasRenderingContext2D, f: Field, time: number, card: Card) => void;
+      };
+      type Card = {
+        el: HTMLElement; canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; style: Style;
+        W: number; H: number; dpr: number; tiger: Tiger; field: Field;
+        ink: HTMLCanvasElement; ig: CanvasRenderingContext2D; visible: boolean;
+        pointer: { x: number; y: number; on: boolean };
+      };
+
+      const FUR = [226, 128, 50], WHITE = [242, 233, 220], EYE = [242, 208, 76], SHADE = [110, 102, 94];
+      const RGB = [FUR, WHITE, EYE, SHADE];
+      const rgba = (k: number, a: number) => `rgba(${RGB[k][0]},${RGB[k][1]},${RGB[k][2]},${a})`;
+      const MONO = (w = 500, px = 10) => `${w} ${px}px 'Geist Mono', ui-monospace, monospace`;
+      const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
+      const each = (f: Field, fn: (c: number, r: number, d: number, k: number, i: number) => void) => {
+        for (let r = 0; r < f.rows; r++)
+          for (let c = 0; c < f.cols; c++) {
+            const i = r * f.cols + c;
+            if (f.dens[i] > 0.03) fn(c, r, f.dens[i], f.kind[i], i);
+          }
+      };
+      const glyphRow = (ctx: CanvasRenderingContext2D, f: Field, set: string[], px: number, alphaFor: (d: number) => number, time: number, grain = true) => {
+        ctx.font = MONO(500, px);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        each(f, (c, r, d, k) => {
+          const shimmer = 0.9 + (fbm(c * 0.07 + time * 0.00005, r * 0.07 - time * 0.00003) - 0.5) * 0.4;
+          const g = grain && k === 0 ? 0.72 + hash(c, r) * 0.36 : 1;
+          const v = clamp(k === 2 ? 1 : d * shimmer * g);
+          const lv = Math.floor(v * set.length - 0.15);
+          if (lv < 0) return;
+          ctx.fillStyle = rgba(k, alphaFor(v));
+          ctx.fillText(set[Math.min(lv, set.length - 1)], c * f.cell + f.cell / 2, r * f.cell + f.cell / 2);
+        });
+      };
+      const isEdge = (f: Field, c: number, r: number, th = 0.2) => {
+        const at = (x: number, y: number) => (x < 0 || y < 0 || x >= f.cols || y >= f.rows ? 0 : f.dens[y * f.cols + x]);
+        return at(c, r) < th && (at(c - 1, r) >= th || at(c + 1, r) >= th || at(c, r - 1) >= th || at(c, r + 1) >= th);
+      };
+
+      const STYLES: Style[] = [
+        {
+          name: 'Character dither',
+          note: 'The Ascend cloud method: density picks · : - = + * #.',
+          cell: 6,
+          render: (ctx, f, t) => glyphRow(ctx, f, ['·', ':', '-', '=', '+', '*', '#'], 7, (v) => 0.35 + v * 0.65, t),
+        },
+        {
+          name: 'Shade blocks',
+          note: 'Classic terminal shading with ░ ▒ ▓ █.',
+          cell: 6,
+          render: (ctx, f, t) => glyphRow(ctx, f, ['░', '▒', '▓', '█'], 8, () => 0.95, t),
+        },
+        {
+          name: 'Braille',
+          note: 'Each character holds a 2×4 grid of dots, so the detail is very fine.',
+          cell: 2.5,
+          render: (ctx, f) => {
+            const cw = f.cell * 2, ch = f.cell * 4;
+            ctx.font = MONO(400, ch * 0.95);
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const MAP = [[0x1, 0x8], [0x2, 0x10], [0x4, 0x20], [0x40, 0x80]];
+            for (let R = 0; R < f.rows; R += 4)
+              for (let C = 0; C < f.cols; C += 2) {
+                let bits = 0, white = 0, eye = 0, n = 0;
+                for (let y = 0; y < 4; y++)
+                  for (let x = 0; x < 2; x++) {
+                    const r = R + y, c = C + x;
+                    if (r >= f.rows || c >= f.cols) continue;
+                    const i = r * f.cols + c, d = f.dens[i];
+                    if (d > BAYER[(r % 4) * 4 + (c % 4)] * 0.9 + 0.05) {
+                      bits |= MAP[y][x];
+                      n++;
+                      if (f.kind[i] === 1) white++;
+                      if (f.kind[i] === 2) eye++;
+                    }
+                  }
+                if (!bits) continue;
+                ctx.fillStyle = rgba(eye ? 2 : white > n / 2 ? 1 : 0, 0.95);
+                ctx.fillText(String.fromCharCode(0x2800 + bits), (C / 2) * cw + cw / 2, (R / 4) * ch + ch / 2);
+              }
+          },
+        },
+        {
+          name: '1-bit Bayer',
+          note: 'Ordered dither in tiny square pixels, like an old Mac.',
+          cell: 3,
+          render: (ctx, f) =>
+            each(f, (c, r, d, k) => {
+              if (d < BAYER[(r % 4) * 4 + (c % 4)] && k !== 2) return;
+              ctx.fillStyle = rgba(k, 1);
+              ctx.fillRect(c * f.cell, r * f.cell, f.cell, f.cell);
+            }),
+        },
+        {
+          name: 'Sprite with outline',
+          note: 'Chunky game sprite: 3 tones and a dark outline that also draws the stripes.',
+          cell: 7,
+          render: (ctx, f) => {
+            const g = f.cell - 1;
+            for (let r = 0; r < f.rows; r++)
+              for (let c = 0; c < f.cols; c++) {
+                const i = r * f.cols + c, d = f.dens[i], k = f.kind[i];
+                if (d > 0.18 && k !== 3) {
+                  const col = k === 2 ? '#f2d04c' : k === 1 ? '#f2e9dc' : d > 0.7 ? '#d9772e' : d > 0.45 ? '#e8954b' : '#f0b26e';
+                  ctx.fillStyle = col;
+                  ctx.fillRect(c * f.cell, r * f.cell, g, g);
+                } else if (isEdge(f, c, r, 0.18)) {
+                  ctx.fillStyle = '#0d0a08';
+                  ctx.fillRect(c * f.cell, r * f.cell, g, g);
+                } else if (d > 0.05 && k === 3) {
+                  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+                  ctx.fillRect(c * f.cell, r * f.cell, g, g);
+                }
+              }
+          },
+        },
+        {
+          name: 'Halftone',
+          note: 'Print dots: the dot size follows the ink.',
+          cell: 7,
+          render: (ctx, f) =>
+            each(f, (c, r, d, k) => {
+              ctx.fillStyle = rgba(k, 1);
+              ctx.beginPath();
+              ctx.arc(c * f.cell + f.cell / 2, r * f.cell + f.cell / 2, Math.sqrt(k === 2 ? 1 : d) * f.cell * 0.55, 0, Math.PI * 2);
+              ctx.fill();
+            }),
+        },
+        {
+          name: 'Engraving',
+          note: 'Horizontal lines that swell with the ink, like a banknote.',
+          cell: 4,
+          render: (ctx, f, t) =>
+            each(f, (c, r, d, k) => {
+              const h = Math.max(0.6, (k === 2 ? 1 : d) * f.cell * 0.85);
+              const wave = Math.sin(c * 0.25 + r * 0.6 + t * 0.001) * 0.6;
+              ctx.fillStyle = rgba(k, 0.95);
+              ctx.fillRect(c * f.cell, r * f.cell + (f.cell - h) / 2 + wave, f.cell + 0.5, h);
+            }),
+        },
+        {
+          name: 'WAGH type',
+          note: 'Your name as the fur. The letters get heavier where the ink is dense.',
+          cell: 9,
+          render: (ctx, f) => {
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const word = 'WAGH';
+            each(f, (c, r, d, k) => {
+              const v = k === 2 ? 1 : d;
+              ctx.font = MONO(v > 0.6 ? 700 : v > 0.35 ? 500 : 400, f.cell * 1.05);
+              ctx.fillStyle = rgba(k, 0.25 + v * 0.75);
+              ctx.fillText(word[(c + r * 3) % 4], c * f.cell + f.cell / 2, r * f.cell + f.cell / 2);
+            });
+          },
+        },
+        {
+          name: 'Line art',
+          note: 'Only the edges, drawn in characters. Quiet and minimal.',
+          cell: 5,
+          render: (ctx, f) => {
+            ctx.font = MONO(500, 7);
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            for (let r = 0; r < f.rows; r++)
+              for (let c = 0; c < f.cols; c++) {
+                const i = r * f.cols + c, k = f.kind[i];
+                if (f.dens[i] > 0.03 && k === 2) {
+                  ctx.fillStyle = rgba(2, 1);
+                  ctx.fillText('o', c * f.cell + f.cell / 2, r * f.cell + f.cell / 2);
+                } else if (isEdge(f, c, r, 0.25)) {
+                  ctx.fillStyle = rgba(0, 0.9);
+                  ctx.fillText('+', c * f.cell + f.cell / 2, r * f.cell + f.cell / 2);
+                } else if (f.dens[i] > 0.5 && hash(c, r) > 0.9) {
+                  ctx.fillStyle = rgba(f.kind[i], 0.35);
+                  ctx.fillText('·', c * f.cell + f.cell / 2, r * f.cell + f.cell / 2);
+                }
+              }
+          },
+        },
+        {
+          name: 'CRT glow',
+          note: 'Character dither with phosphor glow and scanlines.',
+          cell: 6,
+          bg: '#0b0a08',
+          render: (ctx, f, t, card) => {
+            glyphRow(ctx, f, ['·', ':', '-', '=', '+', '*', '#'], 7, (v) => 0.4 + v * 0.6, t);
+            ctx.save();
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.filter = 'blur(6px)';
+            ctx.globalAlpha = 0.55;
+            ctx.drawImage(card.canvas, 0, 0);
+            ctx.filter = 'none';
+            ctx.globalAlpha = 1;
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.fillStyle = 'rgba(0,0,0,0.28)';
+            for (let y = 0; y < card.canvas.height; y += 3 * card.dpr) ctx.fillRect(0, y, card.canvas.width, card.dpr);
+            ctx.restore();
+          },
+        },
+        {
+          name: 'Ink on paper',
+          note: 'Light version: dark stripes and ink dots on warm paper, like a print.',
+          cell: 4,
+          bg: '#f3ece0',
+          light: true,
+          render: (ctx, f) =>
+            each(f, (c, r, d, k) => {
+              if (k === 3) {
+                if (d > BAYER[(r % 4) * 4 + (c % 4)] * 1.6) {
+                  ctx.fillStyle = 'rgba(40,30,20,0.25)';
+                  ctx.fillRect(c * f.cell, r * f.cell, f.cell - 1, f.cell - 1);
+                }
+                return;
+              }
+              const col = k === 2 ? '#1d1712' : k === 1 ? 'rgba(29,23,18,0.18)' : '#d8692a';
+              if (k === 0 && d < BAYER[(r % 4) * 4 + (c % 4)] * 0.9) return;
+              ctx.fillStyle = col;
+              ctx.fillRect(c * f.cell, r * f.cell, f.cell - 1, f.cell - 1);
+            }),
+        },
+        {
+          name: 'Fur field (no tiger)',
+          note: 'Abstract: the whole background is flowing tiger stripes that part around the cursor.',
+          cell: 6,
+          render: (ctx, f, t, card) => {
+            ctx.font = MONO(500, 7);
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const set = ['·', ':', '-', '=', '+', '*', '#'];
+            const p = card.pointer;
+            for (let r = 0; r < f.rows; r++)
+              for (let c = 0; c < f.cols; c++) {
+                const x = c * f.cell, y = r * f.cell;
+                const warp = fbm(c * 0.035 + t * 0.00004, r * 0.05) * 7;
+                let stripe = Math.sin(c * 0.11 + warp + r * 0.02 - t * 0.0004);
+                let v = 0.55 + 0.4 * stripe;
+                if (p.on) {
+                  const dd = Math.hypot(x - p.x, y - p.y);
+                  if (dd < 110) v *= smooth(30, 110, dd);
+                }
+                const dark = stripe < -0.55;
+                const lv = Math.floor(v * set.length);
+                if (lv <= 0) continue;
+                ctx.fillStyle = dark ? 'rgba(20,15,10,0)' : rgba(0, 0.3 + v * 0.6);
+                if (!dark) ctx.fillText(set[Math.min(lv, 6)], x + f.cell / 2, y + f.cell / 2);
+              }
+          },
+        },
+      ];
+
+      // ── Cards.
+      const grid = document.querySelector<HTMLElement>('[data-grid]')!;
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const cards: Card[] = STYLES.map((style, i) => {
+        const el = document.createElement('figure');
+        el.className = 'card' + (style.light ? ' light' : '');
+        el.innerHTML = `<canvas aria-hidden="true"></canvas><figcaption><span>${String(i + 1).padStart(2, '0')}</span> <b>${style.name}</b><br><small>${style.note}</small></figcaption>`;
+        grid.append(el);
+        const canvas = el.querySelector('canvas')!;
+        const ink = document.createElement('canvas');
+        const card: Card = {
+          el, canvas, ctx: canvas.getContext('2d')!, style, W: 0, H: 0, dpr: 1,
+          tiger: {
+            x: 0, ground: 0, s: 1, dir: 1, speed: 0.34, phase: i, state: 'walk', timer: 400 + i * 40,
+            crouch: 0, flick: 0, jump: 0, jumpFrom: 0,
+          },
+          field: { cols: 0, rows: 0, cell: style.cell, dens: new Float32Array(0), kind: new Uint8Array(0) },
+          ink, ig: ink.getContext('2d', { willReadFrequently: true })!, visible: false,
+          pointer: { x: 0, y: 0, on: false },
+        };
+        canvas.addEventListener('pointermove', (e) => {
+          const r = canvas.getBoundingClientRect();
+          card.pointer = { x: e.clientX - r.left, y: e.clientY - r.top, on: e.pointerType === 'mouse' };
+        });
+        canvas.addEventListener('pointerleave', () => (card.pointer.on = false));
+        canvas.addEventListener('click', (e) => {
+          const t = card.tiger;
+          if (reduce || t.state === 'pounce') return;
+          const r = canvas.getBoundingClientRect();
+          t.dir = e.clientX - r.left > t.x ? 1 : -1;
+          t.state = 'pounce';
+          t.jump = 0;
+          t.jumpFrom = t.x;
+        });
+        return card;
+      });
+
+      const size = (card: Card) => {
+        const r = card.canvas.getBoundingClientRect();
+        const first = !card.W;
+        card.dpr = Math.min(2, devicePixelRatio || 1);
+        card.W = r.width;
+        card.H = r.height;
+        card.canvas.width = Math.round(r.width * card.dpr);
+        card.canvas.height = Math.round(r.height * card.dpr);
+        const f = card.field;
+        f.cols = Math.ceil(card.W / f.cell);
+        f.rows = Math.ceil(card.H / f.cell);
+        f.dens = new Float32Array(f.cols * f.rows);
+        f.kind = new Uint8Array(f.cols * f.rows);
+        card.ink.width = f.cols * 2;
+        card.ink.height = f.rows * 2;
+        const t = card.tiger;
+        t.s = card.W / 210;
+        t.ground = card.H * 0.86;
+        if (first) {
+          t.x = card.W * (0.3 + Math.random() * 0.4);
+          t.dir = Math.random() < 0.5 ? 1 : -1;
+        }
+      };
+
+      const analyse = (card: Card, time: number) => {
+        const f = card.field, g = card.ig, S = 2, k = S / f.cell, t = card.tiger;
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.clearRect(0, 0, card.ink.width, card.ink.height);
+        g.setTransform(k * t.s * t.dir, 0, 0, k * t.s, k * t.x, k * t.ground);
+        paintTiger(g, t, time);
+        const data = g.getImageData(0, 0, card.ink.width, card.ink.height).data, w = card.ink.width;
+        for (let r = 0; r < f.rows; r++)
+          for (let c = 0; c < f.cols; c++) {
+            let a = 0, R = 0, G = 0, B = 0;
+            for (let y = 0; y < S; y++)
+              for (let x = 0; x < S; x++) {
+                const i = ((r * S + y) * w + c * S + x) * 4, al = data[i + 3];
+                a += al; R += data[i] * al; G += data[i + 1] * al; B += data[i + 2] * al;
+              }
+            const idx = r * f.cols + c;
+            if (a < 8) { f.dens[idx] = 0; continue; }
+            R /= a; G /= a; B /= a;
+            f.dens[idx] = Math.min(1, (a / (S * S * 255)) * 1.1);
+            f.kind[idx] = B > 90 && B > R && B > G ? 2 : G > R * 0.8 && G > 60 ? 1 : R + G + B < 120 ? 3 : 0;
+            if (f.kind[idx] === 2) f.dens[idx] = 1;
+          }
+      };
+
+      const step = (card: Card) => {
+        const t = card.tiger, p = card.pointer, W = card.W;
+        const dx = p.x - t.x;
+        const near = p.on && Math.abs(dx) < 80 * t.s;
+        if (t.state === 'pounce') {
+          t.jump += 1 / 40;
+          t.x = t.jumpFrom + t.dir * Math.sin((t.jump * Math.PI) / 2) * 60 * t.s;
+          t.crouch *= 0.8;
+          if (t.jump >= 1) { t.state = 'pause'; t.timer = 60; t.jump = 0; }
+        } else if (near) {
+          t.state = 'stalk';
+          if (Math.abs(dx) > 20 * t.s) t.dir = dx > 0 ? 1 : -1;
+          t.crouch += (1 - t.crouch) * 0.06;
+          t.flick += (1 - t.flick) * 0.08;
+          const creep = Math.abs(dx) > 40 * t.s ? 0.12 : 0;
+          t.timer = creep ? 1 : 0;
+          t.x += t.dir * creep * t.s;
+          t.phase += creep / 10;
+        } else {
+          if (t.state === 'stalk') { t.state = 'walk'; t.timer = 300; }
+          t.crouch += (0 - t.crouch) * 0.05;
+          t.flick += (0 - t.flick) * 0.04;
+          t.timer -= 1;
+          if (t.state === 'walk') {
+            t.x += t.dir * t.speed * t.s;
+            t.phase += t.speed / 10;
+            if (t.timer <= 0) { t.state = 'pause'; t.timer = 90 + Math.random() * 120; }
+          } else if (t.state === 'pause' && t.timer <= 0) {
+            t.state = 'walk';
+            t.timer = 300 + Math.random() * 400;
+            if (Math.random() < 0.4) t.dir = t.dir === 1 ? -1 : 1;
+          }
+        }
+        const m = 80 * t.s;
+        if (t.x > W + m) t.x = -m;
+        if (t.x < -m) t.x = W + m;
+      };
+
+      const draw = (card: Card, time: number) => {
+        const { ctx, canvas, style } = card;
+        if (style.name !== 'Fur field (no tiger)') analyse(card, time);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.fillStyle = style.bg ?? '#171512';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.setTransform(card.dpr, 0, 0, card.dpr, 0, 0);
+        style.render(ctx, card.field, time, card);
+      };
+
+      cards.forEach(size);
+      const seen = new IntersectionObserver((entries) =>
+        entries.forEach((e) => {
+          const c = cards.find((k) => k.el === e.target);
+          if (c) c.visible = e.isIntersecting;
+        }),
+      );
+      cards.forEach((c) => seen.observe(c.el));
+      addEventListener('resize', () => cards.forEach((c) => { size(c); draw(c, clock); }));
+
+      let clock = 20000, prev = performance.now(), last = 0;
+      const loop = (now: number) => {
+        const dt = Math.min(100, now - prev);
+        prev = now;
+        clock += dt;
+        cards.forEach((c) => c.visible && step(c));
+        if (now - last > 33) {
+          cards.forEach((c) => c.visible && draw(c, clock));
+          last = now;
+        }
+        requestAnimationFrame(loop);
+      };
+      document.fonts?.ready.then(() => cards.forEach((c) => draw(c, clock)));
+      cards.forEach((c) => draw(c, clock));
+      if (!reduce) requestAnimationFrame(loop);
+    </script>
+
+    <style>
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        background: #171512;
+        color: #fbf3ea;
+        font: 400 14px/1.6 'Geist Mono', ui-monospace, monospace;
+      }
+      .top { max-width: 1240px; margin: 0 auto; padding: 64px 24px 32px; }
+      .eyebrow { margin: 0 0 18px; font-size: 12px; color: #9a9289; }
+      h1 { margin: 0 0 10px; font-size: clamp(20px, 2.4vw, 28px); font-weight: 500; letter-spacing: -0.01em; }
+      .sub { max-width: 640px; margin: 0; color: #9a9289; }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
+        gap: 20px;
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 0 24px 96px;
+      }
+      .card { margin: 0; border: 1px solid #2a2622; border-radius: 10px; overflow: hidden; background: #171512; }
+      .card canvas { display: block; width: 100%; aspect-ratio: 16 / 9; cursor: crosshair; }
+      figcaption { padding: 12px 16px 14px; border-top: 1px solid #2a2622; font-size: 13px; }
+      figcaption span { color: #e08a45; }
+      figcaption b { font-weight: 500; }
+      figcaption small { font-size: 12px; color: #9a9289; }
+    </style>
+  </body>
+</html>

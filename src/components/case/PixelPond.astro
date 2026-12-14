@@ -1,0 +1,240 @@
+---
+// A canvas of pixel icons (envelopes, or analytics icons) that drift like koi, leave a dithered wake,
+// and scatter away from the cursor. As the hero scrolls away they swim into
+// the element matched by `settleTo` and fade out.
+// Reduced motion: one still frame, no animation.
+interface Props {
+  /** Envelope colour (any CSS colour the canvas understands). */
+  color?: string;
+  /** Envelope fill, usually the page background. */
+  paper?: string;
+  /** CSS selector the envelopes swim towards on scroll. */
+  settleTo?: string;
+  /** Roughly how many envelopes per 100k px² of hero. */
+  density?: number;
+  /** Which pixel icons swim: envelopes (AiBi) or analytics icons (Sorcea). */
+  icons?: 'mail' | 'analytics';
+}
+const { color = '#6a0dad', paper = '#fafaf8', settleTo = '', density = 1.1, icons = 'mail' } = Astro.props;
+---
+
+<canvas class="pond" data-pond data-color={color} data-paper={paper} data-settle={settleTo} data-density={density} data-icons={icons} aria-hidden="true"></canvas>
+
+<script>
+  // Pixel sprites: 0 = empty, 1 = outline, 2 = fill.
+  const parse = (rows: string[]) => rows.map((r) => [...r].map(Number));
+  const SETS: Record<string, number[][][]> = {
+    mail: [
+      parse(['111111111', '112222211', '121222121', '122121221', '122212221', '122222221', '111111111']),
+    ],
+    analytics: [
+      // Bar chart
+      parse(['111111111', '122222221', '122222121', '122121121', '121121121', '121121121', '111111111']),
+      // Line chart
+      parse(['111111111', '122222121', '122221221', '121212221', '112122221', '122222221', '111111111']),
+      // Pie chart with a slice out
+      parse(['0011100', '0122110', '1222111', '1222111', '1222221', '0122210', '0011100']),
+      // Magnifier
+      parse(['01110000', '12221000', '12221000', '12221000', '01110000', '00001100', '00000110', '00000011']),
+      // Drop (skincare data)
+      parse(['0001000', '0012100', '0122210', '1222221', '1222221', '1222221', '0122210', '0011100']),
+    ],
+  };
+
+  type Fish = { k: number; x: number; y: number; a: number; v: number; turn: number; seed: number; trail: { x: number; y: number }[] };
+
+  for (const canvas of document.querySelectorAll<HTMLCanvasElement>('[data-pond]')) {
+    const host = canvas.parentElement!;
+    const ctx = canvas.getContext('2d')!;
+    const color = canvas.dataset.color!;
+    const paper = canvas.dataset.paper!;
+    const density = Number(canvas.dataset.density);
+    const sprites = SETS[canvas.dataset.icons || 'mail'] || SETS.mail;
+    const settleEl = canvas.dataset.settle ? document.querySelector<HTMLElement>(canvas.dataset.settle) : null;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let W = 0;
+    let H = 0;
+    let cell = 5; // CSS px per sprite pixel
+    let fish: Fish[] = [];
+    const mouse = { x: -9999, y: -9999 };
+
+    // Seeded random so the still frame is the same every load.
+    let s = 7;
+    const rnd = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+
+    const resize = () => {
+      const r = host.getBoundingClientRect();
+      W = r.width;
+      H = r.height;
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cell = W < 700 ? 4 : 5;
+      const n = Math.max(5, Math.round(((W * H) / 100000) * density));
+      s = 7;
+      fish = Array.from({ length: n }, (_, i) => ({
+        k: i % sprites.length,
+        x: rnd() * W,
+        y: rnd() * H,
+        a: rnd() * Math.PI * 2,
+        v: 0.35 + rnd() * 0.35,
+        turn: 0,
+        seed: rnd() * 1000,
+        trail: [],
+      }));
+    };
+
+    const snap = (v: number) => Math.round(v / cell) * cell;
+
+    const drawSprite = (sp: number[][], x: number, y: number, alpha: number) => {
+      const SH = sp.length;
+      const SW = sp[0].length;
+      const ox = snap(x - (SW * cell) / 2);
+      const oy = snap(y - (SH * cell) / 2);
+      for (let j = 0; j < SH; j++)
+        for (let i = 0; i < SW; i++) {
+          const p = sp[j][i];
+          if (!p) continue;
+          ctx.globalAlpha = p === 1 ? alpha : 1 * Math.min(1, alpha * 1.6);
+          ctx.fillStyle = p === 1 ? color : paper;
+          ctx.fillRect(ox + i * cell, oy + j * cell, cell - 1, cell - 1);
+        }
+    };
+
+    // Wake: checkerboard-dithered pixels that thin out with age.
+    const drawTrail = (f: Fish, alpha: number) => {
+      ctx.fillStyle = color;
+      f.trail.forEach((p, k) => {
+        const age = 1 - k / f.trail.length; // 1 = oldest
+        if (k % 2) return;
+        const gx = snap(p.x);
+        const gy = snap(p.y);
+        const gi = Math.round(gx / cell) + Math.round(gy / cell);
+        if (age > 0.5 && gi % 2) return; // dither the older half
+        ctx.globalAlpha = alpha * (1 - age) * 0.55;
+        ctx.fillRect(gx, gy, cell - 1, cell - 1);
+      });
+    };
+
+    let t = 0;
+    let settle = 0; // 0 = free, 1 = fully settled into the target
+    const step = () => {
+      t += 1;
+      // Settle progress: from the parent, or from how far the host has scrolled.
+      const hr = host.getBoundingClientRect();
+      // A parent can drive this directly (e.g. a pinned story card sets data-settle-p="0.4").
+      const ext = host.dataset.settleP;
+      settle = ext != null ? Number(ext) : Math.min(1, Math.max(0, -hr.top / (hr.height * 0.6)));
+      let tx = W / 2;
+      let ty = H * 0.8;
+      if (settleEl) {
+        const sr = settleEl.getBoundingClientRect();
+        tx = sr.left + sr.width / 2 - hr.left;
+        ty = sr.top + sr.height * 0.25 - hr.top;
+      }
+
+      for (const f of fish) {
+        // Wander: slow sine-based turning, like koi.
+        f.turn = Math.sin((t + f.seed) * 0.012) * 0.012 + Math.sin((t + f.seed) * 0.031) * 0.006;
+        f.a += f.turn;
+        let speed = f.v;
+
+        // Flee the cursor.
+        const dx = f.x - mouse.x;
+        const dy = f.y - mouse.y;
+        const d = Math.hypot(dx, dy);
+        const R = 150;
+        if (d < R) {
+          const away = Math.atan2(dy, dx);
+          const k = 1 - d / R;
+          f.a += Math.atan2(Math.sin(away - f.a), Math.cos(away - f.a)) * 0.18 * k;
+          speed += 3.2 * k;
+        }
+
+        // Swim towards the settle target as the page scrolls.
+        if (settle > 0) {
+          const to = Math.atan2(ty - f.y, tx - f.x);
+          f.a += Math.atan2(Math.sin(to - f.a), Math.cos(to - f.a)) * 0.08 * settle;
+          speed += settle * 2;
+        }
+
+        f.x += Math.cos(f.a) * speed;
+        f.y += Math.sin(f.a) * speed;
+
+        // Wrap around the edges.
+        const m = 60;
+        if (f.x < -m) f.x = W + m;
+        if (f.x > W + m) f.x = -m;
+        if (f.y < -m) f.y = H + m;
+        if (f.y > H + m) f.y = -m;
+
+        if (t % 3 === 0) {
+          f.trail.push({ x: f.x - Math.cos(f.a) * cell * 5, y: f.y - Math.sin(f.a) * cell * 4 });
+          if (f.trail.length > 22) f.trail.shift();
+        }
+      }
+    };
+
+    const draw = () => {
+      ctx.clearRect(0, 0, W, H);
+      const fade = 1 - settle;
+      // A parent can also reveal envelopes gradually (data-visible-p="0.5" shows half).
+      const vis = host.dataset.visibleP;
+      const count = vis != null ? Math.ceil(fish.length * Math.min(1, Math.max(0, Number(vis)))) : fish.length;
+      for (const f of fish.slice(0, count)) {
+        drawTrail(f, fade);
+        drawSprite(sprites[f.k], f.x, f.y, 0.55 * fade);
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    resize();
+    addEventListener('resize', resize);
+
+    if (still) {
+      draw();
+      continue;
+    }
+
+    host.addEventListener('pointermove', (e) => {
+      const r = host.getBoundingClientRect();
+      mouse.x = e.clientX - r.left;
+      mouse.y = e.clientY - r.top;
+    });
+    host.addEventListener('pointerleave', () => {
+      mouse.x = mouse.y = -9999;
+    });
+
+    // Only animate while the hero is on screen and the tab is visible.
+    let visible = true;
+    let raf = 0;
+    const loop = () => {
+      step();
+      draw();
+      raf = requestAnimationFrame(loop);
+    };
+    const run = () => {
+      cancelAnimationFrame(raf);
+      if (visible && !document.hidden) raf = requestAnimationFrame(loop);
+    };
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      run();
+    }).observe(host);
+    document.addEventListener('visibilitychange', run);
+    run();
+  }
+</script>
+
+<style>
+  .pond {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    image-rendering: pixelated;
+  }
+</style>

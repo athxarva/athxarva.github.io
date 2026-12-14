@@ -1,0 +1,101 @@
+---
+// A rebuilt app screen annotated like a Figma design review.
+// Each note selects the element marked `data-spot={target}` inside the screen: a purple
+// selection box with corner handles, a layer-name tag (`label`) and a numbered comment pin.
+// The notes themselves are comment cards above the laptop, numbered to match.
+// Pointing at a card or a pin spotlights its element and dims everything else.
+// Selections are placed in the browser so they stay on target at any width.
+interface Note { text: string; target: string; label: string }
+// `height` is how much of the screen shows before the panel cuts it off.
+interface Props { notes: Note[]; width: number; height: number; label: string; app?: string }
+const { notes, width, height, label, app = 'AiBi' } = Astro.props;
+---
+
+<figure class="ab-panel ab-board" data-board data-w={width} data-h={height} aria-label={label}>
+  <ol class="comments" style={`--n:${notes.length}`}>
+    {notes.map((n, i) => (
+      <li data-note={i} tabindex="0">
+        <span class="cpin">{i + 1}</span>
+        <div>
+          <p class="meta"><b>Atharva</b><span>Design review</span></p>
+          <p>{n.text}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+  <!-- MacBook-style lid: dark bezel with the camera notch, cut off by the panel's bottom edge. -->
+  <div class="bezel">
+    <i class="notch" aria-hidden="true"></i>
+    <div class="screen-wrap">
+      <div class="screen">
+        <!-- macOS menu bar; the notch dips into its middle like on a real MacBook. -->
+        <div class="mbar" aria-hidden="true">
+          <span class="l">
+            <svg class="apple" viewBox="0 0 14 17" width="12" height="15"><path d="M11.6 9c0-2 1.6-2.9 1.7-3a3.7 3.7 0 0 0-2.9-1.6c-1.2-.1-2.4.7-3 .7s-1.6-.7-2.6-.7A3.9 3.9 0 0 0 1.5 6.4C.1 8.8 1.1 12.4 2.5 14.4c.7 1 1.5 2 2.5 2s1.4-.6 2.6-.6 1.5.6 2.6.6 1.7-1 2.4-2a8 8 0 0 0 1.1-2.2A3.4 3.4 0 0 1 11.6 9ZM9.6 3.1A3.4 3.4 0 0 0 10.4.6a3.5 3.5 0 0 0-2.3 1.2 3.3 3.3 0 0 0-.8 2.4 2.9 2.9 0 0 0 2.3-1.1Z" /></svg>
+            <b>{app}</b><span>File</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span>
+          </span>
+          <span class="r">
+            <svg viewBox="0 0 16 16" width="15" height="15"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5" /><circle cx="8" cy="8" r="3" /></svg>
+            <svg viewBox="0 0 18 16" width="17" height="15"><path d="M1.5 6.5a11 11 0 0 1 15 0M4 9.3a7.3 7.3 0 0 1 10 0M6.6 12a3.4 3.4 0 0 1 4.8 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /><circle cx="9" cy="14.2" r="1" /></svg>
+            <svg viewBox="0 0 26 13" width="25" height="12"><rect x=".7" y=".7" width="21" height="11.6" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".55" /><rect x="2.4" y="2.4" width="16" height="8.2" rx="1.8" /><path d="M23.4 4.3v4.4a2.2 2.2 0 0 0 0-4.4Z" opacity=".55" /></svg>
+            <svg viewBox="0 0 16 16" width="15" height="15"><rect x="1.5" y="2.5" width="13" height="4.5" rx="2.25" fill="none" stroke="currentColor" stroke-width="1.4" /><rect x="1.5" y="9" width="13" height="4.5" rx="2.25" fill="none" stroke="currentColor" stroke-width="1.4" /><circle cx="11.6" cy="4.75" r="1.4" /><circle cx="4.4" cy="11.25" r="1.4" /></svg>
+            <time>Fri Aug 15&nbsp;&nbsp;10:42 AM</time>
+          </span>
+        </div>
+        <slot />
+      </div>
+      <div class="marks" aria-hidden="true">
+        {notes.map((n, i) => (
+          <div class="sel" data-sel={i} data-target={n.target}>
+            <b class="tag">{n.label}</b>
+            <i class="h tl"></i><i class="h tr"></i><i class="h bl"></i><i class="h br"></i>
+            <span class="cpin">{i + 1}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-board]').forEach((board) => {
+    const wrap = board.querySelector<HTMLElement>('.screen-wrap')!;
+    const screen = board.querySelector<HTMLElement>('.screen')!;
+    const BAR = 30; // menu bar height, in screen pixels
+    const W = Number(board.dataset.w), H = Number(board.dataset.h) + BAR;
+    const sels = [...board.querySelectorAll<HTMLElement>('[data-sel]')];
+
+    function layout() {
+      const s = wrap.clientWidth / W;
+      screen.style.transform = `scale(${s})`;
+      wrap.style.height = `${H * s}px`;
+      const w = wrap.getBoundingClientRect();
+      sels.forEach((el) => {
+        const t = screen.querySelector<HTMLElement>(`[data-spot="${el.dataset.target}"]`)?.getBoundingClientRect();
+        if (!t) return;
+        // Clip to the visible screen (some targets run past the cut-off edge), then pad out a little.
+        const pad = 4;
+        const left = Math.max(t.left - w.left - pad, 2), top = Math.max(t.top - w.top - pad, 2);
+        const right = Math.min(t.right - w.left + pad, w.width - 2), bottom = Math.min(t.bottom - w.top + pad, w.height + 20);
+        Object.assign(el.style, { left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px` });
+      });
+    }
+
+    // Spotlight one note at a time from either its comment card or its pin.
+    const focus = (i: string | null) => {
+      if (i === null) delete board.dataset.active;
+      else board.dataset.active = i;
+      board.querySelectorAll<HTMLElement>('[data-note], [data-sel]').forEach((el) => el.classList.toggle('on', (el.dataset.note ?? el.dataset.sel) === i));
+    };
+    board.querySelectorAll<HTMLElement>('[data-note], [data-sel] .cpin').forEach((el) => {
+      const i = el.dataset.note ?? el.closest<HTMLElement>('[data-sel]')!.dataset.sel!;
+      el.addEventListener('pointerenter', () => focus(i));
+      el.addEventListener('pointerleave', () => focus(null));
+      el.addEventListener('focus', () => focus(i));
+      el.addEventListener('blur', () => focus(null));
+    });
+
+    new ResizeObserver(layout).observe(board);
+    document.fonts?.ready.then(layout);
+  });
+</script>

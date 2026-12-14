@@ -1,0 +1,338 @@
+---
+// Lab: "Everything in its place" hero. Scattered objects knoll into a grid on scroll;
+// one stays 1px crooked until you fix it. Placeholder shapes until real photos exist.
+// Local only, noindex.
+import Base from '../../layouts/Base.astro';
+
+// Stage is 1056 × 544 design px on a 32px grid. k = knolled spot, m = messy spot [x, y, rot].
+const items = [
+  { id: 'sketch', w: 224, h: 288, k: [64, 96], m: [380, 140, -14], cap: 'Sketchbook. Half wireframes, half doodles.' },
+  { id: 'ruler', w: 48, h: 416, k: [320, 64], m: [600, 20, 38], cap: 'For when “looks aligned” isn’t enough.' },
+  { id: 'controller', w: 256, h: 160, k: [416, 96], m: [280, 300, 12], cap: 'Controller. It’s research, technically.' },
+  { id: 'chip', w: 96, h: 160, k: [416, 288], m: [660, 230, -22], cap: 'The exact orange. Not “kinda orange”.' },
+  { id: 'card', w: 128, h: 96, k: [544, 288], m: [470, 380, 9], cap: 'Always has a rec. Movies, fits, food. Ask.' },
+  { id: 'shoe', w: 288, h: 128, k: [704, 96], m: [560, 330, -8], cap: 'Beat-up sneakers. Best ideas happen on walks.' },
+  { id: 'board', w: 192, h: 160, k: [704, 256], m: [180, 110, -28], cap: 'Where the CS degree went.' },
+  { id: 'ticket', w: 160, h: 64, k: [704, 448], m: [800, 300, 17], cap: 'Admit one. I will have opinions after.' },
+  { id: 'tiger', w: 96, h: 96, k: [576, 416], m: [120, 330, -20], cap: 'Wagh means tiger. Yes, really.' },
+  { id: 'key', w: 64, h: 64, k: [928, 256], m: [740, 120, 31], cap: '⌘. Most-pressed key.', crooked: true },
+];
+---
+
+<Base title="Lab · Knolling hero">
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+
+  <section class="kh" data-kh>
+    <div class="kh-pin">
+      <div class="kh-copy">
+        <p class="kh-eyebrow">Atharva Wagh · Product designer</p>
+        <h1>I put things where they <em>belong.</em></h1>
+        <p class="kh-sub">Mostly products. CS roots, an eye for the 1px, and a habit of tidying everything.</p>
+      </div>
+
+      <div class="kh-fit" data-fit>
+        <div class="kh-stage" data-stage>
+          {items.map((it, i) => (
+            <div
+              class:list={['ko', `ko-${it.id}`, { crooked: it.crooked }]}
+              data-ko
+              data-i={i}
+              data-k={it.k.join(',')}
+              data-m={it.m.join(',')}
+              data-crooked={it.crooked ? '' : undefined}
+              style={`width:${it.w}px;height:${it.h}px`}
+              tabindex={it.crooked ? 0 : undefined}
+              role={it.crooked ? 'button' : undefined}
+              aria-label={it.crooked ? 'A slightly crooked key. Straighten it.' : undefined}
+            >
+              <div class="ko-body"><span class="ko-art" aria-hidden="true"></span></div>
+              <span class="rl rl-w" aria-hidden="true"><b>{it.w}</b></span>
+              <span class="rl rl-h" aria-hidden="true"><b>{it.h}</b></span>
+              <span class="ko-cap">{it.cap}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="kh-foot">
+        <p class="kh-hint" data-hint>Scroll to tidy up ↓</p>
+        <p class="kh-meter">Tidiness <b data-meter>0%</b></p>
+      </div>
+      <p class="kh-toast" data-toast aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="kh-after">
+    <p>Projects would start here.</p>
+  </section>
+</Base>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-kh]')!;
+  const fit = root.querySelector<HTMLElement>('[data-fit]')!;
+  const stage = root.querySelector<HTMLElement>('[data-stage]')!;
+  const meter = root.querySelector<HTMLElement>('[data-meter]')!;
+  const hint = root.querySelector<HTMLElement>('[data-hint]')!;
+  const toast = root.querySelector<HTMLElement>('[data-toast]')!;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SW = 1056, SH = 544;
+
+  const objs = [...stage.querySelectorAll<HTMLElement>('[data-ko]')].map((el) => {
+    const [kx, ky] = el.dataset.k!.split(',').map(Number);
+    const [mx, my, mr] = el.dataset.m!.split(',').map(Number);
+    return { el, i: Number(el.dataset.i), kx, ky, mx, my, mr, crooked: el.hasAttribute('data-crooked') };
+  });
+  const key = objs.find((o) => o.crooked)!;
+  let fixed = false;
+  let scale = 1;
+  let p = reduce ? 1 : 0;
+  let drag: { dx: number; dy: number; x: number; y: number } | null = null;
+
+  const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+  const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+  function layout() {
+    const r = fit.getBoundingClientRect();
+    scale = Math.min(r.width / SW, r.height / SH, 1.15);
+    stage.style.setProperty('--s', String(scale));
+  }
+
+  function render() {
+    for (const o of objs) {
+      if (o === key && drag) continue;
+      const t = ease(clamp((p - o.i * 0.04) / 0.62));
+      let x = lerp(o.mx, o.kx, t), y = lerp(o.my, o.ky, t), r = lerp(o.mr, 0, t);
+      // The crooked one lands 1px off and a touch rotated, unless you've fixed it.
+      if (o.crooked && !fixed) { x += t; r = lerp(o.mr, 2.5, t); }
+      o.el.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg)`;
+      o.el.style.setProperty('--lift', String(1 - t));
+      o.el.style.zIndex = String(t > 0.98 ? 1 : 10 + o.i);
+    }
+    const settled = p > 0.99;
+    root.classList.toggle('settled', settled);
+    meter.textContent = `${fixed && settled ? 100 : Math.round(p * 99)}%`;
+    hint.textContent = !settled ? 'Scroll to tidy up ↓' : fixed ? 'Everything in its place.' : 'Almost. Something’s off…';
+  }
+
+  function onScroll() {
+    if (reduce) return;
+    const top = root.offsetTop;
+    const run = root.offsetHeight - innerHeight;
+    p = clamp((scrollY - top) / (run * 0.8));
+    render();
+  }
+
+  function straighten() {
+    fixed = true;
+    key.el.classList.remove('crooked');
+    key.el.classList.add('fixed');
+    key.el.removeAttribute('role');
+    key.el.removeAttribute('tabindex');
+    key.el.setAttribute('aria-label', 'Key, now straight.');
+    key.el.style.transition = 'transform .45s cubic-bezier(.2,1.4,.4,1)';
+    render();
+    setTimeout(() => (key.el.style.transition = ''), 500);
+    toast.textContent = 'Thanks. That was bugging me too.';
+    toast.classList.add('on');
+    setTimeout(() => toast.classList.remove('on'), 3200);
+  }
+
+  // Drag the crooked key (only once everything has settled). Any release snaps it square.
+  key.el.addEventListener('pointerdown', (e) => {
+    if (fixed || p < 0.99) return;
+    key.el.setPointerCapture(e.pointerId);
+    const s = stage.getBoundingClientRect();
+    const x = key.kx + 1, y = key.ky;
+    drag = { dx: (e.clientX - s.left) / scale - x, dy: (e.clientY - s.top) / scale - y, x, y };
+    key.el.classList.add('grab');
+  });
+  key.el.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const s = stage.getBoundingClientRect();
+    drag.x = (e.clientX - s.left) / scale - drag.dx;
+    drag.y = (e.clientY - s.top) / scale - drag.dy;
+    const rot = 2.5 * (1 - clamp(Math.hypot(drag.x - key.kx, drag.y - key.ky) / 60));
+    key.el.style.transform = `translate(${drag.x}px, ${drag.y}px) rotate(${rot}deg) scale(1.06)`;
+  });
+  const drop = () => {
+    if (!drag) return;
+    drag = null;
+    key.el.classList.remove('grab');
+    straighten();
+  };
+  key.el.addEventListener('pointerup', drop);
+  key.el.addEventListener('pointercancel', drop);
+  key.el.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && !fixed && p >= 0.99) { e.preventDefault(); straighten(); }
+  });
+
+  layout();
+  render();
+  onScroll();
+  addEventListener('resize', () => { layout(); onScroll(); });
+  addEventListener('scroll', onScroll, { passive: true });
+</script>
+
+<style>
+  .kh { position: relative; height: 260vh; background: #fbfbf7; }
+  .kh-pin {
+    position: sticky; top: 0; height: 100vh; overflow: hidden;
+    display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); gap: 20px;
+    padding: 104px 48px 28px;
+  }
+
+  .kh-copy { max-width: 1056px; width: 100%; margin: 0 auto; }
+  .kh-eyebrow { font: 500 12px/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: #6b6b66; margin: 0 0 14px; }
+  .kh h1 { font: 500 clamp(36px, 4.4vw, 60px)/1.02 var(--font-display); letter-spacing: -0.035em; margin: 0; color: var(--ink); }
+  .kh h1 em { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.01em; }
+  .kh-sub { margin: 12px 0 0; max-width: 520px; font: 400 16px/1.45 var(--font-display); color: #55554f; }
+
+  /* Stage: scales as one piece so objects stay locked to the 32px grid. */
+  .kh-fit { position: relative; min-height: 0; min-width: 0; display: grid; place-items: center; }
+  .kh-stage {
+    --s: 1; --g: rgba(40, 48, 20, .09); --G: rgba(40, 48, 20, .16);
+    position: relative; width: 1056px; height: 544px; flex: none;
+    transform: scale(var(--s)); transform-origin: center;
+    margin: calc(544px * (var(--s) - 1) / 2) calc(1056px * (var(--s) - 1) / 2);
+    background:
+      linear-gradient(var(--G) 1px, transparent 1px) 0 0 / 128px 128px,
+      linear-gradient(90deg, var(--G) 1px, transparent 1px) 0 0 / 128px 128px,
+      linear-gradient(var(--g) 1px, transparent 1px) 0 0 / 32px 32px,
+      linear-gradient(90deg, var(--g) 1px, transparent 1px) 0 0 / 32px 32px,
+      #f1f5bf;
+    box-shadow: inset 0 0 0 1px var(--G);
+  }
+
+  /* Objects */
+  .ko { --lift: 1; position: absolute; left: 0; top: 0; will-change: transform; }
+  .ko-body {
+    position: absolute; inset: 0;
+    filter: drop-shadow(0 calc(2px + 16px * var(--lift)) calc(3px + 22px * var(--lift)) rgba(30, 32, 10, calc(.16 + .12 * var(--lift))));
+  }
+  .ko-art { position: absolute; inset: 0; display: block; }
+
+  .ko-sketch .ko-art { background: #26272b; border-radius: 6px 12px 12px 6px; }
+  .ko-sketch .ko-art::before { content: ''; position: absolute; top: 0; bottom: 0; right: 30px; width: 10px; background: #e2553b; }
+  .ko-sketch .ko-art::after { content: 'sketches'; position: absolute; left: 22px; bottom: 20px; font: italic 400 20px var(--font-serif); color: #d9d6cc; }
+
+  .ko-ruler .ko-art {
+    border-radius: 3px; background:
+      repeating-linear-gradient(#5a4a1e 0 1px, transparent 1px 8px) left / 10px 100% no-repeat,
+      repeating-linear-gradient(#5a4a1e 0 1px, transparent 1px 32px) left / 18px 100% no-repeat,
+      #e7cf86;
+  }
+
+  .ko-controller .ko-art { background: #3a3d45; border-radius: 70px 70px 80px 80px / 60px 60px 100px 100px; }
+  .ko-controller .ko-art::before {
+    content: ''; position: absolute; left: 44px; top: 52px; width: 48px; height: 48px;
+    background: linear-gradient(#1f2126, #1f2126) center / 16px 48px no-repeat, linear-gradient(#1f2126, #1f2126) center / 48px 16px no-repeat;
+  }
+  .ko-controller .ko-art::after {
+    content: ''; position: absolute; right: 52px; top: 50px; width: 14px; height: 14px; border-radius: 50%;
+    background: #e2553b; box-shadow: 20px 20px 0 #eef37a, -20px 20px 0 #6fb7e8, 0 40px 0 #9ad27c;
+  }
+
+  .ko-chip .ko-art { background: #fff; border-radius: 4px; }
+  .ko-chip .ko-art::before { content: ''; position: absolute; inset: 0 0 46px; background: #ff6a3d; border-radius: 4px 4px 0 0; }
+  .ko-chip .ko-art::after { content: 'PANTONE\A 172 C'; white-space: pre; position: absolute; left: 10px; bottom: 9px; font: 600 9px/1.25 var(--font-display); letter-spacing: .06em; color: #2a2a2a; }
+
+  .ko-card .ko-art {
+    border-radius: 3px; background:
+      linear-gradient(#e46a5b, #e46a5b) 0 26px / 100% 1px no-repeat,
+      repeating-linear-gradient(transparent 0 25px, #b7d3e6 25px 26px) 0 26px / 100% 100% no-repeat, #fffdf6;
+  }
+  .ko-card .ko-art::after { content: 'trust me, try this →'; position: absolute; left: 12px; top: 33px; font: italic 400 15px var(--font-serif); color: #2f3a8f; }
+
+  .ko-shoe .ko-art { background: #f7f7f4; border-radius: 40px 110px 60px 24px / 40px 90px 60px 24px; box-shadow: inset 0 -20px 0 #d6d3c8, inset 0 0 0 2px #d6d3c8; }
+  .ko-shoe .ko-art::before { content: ''; position: absolute; left: 150px; top: 26px; width: 70px; height: 44px; background: repeating-linear-gradient(90deg, #8b8b84 0 2px, transparent 2px 14px); border-radius: 8px; }
+
+  .ko-board .ko-art {
+    border-radius: 6px; background:
+      linear-gradient(#e9c46a, #e9c46a) 24px 40px / 120px 2px no-repeat,
+      linear-gradient(#e9c46a, #e9c46a) 24px 40px / 2px 80px no-repeat,
+      linear-gradient(#e9c46a, #e9c46a) 120px 100px / 50px 2px no-repeat,
+      linear-gradient(#e9c46a, #e9c46a) 168px 30px / 2px 72px no-repeat,
+      linear-gradient(#1b1c1f, #1b1c1f) 64px 64px / 56px 40px no-repeat, #1f6b4a;
+  }
+  .ko-board .ko-art::after { content: ''; position: absolute; inset: 8px; border-radius: 4px; background: radial-gradient(circle, #d8b45a 3px, transparent 3.5px) 0 0 / 16px 16px; mask: linear-gradient(#000, #000) top / 100% 16px no-repeat; }
+
+  .ko-ticket .ko-art {
+    border-radius: 4px; background:
+      radial-gradient(circle at 0 50%, transparent 8px, #ffd79a 8.5px) left / 51% 100% no-repeat,
+      radial-gradient(circle at 100% 50%, transparent 8px, #ffd79a 8.5px) right / 51% 100% no-repeat;
+  }
+  .ko-ticket .ko-art::before { content: ''; position: absolute; top: 8px; bottom: 8px; right: 40px; border-left: 2px dashed #c79a4f; }
+  .ko-ticket .ko-art::after { content: 'ADMIT ONE'; position: absolute; left: 18px; top: 24px; font: 700 12px/1 var(--font-display); letter-spacing: .12em; color: #8a5a17; }
+
+  /* Tiger figurine: a nod to the surname (wagh = tiger in Marathi). */
+  .ko-tiger .ko-art {
+    border-radius: 44% 44% 40% 40%;
+    background:
+      radial-gradient(circle at 34% 44%, #1e1e1e 4px, transparent 4.5px),
+      radial-gradient(circle at 66% 44%, #1e1e1e 4px, transparent 4.5px),
+      radial-gradient(ellipse 16px 11px at 50% 64%, #fff3e2 98%, transparent),
+      radial-gradient(circle at 50% 60%, #1e1e1e 3px, transparent 3.5px),
+      linear-gradient(90deg, transparent 22%, #1e1e1e 22% 27%, transparent 27% 73%, #1e1e1e 73% 78%, transparent 78%) top / 100% 26% no-repeat,
+      linear-gradient(#1e1e1e, #1e1e1e) 50% 6px / 6px 18px no-repeat,
+      #e8761c;
+  }
+  .ko-tiger .ko-art::before, .ko-tiger .ko-art::after {
+    content: ''; position: absolute; top: -8px; width: 26px; height: 26px; border-radius: 50%;
+    background: radial-gradient(circle, #fff3e2 5px, #e8761c 5.5px); z-index: -1;
+  }
+  .ko-tiger .ko-art::before { left: 8px; }
+  .ko-tiger .ko-art::after { right: 8px; }
+
+  .ko-key .ko-art { background: #f3f3ef; border-radius: 10px; box-shadow: inset 0 -6px 0 #d4d4cc, inset 0 0 0 1px #cfcfc6; }
+  .ko-key .ko-art::after { content: '⌘'; position: absolute; inset: 0 0 6px; display: grid; place-items: center; font: 400 26px/1 var(--font-display); color: #3b3b37; }
+
+  /* Red-lines: shown on hover once settled. */
+  .rl { position: absolute; opacity: 0; transition: opacity .2s; pointer-events: none; color: #f24822; }
+  .rl b { position: absolute; font: 600 10px/1 var(--font-display); background: #f24822; color: #fff; padding: 3px 5px; border-radius: 3px; white-space: nowrap; }
+  .rl-w { left: 0; right: 0; top: -14px; height: 9px; border: solid #f24822; border-width: 0 1px; }
+  .rl-w::before { content: ''; position: absolute; left: 0; right: 0; top: 4px; border-top: 1px solid #f24822; }
+  .rl-w b { left: 50%; top: -8px; transform: translateX(-50%); }
+  .rl-h { top: 0; bottom: 0; left: -14px; width: 9px; border: solid #f24822; border-width: 1px 0; }
+  .rl-h::before { content: ''; position: absolute; top: 0; bottom: 0; left: 4px; border-left: 1px solid #f24822; }
+  .rl-h b { top: 50%; left: -2px; transform: translate(-100%, -50%); }
+
+  .ko-cap {
+    position: absolute; left: 50%; top: calc(100% + 12px); transform: translate(-50%, 4px);
+    width: max-content; max-width: 240px; padding: 7px 10px; border-radius: 6px;
+    background: var(--ink); color: #fff; font: 400 13px/1.35 var(--font-display);
+    opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; z-index: 5;
+  }
+  .settled .ko:hover { z-index: 30 !important; }
+  .settled .ko:hover .rl, .settled .ko:hover .ko-cap { opacity: 1; }
+  .settled .ko:hover .ko-cap { transform: translate(-50%, 0); }
+  .settled .ko.crooked { cursor: grab; }
+  .settled .ko.crooked:focus-visible { outline: 2px dashed #f24822; outline-offset: 6px; }
+  .ko.grab { cursor: grabbing; z-index: 40 !important; }
+  .settled .ko.crooked:not(:hover) .ko-art { animation: kh-nag 3.6s ease-in-out 1.2s infinite; }
+  @keyframes kh-nag { 0%, 88%, 100% { translate: 0 0; } 92% { translate: 1px 0; } 96% { translate: -1px 0; } }
+
+  .kh-foot { max-width: 1056px; width: 100%; margin: 0 auto; display: flex; justify-content: space-between; align-items: baseline; }
+  .kh-hint { margin: 0; font: 500 13px/1 var(--font-display); color: #55554f; }
+  .kh-meter { margin: 0; font: 500 12px/1 var(--font-display); letter-spacing: .06em; text-transform: uppercase; color: #6b6b66; }
+  .kh-meter b { font-variant-numeric: tabular-nums; color: var(--ink); display: inline-block; min-width: 4ch; text-align: right; }
+
+  .kh-toast {
+    position: absolute; left: 50%; bottom: 72px; transform: translate(-50%, 10px); margin: 0;
+    padding: 10px 16px; border-radius: 999px; background: var(--ink); color: #fff;
+    font: 500 14px/1 var(--font-display); opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none;
+  }
+  .kh-toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+  .kh-after { min-height: 60vh; display: grid; place-items: center; color: #8a8a84; font: 400 15px var(--font-display); }
+
+  @media (max-width: 720px) {
+    .kh-pin { padding: 92px 20px 20px; }
+    .kh-sub { font-size: 15px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kh { height: auto; }
+    .kh-pin { position: relative; }
+    .settled .ko.crooked .ko-art { animation: none; }
+  }
+</style>

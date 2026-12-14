@@ -1,0 +1,176 @@
+---
+// Skyn's dashboard for the Sorcea hero, built in HTML so it stays sharp at any size.
+// Everything is sized in em off the container width, so it scales like an image.
+// Brand dataset names match the Figma file; the numbers are illustrative.
+const nav = ['Home', 'Datasets', 'Insights', 'Dashboards', 'Saved'];
+const sets = [['ILIA Global', '#34505c'], ['The Ordinary', '#9db84a'], ['Revlon', '#d9718a'], ['Sorcea panel', '#e3a33c']];
+const kpis = [['4.6', '★', 'Average rating', '+0.3'], ['12,480', '', 'Verified reviews', '+18.2%'], ['62%', '', 'Would buy again', '+6.4%']];
+const rows = [
+  ['Super Serum Skin Tint', 'ILIA', 'Combination', 'Rising', 'up'],
+  ['Niacinamide 10% + Zinc', 'The Ordinary', 'Oily', 'Steady', 'flat'],
+  ['ColorStay Foundation', 'Revlon', 'Normal', 'Watch', 'watch'],
+  ['Multi-Stick', 'ILIA', 'Dry', 'Cooling', 'down'],
+];
+const mix = [['Oily', 38], ['Combination', 31], ['Dry', 19], ['Normal', 12]];
+---
+
+<div class="skd" aria-hidden="true">
+  <div class="skd-win">
+    <aside class="skd-side">
+      <p class="skd-logo"><span>Skyn</span><em>Live</em></p>
+      <ul class="skd-nav">{nav.map((n) => <li class:list={{ on: n === 'Insights' }}><i></i>{n}</li>)}</ul>
+      <p class="skd-k">Datasets</p>
+      <ul class="skd-sets">{sets.map(([n, c]) => <li><i style={`background:${c}`}></i>{n}</li>)}</ul>
+    </aside>
+    <div class="skd-main">
+      <div class="skd-top">
+        <p class="skd-search"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6" /><path d="m10.4 10.4 3.4 3.4" /></svg>Search products, skin profiles…</p>
+        <p class="skd-actions"><b class="primary">+ New dashboard</b><span class="bell"><svg viewBox="0 0 16 16"><path d="M4 11.5V7a4 4 0 0 1 8 0v4.5l1 1.2H3ZM6.6 14a1.5 1.5 0 0 0 2.8 0" /></svg></span><span class="av">MK</span></p>
+      </div>
+      <div class="skd-body">
+        <div class="skd-head">
+          <div>
+            <p class="skd-date">Tuesday, March 4 · Panel of 15,000 shoppers</p>
+            <p class="skd-hi">Good morning, Maya</p>
+          </div>
+          <p class="skd-actions"><b class="ghost">Share</b><b class="dark">+ Add filter</b></p>
+        </div>
+        <div class="skd-kpis">
+          {kpis.map(([n, s, l, d], i) => (
+            <div class="skd-kpi" style={`--i:${i}`}>
+              <p><b>{n}{s && <small>{s}</small>}</b><em>{d}</em></p>
+              <span>{l}</span>
+            </div>
+          ))}
+        </div>
+        <div class="skd-grid">
+          <div class="skd-card skd-table">
+            <p class="skd-ch"><b>Top products this month</b><span>Last 30 days</span></p>
+            <div class="tr th"><span>Product</span><span>Brand</span><span>Top skin type</span><span>Trend</span></div>
+            {rows.map(([p, b, t, s, k]) => <div class="tr"><b>{p}</b><span>{b}</span><span>{t}</span><span><em class={k}>{s}</em></span></div>)}
+          </div>
+          <div class="skd-col">
+            <div class="skd-card skd-chart">
+              <p class="skd-ch"><b>Rating trend</b><em>+12.4%</em></p>
+              <svg viewBox="0 0 300 120" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="skd-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#34505c" stop-opacity=".22" /><stop offset="1" stop-color="#34505c" stop-opacity="0" /></linearGradient>
+                </defs>
+                <path class="grid" d="M0 40h300M0 80h300" />
+                <path class="area" d="M4 104C40 98 60 82 92 80s52 6 80-10 46-16 70-22 40-14 54-28V120H4Z" fill="url(#skd-fill)" />
+                <path class="line" pathLength="100" d="M4 104C40 98 60 82 92 80s52 6 80-10 46-16 70-22 40-14 54-28" />
+                <circle class="dot" cx="242" cy="48" r="4.5" />
+              </svg>
+            </div>
+            <div class="skd-card skd-mix">
+              <p class="skd-ch"><b>Skin type mix</b></p>
+              <p class="bar">{mix.map(([, v], i) => <i style={`--w:${v};--i:${i}`}></i>)}</p>
+              <ul>{mix.map(([n, v], i) => <li style={`--i:${i}`}><i></i>{n}<b>{v}%</b></li>)}</ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .skd {
+    --t: #34505c;
+    --ink: #17191c;
+    --mut: #6c757b;
+    --ln: #e6e9eb;
+    container-type: inline-size;
+  }
+  .skd-win {
+    display: grid;
+    grid-template-columns: 15.5em 1fr;
+    /* 1em ≈ 16px when the window is 1200px wide. */
+    font: 400 calc(100cqw / 75) / 1.3 'Geist', Inter, system-ui, sans-serif;
+    color: var(--ink);
+    background: #fff;
+    border-radius: 1.1em 1.1em 0 0;
+    overflow: hidden;
+    box-shadow: 0 2em 4em -1.5em rgba(10, 25, 30, 0.45);
+    text-align: left;
+  }
+  .skd p { margin: 0; }
+  .skd ul { margin: 0; padding: 0; list-style: none; }
+  .skd li::before { content: none; }
+
+  .skd-side { padding: 1.6em 1.25em; background: #f8f9fa; border-right: 1px solid var(--ln); }
+  .skd-logo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.6em; }
+  .skd-logo span { padding: 0.1em 0.65em; border: 0.12em solid #c9d0d3; border-radius: 99px; font: 700 1.15em/1.2 'Libre Baskerville', Georgia, serif; }
+  .skd-logo em { padding: 0.25em 0.6em; border-radius: 0.4em; background: #e6eef0; color: var(--t); font: 600 0.72em/1 var(--mono, monospace); font-style: normal; letter-spacing: 0.06em; text-transform: uppercase; }
+  .skd-nav li { display: flex; align-items: center; gap: 0.8em; padding: 0.62em 0.75em; border-radius: 0.5em; color: #4a5257; font-size: 1.02em; }
+  .skd-nav li i { width: 0.45em; height: 0.45em; border-radius: 1px; background: #c3c9cc; }
+  .skd-nav li.on { background: #e6eef0; color: var(--t); font-weight: 500; }
+  .skd-nav li.on i { background: var(--t); }
+  .skd-k { margin: 1.4em 0 0.6em !important; padding: 1.2em 0.75em 0; border-top: 1px solid var(--ln); font: 500 0.75em/1 var(--mono, monospace); letter-spacing: 0.08em; text-transform: uppercase; color: var(--mut); }
+  .skd-sets li { display: flex; align-items: center; gap: 0.75em; padding: 0.45em 0.75em; font-size: 0.98em; color: #333a3e; }
+  .skd-sets i { width: 0.55em; height: 0.55em; border-radius: 50%; }
+
+  .skd-main { min-width: 0; }
+  .skd-top { display: flex; align-items: center; justify-content: space-between; padding: 1em 1.6em; border-bottom: 1px solid var(--ln); }
+  .skd-search { display: flex; align-items: center; gap: 0.6em; width: 22em; padding: 0.6em 0.8em; border: 1px solid var(--ln); border-radius: 0.55em; background: #f8f9fa; color: #8a9297; font-size: 0.95em; }
+  .skd svg { flex: none; }
+  .skd-search svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+  .skd-actions { display: flex; align-items: center; gap: 0.6em; }
+  .skd-actions b { padding: 0.55em 0.95em; border-radius: 0.5em; font-weight: 500; font-size: 0.95em; white-space: nowrap; }
+  .skd-actions .primary { background: var(--t); color: #fff; }
+  .skd-actions .ghost { border: 1px solid var(--ln); }
+  .skd-actions .dark { background: #111; color: #fff; }
+  .skd-actions .bell { display: grid; place-items: center; width: 2.4em; height: 2.4em; border: 1px solid var(--ln); border-radius: 0.55em; }
+  .skd-actions .bell svg { width: 1.1em; height: 1.1em; fill: none; stroke: #333; stroke-width: 1.3; stroke-linejoin: round; }
+  .skd-actions .av { display: grid; place-items: center; width: 2.4em; height: 2.4em; border-radius: 50%; background: #e6eef0; color: var(--t); font-weight: 600; font-size: 0.9em; }
+
+  .skd-body { padding: 1.5em 1.6em 2.4em; }
+  .skd-head { display: flex; align-items: flex-end; justify-content: space-between; }
+  .skd-date { color: var(--mut); font-size: 0.95em; }
+  .skd-hi { margin-top: 0.25em !important; font-size: 1.7em; font-weight: 500; letter-spacing: -0.02em; }
+  .skd-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1em; margin-top: 1.3em; }
+  .skd-kpi { padding: 1.05em 1.2em; border: 1px solid var(--ln); border-radius: 0.8em; }
+  .skd-kpi p { display: flex; align-items: flex-start; justify-content: space-between; }
+  .skd-kpi b { font-size: 1.75em; font-weight: 500; letter-spacing: -0.02em; }
+  .skd-kpi small { margin-left: 0.15em; font-size: 0.6em; color: #e3a33c; vertical-align: 0.4em; }
+  .skd-kpi em, .skd-chart .skd-ch em { padding: 0.25em 0.5em; border-radius: 0.4em; background: #eaf6ee; color: #1f8a4c; font: 500 0.82em/1 var(--mono, monospace); font-style: normal; }
+  .skd-kpi span { display: block; margin-top: 0.3em; color: var(--mut); font-size: 0.95em; }
+
+  .skd-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 1em; margin-top: 1em; }
+  .skd-col { display: grid; gap: 1em; align-content: start; }
+  .skd-card { border: 1px solid var(--ln); border-radius: 0.8em; overflow: hidden; }
+  .skd-ch { display: flex; align-items: center; justify-content: space-between; padding: 1em 1.2em; }
+  .skd-ch b { font-weight: 500; font-size: 1.05em; }
+  .skd-ch span { color: var(--mut); font-size: 0.9em; }
+  .skd-table .tr { display: grid; grid-template-columns: 1.6fr 1fr 1fr 0.8fr; align-items: center; padding: 0.85em 1.2em; border-top: 1px solid var(--ln); font-size: 0.95em; }
+  .skd-table .th { background: #f8f9fa; color: var(--mut); font: 500 0.72em/1 var(--mono, monospace); letter-spacing: 0.06em; text-transform: uppercase; }
+  .skd-table .tr b { font-weight: 500; }
+  .skd-table .tr span { color: #4a5257; }
+  .skd-table em { padding: 0.25em 0.6em; border-radius: 0.4em; font-style: normal; font-weight: 500; font-size: 0.92em; }
+  .skd-table .up { background: #eaf6ee; color: #1f8a4c; }
+  .skd-table .flat { background: #e6eef0; color: var(--t); }
+  .skd-table .watch { background: #f6f8d8; color: #6c7a12; }
+  .skd-table .down { background: #f1f2f3; color: #6c757b; }
+
+  .skd-chart svg { display: block; width: 100%; height: 7.4em; padding: 0 1.2em 1.2em; box-sizing: content-box; margin-left: -1.2em; }
+  .skd-chart .grid { stroke: #e9ecee; stroke-dasharray: 3 4; }
+  .skd-chart .line { fill: none; stroke: var(--t); stroke-width: 2.4; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 100; animation: skd-draw 1.8s 0.5s cubic-bezier(0.4, 0, 0.2, 1) both; }
+  .skd-chart .area { animation: skd-fade 1s 1.4s both; }
+  .skd-chart .dot { fill: #fff; stroke: var(--t); stroke-width: 2.2; vector-effect: non-scaling-stroke; animation: skd-fade 0.4s 2.1s both; }
+  .skd-chart .skd-ch em { background: #e6eef0; color: var(--t); }
+  .skd-mix .bar { display: flex; gap: 0.25em; height: 0.6em; margin: 0 1.2em; }
+  .skd-mix .bar i { flex: var(--w) 0 0; border-radius: 99px; background: var(--t); opacity: calc(1 - var(--i) * 0.24); transform-origin: left; animation: skd-grow 0.8s calc(0.8s + var(--i) * 0.12s) cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .skd-mix ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45em 1em; padding: 0.9em 1.2em 1.1em; font-size: 0.9em; color: #4a5257; }
+  .skd-mix li { display: flex; align-items: center; gap: 0.5em; }
+  .skd-mix li i { width: 0.55em; height: 0.55em; border-radius: 50%; background: var(--t); opacity: calc(1 - var(--i) * 0.24); }
+  .skd-mix li b { margin-left: auto; font-weight: 500; color: var(--ink); }
+
+  .skd-kpi { animation: skd-up 0.7s calc(0.2s + var(--i) * 0.1s) cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  @keyframes skd-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+  @keyframes skd-fade { from { opacity: 0; } }
+  @keyframes skd-grow { from { transform: scaleX(0); } }
+  @keyframes skd-up { from { opacity: 0; transform: translateY(0.8em); } }
+  @media (prefers-reduced-motion: reduce) {
+    .skd * { animation: none !important; }
+  }
+</style>

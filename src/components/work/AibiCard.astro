@@ -1,0 +1,101 @@
+---
+// AiBi: "from a dozen emails to a 3-click workflow". The cursor sends the requests,
+// a member declares, and the tracker lands on 100%.
+import { Image } from 'astro:assets';
+import BrowserBar from './BrowserBar.astro';
+import tracker from '../../assets/aibi/tracker-full.png';
+import declare from '../../assets/aibi/declare-screen.png';
+import done from '../../assets/aibi/completed.png';
+
+const sizes = '(max-width: 1023px) 92vw, 46vw';
+---
+
+<div class="stage" aria-hidden="true">
+  <div class="win">
+    <BrowserBar url="aibi.com" />
+    <div class="screen">
+      <Image src={tracker} alt="" widths={[640, 1100, 1600]} sizes={sizes} class="s s1" loading="eager" />
+      <Image src={declare} alt="" widths={[640, 1100, 1600]} sizes={sizes} class="s s2" loading="eager" />
+      <Image src={done} alt="" widths={[640, 1100, 1600]} sizes={sizes} class="s s3" loading="eager" />
+      <svg class="cursor" viewBox="0 0 16 20"><path d="M1 1v15.5l4.2-4 2.8 6.3 2.6-1.1-2.8-6.2H14z" fill="#111" stroke="#fff" stroke-width="1.2" stroke-linejoin="round" /></svg>
+    </div>
+  </div>
+</div>
+
+<style>
+  .stage {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background:
+      radial-gradient(140% 58% at 50% 112%, #f6eeff 0%, #f6eeff 24%, transparent 64%),
+      linear-gradient(180deg, #3a1aa6 0%, #8a4cf0 62%, #8a4cf0 100%);
+  }
+  .win {
+    position: absolute;
+    left: 7cqw;
+    top: 8cqw;
+    width: 86cqw;
+    border-radius: 1.2cqw;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 2cqw 5cqw -1.5cqw rgba(48, 6, 92, 0.45);
+  }
+  .screen {
+    position: relative;
+    aspect-ratio: 1.406;
+    overflow: hidden;
+  }
+  .s {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
+  }
+  .s2,
+  .s3 {
+    opacity: 0;
+  }
+  .s2 {
+    animation: ai-s2 12s var(--ease) infinite;
+  }
+  .s3 {
+    animation: ai-s3 12s var(--ease) infinite;
+  }
+  .cursor {
+    position: absolute;
+    left: 50%;
+    top: 78%;
+    width: 2.1cqw;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
+    animation: ai-cur 12s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+  }
+
+  /* 1 send requests · 2 member declares · 3 tracker at 100% */
+  @keyframes ai-s2 {
+    0%, 23% { opacity: 0; transform: translateY(1.5%); }
+    28%, 94% { opacity: 1; transform: none; }
+    100% { opacity: 0; }
+  }
+  @keyframes ai-s3 {
+    0%, 57% { opacity: 0; transform: translateY(1.5%); }
+    62%, 94% { opacity: 1; transform: none; }
+    100% { opacity: 0; }
+  }
+  @keyframes ai-cur {
+    0%, 4% { left: 50%; top: 78%; scale: 1; }
+    17% { left: 70%; top: 17%; scale: 1; }
+    19% { scale: 0.8; }
+    21%, 30% { left: 70%; top: 17%; scale: 1; }
+    41% { left: 47%; top: 43%; scale: 1; }
+    43% { scale: 0.8; }
+    45%, 47% { left: 47%; top: 43%; scale: 1; }
+    53% { left: 74%; top: 58.5%; scale: 1; }
+    55% { scale: 0.8; }
+    57%, 64% { left: 74%; top: 58.5%; scale: 1; }
+    80%, 92% { left: 89%; top: 48.5%; }
+    100% { left: 50%; top: 78%; }
+  }
+</style>

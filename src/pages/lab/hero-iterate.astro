@@ -1,0 +1,336 @@
+---
+// Lab: "Too many iterations" hero. Coworkers tease Atharva for exploring too many options,
+// so the hero drafts itself: rejected headlines pile up with review notes, then it settles.
+// Visitors can ask for another option until it gives up and ships. Local only, noindex.
+import Base from '../../layouts/Base.astro';
+
+type Draft = { text: string; note: string; style: string; intro?: boolean; final?: boolean };
+
+// Intro drafts auto-play on load, then the final lands. Extras appear on "Show me another option".
+const drafts: Draft[] = [
+  { text: 'I’m a product designer.', note: 'True. So is everyone.', style: 'plain', intro: true },
+  { text: 'I simplify complexity and design what matters.', note: 'Half the internet says this.', style: 'buzz', intro: true },
+  { text: 'Designer / engineer / gamer / chai person', note: 'Sounds like a bio, not a hero.', style: 'bio', intro: true },
+  { text: 'I design AI products and SaaS workflows, 0→1.', note: 'Closer. Still no you in it.', style: 'closer', intro: true },
+  { text: 'I make forty versions so you only see the right one.', note: '', style: 'final', final: true },
+  { text: 'Hi, I’m Atharva. I’ll have three more ideas by the end of this sentence.', note: 'Fair, honestly.', style: 'hello' },
+  { text: 'Products, but tidier.', note: 'Too minimal. Now it’s just whitespace.', style: 'tiny' },
+  { text: 'Wagh means tiger.', note: 'Keep the tiger. Lose the rest.', style: 'tiger' },
+  { text: 'Hire me', note: 'The whole hero is a button now. Stop.', style: 'button' },
+  { text: '// TODO: write a better headline', note: 'The CS degree is showing.', style: 'mono' },
+  { text: 'What if the headline went sideways?', note: 'No.', style: 'side' },
+  { text: 'This is what my coworkers deal with.', note: 'Okay. Shipping the good one.', style: 'punch' },
+];
+const finalIndex = drafts.findIndex((d) => d.final);
+---
+
+<Base title="Lab · Iteration hero">
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+
+  <section class="it" data-it data-final={finalIndex}>
+    <h1 class="sr">Atharva Wagh, product designer. {drafts[finalIndex].text}</h1>
+
+    <div class="desk">
+      <div class="stack" data-stack aria-hidden="true">
+        {drafts.map((d, i) => (
+          <article class:list={['sheet', `s-${d.style}`]} data-sheet data-i={i} data-intro={d.intro ? '' : undefined}>
+            <span class="ver">v{i + 1}</span>
+            <p class="h"><span class="h-in">{d.text}</span></p>
+            {d.note && <p class="note">{d.note}</p>}
+            {d.final && <p class="stamp">Shipped</p>}
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <div class="bar">
+      <p class="who">
+        Atharva Wagh, product designer. AI products and complex SaaS workflows, from 0 to 1.
+        <span>Coworkers say I iterate too much. This is me, iterating.</span>
+      </p>
+      <div class="ctrl">
+        <p class="count" aria-hidden="true"><b data-count>v1</b> of too many</p>
+        <button type="button" class="btn ghost" data-more>Show me another option</button>
+        <button type="button" class="btn" data-ship>Ship it</button>
+      </div>
+    </div>
+    <p class="sr" aria-live="polite" data-live></p>
+  </section>
+
+  <section class="it-after">
+    <p>Projects would start here.</p>
+  </section>
+</Base>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-it]')!;
+  const sheets = [...root.querySelectorAll<HTMLElement>('[data-sheet]')];
+  const count = root.querySelector<HTMLElement>('[data-count]')!;
+  const live = root.querySelector<HTMLElement>('[data-live]')!;
+  const more = root.querySelector<HTMLButtonElement>('[data-more]')!;
+  const ship = root.querySelector<HTMLButtonElement>('[data-ship]')!;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const FINAL = Number(root.dataset.final);
+  const last = sheets.length - 1;
+
+  let cur = -1;          // index of the sheet on top
+  const pile: number[] = []; // rejected sheets, oldest first
+  let busy = false;
+  let shipped = false;
+  let nextExtra = FINAL + 1; // next draft "Show me another option" reveals
+
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
+  const text = (i: number) => sheets[i].querySelector('.h-in')!.textContent ?? '';
+  const note = (i: number) => sheets[i].querySelector('.note')?.textContent ?? '';
+
+  // Rejected sheets fan out behind the current one, newest closest.
+  function layoutPile() {
+    const n = pile.length;
+    const f = innerWidth < 720 ? 0.45 : 1; // tighter fan on small screens
+    pile.forEach((idx, k) => {
+      const depth = n - k; // 1 = most recent
+      const el = sheets[idx];
+      const seed = (idx * 37) % 11 - 5;
+      el.style.setProperty('--x', `${(-depth * 14 - 6) * f}px`);
+      el.style.setProperty('--y', `${depth * 10 * f}px`);
+      el.style.setProperty('--r', `${seed * 0.9 - depth * 0.6}deg`);
+      el.style.setProperty('--z', String(20 - depth));
+      el.classList.toggle('gone', depth > 5);
+    });
+  }
+
+  function show(i: number) {
+    const at = pile.indexOf(i);
+    if (at >= 0) { pile.splice(at, 1); layoutPile(); }
+    cur = i;
+    const el = sheets[i];
+    el.classList.remove('pile', 'struck', 'gone');
+    el.classList.add('top');
+    el.style.removeProperty('--x');
+    el.style.removeProperty('--y');
+    el.style.removeProperty('--r');
+    el.style.setProperty('--z', '40');
+    count.textContent = `v${i + 1}`;
+    live.textContent = `Version ${i + 1}: ${text(i)}`;
+  }
+
+  async function reject() {
+    const el = sheets[cur];
+    if (note(cur)) {
+      el.classList.add('struck');
+      live.textContent = `Rejected: ${note(cur)}`;
+      await wait(1100);
+    }
+    el.classList.remove('top');
+    el.classList.add('pile');
+    const at = pile.indexOf(cur);
+    if (at >= 0) pile.splice(at, 1);
+    pile.push(cur);
+    layoutPile();
+  }
+
+  async function intro() {
+    busy = true;
+    if (reduce) {
+      sheets.forEach((s, i) => { if (i < FINAL) { s.classList.add('pile', 'struck'); pile.push(i); } });
+      layoutPile();
+      show(FINAL);
+      busy = false;
+      return;
+    }
+    for (let i = 0; i < FINAL; i++) {
+      show(i);
+      await wait(700);
+      await reject();
+      await wait(120);
+    }
+    show(FINAL);
+    busy = false;
+  }
+
+  more.addEventListener('click', async () => {
+    if (busy) return;
+    busy = true;
+    if (shipped) { sheets[FINAL].classList.remove('shipped'); shipped = false; }
+    // Pull the final back off the pile if it was rejected, otherwise keep it underneath.
+    const next = nextExtra;
+    if (next > last) { busy = false; return; }
+    nextExtra++;
+    if (cur === FINAL) {
+      sheets[FINAL].classList.remove('top');
+      sheets[FINAL].classList.add('pile');
+      pile.push(FINAL);
+      layoutPile();
+    } else {
+      await reject();
+    }
+    await wait(80);
+    show(next);
+    if (next === last) {
+      more.disabled = true;
+      more.textContent = 'Out of options (for now)';
+      await wait(1400);
+      await reject();
+      await doShip();
+    }
+    busy = false;
+  });
+
+  async function doShip() {
+    const i = pile.indexOf(FINAL);
+    if (i >= 0) pile.splice(i, 1);
+    if (cur !== FINAL && cur !== -1 && !sheets[cur].classList.contains('pile')) {
+      sheets[cur].classList.remove('top');
+      sheets[cur].classList.add('pile');
+      pile.push(cur);
+    }
+    layoutPile();
+    show(FINAL);
+    await wait(250);
+    sheets[FINAL].classList.add('shipped');
+    shipped = true;
+    live.textContent = `Shipped: ${text(FINAL)}`;
+  }
+
+  ship.addEventListener('click', async () => {
+    if (busy) return;
+    busy = true;
+    await doShip();
+    busy = false;
+  });
+
+  intro();
+</script>
+
+<style>
+  .it {
+    --desk: #e3e5e9;
+    --paper: #ffffff;
+    --pencil: #8b9099;
+    --red: #f24822;
+    position: relative;
+    height: 100svh;
+    min-height: 600px;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 28px;
+    padding: 112px var(--gutter) 36px;
+    background: var(--desk);
+    overflow: hidden;
+  }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .desk { display: grid; place-items: center; min-height: 0; container-type: size; }
+  /* Sheet keeps its ratio and fits whatever room the desk has, in both directions. */
+  .stack {
+    position: relative;
+    width: min(980px, 100cqw - 40px, (100cqh - 60px) * 2.227);
+    aspect-ratio: 980 / 440;
+  }
+
+  /* ───── Sheets ───── */
+  .sheet {
+    --x: 0px; --y: 0px; --r: 0deg; --z: 1;
+    position: absolute; inset: 0;
+    display: grid; align-content: center;
+    padding: clamp(24px, 5vw, 64px);
+    background:
+      radial-gradient(circle, rgba(30, 30, 30, .07) 1px, transparent 1.4px) 0 0 / 24px 24px,
+      var(--paper);
+    border-radius: 4px;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, .06), 0 18px 40px -18px rgba(20, 24, 40, .28);
+    transform: translate(var(--x), var(--y)) rotate(var(--r));
+    z-index: var(--z);
+    opacity: 0;
+    visibility: hidden;
+    transition: transform .6s var(--ease), opacity .35s, visibility 0s .6s;
+  }
+  .sheet.top { opacity: 1; visibility: visible; transition: transform .5s var(--ease), opacity .25s; animation: drop-in .45s var(--ease); }
+  .sheet.pile { opacity: 1; visibility: visible; transition: transform .7s var(--ease), opacity .35s; }
+  .sheet.pile .h-in { color: #b9bcc3; }
+  .sheet.gone { opacity: 0; visibility: hidden; }
+  @keyframes drop-in { from { transform: translate(0, -14px) rotate(-.6deg); opacity: 0; } }
+
+  .ver {
+    position: absolute; left: clamp(16px, 2.4vw, 28px); top: clamp(14px, 2vw, 22px);
+    font: 500 13px/1 var(--font-tight); color: var(--pencil); font-variant-numeric: tabular-nums;
+  }
+  .h { margin: 0; color: var(--ink); }
+  .h-in { position: relative; transition: color .3s; }
+  /* Red strike that draws across the headline when a draft is rejected. */
+  .h-in::after {
+    content: ''; position: absolute; left: -4px; right: -4px; top: 52%; height: 3px; border-radius: 2px;
+    background: var(--red); transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease);
+  }
+  .struck .h-in::after { transform: scaleX(1); }
+
+  .note {
+    position: absolute; right: clamp(16px, 3vw, 36px); top: clamp(14px, 2vw, 22px); margin: 0;
+    max-width: 22ch; text-align: right;
+    font: italic 400 clamp(18px, 1.8vw, 22px)/1.15 var(--font-serif); color: var(--red);
+    opacity: 0; transform: translateY(4px) rotate(-2deg); transition: opacity .3s .25s, transform .3s .25s;
+  }
+  .struck .note { opacity: 1; transform: translateY(0) rotate(-2deg); }
+
+  .stamp {
+    position: absolute; right: clamp(20px, 4vw, 56px); bottom: clamp(18px, 3vw, 40px); margin: 0;
+    padding: 6px 14px; border: 3px solid var(--red); border-radius: 6px;
+    font: 800 clamp(18px, 2vw, 26px)/1 'Manrope', sans-serif; letter-spacing: .02em; color: var(--red);
+    transform: rotate(-8deg) scale(1.6); opacity: 0; transition: transform .35s cubic-bezier(.2, 1.6, .4, 1), opacity .2s;
+  }
+  .shipped .stamp { transform: rotate(-8deg) scale(1); opacity: .9; }
+
+  /* ───── Each draft gets its own treatment ───── */
+  .s-plain .h { font: 400 clamp(26px, 3vw, 40px)/1.2 'Inter', sans-serif; }
+  .s-buzz { text-align: center; }
+  .s-buzz .h { font: 600 clamp(30px, 4.2vw, 58px)/1.05 var(--font-tight); letter-spacing: -0.03em; }
+  .s-bio .h { font: 800 clamp(24px, 3.4vw, 46px)/1.1 'Manrope', sans-serif; letter-spacing: -0.02em; }
+  .s-closer .h { font: 500 clamp(30px, 4vw, 54px)/1.05 var(--font-tight); letter-spacing: -0.03em; max-width: 18ch; }
+  .s-final .h { font: 600 clamp(34px, 5.6vw, 82px)/0.98 var(--font-tight); letter-spacing: -0.045em; max-width: 15ch; }
+  .s-hello .h { font: italic 400 clamp(30px, 4.4vw, 62px)/1.05 var(--font-serif); max-width: 20ch; }
+  .s-tiny { place-content: center; text-align: center; }
+  .s-tiny .h { font: 500 13px/1 var(--font-tight); color: var(--ink); }
+  .s-tiger .h { font: 800 clamp(44px, 8.4vw, 124px)/0.9 'Manrope', sans-serif; letter-spacing: -0.05em; color: #e8761c; }
+  .s-button { place-content: center; }
+  .s-button .h-in {
+    display: inline-block; padding: .35em 1.1em; border-radius: 999px; background: var(--ink); color: #fff;
+    font: 600 clamp(36px, 6vw, 88px)/1 var(--font-tight); letter-spacing: -0.04em;
+  }
+  .s-mono .h { font: 500 clamp(18px, 2.4vw, 32px)/1.3 ui-monospace, 'SF Mono', Menlo, monospace; color: #3a6b3f; }
+  .s-side { place-content: center; justify-items: center; }
+  .s-side .h { font: 600 clamp(22px, 2.6vw, 34px)/1.05 var(--font-tight); writing-mode: vertical-rl; transform: rotate(180deg); max-height: 90%; }
+  .s-punch .h { font: 500 clamp(28px, 3.6vw, 50px)/1.1 var(--font-tight); letter-spacing: -0.03em; max-width: 20ch; }
+
+  /* ───── Bottom bar ───── */
+  .bar {
+    width: min(980px, 100%); margin: 0 auto;
+    display: flex; flex-wrap: wrap; gap: 20px 40px; justify-content: space-between; align-items: end;
+  }
+  .who { margin: 0; max-width: 46ch; font: 400 16px/1.45 var(--font-display); color: var(--ink); }
+  .who span { display: block; color: var(--muted); }
+  .ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .count { margin: 0 6px 0 0; font: 500 13px/1 var(--font-tight); color: var(--muted); }
+  .count b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .btn {
+    appearance: none; border: 1px solid var(--ink); background: var(--ink); color: #fff;
+    padding: 12px 18px; border-radius: 999px; font: 500 15px/1 var(--font-tight); cursor: pointer;
+    transition: transform .15s, background .15s;
+  }
+  .btn.ghost { background: transparent; color: var(--ink); }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+  .btn:disabled { opacity: .45; cursor: default; }
+
+  .it-after { min-height: 60vh; display: grid; place-items: center; color: #8a8a84; font: 400 15px var(--font-display); }
+
+  @media (max-width: 720px) {
+    .it { padding-top: 96px; }
+    .stack { width: min(100cqw - 24px, (100cqh - 70px) * 1.18); aspect-ratio: 4 / 3.4; }
+    .note { position: static; margin-top: 16px; text-align: left; max-width: none; }
+    .bar { flex-direction: column; align-items: stretch; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sheet, .sheet.top, .sheet.pile, .note, .stamp, .h-in::after { transition: none; animation: none; }
+  }
+</style>

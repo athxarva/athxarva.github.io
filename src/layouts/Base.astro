@@ -9,34 +9,55 @@ interface Props {
   description?: string;
   headerTone?: 'light' | 'dark';
   bodyClass?: string;
+  /** Hide the global header (case studies with their own sidebar). */
+  showHeader?: boolean;
+  /** Pin the page to one theme (case studies are designed light). Hides the switcher. */
+  themeLock?: 'light' | 'dark';
 }
 const {
   title = site.title,
   description = 'Product designer designing AI-powered products and complex SaaS workflows from 0→1.',
   headerTone = 'light',
   bodyClass,
+  showHeader = true,
+  themeLock,
 } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme={themeLock ?? 'dark'} data-theme-lock={themeLock}>
   <head>
     <meta charset="utf-8" />
+    <script is:inline>
+      // Apply the saved theme before first paint. Dark is the default.
+      (function () {
+        var d = document.documentElement;
+        var t = d.dataset.themeLock;
+        if (!t) {
+          try { t = localStorage.getItem('theme'); } catch (e) {}
+        }
+        d.dataset.theme = t === 'light' ? 'light' : 'dark';
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Inter Display (open source, rsms.me): the site's only typeface. -->
+    <link rel="preconnect" href="https://rsms.me/" />
+    <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..700;1,14..32,400..700&family=Inter+Tight:wght@400;500;600&family=Manrope:wght@500;800&family=Instrument+Serif:ital@1&display=swap"
     />
+    <slot name="head" />
   </head>
   <body class={bodyClass}>
-    <Header tone={headerTone} />
+    {showHeader && <Header tone={headerTone} />}
     <main>
       <slot />
     </main>

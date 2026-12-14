@@ -30,7 +30,7 @@ const { items } = Astro.props;
   h2 {
     margin-bottom: 36px;
     text-align: center;
-    font: 500 20px/1.2 'Inter', sans-serif;
+    font: 500 20px/1.2 var(--font-display);
     color: #141414;
   }
   ul {
@@ -50,13 +50,13 @@ const { items } = Astro.props;
     padding-left: 12px;
   }
   .t {
-    font: 500 26px/1 'Inter', sans-serif;
+    font: 500 26px/1 var(--font-display);
     letter-spacing: -0.05em;
     color: #000;
   }
   .k,
   .v {
-    font: 500 13px/1 'Inter', sans-serif;
+    font: 500 13px/1 var(--font-display);
     color: #222;
   }
   .v span {
@@ -69,7 +69,7 @@ const { items } = Astro.props;
   .copy {
     margin-top: 40px;
     text-align: center;
-    font: 400 13px/1 'Inter', sans-serif;
+    font: 400 13px/1 var(--font-display);
     color: #333;
   }
   @media (max-width: 640px) {

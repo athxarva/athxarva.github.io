@@ -1,0 +1,366 @@
+---
+// Arizona Water Chatbot: "from complex water data to clear answers".
+// A question types itself, sends, the bot thinks, then answers with topics to explore.
+import BrowserBar from './BrowserBar.astro';
+
+const question = 'What are the major challenges Arizona faces in managing its water?';
+---
+
+<div class="stage" aria-hidden="true">
+  <div class="win">
+    <BrowserBar url="azwaterchatbot.asu.edu" />
+    <div class="site">
+      <header class="head">
+        <div class="util"><i></i><i></i><i></i><i></i><span class="search"></span></div>
+        <div class="brand">
+          <span class="asu">ASU<small>Arizona State<br />University</small></span>
+          <span class="title"><small>Julie Ann Wrigley Global Futures Laboratory</small>Arizona Water Chatbot</span>
+        </div>
+        <nav><b>Home</b><span>About</span><span>People</span><span>News</span><span>Events</span></nav>
+      </header>
+
+      <div class="chat">
+        <div class="row bot">
+          <svg class="drop" viewBox="0 0 40 48"><path d="M20 2C13 13 4 22 4 31a16 16 0 0 0 32 0C36 22 27 13 20 2z" fill="#58c6e6" /><circle cx="14.5" cy="31" r="3" fill="#fff" /><circle cx="25.5" cy="31" r="3" fill="#fff" /><circle cx="15" cy="31.6" r="1.4" fill="#0b2a3a" /><circle cx="26" cy="31.6" r="1.4" fill="#0b2a3a" /><path d="M16 38q4 3 8 0" stroke="#0b2a3a" stroke-width="1.6" fill="none" stroke-linecap="round" /></svg>
+          <p class="bubble">
+            Hi! I answer questions about water in Arizona. Ask me about:
+            <span class="li">rivers, lakes and aquifers</span>
+            <span class="li">the Colorado River supply</span>
+            <span class="li">drought and conservation</span>
+          </p>
+        </div>
+
+        <div class="row me">
+          <p class="bubble ask">{question}</p>
+          <span class="avatar"></span>
+        </div>
+
+        <div class="slot">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <div class="row bot answer">
+            <span class="drop-sp"></span>
+            <div>
+              <p class="bubble">
+                Three big ones: a shrinking share of the Colorado River, groundwater pumped faster than it recharges, and fast growth in a desert.
+              </p>
+              <span class="chips"><b>Colorado River</b><b>Groundwater</b><b>Conservation</b></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="input">
+        <span class="ph">Type your question here</span>
+        <span class="typed">{question}</span>
+        <svg viewBox="0 0 20 20"><path d="M2 10 18 3l-5 15-3-6z" fill="#8c1d40" /></svg>
+      </div>
+      <footer class="gold"><i></i><i></i><i></i><i></i><i></i></footer>
+    </div>
+  </div>
+</div>
+
+<style>
+  .stage {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background:
+      radial-gradient(140% 58% at 50% 112%, #eef4ff 0%, #eef4ff 24%, transparent 64%),
+      linear-gradient(180deg, #071aa8 0%, #1f63ff 62%, #1f63ff 100%);
+    --T: 13s;
+  }
+  .win {
+    position: absolute;
+    left: 8cqw;
+    top: 10cqw;
+    width: 84cqw;
+    border-radius: 1.2cqw;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 2cqw 6cqw -1cqw rgba(0, 12, 80, 0.5);
+    font-family: var(--font-display);
+    color: #191919;
+  }
+  .site {
+    display: flex;
+    flex-direction: column;
+    height: 100cqw;
+  }
+
+  /* Site header */
+  .head {
+    padding: 0 3cqw;
+    border-bottom: 1px solid #e8e8e8;
+  }
+  .util {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 1.2cqw;
+    height: 3cqw;
+  }
+  .util i {
+    width: 4cqw;
+    height: 0.6cqw;
+    border-radius: 1cqw;
+    background: #e4e4e4;
+  }
+  .util .search {
+    width: 10cqw;
+    height: 1.7cqw;
+    border: 1px solid #ddd;
+    border-radius: 0.3cqw;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 2.4cqw;
+    padding: 1.2cqw 0 1.4cqw;
+  }
+  .asu {
+    display: flex;
+    flex-direction: column;
+    color: #8c1d40;
+    font: 900 3.6cqw/0.9 var(--font-display);
+    letter-spacing: -0.04em;
+    font-style: italic;
+  }
+  .asu small {
+    margin-top: 0.4cqw;
+    font: 600 0.8cqw/1.1 var(--font-display);
+    letter-spacing: 0;
+    font-style: normal;
+  }
+  .title {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3cqw;
+    font: 700 2.5cqw/1 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  .title small {
+    font: 500 0.95cqw/1 var(--font-display);
+    letter-spacing: 0;
+  }
+  nav {
+    display: flex;
+    gap: 3cqw;
+    padding-bottom: 1.2cqw;
+    font: 400 1.2cqw/1 var(--font-display);
+    color: #555;
+  }
+  nav b {
+    font-weight: 600;
+    color: #191919;
+    box-shadow: 0 0.9cqw 0 -0.5cqw #ffc627;
+  }
+
+  /* Chat */
+  .chat {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2.2cqw;
+    padding: 3cqw 3cqw 0;
+  }
+  .row {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.4cqw;
+  }
+  .drop,
+  .drop-sp {
+    flex: none;
+    width: 4.4cqw;
+  }
+  .bubble {
+    margin: 0;
+    padding: 1.6cqw 2cqw;
+    border-radius: 1.6cqw;
+    background: #d6f1f8;
+    font: 400 1.5cqw/1.45 var(--font-display);
+  }
+  .bot .bubble {
+    border-top-left-radius: 0.4cqw;
+    max-width: 58cqw;
+  }
+  .li {
+    display: block;
+    padding-left: 1.6cqw;
+    position: relative;
+  }
+  .li::before {
+    content: '';
+    position: absolute;
+    left: 0.4cqw;
+    top: 0.85cqw;
+    width: 0.5cqw;
+    height: 0.5cqw;
+    border-radius: 50%;
+    background: #1f8fb3;
+  }
+  .me {
+    justify-content: flex-end;
+  }
+  .ask {
+    max-width: 50cqw;
+    background: #ececed;
+    border-top-right-radius: 0.4cqw;
+  }
+  .avatar {
+    flex: none;
+    width: 3.4cqw;
+    height: 3.4cqw;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 38%, #fff 0 0.6cqw, transparent 0.65cqw), radial-gradient(circle at 50% 100%, #fff 0 1.2cqw, transparent 1.25cqw), #8c1d40;
+  }
+  .slot {
+    display: grid;
+  }
+  .slot > * {
+    grid-area: 1 / 1;
+  }
+  .dots {
+    display: flex;
+    gap: 0.6cqw;
+    align-self: start;
+    width: max-content;
+    margin-left: 5.8cqw;
+    padding: 1.5cqw 1.8cqw;
+    border-radius: 1.6cqw;
+    background: #d6f1f8;
+  }
+  .dots i {
+    width: 0.8cqw;
+    height: 0.8cqw;
+    border-radius: 50%;
+    background: #1f8fb3;
+    animation: wa-bob 0.9s ease-in-out infinite;
+  }
+  .dots i:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .dots i:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+  .chips {
+    display: flex;
+    gap: 0.8cqw;
+    margin-top: 1.1cqw;
+  }
+  .chips b {
+    padding: 0.7cqw 1.3cqw;
+    border: 1px solid #8c1d40;
+    border-radius: 3cqw;
+    color: #8c1d40;
+    font: 500 1.2cqw/1 var(--font-display);
+    animation: wa-chip var(--T) var(--ease) infinite;
+  }
+  .chips b:nth-child(2) {
+    animation-name: wa-chip2;
+  }
+  .chips b:nth-child(3) {
+    animation-name: wa-chip3;
+  }
+
+  /* Input */
+  .input {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin: 0 3cqw 1.2cqw;
+    height: 4.6cqw;
+    padding: 0 1.8cqw;
+    border: 1px solid #cfcfcf;
+    border-radius: 0.6cqw;
+    font: 400 1.4cqw/1 var(--font-display);
+  }
+  .ph {
+    color: #9a9a9a;
+  }
+  .typed {
+    position: absolute;
+    left: 1.8cqw;
+    right: 5cqw;
+    white-space: nowrap;
+    overflow: hidden;
+    color: #191919;
+  }
+  .input svg {
+    position: absolute;
+    right: 1.4cqw;
+    width: 2cqw;
+  }
+  .gold {
+    display: flex;
+    gap: 2cqw;
+    align-items: center;
+    height: 5cqw;
+    padding: 0 3cqw;
+    background: #ffc627;
+  }
+  .gold i {
+    width: 5cqw;
+    height: 0.6cqw;
+    border-radius: 1cqw;
+    background: rgba(0, 0, 0, 0.55);
+  }
+
+  /* ── Timeline (one 13s loop shared by every part) ── */
+  .typed { animation: wa-type var(--T) steps(34, end) infinite; }
+  .ph { animation: wa-ph var(--T) linear infinite; }
+  .me { animation: wa-send var(--T) var(--ease) infinite; }
+  .dots { animation: wa-think var(--T) linear infinite; }
+  .answer { animation: wa-answer var(--T) var(--ease) infinite; }
+
+  @keyframes wa-type {
+    0%, 6% { clip-path: inset(0 100% 0 0); opacity: 1; }
+    26% { clip-path: inset(0 0 0 0); opacity: 1; }
+    29% { clip-path: inset(0 0 0 0); opacity: 0; }
+    100% { clip-path: inset(0 100% 0 0); opacity: 0; }
+  }
+  @keyframes wa-ph {
+    0%, 5% { opacity: 1; }
+    6%, 30% { opacity: 0; }
+    31%, 100% { opacity: 1; }
+  }
+  @keyframes wa-send {
+    0%, 28% { opacity: 0; transform: translateY(1.5cqw) scale(0.97); }
+    32%, 92% { opacity: 1; transform: none; }
+    97%, 100% { opacity: 0; transform: none; }
+  }
+  @keyframes wa-think {
+    0%, 34% { opacity: 0; }
+    36%, 47% { opacity: 1; }
+    49%, 100% { opacity: 0; }
+  }
+  @keyframes wa-answer {
+    0%, 48% { opacity: 0; transform: translateY(1.5cqw); }
+    52%, 92% { opacity: 1; transform: none; }
+    97%, 100% { opacity: 0; transform: none; }
+  }
+  @keyframes wa-chip {
+    0%, 54% { opacity: 0; transform: translateY(0.8cqw); }
+    58%, 100% { opacity: 1; transform: none; }
+  }
+  @keyframes wa-chip2 {
+    0%, 57% { opacity: 0; transform: translateY(0.8cqw); }
+    61%, 100% { opacity: 1; transform: none; }
+  }
+  @keyframes wa-chip3 {
+    0%, 60% { opacity: 0; transform: translateY(0.8cqw); }
+    64%, 100% { opacity: 1; transform: none; }
+  }
+  @keyframes wa-bob {
+    0%, 60%, 100% { transform: none; opacity: 0.5; }
+    30% { transform: translateY(-0.5cqw); opacity: 1; }
+  }
+
+  /* Still frame (reduced motion): the finished exchange. */
+  @media (prefers-reduced-motion: reduce) {
+    .typed,
+    .dots {
+      opacity: 0;
+    }
+  }
+</style>

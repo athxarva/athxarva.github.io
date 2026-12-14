@@ -1,0 +1,438 @@
+---
+// Case-study sidebar, kept quiet: back link, project name, contents. Nothing else.
+// Desktop: drag its right edge to resize (the width is remembered). Drag it narrow and it
+// folds into a rail of lines, one per section: hover a line for its name, click to jump.
+// A bar at the bottom of the column fills as you read the whole page.
+// Under 900px it turns into a floating "02/08 · Problem" chip that opens the list.
+interface Props {
+  name: string;
+  sections: { id: string; label: string }[];
+  back?: { href: string; label: string };
+}
+const { name, sections, back = { href: '/#case-studies', label: 'Back to work' } } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<aside class="cs-side" data-side aria-label="Case study contents">
+  <a class="cs-back" href={back.href} aria-label={back.label}><span aria-hidden="true">←</span> <span class="cs-back-t">{back.label}</span></a>
+
+  <p class="cs-name">{name}</p>
+
+  <nav class="cs-nav" id="cs-nav">
+    {sections.map((s, i) => (
+      <a href={`#${s.id}`} data-side-link={s.id} aria-label={s.label}>
+        <b class="cs-tick" aria-hidden="true"></b>
+        <i>{i === 0 ? '' : pad(i)}</i>
+        <span>{s.label}</span>
+      </a>
+    ))}
+  </nav>
+
+  <button class="cs-toggle" type="button" aria-expanded="false" aria-controls="cs-nav">
+    <span class="cs-count"><span data-side-n>{pad(0)}</span>/{pad(sections.length - 1)}</span>
+    <span class="cs-cur" data-side-cur>{sections[0].label}</span>
+    <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="m3 7.5 3-3 3 3" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+  </button>
+
+  <div class="cs-bar" aria-hidden="true"><span data-side-bar></span></div>
+
+  <div class="cs-resize" role="separator" aria-orientation="vertical" aria-label="Resize contents. Arrow keys to resize, Enter to fold or unfold." tabindex="0" aria-valuemin="0" aria-valuemax="360" data-side-resize></div>
+</aside>
+
+<script>
+  const side = document.querySelector<HTMLElement>('[data-side]');
+  if (side) {
+    const links = [...side.querySelectorAll<HTMLAnchorElement>('[data-side-link]')];
+    const targets = links.map((a) => document.getElementById(a.dataset.sideLink!)).filter(Boolean) as HTMLElement[];
+    const nEl = side.querySelector<HTMLElement>('[data-side-n]')!;
+    const curEl = side.querySelector<HTMLElement>('[data-side-cur]')!;
+    const toggle = side.querySelector<HTMLButtonElement>('.cs-toggle')!;
+    const bar = side.querySelector<HTMLElement>('[data-side-bar]')!;
+
+    let current = -1;
+    const update = () => {
+      const line = innerHeight * 0.35;
+      let idx = 0;
+      targets.forEach((t, i) => {
+        if (t.getBoundingClientRect().top <= line) idx = i;
+      });
+      if (idx !== current) {
+        current = idx;
+        links.forEach((a, i) => (i === idx ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
+        nEl.textContent = String(idx).padStart(2, '0');
+        curEl.textContent = links[idx].querySelector('span')!.textContent;
+      }
+      // Whole-page reading progress for the bar at the bottom of the column.
+      const max = document.documentElement.scrollHeight - innerHeight;
+      bar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max).toFixed(4) : 0})`;
+      side.classList.toggle('show', scrollY > innerHeight * 0.5);
+    };
+    update();
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+
+    const close = () => {
+      side.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+    };
+    toggle.addEventListener('click', () => {
+      const open = side.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', String(open));
+    });
+    addEventListener('keydown', (e) => e.key === 'Escape' && close());
+
+    // Resize: drag the right edge. Narrower than FOLD folds it into the rail of lines.
+    const handle = side.querySelector<HTMLElement>('[data-side-resize]')!;
+    const MIN = 180, MAX = 360, FOLD = 130, MINI = 56, KEY = 'cs-side-w';
+    const base = parseFloat(getComputedStyle(document.body).getPropertyValue('--side-w')) || 220;
+    let open = base;
+    const apply = (w: number) => {
+      const mini = w < FOLD;
+      const width = mini ? MINI : Math.min(MAX, Math.max(MIN, w));
+      if (!mini) open = width;
+      document.body.style.setProperty('--side-w', `${width}px`);
+      side.classList.toggle('mini', mini);
+      document.body.classList.toggle('side-mini', mini);
+      handle.setAttribute('aria-valuenow', String(Math.round(width)));
+      handle.setAttribute('aria-valuetext', mini ? 'Folded' : `${Math.round(width)} pixels`);
+      return width;
+    };
+    const save = (w: number) => { try { localStorage.setItem(KEY, String(Math.round(w))); } catch {} };
+    let saved = NaN;
+    try { saved = Number(localStorage.getItem(KEY)); } catch {}
+    apply(saved > 0 ? saved : base);
+
+    handle.addEventListener('pointerdown', (e) => {
+      if (matchMedia('(max-width: 899px)').matches) return;
+      e.preventDefault();
+      handle.setPointerCapture(e.pointerId);
+      document.body.classList.add('side-dragging');
+      let last = side.getBoundingClientRect().width;
+      const move = (ev: PointerEvent) => { last = apply(ev.clientX); };
+      const up = () => {
+        handle.removeEventListener('pointermove', move);
+        document.body.classList.remove('side-dragging');
+        save(last);
+        dispatchEvent(new Event('resize'));
+      };
+      handle.addEventListener('pointermove', move);
+      handle.addEventListener('pointerup', up, { once: true });
+      handle.addEventListener('pointercancel', up, { once: true });
+    });
+    // Double-click the edge, or Enter on it, folds and unfolds. Arrow keys resize.
+    const flip = () => { const w = side.classList.contains('mini') ? apply(open) : apply(0); save(w); dispatchEvent(new Event('resize')); };
+    handle.addEventListener('dblclick', flip);
+    handle.addEventListener('keydown', (e) => {
+      const w = side.getBoundingClientRect().width;
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        const next = e.key === 'ArrowRight' ? (side.classList.contains('mini') ? MIN : w + 16) : w - 16;
+        save(apply(next < MIN ? 0 : next));
+        dispatchEvent(new Event('resize'));
+      }
+    });
+
+    links.forEach((a) =>
+      a.addEventListener('click', (e) => {
+        const t = document.querySelector<HTMLElement>(a.hash);
+        if (!t) return;
+        e.preventDefault();
+        close();
+        const lenis = (window as any).__lenis;
+        if (lenis) lenis.scrollTo(t, { offset: -24 });
+        else t.scrollIntoView({ behavior: 'smooth' });
+        history.replaceState(null, '', a.hash);
+      }),
+    );
+  }
+</script>
+
+<style>
+  .cs-side {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    width: var(--side-w, 248px);
+    padding: 32px 24px 28px 32px;
+    background: var(--cs-bg, transparent);
+    color: var(--cs-ink, #242424);
+  }
+  .cs-back {
+    display: inline-flex;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--cs-muted, #8a8a8a);
+    transition: color 0.2s;
+  }
+  .cs-back:hover {
+    color: var(--cs-ink, #242424);
+  }
+
+  .cs-name {
+    margin-top: 40px;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .cs-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 20px;
+  }
+  .cs-nav a {
+    display: flex;
+    gap: 10px;
+    padding: 4px 0;
+    font-size: 13px;
+    line-height: 1.3;
+    color: var(--cs-muted, #8a8a8a);
+    transition: color 0.2s;
+  }
+  .cs-nav a[aria-current],
+  .cs-nav a:hover {
+    color: var(--cs-ink, #242424);
+  }
+  .cs-nav i {
+    width: 16px;
+    font-style: normal;
+    font-size: 11px;
+    line-height: 1.55;
+    color: var(--cs-muted, #8a8a8a);
+    opacity: 0.7;
+    font-variant-numeric: tabular-nums;
+  }
+  .cs-toggle {
+    display: none;
+  }
+  .cs-side a:focus-visible,
+  .cs-toggle:focus-visible {
+    outline: 2px solid var(--cs-accent, #6a0dad);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+
+  /* ── Resize handle on the right edge (desktop) ── */
+  .cs-resize {
+    position: absolute;
+    top: 0;
+    right: -5px;
+    bottom: 0;
+    width: 10px;
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .cs-resize::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 4px;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--cs-accent, #6a0dad);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .cs-resize:hover::after,
+  .cs-resize:focus-visible::after,
+  :global(body.side-dragging) .cs-resize::after {
+    opacity: 0.45;
+  }
+  .cs-resize:focus-visible {
+    outline: none;
+  }
+  :global(body.side-dragging) {
+    cursor: col-resize;
+    user-select: none;
+  }
+
+  /* ── Reading progress for the whole page, at the bottom of the column ── */
+  .cs-nav a {
+    position: relative;
+  }
+  .cs-bar {
+    position: relative;
+    height: 2px;
+    margin-top: auto;
+    border-radius: 2px;
+    background: var(--cs-chip, #ebeaef);
+    overflow: hidden;
+  }
+  .cs-bar span {
+    position: absolute;
+    inset: 0;
+    background: var(--cs-ink, #242424);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .cs-tick {
+    display: none;
+  }
+
+  @media (min-width: 900px) {
+  /* ── Folded: a rail of lines. Hover one for its name; the current one fills as you read. ── */
+  .cs-side.mini {
+    align-items: center;
+    padding: 32px 0 28px;
+  }
+  .cs-side.mini .cs-back-t,
+  .cs-side.mini .cs-name,
+  .cs-side.mini .cs-nav i {
+    display: none;
+  }
+  .cs-side.mini .cs-nav {
+    align-items: center;
+    gap: 0;
+    margin-top: 72px;
+  }
+  .cs-side.mini .cs-nav a {
+    justify-content: center;
+    width: 40px;
+    padding: 6px 0;
+  }
+  .cs-side.mini .cs-tick {
+    position: relative;
+    display: block;
+    width: 14px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--cs-muted, #8a8a8a);
+    opacity: 0.45;
+    overflow: hidden;
+    transition: width 0.25s var(--ease), opacity 0.25s;
+  }
+  .cs-side.mini a:hover .cs-tick,
+  .cs-side.mini a:focus-visible .cs-tick {
+    width: 22px;
+    opacity: 0.9;
+  }
+  .cs-side.mini a[aria-current] .cs-tick {
+    width: 24px;
+    opacity: 1;
+    background: var(--cs-ink, #242424);
+  }
+  .cs-side.mini .cs-bar {
+    width: 24px;
+  }
+  .cs-side.mini .cs-nav span {
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 4px);
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+    color: var(--cs-ink, #242424);
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate(-4px, -50%);
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s var(--ease);
+  }
+  .cs-side.mini a:hover span,
+  .cs-side.mini a:focus-visible span {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+  }
+
+  @media (max-width: 899px) {
+    .cs-resize,
+    .cs-bar {
+      display: none;
+    }
+    .cs-side {
+      inset: auto auto 16px 50%;
+      width: min(340px, calc(100vw - 32px));
+      padding: 0;
+      background: none;
+      transform: translate(-50%, 12px);
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        opacity 0.35s var(--ease),
+        transform 0.35s var(--ease);
+    }
+    .cs-side.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+    .cs-back,
+    .cs-name {
+      display: none;
+    }
+    .cs-toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 12px 16px;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.1);
+      color: #242424;
+      font: inherit;
+      font-size: 14px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .cs-count {
+      font-size: 12px;
+      color: #8a8a8a;
+      font-variant-numeric: tabular-nums;
+    }
+    .cs-cur {
+      flex: 1;
+      font-weight: 500;
+    }
+    .cs-toggle svg {
+      transition: transform 0.3s var(--ease);
+    }
+    .cs-side.open .cs-toggle svg {
+      transform: rotate(180deg);
+    }
+    .cs-nav {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(6px);
+      transition:
+        opacity 0.25s var(--ease),
+        transform 0.25s var(--ease),
+        visibility 0.25s;
+    }
+    .cs-side.open .cs-nav {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+    }
+    .cs-nav a {
+      padding: 10px 8px;
+      font-size: 14px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cs-side,
+    .cs-nav {
+      transition: none;
+    }
+  }
+</style>
