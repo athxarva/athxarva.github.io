@@ -9,12 +9,17 @@ interface Props {
   sections: { id: string; label: string }[];
   back?: { href: string; label: string };
 }
-const { name, sections, back = { href: '/#case-studies', label: 'Back to work' } } = Astro.props;
+const { name, sections, back = { href: '/#case-studies', label: 'Work' } } = Astro.props;
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
 <aside class="cs-side" data-side aria-label="Case study contents">
-  <a class="cs-back" href={back.href} aria-label={back.label}><span aria-hidden="true">←</span> <span class="cs-back-t">{back.label}</span></a>
+  <!-- Breadcrumb, after rachelchen.tech: "← Work / AiBi". -->
+  <nav class="cs-crumb" aria-label="Breadcrumb">
+    <a class="cs-back" href={back.href}><span aria-hidden="true">←</span> <span class="cs-back-t">{back.label}</span></a>
+    <span class="cs-sep cs-back-t" aria-hidden="true">/</span>
+    <span class="cs-here cs-back-t" aria-current="page">{name}</span>
+  </nav>
 
   <p class="cs-name">{name}</p>
 
@@ -158,6 +163,23 @@ const pad = (n: number) => String(n).padStart(2, '0');
     width: var(--side-w, 248px);
     padding: 32px 24px 28px 32px;
     background: var(--cs-bg, transparent);
+    color: var(--cs-ink, #242424);
+  }
+  .cs-crumb {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    min-width: 0;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .cs-sep {
+    color: var(--cs-muted, #8a8a8a);
+    opacity: 0.6;
+  }
+  .cs-here {
+    overflow: hidden;
+    text-overflow: ellipsis;
     color: var(--cs-ink, #242424);
   }
   .cs-back {
@@ -363,7 +385,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
       transform: translate(-50%, 0);
       pointer-events: auto;
     }
-    .cs-back,
+    .cs-crumb,
     .cs-name {
       display: none;
     }

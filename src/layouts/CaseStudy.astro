@@ -1,6 +1,6 @@
 ---
 import Base from './Base.astro';
-import NextProjects from '../components/case/NextProjects.astro';
+import Footer from '../components/Footer.astro';
 import '../styles/case.css';
 
 interface Props {
@@ -27,7 +27,7 @@ const { title, description, next, headerTone = 'dark', bodyClass, showHeader = t
 >
   <slot name="head" slot="head" />
   <slot />
-  <NextProjects slot="footer" items={next} />
+  <Footer slot="footer" projects={next} />
 </Base>
 
 <script>

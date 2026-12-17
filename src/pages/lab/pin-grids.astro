@@ -1,0 +1,406 @@
+---
+// Lab: three tiger illustrations the user saved on Pinterest, redrawn as
+// character grids with the Ascend cloud method (each cell picks · : - = + * #
+// by how much ink it holds). The source images live in public/lab/pins, which
+// is gitignored: they are other artists' work, for local study only.
+const pins = [
+  { src: '/lab/pins/tiger-1.jpg', name: 'Crouching tiger', note: 'Red and white on black' },
+  { src: '/lab/pins/tiger-2.jpg', name: 'Two tigers', note: 'Grey line work' },
+  { src: '/lab/pins/tiger-3.jpg', name: 'Leaping tiger', note: 'Cobalt on cream' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Pin grids</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;700&display=swap" />
+  </head>
+  <body data-mode="paper">
+    <header class="top">
+      <h1>Three pins, drawn in characters.</h1>
+      <p class="sub">Each cell picks a character by how much ink is under it. Each tiger moves in its own way. Move your cursor over one to magnify the grid.</p>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Colours">
+          <button type="button" data-set-mode="paper" aria-pressed="true">Pin colours</button>
+          <button type="button" data-set-mode="dark" aria-pressed="false">Ink on dark</button>
+          <button type="button" data-set-mode="mono" aria-pressed="false">Mono</button>
+        </div>
+        <label class="size">Cell size <input type="range" min="4" max="14" step="1" value="7" data-cell /> <output data-cell-out>7px</output></label>
+        <label class="size"><input type="checkbox" data-still /> Hold still</label>
+        <label class="size"><input type="checkbox" data-orig /> Show original</label>
+      </div>
+    </header>
+
+    <main class="row">
+      {
+        pins.map((p) => (
+          <figure class="pin" data-pin={p.src}>
+            <div class="frame">
+              <canvas aria-label={`${p.name}, drawn as a character grid`} role="img" />
+              <img src={p.src} alt="" class="orig" />
+            </div>
+            <figcaption>
+              <strong>{p.name}</strong> {p.note}
+            </figcaption>
+          </figure>
+        ))
+      }
+    </main>
+
+    <script>
+      const RAMP = ['·', ':', '-', '=', '+', '*', '#'];
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+      // Value noise for the shimmer.
+      const perm = (() => {
+        const p = Array.from({ length: 256 }, (_, i) => i);
+        let seed = 11;
+        for (let i = 255; i > 0; i--) {
+          seed = (seed * 16807) % 2147483647;
+          const j = seed % (i + 1);
+          [p[i], p[j]] = [p[j], p[i]];
+        }
+        return Uint8Array.from([...p, ...p]);
+      })();
+      const hash = (x: number, y: number) => perm[(perm[x & 255] + y) & 255] / 255;
+      const noise = (x: number, y: number) => {
+        const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+        const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+        const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+        return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+      };
+
+      type RGB = [number, number, number];
+      type Pin = {
+        el: HTMLElement;
+        canvas: HTMLCanvasElement;
+        ctx: CanvasRenderingContext2D;
+        img: HTMLImageElement;
+        bg: RGB;
+        crop: { x: number; y: number; w: number; h: number };
+        cols: number;
+        rows: number;
+        ink: Float32Array; // 0..1 per cell
+        col: Uint8ClampedArray; // rgb per cell
+        mouse: { x: number; y: number; on: number; target: number };
+        sw: number; // sampled drawing size
+        sh: number;
+        fa: number; // frame aspect (width / height)
+        span: (a: number, A: number) => number; // drawing width as a share of the frame
+        warp: Warp;
+        w: number;
+        h: number;
+      };
+
+      // A warp maps a point in the frame (u, v in 0..1) to the point of the
+      // drawing it shows (0..1 of the crop), or null for empty paper. a is the
+      // drawing's aspect, A the frame's, t the time in seconds.
+      type Warp = (u: number, v: number, t: number, a: number, A: number) => [number, number] | null;
+      const TAU = Math.PI * 2;
+      const breathe = (u: number, v: number, t: number, ox: number, oy: number, amt: number, speed: number, off = 0): [number, number] => {
+        const s = 1 + amt * Math.sin(t * speed + off);
+        return [ox + (u - ox) / s, oy + (v - oy) / s];
+      };
+      // Rotate (u, v) by -ang about (px, py), in true proportions.
+      const turn = (u: number, v: number, px: number, py: number, ang: number, a: number): [number, number] => {
+        const x = (u - px) * a, y = v - py, c = Math.cos(-ang), s = Math.sin(-ang);
+        return [px + (x * c - y * s) / a, py + x * s + y * c];
+      };
+
+      const WARPS: { fa?: number; span?: (a: number, A: number) => number; warp: Warp }[] = [
+        {
+          // Crouching tiger, head at the bottom, tail curling up top: it breathes,
+          // the tail sways with a wave running to its tip, and the head creeps.
+          warp: (u, v, t) => {
+            let [su, sv] = breathe(u, v, t, 0.5, 0.62, 0.014, 1.5);
+            if (sv < 0.34) {
+              const k = (1 - sv / 0.34) ** 1.6;
+              su -= 0.045 * k * Math.sin(t * 1.9 - sv * 9);
+              sv += 0.012 * k * Math.cos(t * 1.9 - sv * 9);
+            }
+            if (sv > 0.72) {
+              const k = (sv - 0.72) / 0.28;
+              sv -= 0.018 * k * (0.5 + 0.5 * Math.sin(t * 0.8));
+              su -= 0.012 * k * Math.sin(t * 0.8);
+            }
+            return [su, sv];
+          },
+        },
+        {
+          // Two tigers: each rocks on its own feet, out of step with the other,
+          // and they breathe in turn, like a slow standoff.
+          warp: (u, v, t, a) => {
+            // The gap between them sits further left at the top, where the right
+            // tiger's tail curls in beside the left one's head.
+            const split = (y: number) => (y < 0.3 ? 0.455 : 0.5);
+            const left = u < split(v);
+            const ang = 0.045 * Math.sin(t * 1.1 + (left ? 0 : Math.PI));
+            let [su, sv] = left ? turn(u, v, 0.28, 0.98, ang, a) : turn(u, v, 0.74, 0.95, ang, a);
+            [su, sv] = breathe(su, sv, t, left ? 0.28 : 0.74, 0.6, 0.016, 1.4, left ? 0 : Math.PI);
+            if (left !== su < split(sv)) return null; // keep each tiger on its side
+            return [su, sv];
+          },
+        },
+        {
+          // Leaping tiger: bounds across a wider frame in two arcs and wraps
+          // around, the body stretching at the top of each arc and rippling.
+          fa: 2,
+          span: (a, A) => (0.64 * a) / A,
+          warp: (u, v, t, a, A) => {
+            const period = 6.5;
+            const f = (t / period) % 1;
+            const th = 0.64; // tiger height, in frame heights
+            const tw = (th * a) / A;
+            const x0 = -tw + (1 + tw) * f;
+            const hop = Math.abs(Math.sin(f * TAU)); // two bounds per crossing
+            const stretch = 1 + 0.07 * hop;
+            const yc = 0.64 - 0.16 * hop;
+            const cx = x0 + tw / 2;
+            let su = (u - cx) / (tw * stretch) + 0.5;
+            let sv = (v - yc) / (th / stretch ** 0.5) + 0.5;
+            sv += 0.025 * Math.sin(su * TAU * 1.5 - t * 7); // spine ripple
+            if (sv > 0.62) su += 0.05 * ((sv - 0.62) / 0.38) * Math.sin(t * 9 + su * 4); // legs reach and gather
+            return [su, sv];
+          },
+        },
+      ];
+
+      let cell = 7;
+      let still = reduce;
+      let mode = document.body.dataset.mode as 'paper' | 'dark' | 'mono';
+
+      const load = (src: string) =>
+        new Promise<HTMLImageElement>((res, rej) => {
+          const i = new Image();
+          i.onload = () => res(i);
+          i.onerror = rej;
+          i.src = src;
+        });
+
+      // Read the image at low resolution once: the paper colour (median of the
+      // border pixels) and a crop box around the drawing, so the tiger fills its card.
+      const analyse = (img: HTMLImageElement) => {
+        const W = 200, H = Math.round((img.height / img.width) * 200);
+        const c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        const g = c.getContext('2d', { willReadFrequently: true })!;
+        g.drawImage(img, 0, 0, W, H);
+        const d = g.getImageData(0, 0, W, H).data;
+        const border: RGB[] = [];
+        for (let x = 0; x < W; x++) for (const y of [1, H - 2]) border.push([d[(y * W + x) * 4], d[(y * W + x) * 4 + 1], d[(y * W + x) * 4 + 2]]);
+        for (let y = 0; y < H; y++) for (const x of [1, W - 2]) border.push([d[(y * W + x) * 4], d[(y * W + x) * 4 + 1], d[(y * W + x) * 4 + 2]]);
+        const med = (k: 0 | 1 | 2) => border.map((p) => p[k]).sort((a, b) => a - b)[border.length >> 1];
+        const bg: RGB = [med(0), med(1), med(2)];
+        let x0 = W, y0 = H, x1 = 0, y1 = 0;
+        for (let y = 0; y < H; y++)
+          for (let x = 0; x < W; x++) {
+            const i = (y * W + x) * 4;
+            if (Math.hypot(d[i] - bg[0], d[i + 1] - bg[1], d[i + 2] - bg[2]) > 60) {
+              x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+            }
+          }
+        const pad = 0.06 * Math.max(x1 - x0, y1 - y0);
+        x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(W, x1 + pad); y1 = Math.min(H, y1 + pad);
+        const s = img.width / W;
+        return { bg, crop: { x: x0 * s, y: y0 * s, w: (x1 - x0) * s, h: (y1 - y0) * s } };
+      };
+
+      // Sample the cropped drawing at one pixel per cell (the browser box-filters
+      // the downscale, so each cell gets the average of what it covers).
+      const sample = (p: Pin) => {
+        const r = p.canvas.getBoundingClientRect();
+        p.w = r.width; p.h = r.height;
+        const dpr = Math.min(devicePixelRatio || 1, 2);
+        p.canvas.width = Math.round(p.w * dpr);
+        p.canvas.height = Math.round(p.h * dpr);
+        p.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        p.cols = Math.max(4, Math.floor(p.w / cell));
+        p.rows = Math.max(4, Math.floor(p.h / cell));
+        // The drawing is sampled at its own proportions, at about one pixel per
+        // cell where it is drawn largest; the warp then looks cells up in it.
+        const a = p.crop.w / p.crop.h;
+        p.sw = Math.max(8, Math.round(p.cols * p.span(a, p.fa)));
+        p.sh = Math.max(8, Math.round(p.sw / a));
+        const c = document.createElement('canvas');
+        c.width = p.sw; c.height = p.sh;
+        const g = c.getContext('2d', { willReadFrequently: true })!;
+        g.imageSmoothingQuality = 'high';
+        g.drawImage(p.img, p.crop.x, p.crop.y, p.crop.w, p.crop.h, 0, 0, p.sw, p.sh);
+        const d = g.getImageData(0, 0, p.sw, p.sh).data;
+        p.ink = new Float32Array(p.sw * p.sh);
+        p.col = new Uint8ClampedArray(p.sw * p.sh * 3);
+        const far = Math.max(...[0, 255].map((v) => Math.hypot(v - p.bg[0], v - p.bg[1], v - p.bg[2]))) * 0.7;
+        for (let i = 0; i < p.sw * p.sh; i++) {
+          const rr = d[i * 4], gg = d[i * 4 + 1], bb = d[i * 4 + 2];
+          p.ink[i] = clamp(Math.hypot(rr - p.bg[0], gg - p.bg[1], bb - p.bg[2]) / far);
+          p.col[i * 3] = rr; p.col[i * 3 + 1] = gg; p.col[i * 3 + 2] = bb;
+        }
+      };
+
+      const lum = (c: RGB) => (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255;
+
+      const paint = (p: Pin, t: number) => {
+        const { ctx, cols, rows } = p;
+        const paper = mode === 'paper';
+        const bgCss = paper ? `rgb(${p.bg.join(',')})` : '#0c0c0e';
+        p.el.style.setProperty('--paper', bgCss);
+        ctx.fillStyle = bgCss;
+        ctx.fillRect(0, 0, p.w, p.h);
+        const cw = p.w / cols, ch = p.h / rows;
+        const base = Math.min(cw, ch) * 1.25;
+        const dark = !paper || lum(p.bg) < 0.4;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const m = p.mouse;
+        m.on += (m.target - m.on) * 0.12;
+        const lensR = Math.min(p.w, p.h) * 0.2;
+        for (let r = 0; r < rows; r++)
+          for (let c = 0; c < cols; c++) {
+            const shimmer = reduce ? 1 : 0.82 + 0.3 * noise(c * 0.12 + t * 0.35, r * 0.12 - t * 0.2);
+            let x = (c + 0.5) * cw, y = (r + 0.5) * ch;
+            let scale = 1;
+            if (m.on > 0.01) {
+              const dx = x - m.x, dy = y - m.y, dist = Math.hypot(dx, dy);
+              const f = clamp(1 - dist / lensR) ** 2 * m.on;
+              scale = 1 + f * 1.4;
+              x += dx * f * 0.35; y += dy * f * 0.35; // cells push outward like a magnifier
+            }
+            const at = p.warp((c + 0.5) / cols, (r + 0.5) / rows, still ? 0 : t, p.crop.w / p.crop.h, p.fa);
+            if (!at || at[0] < 0 || at[0] >= 1 || at[1] < 0 || at[1] >= 1) continue;
+            const j = Math.floor(at[1] * p.sh) * p.sw + Math.floor(at[0] * p.sw);
+            const v = clamp(p.ink[j] * shimmer);
+            const lv = Math.floor(v * RAMP.length - 0.45);
+            if (lv < 0) continue;
+            // Averaging a cell blends neighbouring colours (red outline + white fur
+            // turns pink), so push each colour back out from its grey.
+            const g0 = (p.col[j * 3] + p.col[j * 3 + 1] + p.col[j * 3 + 2]) / 3;
+            const rgb = [0, 1, 2].map((k) => clamp(g0 + (p.col[j * 3 + k] - g0) * 1.7, 0, 255)) as RGB;
+            let fill: string;
+            if (mode === 'mono') fill = `rgba(236,236,240,${0.35 + v * 0.65})`;
+            else if (mode === 'dark') {
+              // Lift dark ink (the grey pair, the cobalt tiger) so it reads on black.
+              const k = lum(rgb) < 0.45 ? 1.9 : 1;
+              fill = `rgba(${Math.min(255, rgb[0] * k + 30)},${Math.min(255, rgb[1] * k + 30)},${Math.min(255, rgb[2] * k + 40)},${0.45 + v * 0.55})`;
+            } else fill = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${dark ? 0.5 + v * 0.5 : 0.6 + v * 0.4})`;
+            ctx.fillStyle = fill;
+            ctx.font = `${lv >= 5 ? 700 : 500} ${(base * scale).toFixed(1)}px "Geist Mono", ui-monospace, monospace`;
+            ctx.fillText(RAMP[Math.min(lv, RAMP.length - 1)], x, y);
+          }
+      };
+
+      const pins: Pin[] = [];
+      const start = async () => {
+        await document.fonts.load('500 12px "Geist Mono"').catch(() => {});
+        for (const [n, el] of [...document.querySelectorAll<HTMLElement>('[data-pin]')].entries()) {
+          const img = await load(el.dataset.pin!);
+          const { bg, crop } = analyse(img);
+          const canvas = el.querySelector('canvas')!;
+          // Size the frame to the drawing's own proportions, unless its motion needs room.
+          const fa = WARPS[n].fa ?? crop.w / crop.h;
+          el.style.setProperty('--ar', String(fa));
+          el.style.setProperty('--grow', String(fa));
+          const p: Pin = { el, canvas, ctx: canvas.getContext('2d')!, img, bg, crop, cols: 0, rows: 0, ink: new Float32Array(), col: new Uint8ClampedArray(), mouse: { x: 0, y: 0, on: 0, target: 0 }, w: 0, h: 0, sw: 0, sh: 0, fa, span: WARPS[n].span ?? (() => 1), warp: WARPS[n].warp };
+          canvas.addEventListener('pointermove', (e) => {
+            const r = canvas.getBoundingClientRect();
+            p.mouse.x = e.clientX - r.left; p.mouse.y = e.clientY - r.top; p.mouse.target = 1;
+            if (reduce) paint(p, 0);
+          });
+          canvas.addEventListener('pointerleave', () => { p.mouse.target = 0; if (reduce) { p.mouse.on = 0; paint(p, 0); } });
+          pins.push(p);
+        }
+        const resample = () => { pins.forEach((p) => { sample(p); paint(p, performance.now() / 1000); }); };
+        requestAnimationFrame(resample);
+        new ResizeObserver(() => resample()).observe(document.querySelector('.row')!);
+        if (!reduce) {
+          const loop = (now: number) => { pins.forEach((p) => paint(p, now / 1000)); requestAnimationFrame(loop); };
+          requestAnimationFrame(loop);
+        }
+
+        const cellIn = document.querySelector<HTMLInputElement>('[data-cell]')!;
+        const cellOut = document.querySelector<HTMLOutputElement>('[data-cell-out]')!;
+        cellIn.addEventListener('input', () => { cell = +cellIn.value; cellOut.value = `${cell}px`; resample(); });
+        document.querySelectorAll<HTMLButtonElement>('[data-set-mode]').forEach((b) =>
+          b.addEventListener('click', () => {
+            mode = b.dataset.setMode as typeof mode;
+            document.body.dataset.mode = mode;
+            document.querySelectorAll('[data-set-mode]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+            pins.forEach((p) => paint(p, performance.now() / 1000));
+          }),
+        );
+        const stillIn = document.querySelector<HTMLInputElement>('[data-still]')!;
+        stillIn.checked = still;
+        stillIn.addEventListener('change', () => { still = stillIn.checked; pins.forEach((p) => paint(p, 0)); });
+        document.querySelector<HTMLInputElement>('[data-orig]')!.addEventListener('change', (e) =>
+          document.body.classList.toggle('show-orig', (e.target as HTMLInputElement).checked),
+        );
+      };
+      start();
+    </script>
+
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #ececf0;
+        --muted: #8b8b95;
+        --line: #26262b;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #0c0c0e;
+        color: var(--ink);
+        font: 400 14px/1.5 'Geist Mono', ui-monospace, monospace;
+        padding: 56px clamp(20px, 4vw, 56px) 64px;
+      }
+      .top { max-width: 70ch; margin-bottom: 40px; }
+      h1 { font-size: clamp(22px, 2.6vw, 32px); font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; margin: 0 0 12px; }
+      .sub { color: var(--muted); margin: 0 0 24px; }
+      .controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+      .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+      .seg button {
+        font: inherit; font-size: 13px; color: var(--muted); background: none; border: 0;
+        padding: 6px 14px; border-radius: 999px; cursor: pointer;
+      }
+      .seg button[aria-pressed='true'] { background: var(--ink); color: #0c0c0e; }
+      .seg button:focus-visible, input:focus-visible { outline: 2px solid #8fb4ff; outline-offset: 2px; }
+      .size { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; }
+      .size input[type='range'] { width: 120px; accent-color: var(--ink); }
+      output { color: var(--ink); min-width: 3ch; }
+
+      /* One pin per screen: each frame is as tall as the viewport allows and as
+         wide as its drawing, capped at the page width. */
+      .row { display: grid; gap: 72px; justify-items: center; }
+      .pin { margin: 0; max-width: 100%; }
+      .frame {
+        position: relative;
+        aspect-ratio: var(--ar, 3 / 4);
+        height: min(80vh, 860px, calc((100vw - 2 * clamp(20px, 4vw, 56px)) / var(--grow, 1)));
+        max-width: 100%;
+        border-radius: 14px;
+        overflow: hidden;
+        background: var(--paper, #151518);
+        border: 1px solid var(--line);
+      }
+      canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+      .orig {
+        position: absolute; right: 10px; bottom: 10px; width: 26%; border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.25); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        opacity: 0; transform: translateY(6px); transition: opacity 0.25s, transform 0.25s; pointer-events: none;
+      }
+      .show-orig .orig { opacity: 1; transform: none; }
+      figcaption { margin-top: 12px; color: var(--muted); font-size: 13px; }
+      figcaption strong { color: var(--ink); font-weight: 500; margin-right: 6px; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .orig { transition: none; }
+      }
+    </style>
+  </body>
+</html>

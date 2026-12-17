@@ -2250,3 +2250,117 @@ body.aibi .ab-main > section + section::before {
   body.aibi .ab-main::before,
   body.aibi .ab-main::after { display: none; }
 }
+/* The footer box continues the two page verticals: flush with the sidebar line, ending on the stage line. */
+@media (min-width: 900px) {
+  body.aibi .ft {
+    max-width: none;
+    padding-left: 0;
+    padding-right: var(--stage-r);
+  }
+}
+
+/* Frames narrower than the stage: their top and bottom edges carry on as faint grid lines out to
+   the two page verticals, the same treatment Sorcea's frames get in sorcea.css. Covers both case studies. */
+body.aibi .cs-nums,
+body.aibi .ab-loop,
+body.aibi .ab-pains,
+body.aibi .ab-map,
+body.aibi .ab-merge,
+body.aibi .ab-heard,
+body.aibi .ab-heardline,
+body.aibi .ab-dropped,
+body.aibi .ab-principles,
+body.aibi .ab-stats,
+body.sorcea .sr-pivot,
+body.sorcea .sr-rename {
+  position: relative;
+}
+body.aibi .cs-nums::after,
+body.aibi .ab-loop::after,
+body.aibi .ab-pains::after,
+body.aibi .ab-map::after,
+body.aibi .ab-merge::after,
+body.aibi .ab-heard::after,
+body.aibi .ab-heardline::after,
+body.aibi .ab-dropped::after,
+body.aibi .ab-principles::after,
+body.aibi .ab-stats::after,
+body.sorcea .sr-pivot::after,
+body.sorcea .sr-rename::after {
+  content: '';
+  position: absolute;
+  inset: -1px calc(-1 * (var(--gut) + var(--stage-r))) -1px calc(-1 * (var(--gut) + var(--stage-l)));
+  z-index: -1;
+  border-block: 1px solid var(--grid-line);
+  pointer-events: none;
+}
+
+/* Every frame's edge lines end exactly on the right vertical, however narrow the frame is.
+   The section is the size container, so 100cqw is its content width; add back its side padding
+   (--gut on each side) and the left inset. Nothing inside relies on the section as a container. */
+body.aibi .ab-card { container-type: inline-size; }
+body.aibi .cs-nums::after,
+body.aibi .ab-loop::after,
+body.aibi .ab-pains::after,
+body.aibi .ab-map::after,
+body.aibi .ab-merge::after,
+body.aibi .ab-heard::after,
+body.aibi .ab-heardline::after,
+body.aibi .ab-dropped::after,
+body.aibi .ab-principles::after,
+body.aibi .ab-stats::after,
+body.sorcea .sr-pivot::after,
+body.sorcea .sr-rename::after,
+body.sorcea .sr-people::after,
+body.sorcea .sr-day::after,
+body.sorcea .sr-walls::after,
+body.sorcea .sr-vs::after,
+body.sorcea .sr-path::after,
+body.sorcea .sr-crops::after,
+body.sorcea .sr-fstats::after,
+body.sorcea .sr-map::after {
+  right: auto;
+  width: calc(100cqw + 2 * var(--gut) + var(--stage-l));
+}
+body.sorcea .sr-day::before { right: auto; width: calc(100cqw + 2 * var(--gut) + var(--stage-l)); }
+/* Full-width stages already sit on both verticals. */
+body.sorcea .ab-flow::after { right: 0; }
+
+/* Blocks with no border of their own: their cards carry it, so the lines sit on the cards'
+   edges (0), not one pixel outside them (-1px, which is right only for a block with its own border). */
+body.aibi .ab-pains::after,
+body.aibi .ab-heard::after,
+body.aibi .ab-heardline::after,
+body.aibi .ab-dropped::after,
+body.aibi .ab-principles::after,
+body.aibi .ab-stats::after,
+body.sorcea .sr-people::after,
+body.sorcea .sr-day::after,
+body.sorcea .sr-walls::after,
+body.sorcea .sr-crops::after,
+body.sorcea .sr-fstats::after,
+body.sorcea .sr-pivot::after {
+  top: 0;
+  bottom: 0;
+}
+/* Square corners wherever a line meets a frame, so the line runs straight into its edge. */
+body.aibi .ab-loop,
+body.aibi .ab-map,
+body.aibi .ab-merge,
+body.aibi .ab-heardline,
+body.aibi .ab-dropped li,
+body.aibi .ab-stats > div {
+  border-radius: 0;
+}
+/* Frames with a side border: their line is measured from inside that border, so step out 1px more. */
+body.aibi .ab-loop::after,
+body.aibi .ab-map::after,
+body.aibi .ab-merge::after,
+body.sorcea .sr-vs::after,
+body.sorcea .sr-path::after,
+body.sorcea .sr-map::after,
+body.sorcea .sr-rename::after {
+  left: calc(-1 * (var(--gut) + var(--stage-l)) - 1px);
+}
+/* This frame is its own size container, so size its line off its own width instead. */
+body.sorcea .sr-path.alt::after { width: calc(100% + 2 * var(--gut) + var(--stage-l) + 2px); }

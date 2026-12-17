@@ -173,6 +173,23 @@ const isCurrent = (href: string) =>
     display: none;
   }
 
+  /* Touch screens: an invisible ::before grows each link and the theme switch to a 44px target. */
+  @media (max-width: 1023px) {
+    nav a,
+    .theme {
+      position: relative;
+    }
+    nav a::before {
+      content: '';
+      position: absolute;
+      inset: -2px -8px;
+    }
+    .theme::before {
+      content: '';
+      position: absolute;
+      inset: -8px;
+    }
+  }
   @media (max-width: 767px) {
     .name {
       font-size: 16px;

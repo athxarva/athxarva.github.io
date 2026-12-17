@@ -1,0 +1,220 @@
+---
+// Skyn's final design. The base of each screen is the Figma export itself (cleaned by
+// design-src/sorcea-final/build.py), inlined so its text stays sharp and uses the page's fonts.
+// On top sit small HTML pieces the cursor brings to life. Positions are in Figma pixels of the
+// 1512 × 982 frame, turned into --u units (1/1512 of the screen's width), like SkynV1 and SkynV2.
+// `.fx.flag`s are switches: the player turns one on and CSS (:has) changes the screen.
+import land from '../../assets/sorcea/final/land.svg?raw';
+import signin from '../../assets/sorcea/final/signin.svg?raw';
+import home from '../../assets/sorcea/final/home.svg?raw';
+import dataset from '../../assets/sorcea/final/dataset.svg?raw';
+import table from '../../assets/sorcea/final/table.svg?raw';
+import insights from '../../assets/sorcea/final/insights.svg?raw';
+
+interface Props {
+  n: 1 | 2 | 3 | 4 | 5 | 6;
+}
+const { n } = Astro.props;
+const screens = { land, signin, home, dataset, table, insights };
+const name = (Object.keys(screens) as (keyof typeof screens)[])[n - 1];
+const base = screens[name];
+const toast = {
+  land: '',
+  signin: 'Welcome back, Priya',
+  home: 'Opening ILIA_GLOBAL_DATASET',
+  dataset: 'Dataset loaded',
+  table: 'Grouped by product and gender',
+  insights: 'Saved to My dashboard',
+}[name];
+
+// A box in Figma pixels.
+const at = (x: number, y: number, w: number, h: number) =>
+  `left:calc(${x} * var(--u));top:calc(${y} * var(--u));width:calc(${w} * var(--u));height:calc(${h} * var(--u))`;
+
+// Table rows that aren't women: the gender filter fades them back.
+const notFemale = [464, 504, 544, 664, 904, 944];
+const groupBy = ['Product', 'Gender', 'City', 'Skin type'];
+const tick = '<path d="M4 8.5l2.5 2.5L12 5.5" />';
+---
+
+<div class:list={['skn3', `skn3-${name}`]} aria-hidden="true">
+  <Fragment set:html={base} />
+
+  {/* Landing: the page scrolls to the bottom, then back up. */}
+  {name === 'land' && (
+    <>
+      <i class="fx flag" data-fx="down"></i>
+      <i class="fx flag" data-fx="up"></i>
+    </>
+  )}
+
+  {/* Sign in: the cursor types into the fields. */}
+  {name === 'signin' && (
+    <>
+      <i class="ring" style={at(858, 415, 401, 33)}></i>
+      <i class="ring pw" style={at(858, 487, 401, 33)}></i>
+      <span class="fx type" data-fx="email" style={at(874, 418, 340, 27)}></span>
+      <span class="fx type" data-fx="pw" style={at(874, 490, 340, 27)}></span>
+    </>
+  )}
+
+  {name === 'home' && <i class="fx row" data-fx="hover" style={at(289, 237, 578, 40)}></i>}
+
+  {name === 'dataset' && (
+    <>
+      <i class="fx flag" data-fx="pick"></i>
+      <span class="cover preview" style={at(525, 213, 807, 532)}>Pick a source to preview it</span>
+      <i class="cover dim" style={at(1222, 792, 110, 34)}></i>
+    </>
+  )}
+
+  {name === 'table' && (
+    <>
+      <i class="fx flag" data-fx="grp"></i>
+      <span class="fx check" data-fx="female" style={at(40, 326, 14, 14)}><svg viewBox="0 0 16 16" set:html={tick} /></span>
+      {notFemale.map((y) => <i class="out" style={at(234, y - 19, 1244, 38)}></i>)}
+      <span class="cover label" style={at(682, 278, 112, 22)}>Product</span>
+      <ul class="fx gmenu" data-fx="gmenu" style={`${at(675, 310, 160, 0)};height:auto`}>
+        {groupBy.map((g) => (
+          <li class:list={{ on1: g === 'Product', on2: g === 'Gender' }}>
+            <span class="box"><svg viewBox="0 0 16 16" set:html={tick} /></span>{g}
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+
+  {name === 'insights' && (
+    <>
+      <i class="fx flag" data-fx="draw"></i>
+      <i class="cover plot" style={at(296, 664, 1166, 218)}></i>
+    </>
+  )}
+
+  {toast && <span class="fx toast" data-fx="ok"><i></i>{toast}</span>}
+</div>
+
+<style is:global>
+  .ab-flow-shot .skn3 {
+    --u: calc(100cqw / 1512);
+    --teal: #35525c;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #fff;
+    font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+    text-align: left;
+  }
+  .ab-flow-shot .skn3 .base { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  /* Figma's body fonts vary by layer; one clean sans for all of them. */
+  .ab-flow-shot .skn3 .base :is([font-family='Roboto'], [font-family='Lato'], [font-family='Inter'], [font-family='Open Sans'], [font-family='Source Sans Pro']) {
+    font-family: Inter, system-ui, sans-serif;
+  }
+  .ab-flow-shot .skn3 svg:not(.base) { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .ab-flow-shot .skn3 :is(.cover, .out) { position: absolute; transition: opacity 0.35s, transform 1.8s cubic-bezier(0.45, 0, 0.2, 1); }
+  .ab-flow .ab-flow-shot .skn3 .fx.flag { display: none; }
+
+  /* Landing: a page taller than the frame, scrolled by the walkthrough. */
+  .ab-flow-shot .skn3-land { background: #fdf9f4; }
+  .ab-flow-shot .skn3-land .base { bottom: auto; height: auto; aspect-ratio: 1512 / 2077; transition: transform 4s cubic-bezier(0.45, 0, 0.3, 1); }
+  .ab-flow-shot .skn3-land:has(.flag[data-fx='down'].on) .base { transform: translateY(calc(-1095 * var(--u))); }
+  .ab-flow-shot .skn3-land:has(.flag[data-fx='up'].on) .base { transform: none; transition-duration: 1.6s; }
+
+  /* Sign in: typed text sits in the Figma fields; the active one gets a ring. */
+  .ab-flow .ab-flow-shot .skn3 .fx.type {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    color: #1f2328;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: calc(14 * var(--u));
+  }
+  .ab-flow .ab-flow-shot .skn3 .fx.type::after { background: var(--teal); }
+  .ab-flow .ab-flow-shot .skn3 .fx.type[data-fx='email'].on:has(~ .fx.type.on)::after { display: none; }
+  .ab-flow-shot .skn3 .ring { position: absolute; border: calc(1.5 * var(--u)) solid var(--teal); border-radius: 99px; box-shadow: 0 0 0 calc(3 * var(--u)) rgba(53, 82, 92, 0.12); opacity: 0; transition: opacity 0.2s; }
+  .ab-flow-shot .skn3:has(.fx.type[data-fx='email'].on):not(:has(.fx.type[data-fx='pw'].on)) .ring:not(.pw),
+  .ab-flow-shot .skn3:has(.fx.type[data-fx='pw'].on) .ring.pw { opacity: 1; }
+
+  /* Home: the row under the cursor. */
+  .ab-flow .ab-flow-shot .skn3 .fx.row { background: rgba(53, 82, 92, 0.07); box-shadow: inset calc(3 * var(--u)) 0 0 var(--teal); }
+
+  /* Dataset: nothing is picked until the click. */
+  .ab-flow-shot .skn3 .cover { background: #fff; }
+  .ab-flow-shot .skn3 .cover.preview {
+    display: grid;
+    place-items: center;
+    border-radius: calc(8 * var(--u));
+    background: #f5f6f7;
+    color: #8a9095;
+    font-size: calc(14 * var(--u));
+  }
+  .ab-flow-shot .skn3 .cover.dim { border-radius: 99px; background: rgba(255, 255, 255, 0.55); }
+  .ab-flow-shot .skn3:has(.flag[data-fx='pick'].on) .cover { opacity: 0; }
+  .ab-flow-shot .skn3-dataset .base .sel { opacity: 0; transition: opacity 0.3s; }
+  .ab-flow-shot .skn3-dataset:has(.flag[data-fx='pick'].on) .base .sel { opacity: 1; }
+
+  /* Table: the Female filter, and the Group by menu. */
+  .ab-flow .ab-flow-shot .skn3 .fx.check {
+    display: grid;
+    place-items: center;
+    border-radius: calc(3 * var(--u));
+    background: var(--teal);
+    color: #fff;
+  }
+  .ab-flow-shot .skn3 .fx.check svg { width: 80%; }
+  .ab-flow-shot .skn3 .out { background: rgba(255, 255, 255, 0.72); opacity: 0; }
+  .ab-flow-shot .skn3:has(.fx.check.on) .out { opacity: 1; }
+  .ab-flow-shot .skn3 .cover.label { display: flex; align-items: center; color: #1f2328; font-size: calc(14 * var(--u)); }
+  .ab-flow-shot .skn3:has(.flag[data-fx='grp'].on) .cover.label { opacity: 0; }
+  .ab-flow .ab-flow-shot .skn3 .fx.gmenu {
+    margin: 0;
+    padding: calc(5 * var(--u));
+    list-style: none;
+    border: 1px solid #e3e6e9;
+    border-radius: calc(8 * var(--u));
+    background: #fff;
+    box-shadow: 0 calc(10 * var(--u)) calc(24 * var(--u)) rgba(20, 30, 40, 0.14);
+    font-size: calc(14 * var(--u));
+    transform: translateY(calc(-6 * var(--u)));
+    transition: opacity 0.2s, transform 0.25s;
+  }
+  .ab-flow .ab-flow-shot .skn3 .fx.gmenu.on { transform: none; }
+  .ab-flow .ab-flow-shot .skn3:has(.flag[data-fx='grp'].on) .fx.gmenu.on { opacity: 0; transition-delay: 0.45s; }
+  .ab-flow-shot .skn3 .gmenu li {
+    display: flex;
+    align-items: center;
+    gap: calc(10 * var(--u));
+    height: calc(36 * var(--u));
+    padding: 0 calc(10 * var(--u));
+    border-radius: calc(5 * var(--u));
+    transition: background 0.2s;
+  }
+  .ab-flow-shot .skn3 .gmenu .box {
+    display: grid;
+    place-items: center;
+    width: calc(15 * var(--u));
+    height: calc(15 * var(--u));
+    border: calc(1.4 * var(--u)) solid #b8bec4;
+    border-radius: calc(3 * var(--u));
+    color: transparent;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+  }
+  .ab-flow-shot .skn3 .gmenu .box svg { width: 85%; }
+  .ab-flow-shot .skn3 .gmenu .on1 .box,
+  .ab-flow-shot .skn3:has(.flag[data-fx='grp'].on) .gmenu .on2 .box { border-color: var(--teal); background: var(--teal); color: #fff; }
+  .ab-flow-shot .skn3:has(.flag[data-fx='grp'].on) .gmenu .on2 { background: #eef3f4; }
+
+  /* Insights: the trend chart draws in, left to right. */
+  .ab-flow-shot .skn3 .cover.plot { transform-origin: right; }
+  .ab-flow-shot .skn3:has(.flag[data-fx='draw'].on) .cover.plot { transform: scaleX(0); }
+
+  .ab-flow .ab-flow-shot .skn3 .fx.toast {
+    top: calc(70 * var(--u));
+    bottom: auto;
+    font-size: calc(16 * var(--u));
+    transform: translate(-50%, -0.8em);
+  }
+  .ab-flow .ab-flow-shot .skn3 .fx.toast.on { transform: translate(-50%, 0); }
+</style>

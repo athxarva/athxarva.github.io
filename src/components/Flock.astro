@@ -1,0 +1,155 @@
+---
+/**
+ * A few small birds drifting through a patch of sky, on a canvas so their wings change shape as
+ * they beat. Fills its positioned parent. Used in the home hero and the footer horizon.
+ */
+interface Props {
+  /** Fixed fill colour. Left out, birds are pale in dark mode and ink in light mode. */
+  ink?: string;
+  /** How many birds, and the band of the height (0 to 1) they keep to. */
+  count?: number;
+  top?: number;
+  bottom?: number;
+  class?: string;
+}
+const { ink, count, top, bottom, class: cls } = Astro.props;
+---
+
+<canvas class:list={['flock', cls]} data-flock data-ink={ink} data-birds={count} data-top={top} data-bottom={bottom} aria-hidden="true"></canvas>
+
+<script>
+  // A few small birds drifting through the sky, seen from below: both
+  // wings show, the near wing a little longer. They beat in short bursts, then
+  // glide, and each wanders on its own heading. Pale in dark mode, ink in light.
+  document.querySelectorAll<HTMLCanvasElement>('[data-flock]').forEach((canvas) => {
+    {
+      // Band of sky the birds keep to (fractions of the height), how many, and a fixed ink if set.
+      const top = Number(canvas.dataset.top ?? 0.12);
+      const bottom = Number(canvas.dataset.bottom ?? 0.66);
+      const count = Number(canvas.dataset.birds ?? 6);
+      const ink = canvas.dataset.ink;
+      const ctx = canvas.getContext('2d')!;
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let W = 0, H = 0;
+      const rand = (a: number, b: number) => a + Math.random() * (b - a);
+      type Bird = { x: number; y: number; a: number; v: number; S: number; ph: number; rate: number; beat: number; glide: number; near: number; wob: number };
+      const spawn = (b: Partial<Bird> = {}, anywhere = false): Bird => {
+        const S = rand(9, 17);
+        return {
+          x: anywhere ? rand(0, W) : rand(-60, -20),
+          y: anywhere ? rand(H * top, H * (bottom - 0.04)) : rand(H * (top + 0.06), H * bottom),
+          a: rand(-0.45, 0.12), // heading: mostly rightward, drifting up
+          v: S * rand(2.6, 3.6),
+          S,
+          ph: rand(0, Math.PI * 2),
+          rate: rand(9, 12), // wingbeat, rad/s
+          beat: rand(1, 3), // seconds of flapping left
+          glide: 0,
+          near: Math.random() < 0.5 ? 1 : -1,
+          wob: rand(0, 100),
+          ...b,
+        };
+      };
+      let birds: Bird[] = [];
+      const size = () => {
+        const r = canvas.getBoundingClientRect();
+        W = r.width; H = r.height;
+        const dpr = Math.min(devicePixelRatio || 1, 2);
+        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (!birds.length) birds = Array.from({ length: count }, () => spawn({}, true));
+      };
+
+      // One bird, nose along +x. f in -1..1 is the wing angle (up..down).
+      const draw = (b: Bird, f: number) => {
+        const { S } = b;
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.rotate(b.a);
+        const wing = (side: number) => {
+          const L = S * (side === b.near ? 1 : 0.78);
+          const c = Math.cos(f * 0.95); // seen from below, raised wings foreshorten
+          const tipX = -S * (0.32 + 0.16 * f);
+          const tipY = side * L * (0.35 + 0.65 * c);
+          ctx.beginPath();
+          ctx.moveTo(S * 0.14, side * S * 0.04);
+          ctx.quadraticCurveTo(S * 0.18, tipY * 0.55, tipX + S * 0.1, tipY);
+          ctx.lineTo(tipX, tipY * 1.02);
+          ctx.quadraticCurveTo(-S * 0.08, tipY * 0.4, -S * 0.22, side * S * 0.05);
+          ctx.closePath();
+          ctx.fill();
+        };
+        wing(1);
+        wing(-1);
+        // body, head and a forked tail
+        ctx.beginPath();
+        ctx.ellipse(0, 0, S * 0.34, S * 0.075, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-S * 0.3, 0);
+        ctx.lineTo(-S * 0.56, S * 0.1);
+        ctx.lineTo(-S * 0.48, 0);
+        ctx.lineTo(-S * 0.56, -S * 0.1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      };
+
+      let last = performance.now();
+      let running = true;
+      const frame = (now: number) => {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        const light = document.documentElement.dataset.theme === 'light';
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = ink ?? (light ? 'rgba(46, 46, 54, 0.62)' : 'rgba(244, 246, 251, 0.88)');
+        for (let i = 0; i < birds.length; i++) {
+          const b = birds[i];
+          let f: number;
+          if (!reduce) {
+            b.wob += dt;
+            b.a += Math.sin(b.wob * 0.7) * 0.12 * dt; // lazy wandering
+            b.a = Math.max(-0.7, Math.min(0.3, b.a));
+            if (b.beat > 0) {
+              b.beat -= dt;
+              b.ph += b.rate * dt;
+              if (b.beat <= 0) b.glide = rand(0.8, 2.2);
+            } else {
+              b.glide -= dt;
+              b.ph += (Math.PI * 1.5 - (b.ph % (Math.PI * 2))) * Math.min(1, dt * 4); // settle into a glide
+              if (b.glide <= 0) b.beat = rand(0.8, 2.4);
+            }
+            const speed = b.v * (b.beat > 0 ? 1 : 0.85);
+            b.x += Math.cos(b.a) * speed * dt;
+            b.y += Math.sin(b.a) * speed * dt;
+            if (b.x > W + 40 || b.y < -40 || b.y > H + 40) birds[i] = spawn();
+          }
+          f = Math.sin(b.ph);
+          draw(b, f);
+        }
+        if (running && !reduce) requestAnimationFrame(frame);
+      };
+      size();
+      new ResizeObserver(size).observe(canvas);
+      // Only animate while the canvas is on screen.
+      new IntersectionObserver(([e]) => {
+        const was = running;
+        running = e.isIntersecting;
+        if (running && !was && !reduce) { last = performance.now(); requestAnimationFrame(frame); }
+      }).observe(canvas);
+      requestAnimationFrame(frame);
+    }
+  });
+
+</script>
+
+<style>
+  .flock {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+</style>

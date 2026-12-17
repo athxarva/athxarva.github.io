@@ -1,0 +1,1506 @@
+---
+// Lab: the home page as a short story you scroll through, after the structure of
+// why.zero.university (one argument in chapters, an interaction only at the turn, an escape
+// hatch that never goes away, and an ending you can walk around in).
+//   01 Belief   "Good software should feel simple."
+//   02 The mess  hard cut; the "before" of each project flies in and lands in a heap
+//   03 The fix   scroll stops until you marquee-select the mess; it tidies itself and every
+//                piece turns into its "after"
+//   04 The work  pull back from Atharva on a ledge to the whole Arizona valley; each project
+//                is a place you can open
+// A pixel ruler, a "found" counter and a Skip / See-the-work pill sit on top throughout.
+// Local only, noindex.
+import Base from '../../layouts/Base.astro';
+import { Image } from 'astro:assets';
+import clouds from '../../assets/hero-clouds.png';
+import scene from '../../assets/hero-scene.png';
+import { featured, others } from '../../data/site';
+
+const [sorcea, aibi, asu, water] = featured;
+const ama = others[1];
+
+type Link = { name: string; title: string; href: string; meta: string; external?: boolean };
+type Place = { id: string; x: number; y: number; name: string; short: string; note: string; links: Link[] };
+
+// x / y: where the pin touches the painting, in % of the 16:9 scene.
+const places: Place[] = [
+  {
+    id: 'me', short: 'About me', x: 15.6, y: 60, name: 'Me', note: 'Laptop, ledge, golden hour. The rest of me is on the About page.',
+    links: [{ name: 'About me', title: 'Sneakers, sketchbooks, street food and a motorcycle', href: '/about', meta: 'Stickers' }],
+  },
+  {
+    id: 'asu', short: 'ASU Navigator', x: 23.8, y: 48, name: 'ASU', note: 'Where I studied, and shipped a product for students.',
+    links: [{ name: asu.name, title: asu.title, href: asu.href, meta: asu.year }],
+  },
+  {
+    id: 'water', short: 'Water Chatbot', x: 56.1, y: 53, name: 'The canal', note: 'Arizona runs on water it has to explain.',
+    links: [{ name: water.name, title: water.title, href: water.href, meta: water.year }],
+  },
+  {
+    id: 'city', short: 'AMA', x: 82.7, y: 38, name: 'Phoenix', note: 'Downtown, for the marketing crowd.',
+    links: [{ name: 'AMA Phoenix', title: ama.subtitle, href: ama.href, meta: ama.tag, external: true }],
+  },
+  {
+    id: 'studio', short: 'Sorcea · AiBi', x: 95.2, y: 51, name: 'The studio', note: 'Where the startup work happens.',
+    links: [
+      { name: sorcea.name, title: sorcea.title, href: sorcea.href, meta: sorcea.year },
+      { name: aibi.name, title: aibi.title, href: aibi.href, meta: aibi.year },
+    ],
+  },
+];
+const TOTAL = places.length + 1; // + tidying the mess
+---
+
+<Base title="Lab · Story hero" showHeader={false} themeLock="dark">
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+
+  <section class="story" data-story>
+    <div class="stage" data-stage data-ch="belief">
+      <!-- 01 · Belief -->
+      <div class="sky" aria-hidden="true">
+        <Image src={clouds} alt="" widths={[1280, 2048]} sizes="100vw" loading="eager" />
+      </div>
+      <h1 class="belief">
+        <span data-line>Good software</span>
+        <span data-line class="serif">should feel</span>
+        <span data-line>simple.</span>
+      </h1>
+      <p class="scroll-hint" data-scroll-hint>Scroll</p>
+
+      <!-- 02 · The mess -->
+      <div class="paper" aria-hidden="true"></div>
+      <h2 class="mess-title" data-mess-title>But most of it <span class="serif">feels like this.</span></h2>
+
+      <div class="frags" data-frags aria-hidden="true">
+        <div class="tidy-frame" data-frame><i></i><i></i><i></i><i></i><b data-frame-size></b></div>
+
+        <!-- AiBi: a dozen emails → three clicks -->
+        <div class="frag" data-frag style="--x:19%;--y:31%;--r:-9deg;--nx:27%;--ny:22%;--c:-1;--rw:-0.5;--c2:-0.5;--r2:-1">
+          <div class="box">
+            <div class="fb">
+              <div class="bar"><i></i><i></i><i></i><b>Inbox (12)</b></div>
+              <ul class="mail">
+                <li><b>Re: Fwd: Re: Declaration</b><span>Reminder #4. Still need your…</span></li>
+                <li><b>Fwd: Declaration form (final)</b><span>Attached is the latest v…</span></li>
+                <li><b>Re: Re: who has this?</b><span>Looping in Priya, she might…</span></li>
+                <li><b>Declaration?? urgent</b><span>Audit is Friday, please…</span></li>
+              </ul>
+            </div>
+            <div class="fa">
+              <div class="bar"><b>Independence declaration</b></div>
+              <ul class="steps"><li>Request sent</li><li>Tracked</li><li>Letter ready</li></ul>
+              <span class="pill">Done in 3 clicks</span>
+            </div>
+          </div>
+          <p class="cap"><span class="b">A dozen emails for one sign-off.</span><span class="a">AiBi · three clicks.</span></p>
+        </div>
+
+        <!-- Sorcea: raw data → insights -->
+        <div class="frag" data-frag style="--x:51%;--y:24%;--r:6deg;--nx:72%;--ny:17%;--c:0;--rw:-0.5;--c2:0.5;--r2:-1">
+          <div class="box">
+            <div class="fb">
+              <div class="sheet">
+                <span>col_17_v3</span><span>Unnamed: 4</span><span>#REF!</span><span>??</span>
+                <span>NaN</span><span>2024-13-45</span><span>N/A</span><span>0.000</span>
+                <span>dup</span><span>#VALUE!</span><span>TBD</span><span>—</span>
+                <span>final_FINAL</span><span>NaN</span><span>?</span><span>#REF!</span>
+                <span>1e+09</span><span>check</span><span>NULL</span><span>x</span>
+              </div>
+            </div>
+            <div class="fa">
+              <div class="bar"><b>Dataset · ready</b></div>
+              <div class="bars"><i style="--h:42%"></i><i style="--h:68%"></i><i style="--h:54%"></i><i style="--h:86%"></i><i style="--h:63%"></i></div>
+              <span class="pill">Insights ready</span>
+            </div>
+          </div>
+          <p class="cap"><span class="b">Raw data. No story.</span><span class="a">Sorcea · a workflow to insights.</span></p>
+        </div>
+
+        <!-- ASU Navigator: choice overload → picks -->
+        <div class="frag" data-frag style="--x:81%;--y:35%;--r:-4deg;--nx:30%;--ny:42%;--c:1;--rw:-0.5;--c2:-0.5;--r2:0">
+          <div class="box">
+            <div class="fb">
+              <div class="tabs"><span>Tab 1</span><span>Tab 2</span><span>Tab 3</span><span>Tab 4</span><span>Tab 5</span><span>…38</span></div>
+              <ul class="list">
+                <li>CSE 110 · CSE 205 · CSE 230</li><li>CSE 240 · CSE 310 · CSE 330</li><li>CSE 340 · CSE 355 · CSE 360</li>
+                <li>CSE 365 · CSE 412 · CSE 445</li><li>CSE 460 · CSE 485 · CSE 598</li>
+              </ul>
+            </div>
+            <div class="fa">
+              <div class="bar"><b>3 picks for you</b></div>
+              <ul class="picks"><li><span>UX Research</span><i style="--w:92%"></i></li><li><span>Product Design</span><i style="--w:86%"></i></li><li><span>Data Viz</span><i style="--w:74%"></i></li></ul>
+            </div>
+          </div>
+          <p class="cap"><span class="b">Too many choices.</span><span class="a">ASU Navigator · picked for you.</span></p>
+        </div>
+
+        <!-- Arizona Water: expert tables → clear answers -->
+        <div class="frag" data-frag style="--x:29%;--y:64%;--r:8deg;--nx:72%;--ny:39%;--c:-1;--rw:0.5;--c2:0.5;--r2:0">
+          <div class="box">
+            <div class="fb">
+              <table class="tbl">
+                <tr><th>Basin</th><th>AF/yr</th><th>ΔS</th><th>GW ID</th></tr>
+                <tr><td>AMA-03</td><td>412,880</td><td>-2.1</td><td>0412</td></tr>
+                <tr><td>INA-11</td><td>38,214</td><td>+0.4</td><td>1177</td></tr>
+                <tr><td>AMA-07</td><td>901,006</td><td>-5.8</td><td>0093</td></tr>
+                <tr><td>CAP-2</td><td>1.4e6</td><td>n/a</td><td>—</td></tr>
+              </table>
+            </div>
+            <div class="fa">
+              <div class="chat"><span class="q">Where does my water come from?</span><span class="ans">Here’s the plain-English answer, with sources.</span></div>
+            </div>
+          </div>
+          <p class="cap"><span class="b">Data only experts can read.</span><span class="a">Arizona Water · clear answers.</span></p>
+        </div>
+
+        <!-- Dialogs about dialogs → one step -->
+        <div class="frag" data-frag style="--x:61%;--y:59%;--r:-12deg;--nx:27%;--ny:62%;--c:0;--rw:0.5;--c2:-0.5;--r2:1">
+          <div class="box">
+            <div class="fb">
+              <div class="dlg d1"><b>Are you sure?</b><span>OK</span></div>
+              <div class="dlg d2"><b>Are you really sure?</b><span>OK</span></div>
+              <div class="dlg d3"><b>Unsaved changes may be lost.</b><span>Cancel</span></div>
+            </div>
+            <div class="fa">
+              <div class="bar"><b>Publish</b></div>
+              <p class="calm">Everything’s saved.</p>
+              <span class="pill">Publish</span>
+            </div>
+          </div>
+          <p class="cap"><span class="b">Dialogs about dialogs.</span><span class="a">One clear step.</span></p>
+        </div>
+
+        <!-- Dropdown of everything → search -->
+        <div class="frag" data-frag style="--x:84%;--y:67%;--r:5deg;--nx:73%;--ny:60%;--c:1;--rw:0.5;--c2:0.5;--r2:1">
+          <div class="box">
+            <div class="fb">
+              <div class="dd"><span>Select option (1 of 64)</span><i>▾</i></div>
+              <ul class="opts"><li>Option 1</li><li>Option 1 (copy)</li><li>Option 2 — legacy</li><li>Other</li><li>Other (please specify)</li><li>Misc</li></ul>
+            </div>
+            <div class="fa">
+              <div class="srch">Design sys</div>
+              <ul class="hit"><li>Design systems</li></ul>
+            </div>
+          </div>
+          <p class="cap"><span class="b">64 options.</span><span class="a">Just the one you need.</span></p>
+        </div>
+      </div>
+
+      <!-- 03 · The fix: the gate -->
+      <div class="marquee" data-marquee hidden><b data-marquee-size></b></div>
+      <div class="gate" data-gate>
+        <p class="gate-big">Someone has to <span class="serif">fix this.</span></p>
+        <p class="gate-how">
+          <span class="drag-hint" aria-hidden="true"></span>
+          Drag to select the mess
+          <button type="button" class="link" data-tidy>or tidy it for me</button>
+        </p>
+        <p class="gate-more" data-gate-more aria-live="polite"></p>
+      </div>
+      <div class="fixed-line" data-fixed>
+        <p><span class="serif">Simple.</span></p>
+        <p class="sub">From mess to simple. That’s the job. Keep scrolling.</p>
+      </div>
+
+      <!-- 04 · The work -->
+      <div class="world" data-world>
+        <Image src={scene} alt="Atharva on a sandstone ledge at dusk, looking over ASU, the canal, the Phoenix skyline and a glass studio on the hill." widths={[960, 1536]} sizes="max(100vw, 178svh)" class="scene" loading="eager" fetchpriority="low" />
+        <div class="wash" aria-hidden="true"></div>
+        {places.map((pl, i) => (
+          <button
+            type="button"
+            class:list={['pin', pl.x > 85 && 'left']}
+            data-pin={pl.id}
+            style={`left:${pl.x}%;top:${pl.y}%;--i:${i}`}
+            aria-label={`${pl.name}: ${pl.links.map((l) => l.name).join(', ')}`}
+          >
+            <span class="chip">{pl.name}<small>{pl.short}</small></span>
+            <span class="stem" aria-hidden="true"></span>
+          </button>
+        ))}
+      </div>
+      <div class="world-copy" data-world-copy>
+        <h2>Here’s where <span class="serif">I’ve done it.</span></h2>
+        <p>Click a place.</p>
+      </div>
+
+      <div class="card" data-card hidden role="dialog" aria-modal="false" aria-labelledby="card-name">
+        <button type="button" class="x" data-card-close aria-label="Close">×</button>
+        {places.map((pl) => (
+          <div class="card-body" data-card-body={pl.id} hidden>
+            <p class="card-name" id={`card-${pl.id}`}>{pl.name}</p>
+            <p class="card-note">{pl.note}</p>
+            <ul>
+              {pl.links.map((l) => (
+                <li>
+                  <a href={l.href} target={l.external ? '_blank' : undefined} rel={l.external ? 'noopener' : undefined}>
+                    <span class="l-name">{l.name}<em>{l.meta}</em></span>
+                    <span class="l-title">{l.title}</span>
+                    <span class="l-go" aria-hidden="true">↗</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Always on top: name, pixel ruler, found counter, and the escape hatch. -->
+  <header class="hud" aria-label="Story controls">
+    <a class="who" href="/">Atharva <span class="serif">Wagh</span></a>
+    <div class="ruler" aria-hidden="true">
+      <div class="ticks" data-ticks></div>
+      <span class="needle"></span>
+      <span class="read"><b data-ch-name>01 Belief</b> <span data-y>Y 0</span></span>
+    </div>
+    <p class="found" data-found-wrap><b data-found>0</b>/{TOTAL} found<span class="toast" data-toast>+1</span></p>
+  </header>
+  <nav class="pillbar" aria-label="Skip the story">
+    <button type="button" data-skip>Skip intro</button>
+    <a href="/#case-studies" class="go">See the work <span aria-hidden="true">↗</span></a>
+  </nav>
+</Base>
+
+<script>
+  const story = document.querySelector<HTMLElement>('[data-story]')!;
+  const stage = story.querySelector<HTMLElement>('[data-stage]')!;
+  const lines = [...stage.querySelectorAll<HTMLElement>('[data-line]')];
+  const hint = stage.querySelector<HTMLElement>('[data-scroll-hint]')!;
+  const messTitle = stage.querySelector<HTMLElement>('[data-mess-title]')!;
+  const fragsWrap = stage.querySelector<HTMLElement>('[data-frags]')!;
+  const frags = [...stage.querySelectorAll<HTMLElement>('[data-frag]')];
+  const frame = stage.querySelector<HTMLElement>('[data-frame]')!;
+  const frameSize = stage.querySelector<HTMLElement>('[data-frame-size]')!;
+  const marquee = stage.querySelector<HTMLElement>('[data-marquee]')!;
+  const marqueeSize = stage.querySelector<HTMLElement>('[data-marquee-size]')!;
+  const gateMore = stage.querySelector<HTMLElement>('[data-gate-more]')!;
+  const world = stage.querySelector<HTMLElement>('[data-world]')!;
+  const worldCopy = stage.querySelector<HTMLElement>('[data-world-copy]')!;
+  const card = stage.querySelector<HTMLElement>('[data-card]')!;
+  const ticks = document.querySelector<HTMLElement>('[data-ticks]')!;
+  const yRead = document.querySelector<HTMLElement>('[data-y]')!;
+  const chName = document.querySelector<HTMLElement>('[data-ch-name]')!;
+  const foundEl = document.querySelector<HTMLElement>('[data-found]')!;
+  const toast = document.querySelector<HTMLElement>('[data-toast]')!;
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+  const span = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
+
+  // Story beats, as fractions of the scroll track.
+  const MESS = 0.13; // hard cut
+  const GATE = 0.42; // scroll stops here until the mess is selected
+  const WORLD = 0.55; // pull back to the valley
+  const PINS = 0.68;
+  const PIN_X = [15.6, 95.2]; // leftmost and rightmost pin, % of the scene
+
+  let top = 0;
+  let len = 1;
+  let open = false; // gate passed
+  let tidy = false;
+  const measure = () => {
+    top = story.offsetTop;
+    len = Math.max(1, story.offsetHeight - innerHeight);
+  };
+  const gateY = () => top + GATE * len;
+  const atGate = () => !open && scrollY >= gateY() - 4;
+
+  // ── Found counter ──
+  const found = new Set<string>();
+  const find = (id: string) => {
+    if (found.has(id)) return;
+    found.add(id);
+    foundEl.textContent = String(found.size);
+    toast.classList.remove('on');
+    void toast.offsetWidth;
+    toast.classList.add('on');
+  };
+
+  // ── Frame loop: everything below is a function of scroll position. ──
+  let raf = 0;
+  const frame_ = () => {
+    raf = 0;
+    const p = clamp((scrollY - top) / len);
+    const ch = p < MESS ? 'belief' : p < GATE || !tidy ? 'mess' : p < WORLD ? 'fix' : 'world';
+    if (stage.dataset.ch !== ch) stage.dataset.ch = ch;
+    stage.classList.toggle('gating', atGate() && !tidy);
+    chName.textContent = { belief: '01 Belief', mess: '02 The mess', fix: '03 The fix', world: '04 The work' }[ch]!;
+
+    // Ruler: 1 tick per 8px of scroll, read out like Figma's Y field.
+    const y = Math.round(scrollY);
+    ticks.style.backgroundPositionX = `${-y * 0.5}px`;
+    yRead.textContent = `Y ${y.toLocaleString()}`;
+
+    // 01 · lines arrive one by one, then the chapter clears.
+    lines.forEach((l, i) => {
+      const a = reduce ? (p < MESS ? 1 : 0) : span(p, (i - 1) * 0.03, (i - 1) * 0.03 + 0.025) * (1 - span(p, 0.11, MESS));
+      l.style.opacity = String(a);
+      l.style.transform = `translateY(${(1 - a) * 24}px)`;
+      l.style.filter = `blur(${(1 - a) * 8}px)`;
+    });
+    hint.style.opacity = String(1 - span(p, 0, 0.02));
+
+    // 02 · the heap flies in from depth and lands, one piece at a time.
+    const q = span(p, MESS, GATE - 0.02);
+    messTitle.style.opacity = String(reduce ? (ch === 'mess' && !atGate() ? 1 : 0) : span(q, 0, 0.08) * (1 - span(q, 0.55, 0.8)));
+    frags.forEach((f, i) => {
+      const t = reduce ? (q > 0.1 ? 1 : 0) : ease(span(q, 0.08 + i * 0.1, 0.48 + i * 0.1));
+      f.style.setProperty('--z', String(Math.round(-2600 * (1 - t))));
+      f.style.setProperty('--o', String(clamp(t * 3)));
+    });
+
+    // 03 → 04 · the tidy grid shrinks away as the valley pulls back.
+    const out = span(p, WORLD - 0.02, WORLD + 0.05);
+    fragsWrap.style.opacity = String(1 - out);
+    fragsWrap.style.scale = String(1 - out * 0.25);
+
+    // 04 · start on Atharva, pull back to the whole valley, then pan on narrow screens.
+    const w = span(p, WORLD, WORLD + 0.12);
+    const s = reduce ? 1 : 2.6 - 1.6 * ease(w);
+    // Keep every pin on screen: centre the span from "Me" to "The studio" if it fits,
+    // otherwise pan across it as you keep scrolling (phones).
+    const ww = world.offsetWidth;
+    const vw = innerWidth;
+    const a = ww * (PIN_X[0] / 100);
+    const b = ww * (PIN_X[1] / 100);
+    const mL = 64; // room for the centred "Me" chip
+    const mR = 24; // the studio chip hangs to the left of its pin
+    let L = b - a + mL + mR <= vw
+      ? vw / 2 - (a + b) / 2
+      : mL - a + (vw - mL - mR - (b - a)) * span(p, PINS + 0.04, 0.9);
+    L = clamp(L, vw - ww, 0);
+    const pan = L - (vw - ww) / 2;
+    world.style.transform = `translate(calc(-50% + ${pan.toFixed(1)}px), -50%) scale(${s.toFixed(3)})`;
+    world.style.setProperty('--wash', String(1 - span(w, 0.2, 0.9)));
+    world.classList.toggle('pins-on', p >= PINS);
+    worldCopy.classList.toggle('on', p >= PINS - 0.04);
+  };
+  const tick = () => {
+    if (!raf) raf = requestAnimationFrame(frame_);
+  };
+
+  // ── The gate: scroll can't pass the mess until it's been selected. ──
+  addEventListener('scroll', () => {
+    if (!open && scrollY > gateY() + 1) scrollTo({ top: gateY(), behavior: 'instant' });
+    tick();
+  }, { passive: true });
+  addEventListener('wheel', (e) => {
+    if (atGate() && e.deltaY > 0) e.preventDefault();
+  }, { passive: false });
+  addEventListener('resize', () => {
+    measure();
+    tick();
+  });
+
+  const doTidy = (instant = false) => {
+    if (tidy) return;
+    tidy = true;
+    stage.classList.add('tidy');
+    if (instant) stage.classList.add('snap');
+    frags.forEach((f) => f.classList.add('sel'));
+    setTimeout(() => {
+      stage.classList.add('clean');
+      const r = frame.getBoundingClientRect();
+      frameSize.textContent = `${Math.round(r.width)} × ${Math.round(r.height)}`;
+    }, instant ? 0 : 750);
+    setTimeout(() => {
+      open = true;
+      stage.classList.remove('snap');
+      tick();
+    }, instant ? 0 : 1100);
+    find('tidy');
+    gateMore.textContent = '';
+    tick();
+  };
+
+  // Marquee select, Figma style: a blue box with a live W × H readout.
+  let start: { x: number; y: number; id: number } | null = null;
+  const hits = (r: DOMRect) =>
+    frags.filter((f) => {
+      const b = f.querySelector('.box')!.getBoundingClientRect();
+      return b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top;
+    });
+  stage.addEventListener('pointerdown', (e) => {
+    if (!atGate() || tidy || e.button !== 0 || (e.target as HTMLElement).closest('button, a')) return;
+    start = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    stage.setPointerCapture(e.pointerId);
+    marquee.hidden = false;
+    e.preventDefault();
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (!start || e.pointerId !== start.id) return;
+    const x = Math.min(start.x, e.clientX);
+    const y = Math.min(start.y, e.clientY);
+    const w = Math.abs(e.clientX - start.x);
+    const h = Math.abs(e.clientY - start.y);
+    Object.assign(marquee.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
+    marqueeSize.textContent = `${Math.round(w)} × ${Math.round(h)}`;
+    const sel = new Set(hits(new DOMRect(x, y, w, h)));
+    frags.forEach((f) => f.classList.toggle('sel', sel.has(f)));
+  });
+  const end = (e: PointerEvent) => {
+    if (!start || e.pointerId !== start.id) return;
+    start = null;
+    marquee.hidden = true;
+    const n = frags.filter((f) => f.classList.contains('sel')).length;
+    if (n >= 3) doTidy();
+    else {
+      frags.forEach((f) => f.classList.remove('sel'));
+      if (n) gateMore.textContent = `${n} of ${frags.length}. Grab more of it.`;
+    }
+  };
+  stage.addEventListener('pointerup', end);
+  stage.addEventListener('pointercancel', end);
+  stage.querySelector('[data-tidy]')!.addEventListener('click', () => doTidy());
+
+  // Skip: tidy instantly and land on the valley.
+  document.querySelector('[data-skip]')!.addEventListener('click', () => {
+    doTidy(true);
+    open = true;
+    scrollTo({ top: top + (PINS + 0.01) * len, behavior: reduce ? 'auto' : 'smooth' });
+  });
+
+  // ── Places ──
+  const bodies = [...card.querySelectorAll<HTMLElement>('[data-card-body]')];
+  const pins = [...world.querySelectorAll<HTMLElement>('[data-pin]')];
+  let current = '';
+  const openCard = (id: string) => {
+    current = id;
+    card.hidden = false;
+    bodies.forEach((b) => (b.hidden = b.dataset.cardBody !== id));
+    pins.forEach((p) => p.classList.toggle('on', p.dataset.pin === id));
+    card.setAttribute('aria-labelledby', `card-${id}`);
+    find(id);
+  };
+  const closeCard = () => {
+    card.hidden = true;
+    pins.forEach((p) => p.classList.remove('on'));
+    if (current) world.querySelector<HTMLElement>(`[data-pin="${current}"]`)?.focus();
+    current = '';
+  };
+  pins.forEach((p) => p.addEventListener('click', () => (current === p.dataset.pin ? closeCard() : openCard(p.dataset.pin!))));
+  card.querySelector('[data-card-close]')!.addEventListener('click', closeCard);
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !card.hidden) closeCard();
+  });
+
+  measure();
+  frame_();
+  // Images change the page height once they load.
+  addEventListener('load', () => {
+    measure();
+    tick();
+  });
+</script>
+
+<style>
+  /* The site scrolls smoothly; here the gate has to snap back instantly. */
+  :global(html) {
+    scroll-behavior: auto;
+  }
+
+  /* ───────── Track and stage ───────── */
+  .story {
+    position: relative;
+    height: 900vh;
+    background: #0c0c0c;
+  }
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    color: #f4f4f4;
+    --fw: clamp(132px, 17vw, 248px);
+    --fh: calc(var(--fw) * 0.68);
+    --gx: clamp(12px, 2vw, 28px);
+    --gy: clamp(34px, 4.4vw, 56px);
+    --blue: #0d99ff;
+  }
+  .stage.gating {
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  /* ───────── 01 · Belief ───────── */
+  .sky {
+    position: absolute;
+    inset: 0;
+  }
+  .sky::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(60% 55% at 50% 50%, rgba(8, 8, 10, 0.55), rgba(8, 8, 10, 0.15));
+  }
+  .sky img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.55;
+    animation: hs-drift 40s ease-in-out infinite alternate;
+  }
+  @keyframes hs-drift {
+    to { transform: scale(1.08) translateX(-2%); }
+  }
+  .belief {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.02em;
+    margin: 0;
+    font: 500 clamp(44px, 8vw, 128px) / 0.98 var(--font-display);
+    letter-spacing: -0.045em;
+    text-align: center;
+    pointer-events: none;
+  }
+  .belief .serif {
+    font-size: 1.12em;
+    letter-spacing: -0.02em;
+  }
+  .scroll-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 96px;
+    translate: -50% 0;
+    font: 400 12px/1 var(--font-display);
+    color: rgba(255, 255, 255, 0.6);
+  }
+  .scroll-hint::after {
+    content: '';
+    display: block;
+    width: 1px;
+    height: 28px;
+    margin: 10px auto 0;
+    background: linear-gradient(rgba(255, 255, 255, 0.6), transparent);
+    animation: hs-hint 1.8s var(--ease) infinite;
+    transform-origin: top;
+  }
+  @keyframes hs-hint {
+    0% { transform: scaleY(0); }
+    60%, 100% { transform: scaleY(1); opacity: 0; }
+  }
+
+  /* Chapter switches are hard cuts, not fades: that's the point. */
+  .paper,
+  .mess-title,
+  .frags,
+  .gate,
+  .fixed-line,
+  .world,
+  .world-copy {
+    visibility: hidden;
+  }
+  [data-ch='belief'] .paper,
+  [data-ch='belief'] .frags {
+    visibility: hidden;
+  }
+  [data-ch='mess'] .sky,
+  [data-ch='fix'] .sky,
+  [data-ch='world'] .sky,
+  :not([data-ch='belief']) > .belief {
+    visibility: hidden;
+  }
+  [data-ch='mess'] :is(.paper, .mess-title, .frags),
+  [data-ch='fix'] :is(.paper, .frags, .fixed-line),
+  [data-ch='world'] :is(.frags, .world, .world-copy) {
+    visibility: visible;
+  }
+  .stage.gating .gate {
+    visibility: visible;
+  }
+
+  /* ───────── 02 · The mess ───────── */
+  .paper {
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.045) 0 1px, transparent 1px 24px),
+      repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.045) 0 1px, transparent 1px 24px),
+      #e8e6e1;
+  }
+  [data-ch='mess'] .paper {
+    animation: hs-jolt 0.32s steps(4) 1;
+  }
+  @keyframes hs-jolt {
+    25% { translate: -6px 3px; }
+    50% { translate: 5px -4px; }
+    75% { translate: -3px -2px; }
+  }
+  .mess-title {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    width: min(92vw, 1100px);
+    margin: 0;
+    color: #141414;
+    font: 600 clamp(40px, 7vw, 108px) / 0.95 var(--font-display);
+    letter-spacing: -0.05em;
+    text-align: center;
+    pointer-events: none;
+  }
+  .mess-title .serif {
+    display: block;
+    font-weight: 400;
+    color: var(--accent);
+  }
+
+  .frags {
+    position: absolute;
+    inset: 0;
+    perspective: 900px;
+    transition: none;
+  }
+  .frag {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--fw);
+    translate: -50% -50%;
+    rotate: var(--r);
+    transform: translateZ(calc(var(--z, -2600) * 1px));
+    opacity: var(--o, 0);
+    font: 400 calc(var(--fw) / 21) / 1.3 var(--font-display);
+    color: #1c1c1c;
+    transition: left 0.75s var(--ease), top 0.75s var(--ease), rotate 0.75s var(--ease);
+  }
+  .box {
+    position: relative;
+    height: var(--fh);
+    overflow: hidden;
+    border: 1px solid #c9c6c0;
+    border-radius: 3px;
+    background: #fff;
+    box-shadow: 0 1em 2.4em -1em rgba(0, 0, 0, 0.35);
+    transition: border-radius 0.5s, box-shadow 0.5s, outline-color 0.15s;
+    outline: 1.5px solid transparent;
+    outline-offset: 2px;
+  }
+  .frag.sel .box {
+    outline-color: var(--blue);
+  }
+  .fb,
+  .fa {
+    position: absolute;
+    inset: 0;
+    padding: 0.7em;
+    transition: opacity 0.45s, filter 0.45s;
+  }
+  .fa {
+    opacity: 0;
+    filter: blur(6px);
+    display: flex;
+    flex-direction: column;
+    gap: 0.6em;
+  }
+  .clean .fb {
+    opacity: 0;
+    filter: blur(6px);
+  }
+  .clean .fa {
+    opacity: 1;
+    filter: none;
+  }
+  .clean .box {
+    border-color: #e4e2de;
+    border-radius: 10px;
+    box-shadow: 0 0.6em 1.6em -0.8em rgba(0, 0, 0, 0.18);
+  }
+  .cap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 0.7em);
+    margin: 0;
+    font-size: 1.05em;
+    color: #3a3a3a;
+  }
+  .cap .a {
+    display: none;
+    color: #1f7a4a;
+  }
+  .clean .cap .b {
+    display: none;
+  }
+  .clean .cap .a {
+    display: inline;
+  }
+
+  /* Fragment innards: the "before" is cramped and noisy, the "after" is calm. */
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 0.3em;
+    margin: -0.7em -0.7em 0.5em;
+    padding: 0.45em 0.7em;
+    border-bottom: 1px solid #e6e4e0;
+    font-size: 0.95em;
+  }
+  .bar i {
+    width: 0.55em;
+    height: 0.55em;
+    border-radius: 50%;
+    background: #d4d2cd;
+  }
+  .bar b {
+    margin-left: 0.3em;
+    font-weight: 600;
+  }
+  .fb .bar b {
+    color: var(--accent);
+  }
+  .fa .bar {
+    margin-bottom: 0;
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mail li {
+    display: flex;
+    flex-direction: column;
+    padding: 0.25em 0 0.25em 0.7em;
+    border-bottom: 1px solid #efedea;
+    position: relative;
+    white-space: nowrap;
+  }
+  .mail li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.65em;
+    width: 0.4em;
+    height: 0.4em;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .mail b {
+    font-weight: 600;
+  }
+  .mail span {
+    color: #8a8780;
+  }
+  .steps li {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.35em 0;
+  }
+  .steps li::before {
+    content: '✓';
+    display: grid;
+    place-items: center;
+    width: 1.3em;
+    height: 1.3em;
+    border-radius: 50%;
+    background: #e2f4ea;
+    color: #1f7a4a;
+    font-size: 0.8em;
+  }
+  .pill {
+    align-self: flex-start;
+    margin-top: auto;
+    padding: 0.4em 0.8em;
+    border-radius: 99px;
+    background: #141414;
+    color: #fff;
+    font-weight: 500;
+  }
+  .sheet {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin: -0.7em;
+    font-size: 0.9em;
+  }
+  .sheet span {
+    padding: 0.35em 0.4em;
+    border: 1px solid #e2e0dc;
+    margin: -0.5px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .sheet span:nth-child(3n + 3),
+  .sheet span:nth-child(7n) {
+    background: #fde7e3;
+    color: #c2321d;
+  }
+  .bars {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    gap: 0.6em;
+    padding: 0 0.3em;
+  }
+  .bars i {
+    flex: 1;
+    height: var(--h);
+    border-radius: 0.3em 0.3em 0 0;
+    background: linear-gradient(#d9ec8a, #a9cf4e);
+  }
+  .tabs {
+    display: flex;
+    gap: 1px;
+    margin: -0.7em -0.7em 0.4em;
+    background: #e2e0dc;
+    font-size: 0.85em;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .tabs span {
+    padding: 0.35em 0.5em;
+    background: #f4f3f0;
+  }
+  .list li {
+    padding: 0.2em 0;
+    border-bottom: 1px dashed #e2e0dc;
+    color: #555;
+    white-space: nowrap;
+  }
+  .picks li {
+    display: grid;
+    gap: 0.25em;
+    padding: 0.3em 0;
+  }
+  .picks i {
+    height: 0.35em;
+    width: var(--w);
+    border-radius: 99px;
+    background: linear-gradient(90deg, #8c1d40, #c2456c);
+  }
+  .tbl {
+    width: calc(100% + 1.4em);
+    margin: -0.7em;
+    border-collapse: collapse;
+    font-size: 0.9em;
+  }
+  .tbl th,
+  .tbl td {
+    padding: 0.3em 0.4em;
+    border: 1px solid #e2e0dc;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .tbl th {
+    background: #f4f3f0;
+    font-weight: 600;
+  }
+  .chat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6em;
+    justify-content: center;
+    height: 100%;
+  }
+  .chat span {
+    max-width: 85%;
+    padding: 0.55em 0.75em;
+    border-radius: 0.9em;
+  }
+  .q {
+    align-self: flex-end;
+    background: #2446c8;
+    color: #fff;
+  }
+  .ans {
+    background: #e3f2f6;
+  }
+  .dlg {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+    width: 72%;
+    padding: 0.6em 0.7em;
+    border: 1px solid #c9c6c0;
+    border-radius: 3px;
+    background: #fff;
+    box-shadow: 0 0.4em 1em rgba(0, 0, 0, 0.2);
+  }
+  .dlg b {
+    font-weight: 600;
+  }
+  .dlg span {
+    align-self: flex-end;
+    padding: 0.15em 0.8em;
+    border: 1px solid #aaa;
+    background: #eee;
+  }
+  .d1 { left: 4%; top: 6%; }
+  .d2 { left: 16%; top: 24%; }
+  .d3 { left: 24%; top: 44%; }
+  .calm {
+    margin: 0;
+    color: #6b6964;
+  }
+  .dd {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.35em 0.5em;
+    border: 1px solid #b9b6b0;
+  }
+  .opts {
+    border: 1px solid #b9b6b0;
+    border-top: 0;
+  }
+  .opts li {
+    padding: 0.2em 0.5em;
+    white-space: nowrap;
+  }
+  .opts li:nth-child(odd) {
+    background: #f4f3f0;
+  }
+  .srch {
+    padding: 0.45em 0.8em;
+    border: 1px solid #e2e0dc;
+    border-radius: 99px;
+    color: #555;
+  }
+  .srch::before {
+    content: '⌕ ';
+  }
+  .hit li {
+    padding: 0.5em 0.8em;
+    border-radius: 0.5em;
+    background: #f1f0ed;
+    font-weight: 500;
+  }
+
+  /* ───────── 03 · The fix ───────── */
+  .gate {
+    position: absolute;
+    left: 50%;
+    bottom: 92px;
+    translate: -50% 0;
+    width: min(92vw, 720px);
+    text-align: center;
+    color: #141414;
+    pointer-events: none;
+  }
+  .gate-big {
+    font: 600 clamp(24px, 3vw, 40px) / 1 var(--font-display);
+    letter-spacing: -0.04em;
+  }
+  .gate-big .serif {
+    font-weight: 400;
+  }
+  .gate-how {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 6px 10px;
+    margin-top: 12px;
+    padding: 7px 14px;
+    border-radius: 99px;
+    background: var(--blue);
+    color: #fff;
+    font: 500 13px/1 var(--font-display);
+    pointer-events: auto;
+  }
+  .drag-hint {
+    width: 14px;
+    height: 10px;
+    border: 1px dashed #fff;
+    animation: hs-grow 1.6s var(--ease) infinite;
+    transform-origin: top left;
+  }
+  @keyframes hs-grow {
+    0% { transform: scale(0.2); }
+    70%, 100% { transform: scale(1); }
+  }
+  .link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: rgba(255, 255, 255, 0.8);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+  .link:hover {
+    color: #fff;
+  }
+  .gate-more {
+    min-height: 1.4em;
+    margin-top: 8px;
+    font: 500 13px/1.4 var(--font-display);
+    color: #c2321d;
+  }
+  .marquee {
+    position: fixed;
+    z-index: 5;
+    border: 1px solid var(--blue);
+    background: rgba(13, 153, 255, 0.08);
+    pointer-events: none;
+  }
+  .marquee b,
+  .tidy-frame b {
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 6px);
+    translate: -50% 0;
+    padding: 2px 5px;
+    border-radius: 2px;
+    background: var(--blue);
+    color: #fff;
+    font: 500 11px/1.2 var(--font-display);
+    white-space: nowrap;
+  }
+
+  /* Tidy: the heap snaps into an evenly spaced grid, Figma "Tidy up" style. */
+  .tidy .frag {
+    left: calc(50% + var(--c) * (var(--fw) + var(--gx)));
+    top: calc(47% + var(--rw) * (var(--fh) + var(--gy)));
+    rotate: 0deg;
+  }
+  .snap .frag {
+    transition: none;
+  }
+  .tidy-frame {
+    position: absolute;
+    left: 50%;
+    top: calc(47% + var(--gy) * 0.36);
+    width: calc(3 * var(--fw) + 2 * var(--gx) + 24px);
+    height: calc(2 * var(--fh) + 1.72 * var(--gy) + 24px);
+    translate: -50% -50%;
+    border: 1px solid var(--blue);
+    opacity: 0;
+    transition: opacity 0.3s 0.6s;
+    pointer-events: none;
+  }
+  .tidy-frame i {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border: 1px solid var(--blue);
+    background: #fff;
+  }
+  .tidy-frame i:nth-child(1) { left: -4px; top: -4px; }
+  .tidy-frame i:nth-child(2) { right: -4px; top: -4px; }
+  .tidy-frame i:nth-child(3) { left: -4px; bottom: -4px; }
+  .tidy-frame i:nth-child(4) { right: -4px; bottom: -4px; }
+  .tidy-frame b {
+    top: calc(100% + 8px);
+  }
+  .clean .tidy-frame {
+    opacity: 1;
+  }
+  .fixed-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: clamp(64px, 9vh, 100px);
+    text-align: center;
+    color: #141414;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .clean .fixed-line {
+    opacity: 1;
+  }
+  .fixed-line p:first-child {
+    font: 400 clamp(40px, 5vw, 72px) / 1 var(--font-serif);
+  }
+  .fixed-line .sub {
+    margin-top: 6px;
+    font: 400 14px/1.4 var(--font-display);
+    color: #6b6964;
+  }
+
+  /* ───────── 04 · The work ───────── */
+  .world {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100vw, 177.78svh);
+    aspect-ratio: 16 / 9;
+    transform-origin: 15.6% 62%;
+    will-change: transform;
+  }
+  .scene {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .wash {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(closest-side at 15.6% 62%, rgba(255, 255, 255, 0) 0%, #f4f2ee 100%);
+    opacity: var(--wash, 1);
+    pointer-events: none;
+  }
+  .world-copy {
+    position: absolute;
+    left: clamp(20px, 4vw, 56px);
+    top: clamp(72px, 12vh, 120px);
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
+    text-shadow: 0 2px 24px rgba(0, 10, 40, 0.45);
+    pointer-events: none;
+  }
+  .world-copy.on {
+    opacity: 1;
+    transform: none;
+  }
+  .world-copy h2 {
+    margin: 0;
+    font: 500 clamp(32px, 4.4vw, 64px) / 1 var(--font-display);
+    letter-spacing: -0.04em;
+  }
+  .world-copy .serif {
+    display: block;
+    font-size: 1.1em;
+  }
+  .world-copy p {
+    margin-top: 10px;
+    font: 400 15px/1.3 var(--font-display);
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  .pin {
+    position: absolute;
+    translate: -50% -100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #fff;
+    cursor: pointer;
+    opacity: 0;
+    scale: 0.6;
+    transition: opacity 0.4s var(--ease), scale 0.5s var(--ease);
+    transition-delay: calc(var(--i) * 90ms);
+    pointer-events: none;
+  }
+  .pins-on .pin {
+    opacity: 1;
+    scale: 1;
+    pointer-events: auto;
+  }
+  .chip {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 7px 11px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 99px;
+    background: rgba(14, 16, 32, 0.55);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    font: 500 13px/1 var(--font-display);
+    white-space: nowrap;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .chip small {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.65);
+  }
+  .stem {
+    width: 1px;
+    height: 22px;
+    background: linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.2));
+    position: relative;
+  }
+  .stem::after {
+    content: '';
+    position: absolute;
+    left: -3px;
+    bottom: -3px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ffd27a;
+    box-shadow: 0 0 0 4px rgba(255, 210, 122, 0.25);
+    animation: hs-pulse 2.4s ease-out infinite;
+  }
+  @keyframes hs-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(255, 210, 122, 0.6); }
+    100% { box-shadow: 0 0 0 12px rgba(255, 210, 122, 0); }
+  }
+  .pin.left {
+    align-items: flex-end;
+    translate: calc(-100% + 4px) -100%;
+  }
+  .pin.left .stem {
+    margin-right: 3px;
+  }
+  .pin:hover .chip,
+  .pin.on .chip {
+    background: rgba(14, 16, 32, 0.85);
+    border-color: rgba(255, 255, 255, 0.6);
+  }
+  .pin:focus-visible {
+    outline: none;
+  }
+  .pin:focus-visible .chip {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  .card {
+    position: absolute;
+    z-index: 4;
+    right: clamp(16px, 3vw, 40px);
+    bottom: 96px;
+    width: min(360px, calc(100vw - 32px));
+    padding: 18px 18px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 14px;
+    background: rgba(14, 16, 30, 0.78);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    animation: hs-card 0.35s var(--ease);
+  }
+  @keyframes hs-card {
+    from { opacity: 0; transform: translateY(10px); }
+  }
+  .card-name {
+    font: 500 22px/1.1 var(--font-display);
+    letter-spacing: -0.03em;
+  }
+  .card-note {
+    margin: 6px 0 12px;
+    font: 400 13px/1.4 var(--font-display);
+    color: rgba(255, 255, 255, 0.65);
+  }
+  .card li + li {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .card a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 12px;
+    padding: 12px 0;
+  }
+  .l-name {
+    font: 500 14px/1.2 var(--font-display);
+  }
+  .l-name em {
+    margin-left: 8px;
+    font-style: normal;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.5);
+  }
+  .l-title {
+    grid-column: 1;
+    font: 400 13px/1.35 var(--font-display);
+    color: rgba(255, 255, 255, 0.7);
+  }
+  .l-go {
+    grid-row: 1 / 3;
+    grid-column: 2;
+    align-self: center;
+    transition: transform 0.25s var(--ease);
+  }
+  .card a:hover .l-go {
+    transform: translate(2px, -2px);
+  }
+  .card a:hover .l-name {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .x {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  /* ───────── HUD ───────── */
+  .hud {
+    position: fixed;
+    z-index: 10;
+    inset: 0 0 auto;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+    padding: 14px clamp(16px, 3vw, 32px);
+    color: #fff;
+    mix-blend-mode: difference;
+    pointer-events: none;
+  }
+  .who,
+  .found {
+    pointer-events: auto;
+    font: 500 14px/1 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  .found {
+    position: relative;
+    justify-self: end;
+    font-weight: 400;
+    font-size: 13px;
+  }
+  .found b {
+    font-weight: 600;
+  }
+  .toast {
+    position: absolute;
+    right: 0;
+    top: 100%;
+    opacity: 0;
+    font-weight: 600;
+  }
+  .toast.on {
+    animation: hs-toast 1.2s var(--ease);
+  }
+  @keyframes hs-toast {
+    0% { opacity: 0; transform: translateY(-4px); }
+    20% { opacity: 1; transform: translateY(6px); }
+    100% { opacity: 0; transform: translateY(14px); }
+  }
+  .ruler {
+    position: relative;
+    width: min(360px, 40vw);
+    height: 26px;
+  }
+  .ticks {
+    position: absolute;
+    inset: 0 0 12px;
+    background:
+      repeating-linear-gradient(90deg, #fff 0 1px, transparent 1px 40px) 0 0 / 100% 9px no-repeat,
+      repeating-linear-gradient(90deg, #fff 0 1px, transparent 1px 8px) 0 4px / 100% 5px no-repeat;
+    opacity: 0.55;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+  }
+  .needle {
+    position: absolute;
+    left: 50%;
+    top: -2px;
+    width: 1px;
+    height: 14px;
+    background: #fff;
+  }
+  .read {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    translate: -50% 0;
+    font: 400 10px/1 var(--font-display);
+    white-space: nowrap;
+    opacity: 0.8;
+  }
+  .read b {
+    font-weight: 600;
+    margin-right: 4px;
+  }
+
+  .pillbar {
+    position: fixed;
+    z-index: 10;
+    left: 50%;
+    bottom: 22px;
+    translate: -50% 0;
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 99px;
+    background: rgba(20, 20, 20, 0.72);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+  .pillbar button,
+  .pillbar a {
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 99px;
+    background: none;
+    color: #eee;
+    font: 500 13px/1 var(--font-display);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pillbar button:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .pillbar .go {
+    background: #f4f4f4;
+    color: #111;
+  }
+  .pillbar .go:hover {
+    background: #fff;
+  }
+  .pillbar :focus-visible,
+  .who:focus-visible,
+  .link:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
+
+  /* ───────── Narrow screens: 2 × 3 grid, different heap ───────── */
+  @media (max-width: 720px) {
+    .stage {
+      --fw: clamp(132px, 40vw, 180px);
+      --gy: 40px;
+    }
+    .frag {
+      left: var(--nx);
+      top: var(--ny);
+    }
+    .tidy .frag {
+      left: calc(50% + var(--c2) * (var(--fw) + var(--gx)));
+      top: calc(48% + var(--r2) * (var(--fh) + var(--gy)));
+    }
+    .tidy-frame {
+      top: calc(48% + var(--gy) * 0.36);
+      width: calc(2 * var(--fw) + var(--gx) + 20px);
+      height: calc(3 * var(--fh) + 2.72 * var(--gy) + 20px);
+    }
+    .gate {
+      bottom: 84px;
+    }
+    .fixed-line {
+      top: 56px;
+    }
+    .fixed-line p:first-child {
+      font-size: 36px;
+    }
+    .ruler {
+      width: 34vw;
+    }
+    .read b {
+      display: none;
+    }
+    .card {
+      bottom: 84px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sky img,
+    .scroll-hint::after,
+    .stem::after,
+    .drag-hint,
+    [data-ch='mess'] .paper {
+      animation: none;
+    }
+    .frag {
+      transition: none;
+    }
+  }
+</style>

@@ -57,15 +57,24 @@ const links = ['Events', 'Membership', 'Career', 'Resources', 'Blog', 'About Us'
     inherits: false;
     initial-value: 0;
   }
+  /* Background: the name itself, set huge in a faint AMA blue behind the laptop. */
   .stage {
     position: absolute;
     inset: 0;
     overflow: hidden;
-    background:
-      radial-gradient(140% 58% at 50% 112%, #f8ecf8 0%, #f8ecf8 24%, transparent 64%),
-      linear-gradient(180deg, #291a3b 0%, #8b5ca3 62%, #8b5ca3 100%);
+    background: #e9e2d6;
     --T: 10s;
     font-family: var(--font-display);
+  }
+  .stage::before {
+    content: 'AMA';
+    position: absolute;
+    left: -3cqw;
+    top: -6cqw;
+    font: 500 52cqw/0.8 var(--font-display);
+    letter-spacing: -0.07em;
+    color: rgba(92, 114, 234, 0.17);
+    white-space: nowrap;
   }
   .laptop {
     position: absolute;

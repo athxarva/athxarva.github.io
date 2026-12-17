@@ -1,0 +1,87 @@
+---
+// Animated mesh gradient, ported from Fancy Components' "Animated Gradient with SVG"
+// (fancycomponents.dev). Blurred SVG circles, one per colour, drift between four random
+// offsets on a loop. Same technique as the React original, but with no JS: the random
+// positions are picked at build time and the size comes from the card (cqmax), not a resize hook.
+// Put it first inside a card's .stage; the stage's own background shows until it paints.
+interface Props {
+  colors: string[];
+  /** Seconds per loop. */
+  speed?: number;
+  blur?: 'light' | 'medium' | 'heavy';
+}
+const { colors, speed = 8, blur = 'light' } = Astro.props;
+
+const r = () => Math.random() - 0.5;
+const blobs = colors.map((color) => ({
+  color,
+  // The original picks each side as 0.5× or 1.5× the card's longer side.
+  w: Math.random() < 0.5 ? 0.5 : 1.5,
+  h: Math.random() < 0.5 ? 0.5 : 1.5,
+  top: Math.random() * 50,
+  left: Math.random() * 50,
+  t: [r(), r(), r(), r(), r(), r(), r(), r()],
+}));
+---
+
+<div class:list={['ag', blur]} aria-hidden="true" style={`--ag-speed:${speed}s`}>
+  <div class="ag-blur">
+    {blobs.map((b) => (
+      <svg
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+        style={`--w:${b.w};--h:${b.h};top:${b.top}%;left:${b.left}%;` +
+          b.t.map((v, i) => `--${i % 2 ? 'ty' : 'tx'}-${(i >> 1) + 1}:${v.toFixed(3)}`).join(';')}
+      >
+        <circle cx="50" cy="50" r="50" fill={b.color} />
+      </svg>
+    ))}
+  </div>
+</div>
+
+<style>
+  .ag {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    /* Makes cqmax below mean the card's longer side. */
+    container-type: size;
+  }
+  .ag-blur {
+    position: absolute;
+    inset: 0;
+    filter: blur(40px);
+  }
+  .medium .ag-blur {
+    filter: blur(64px);
+  }
+  .heavy .ag-blur {
+    filter: blur(100px);
+  }
+  svg {
+    position: absolute;
+    width: calc(var(--w) * 100cqmax);
+    height: calc(var(--h) * 100cqmax);
+    animation: ag-drift var(--ag-speed) ease-in-out infinite;
+    /* Still by default; it drifts only while its card is hovered or focused. */
+    animation-play-state: paused;
+  }
+  :global(a:hover) svg,
+  :global(a:focus-visible) svg {
+    animation-play-state: running;
+  }
+
+  @keyframes ag-drift {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(calc(100% * var(--tx-1)), calc(100% * var(--ty-1))); }
+    40% { transform: translate(calc(100% * var(--tx-2)), calc(100% * var(--ty-2))); }
+    60% { transform: translate(calc(100% * var(--tx-3)), calc(100% * var(--ty-3))); }
+    80% { transform: translate(calc(100% * var(--tx-4)), calc(100% * var(--ty-4))); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    svg {
+      animation: none;
+    }
+  }
+</style>

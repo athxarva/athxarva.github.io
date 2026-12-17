@@ -7,6 +7,7 @@ import ScreenV1 from '../../components/case/aibi/ScreenV1.astro';
 import DroppedMock from '../../components/case/aibi/DroppedMock.astro';
 import ScreenV2 from '../../components/case/aibi/ScreenV2.astro';
 import CaseStudy from '../../layouts/CaseStudy.astro';
+import Glance from '../../components/case/Glance.astro';
 import CaseSidebar from '../../components/case/CaseSidebar.astro';
 import { aibiSections as sections, aibiOverview as ov, aibiNext, aibiProblem as pb, aibiBefore as bf, aibiBet as bt } from '../../data/aibi';
 import { aibiTries as tr, aibiDropped as dr, aibiFlow as fl, aibiPrinciples as pr, aibiResults as rs } from '../../data/aibi';
@@ -73,8 +74,8 @@ const FOLDER = '<path d="M3 6.5h5l1.5 1.5H17v7.5H3z"/>';
         <div class="ab-ov-text">
           <p class="ab-eyebrow">{ov.eyebrow}</p>
           <h2 class="ab-h">{ov.h1}</h2>
+          <Glance stats={ov.glance} fit={ov.fit} />
           <p class="ab-lead">{ov.lead}</p>
-          <p class="ab-lead">{ov.did}</p>
           <dl class="ab-meta">{ov.meta.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
           <p class="ab-note">{ov.nda}</p>
         </div>

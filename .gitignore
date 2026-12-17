@@ -32,3 +32,5 @@ public/fonts/RoxboroughCF-*
 # NDA: unedited AiBi screenshots with the real client name.
 # Only the edited copies (made by scripts/swap-client-name.mjs) are published.
 src/assets/**/*-original.png
+public/lab/pins/
+design-src/

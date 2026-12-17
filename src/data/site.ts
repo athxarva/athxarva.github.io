@@ -54,7 +54,7 @@ export const featured: Featured[] = [
     name: 'AiBi',
     href: '/projects/aibi',
     company: 'STEALTH STARTUP - AiBi',
-    title: 'From sending dozen of emails to a 3-clicks workflow',
+    title: 'From sending dozens of emails to a 3-click workflow',
     year: '2026',
     tags: ['Shipped', 'B2B', 'SaaS'],
     cover: '/images/projects/aibi.png',
@@ -97,7 +97,7 @@ export const others: Other[] = [
   {
     href: '/projects/finsync',
     title: 'Finsync',
-    subtitle: 'How I design managing finaces',
+    subtitle: 'How I design managing finances',
     tag: 'Data Viz',
     cover: '/images/projects/finsync.png',
   },

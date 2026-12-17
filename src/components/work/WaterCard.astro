@@ -1,570 +1,71 @@
 ---
-// Arizona Water Chatbot, rebuilt from the Figma frame (2643 × 1748). Every size and position
-// below is the Figma value in design pixels, multiplied by --u (one design pixel in card units).
-// The window is wider than the card: the chat plays out first, then it pans to the sidebar.
-// The ASU logo and the "Blue" mascot were image placeholders in the export, so they're drawn here.
+// Arizona Water Chatbot: the Figma frame (2643 × 1748, exported from the design file) shown in a
+// browser window. The view eases in on the conversation, holds, then pulls back to the whole page.
+import { Image } from 'astro:assets';
 import BrowserBar from './BrowserBar.astro';
-
-const utility = [
-  { x: 1125, t: 'ASU Home' },
-  { x: 1258, t: 'My ASU' },
-  { x: 1366, t: 'Colleges and Schools' },
-  { x: 1589, t: 'Sign In' },
-];
-const nav = [
-  { x: 324, t: 'Home' },
-  { x: 469, t: 'About', more: true },
-  { x: 672, t: 'People' },
-  { x: 843, t: 'News', more: true },
-  { x: 1042, t: 'Events' },
-  { x: 1212, t: 'GFORS' },
-];
-const topics = [
-  'Arizona’s unique water landscape, rivers, lakes, groundwater, and aquifers',
-  'Colorado River’s role in Arizona’s water supply',
-  'What’s on your mind about conserving water in our desert environment?',
-  'Are there any government programs or initiatives to address drought in Arizona?',
-];
-const history = ['Water policy questions', 'Relation between Lake Mead and Lake Powell', 'Conservation practices for residential owners'];
-const resources = [
-  'Arizona Department of Water Resources',
-  'Arizona Water Conservation Association',
-  'Arizona Municipal Water Users Association',
-];
-const gold = [
-  { x: 118, t: 'Maps and Locations' },
-  { x: 419, t: 'Jobs' },
-  { x: 531, t: 'Directory' },
-  { x: 696, t: 'Contact ASU' },
-  { x: 905, t: 'My ASU' },
-];
-const legal = [
-  { x: 118, t: 'Copyright and Trademark' },
-  { x: 463, t: 'Accessibility' },
-  { x: 655, t: 'Privacy' },
-  { x: 791, t: 'Terms of Use' },
-  { x: 995, t: 'Emergency' },
-  { x: 1178, t: 'Covid-19 Information' },
-];
-const question = 'What are the major challenges Arizona faces in managing its water resources?';
+import page from '../../assets/cards/water-chatbot.webp';
 ---
 
 <div class="stage" aria-hidden="true">
   <div class="win">
     <BrowserBar url="azwaterbot.asu.edu" />
-    <div class="site">
-      <!-- Utility bar -->
-      <div class="util"></div>
-      {utility.map((l) => <span class="t util-link" style={`--x:${l.x};--y:26`}>{l.t}</span>)}
-      <span class="box search" style="--x:1672;--y:13;--w:327;--h:52"><i class="mag"></i>Search asu.edu</span>
-      <span class="box" style="--x:2012;--y:13;--w:52;--h:52"><i class="sq"></i></span>
-
-      <!-- Header -->
-      <div class="head" style="--y:77.7"></div>
-      <span class="logo" style="--x:86;--y:118"><b>ASU</b><small>Arizona State<br />University</small></span>
-      <span class="t lab" style="--x:298;--y:105">Julie Ann Wrigley Global Futures Laboratory™</span>
-      <span class="t h1" style="--x:298;--y:139">Arizona Water Chatbot</span>
-      {nav.map((n) => (
-        <span class="t navl" style={`--x:${n.x};--y:210`}>{n.t}{n.more && <i class="chev"></i>}</span>
-      ))}
-      <span class="bar" style="--x:298;--y:254;--w:81;--h:13"></span>
-
-      <!-- Bot welcome -->
-      <div class="bubble" style="--x:74;--y:385;--w:1247;--h:458">
-        <svg class="drop" viewBox="0 0 40 48"><path d="M20 2C13 13 4 22 4 31a16 16 0 0 0 32 0C36 22 27 13 20 2z" fill="#58c6e6" /><circle cx="14.5" cy="31" r="3" fill="#fff" /><circle cx="25.5" cy="31" r="3" fill="#fff" /><circle cx="15" cy="31.6" r="1.4" fill="#0b2a3a" /><circle cx="26" cy="31.6" r="1.4" fill="#0b2a3a" /><path d="M16 38q4 3 8 0" stroke="#0b2a3a" stroke-width="1.6" fill="none" stroke-linecap="round" /></svg>
-        <div class="copy">
-          <p>Hi! My name is Blue! I’m here to answer your questions about water in Arizona.</p>
-          <p>Ask me anything you want about the story of water in our state!</p>
-          <p>Not sure where to start? You can try asking questions about:</p>
-          <ul>{topics.map((t) => <li>{t}</li>)}</ul>
-          <p>Ask any question in the space below to start exploring Arizona’s water situation with me!</p>
-        </div>
-        <span class="help">?</span>
-      </div>
-
-      <!-- Feedback and follow-up chips -->
-      <span class="thumbs" style="--x:110;--y:882"><i class="up"></i><i class="down"></i><i class="flag"></i></span>
-      <span class="t review" style="--x:256;--y:895">Write a review ?</span>
-      <span class="chips" style="--x:625;--y:879">
-        <span class="chip on">Get a more detailed answer</span>
-        <span class="chip">Get a more concise answer</span>
-      </span>
-
-      <!-- The question, once sent -->
-      <div class="ask" style="--x:696;--y:989;--w:958;--h:118">
-        <span class="me"><i></i></span>
-        <span>{question}</span>
-      </div>
-      <span class="thinking" style="--x:74;--y:1150"><i></i><i></i><i></i></span>
-
-      <!-- Composer -->
-      <div class="input" style="--x:74;--y:1293;--w:1507;--h:81">
-        <span class="ph">Type your question here</span>
-        <span class="typed">{question}</span>
-      </div>
-      <svg class="plane" style="--x:1606;--y:1300" viewBox="0 0 24 24"><path d="M22 2 2 10.5l7 2.6L19 6l-8 8.3V21l3.6-4.4L19 19z" fill="#8c1d40" /></svg>
-      <p class="t note" style="--x:86;--y:1390;--w:1500">Free Research Preview. Arizona water chatbot may produce inaccurate information about people, places, or facts. Answers provided are not the official policy positions of Julie Wrigley Global Futures Laboratory, Arizona State University, or any affiliate organization of ASU.</p>
-
-      <!-- Sidebar -->
-      <aside class="side" style="--x:1965;--y:312;--w:604;--h:1078">
-        <svg class="drop big" viewBox="0 0 40 48"><path d="M20 2C13 13 4 22 4 31a16 16 0 0 0 32 0C36 22 27 13 20 2z" fill="#58c6e6" /><circle cx="14.5" cy="31" r="3" fill="#fff" /><circle cx="25.5" cy="31" r="3" fill="#fff" /><circle cx="15" cy="31.6" r="1.4" fill="#0b2a3a" /><circle cx="26" cy="31.6" r="1.4" fill="#0b2a3a" /><path d="M16 38q4 3 8 0" stroke="#0b2a3a" stroke-width="1.6" fill="none" stroke-linecap="round" /></svg>
-        <span class="t sh" style="--x:192;--y:12">Arizona Water Chatbot</span>
-        <span class="new" style="--x:209;--y:82">New chat</span>
-        <span class="face" style="--x:476;--y:82"></span>
-        <div class="t intro" style="--x:23;--y:224;--w:584">
-          <p>Hello there! I’m Blue! I’m Arizona State University’s Water bot.</p>
-          <p>Ask me anything about water management in Arizona, and I will do my best to answer your questions!</p>
-          <p>Because our state is home to a diverse range of communities and tribal nations that each have a unique history and relationship with water, my answers may not be able to represent all perspectives and opinions.</p>
-        </div>
-        <span class="t sub" style="--x:36;--y:650">History</span>
-        {history.map((h, i) => (
-          <span class="t row" style={`--x:36;--y:${708 + i * 65}`}><i class="bub"></i>{h}</span>
-        ))}
-        <span class="t sub" style="--x:23;--y:949">Resources <i class="link red"></i></span>
-        {resources.map((r, i) => (
-          <span class="t row" style={`--x:44;--y:${1001 + i * 50}`}><i class="link"></i>{r}</span>
-        ))}
-      </aside>
-
-      <!-- Footers -->
-      <div class="gold" style="--y:1507"></div>
-      {gold.map((l) => <span class="t goldl" style={`--x:${l.x};--y:1572`}>{l.t}</span>)}
-      <div class="grey" style="--y:1669"></div>
-      {legal.map((l) => <span class="t legal" style={`--x:${l.x};--y:1695`}>{l.t}</span>)}
+    <div class="view">
+      <Image src={page} alt="" widths={[800, 1400, 2643]} sizes="(max-width: 1023px) 90vw, 460px" class="page" />
     </div>
   </div>
 </div>
 
 <style>
+  /* Background: halftone. Blue dots on pale water, thickening toward the bottom corner. */
   .stage {
     position: absolute;
     inset: 0;
     overflow: hidden;
-    background:
-      radial-gradient(140% 58% at 50% 112%, #eef4ff 0%, #eef4ff 24%, transparent 64%),
-      linear-gradient(180deg, #071aa8 0%, #1f63ff 62%, #1f63ff 100%);
-    /* One Figma pixel. The page is 2643 design pixels wide. */
-    --W: 150cqw;
-    --u: calc(var(--W) / 2643);
-    --maroon: #8c1d40;
+    background: #e3edf7;
+  }
+  .stage::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, #2446c8 0 30%, transparent 36%) 0 0 / 1.7cqw 1.7cqw;
+    -webkit-mask-image: radial-gradient(120% 110% at 100% 100%, #000 10%, rgba(0, 0, 0, 0.25) 55%, transparent 85%);
+    mask-image: radial-gradient(120% 110% at 100% 100%, #000 10%, rgba(0, 0, 0, 0.25) 55%, transparent 85%);
   }
 
-  /* Wider than the card: shows the chat, then pans to reveal the sidebar. */
+
+  /* The whole page fits the window; the window sits in the middle of the card. */
   .win {
     position: absolute;
     left: 6cqw;
-    top: 13cqw;
-    width: var(--W);
+    right: 6cqw;
+    top: 50%;
+    transform: translateY(-50%);
     border-radius: 1.2cqw;
     overflow: hidden;
     background: #fafafa;
     box-shadow: 0 2.5cqw 7cqw -1cqw rgba(4, 16, 90, 0.55);
-    animation: wa-pan 16s cubic-bezier(0.65, 0, 0.35, 1) infinite;
   }
-  .site {
-    position: relative;
-    height: calc(1748 * var(--u));
+  .view {
+    aspect-ratio: 2643 / 1748;
     overflow: hidden;
-    font-family: Arial, Helvetica, sans-serif;
-    color: #191919;
   }
-  .site > *,
-  .side > * {
-    position: absolute;
-    left: calc(var(--x, 0) * var(--u));
-    top: calc(var(--y, 0) * var(--u));
-  }
-  [style*='--w'] {
-    width: calc(var(--w) * var(--u));
-  }
-  [style*='--h'] {
-    height: calc(var(--h) * var(--u));
-  }
-  .t {
-    margin: 0;
-    font-size: calc(25.9 * var(--u));
-    line-height: 1.15;
-    white-space: nowrap;
-  }
-
-  /* Utility bar and header */
-  /* Full-width bands: positioned by --y like everything else (the shared rule sets left/top). */
-  .util {
+  .page {
+    display: block;
     width: 100%;
-    height: calc(77.7 * var(--u));
-    background: #e8e8e8;
-  }
-  .util-link {
-    font-size: calc(19.4 * var(--u));
-    color: #484848;
-  }
-  .box {
-    display: flex;
-    align-items: center;
-    gap: calc(14 * var(--u));
-    padding: 0 calc(14 * var(--u));
-    box-sizing: border-box;
-    background: #fff;
-    outline: calc(1.6 * var(--u)) solid #707070;
-    font-size: calc(19.4 * var(--u));
-    color: #747474;
-  }
-  .mag,
-  .sq {
-    width: calc(19 * var(--u));
-    height: calc(19 * var(--u));
-    border-radius: 50%;
-    outline: calc(3 * var(--u)) solid #747474;
-  }
-  .sq {
-    margin: auto;
-    border-radius: 0;
-    background: #484848;
-    outline: 0;
-  }
-  .head {
-    width: 100%;
-    height: calc(189 * var(--u));
-    background: #fff;
-    border-bottom: calc(1.6 * var(--u)) solid #d0d0d0;
-  }
-  .logo {
-    display: flex;
-    align-items: center;
-    gap: calc(10 * var(--u));
-    color: var(--maroon);
-  }
-  .logo b {
-    font-size: calc(70 * var(--u));
-    font-weight: 900;
-    letter-spacing: -0.02em;
-  }
-  .logo small {
-    font-size: calc(16 * var(--u));
-    line-height: 1.1;
-    color: #191919;
-  }
-  .lab {
-    font-size: calc(22.7 * var(--u));
-    font-weight: 700;
-  }
-  .h1 {
-    font-size: calc(45.3 * var(--u));
-    font-weight: 700;
-  }
-  .navl {
-    display: flex;
-    align-items: center;
-    gap: calc(10 * var(--u));
-  }
-  .chev {
-    width: calc(9 * var(--u));
-    height: calc(9 * var(--u));
-    border: solid #191919;
-    border-width: 0 calc(3 * var(--u)) calc(3 * var(--u)) 0;
-    transform: rotate(45deg) translateY(-30%);
-  }
-  .bar {
-    background: #ffc627;
+    height: auto;
+    transform-origin: 30% 52%;
+    animation: wa-look 14s cubic-bezier(0.65, 0, 0.35, 1) infinite;
   }
 
-  /* Welcome bubble */
-  .bubble {
-    display: flex;
-    gap: calc(19 * var(--u));
-    padding: calc(52 * var(--u)) calc(78 * var(--u)) 0;
-    box-sizing: border-box;
-    background: #c3ebf4;
-    border-radius: calc(40 * var(--u)) calc(40 * var(--u)) calc(40 * var(--u)) 0;
+  /* Whole page → closer on the chat → back out. */
+  @keyframes wa-look {
+    0%, 18% { transform: none; }
+    38%, 72% { transform: scale(1.6); }
+    92%, 100% { transform: none; }
   }
-  .drop {
-    flex: none;
-    width: calc(79 * var(--u));
-    height: calc(91 * var(--u));
-    animation: wa-bob 2.4s ease-in-out infinite;
-  }
-  .copy {
-    width: calc(935 * var(--u));
-    font-size: calc(25.9 * var(--u));
-    line-height: 1.2;
-  }
-  .copy p {
-    margin: 0 0 calc(14 * var(--u));
-  }
-  .copy ul {
-    margin: 0 0 calc(14 * var(--u));
-    padding-left: calc(34 * var(--u));
-  }
-  .help {
-    position: absolute;
-    right: calc(40 * var(--u));
-    bottom: calc(30 * var(--u));
-    padding: calc(10 * var(--u)) calc(30 * var(--u));
-    border-radius: calc(22.7 * var(--u));
-    background: #fafafa;
-    outline: calc(1.6 * var(--u)) solid var(--maroon);
-    color: var(--maroon);
-    font-size: calc(25.9 * var(--u));
-  }
-
-  /* Feedback row and chips */
-  .thumbs {
-    display: flex;
-    align-items: center;
-    gap: calc(16 * var(--u));
-  }
-  .thumbs i {
-    width: calc(26 * var(--u));
-    height: calc(26 * var(--u));
-    border-radius: calc(5 * var(--u));
-    outline: calc(1.7 * var(--u)) solid var(--maroon);
-  }
-  .thumbs .flag {
-    width: calc(35 * var(--u));
-    height: calc(35 * var(--u));
-    background: var(--maroon);
-    outline: 0;
-  }
-  .review {
-    font-family: var(--font-display);
-    font-weight: 500;
-    color: var(--maroon);
-    text-decoration: underline;
-  }
-  .chips {
-    display: flex;
-    gap: calc(26 * var(--u));
-  }
-  .chip {
-    padding: calc(14.7 * var(--u)) calc(29.4 * var(--u));
-    border-radius: calc(22.7 * var(--u));
-    background: #fff;
-    outline: calc(1.6 * var(--u)) solid var(--maroon);
-    color: var(--maroon);
-    font: 500 calc(23.5 * var(--u)) / 1.15 var(--font-display);
-  }
-  .chip.on {
-    background: var(--maroon);
-    color: #fff;
-    animation: wa-chip 16s ease-in-out infinite;
-  }
-
-  /* The sent question */
-  .ask {
-    display: flex;
-    align-items: center;
-    gap: calc(39 * var(--u));
-    padding: 0 calc(61 * var(--u));
-    box-sizing: border-box;
-    background: #e9e9eb;
-    border-radius: calc(40 * var(--u)) calc(40 * var(--u)) 0 calc(40 * var(--u));
-    font-size: calc(25.9 * var(--u));
-    line-height: 1.2;
-    animation: wa-ask 16s ease-out infinite;
-  }
-  .ask > span:last-child {
-    width: calc(709 * var(--u));
-  }
-  .me {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: calc(78 * var(--u));
-    height: calc(78 * var(--u));
-    background: var(--maroon);
-  }
-  .me i {
-    width: calc(30 * var(--u));
-    height: calc(30 * var(--u));
-    border-radius: 50% 50% 40% 40%;
-    background: #fff;
-  }
-  .thinking {
-    display: flex;
-    gap: calc(12 * var(--u));
-    padding: calc(24 * var(--u)) calc(34 * var(--u));
-    border-radius: calc(40 * var(--u)) calc(40 * var(--u)) calc(40 * var(--u)) 0;
-    background: #c3ebf4;
-    animation: wa-think 16s ease-out infinite;
-  }
-  .thinking i {
-    width: calc(14 * var(--u));
-    height: calc(14 * var(--u));
-    border-radius: 50%;
-    background: #2b6f86;
-    animation: wa-dot 1s ease-in-out infinite;
-  }
-  .thinking i:nth-child(2) {
-    animation-delay: 0.15s;
-  }
-  .thinking i:nth-child(3) {
-    animation-delay: 0.3s;
-  }
-
-  /* Composer: the question types itself in, then sends. */
-  .input {
-    box-sizing: border-box;
-    padding: 0 calc(52 * var(--u));
-    display: flex;
-    align-items: center;
-    background: #fff;
-    border-radius: calc(32 * var(--u));
-    outline: calc(1.6 * var(--u)) solid #747474;
-    font-size: calc(29 * var(--u));
-  }
-  .ph {
-    color: #747474;
-    animation: wa-ph 16s steps(1) infinite;
-  }
-  .typed {
-    position: absolute;
-    left: calc(52 * var(--u));
-    white-space: nowrap;
-    color: #191919;
-    clip-path: inset(0 100% 0 0);
-    animation: wa-type 16s linear infinite;
-  }
-  .plane {
-    width: calc(56 * var(--u));
-    height: calc(56 * var(--u));
-    animation: wa-send 16s ease-out infinite;
-  }
-  .note {
-    font-size: calc(22.7 * var(--u));
-    line-height: 1.3;
-    color: #747474;
-    white-space: normal;
-  }
-
-  /* Sidebar */
-  .side {
-    overflow: hidden;
-    background: #fff;
-  }
-  .drop.big {
-    left: calc(23 * var(--u));
-    top: calc(12 * var(--u));
-    width: calc(151 * var(--u));
-    height: calc(176 * var(--u));
-    animation: none;
-  }
-  .sh {
-    font-size: calc(38.8 * var(--u));
-    font-weight: 700;
-  }
-  .new {
-    display: grid;
-    place-items: center;
-    width: calc(217 * var(--u));
-    height: calc(79 * var(--u));
-    background: var(--maroon);
-    color: #fafafa;
-    font-size: calc(25.9 * var(--u));
-    font-weight: 700;
-  }
-  .face {
-    width: calc(74 * var(--u));
-    height: calc(84 * var(--u));
-    border-radius: calc(37 * var(--u));
-    background: linear-gradient(160deg, #c7a27c, #6e4a35);
-  }
-  .intro {
-    white-space: normal;
-    line-height: 1.2;
-  }
-  .intro p {
-    margin: 0 0 calc(26 * var(--u));
-  }
-  .sub {
-    display: flex;
-    align-items: center;
-    gap: calc(14 * var(--u));
-    font-weight: 700;
-  }
-  .row {
-    display: flex;
-    align-items: center;
-    gap: calc(24 * var(--u));
-  }
-  .bub {
-    width: calc(34 * var(--u));
-    height: calc(28 * var(--u));
-    border-radius: calc(5 * var(--u));
-    outline: calc(3 * var(--u)) solid #191919;
-    outline-offset: calc(-3 * var(--u));
-  }
-  .link {
-    width: calc(26 * var(--u));
-    height: calc(12 * var(--u));
-    border-radius: calc(6 * var(--u));
-    outline: calc(3 * var(--u)) solid #191919;
-    outline-offset: calc(-3 * var(--u));
-  }
-  .link.red {
-    outline-color: var(--maroon);
-  }
-
-  /* Footers */
-  .gold {
-    width: 100%;
-    height: calc(162 * var(--u));
-    background: #ffc627;
-  }
-  .goldl {
-    font-weight: 700;
-    color: #000;
-  }
-  .grey {
-    width: 100%;
-    height: calc(81 * var(--u));
-    background: #e5e5e5;
-  }
-  .legal {
-    color: #1e1e1e;
-  }
-
-  /* 16s loop: type → send → question appears → bot thinks → pan to the sidebar → back. */
-  @keyframes wa-type {
-    0%, 6% { clip-path: inset(0 100% 0 0); }
-    28%, 31% { clip-path: inset(0 0 0 0); }
-    32%, 100% { clip-path: inset(0 0 0 100%); }
-  }
-  @keyframes wa-ph {
-    0% { opacity: 1; }
-    6% { opacity: 0; }
-    32% { opacity: 1; }
-  }
-  @keyframes wa-send {
-    0%, 29% { transform: none; }
-    31% { transform: translate(calc(14 * var(--u)), calc(-14 * var(--u))) scale(1.15); }
-    34%, 100% { transform: none; }
-  }
-  @keyframes wa-ask {
-    0%, 32% { opacity: 0; transform: translateY(calc(40 * var(--u))); }
-    36%, 92% { opacity: 1; transform: none; }
-    96%, 100% { opacity: 0; transform: none; }
-  }
-  @keyframes wa-think {
-    0%, 37% { opacity: 0; transform: scale(0.8); transform-origin: left bottom; }
-    40%, 92% { opacity: 1; transform: none; }
-    96%, 100% { opacity: 0; }
-  }
-  @keyframes wa-dot {
-    0%, 100% { transform: none; opacity: 0.5; }
-    50% { transform: translateY(calc(-8 * var(--u))); opacity: 1; }
-  }
-  @keyframes wa-chip {
-    0%, 100% { box-shadow: none; }
-    50% { box-shadow: 0 0 0 calc(6 * var(--u)) rgba(140, 29, 64, 0.18); }
-  }
-  /* Pan so the sidebar's right edge lands 6cqw from the card's right edge. */
-  @keyframes wa-pan {
-    0%, 50% { transform: none; }
-    62%, 84% { transform: translateX(calc(100cqw - 12cqw - var(--W))); }
-    96%, 100% { transform: none; }
-  }
-  @keyframes wa-bob {
-    0%, 100% { transform: none; }
-    50% { transform: translateY(calc(-6 * var(--u))); }
+  @media (prefers-reduced-motion: reduce) {
+    .page {
+      animation: none;
+    }
   }
 </style>

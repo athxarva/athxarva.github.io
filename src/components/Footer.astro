@@ -1,7 +1,16 @@
 ---
-import { Image } from 'astro:assets';
 import { site, nav } from '../data/site';
+import { Image } from 'astro:assets';
+import { cards } from './work/cards';
 import clouds from '../assets/hero-clouds.png';
+import Flock from './Flock.astro';
+
+interface Props {
+  /** Case studies pass their "other projects" so they sit inside the footer box. */
+  projects?: { title: string; kind: string; href: string }[];
+}
+const { projects } = Astro.props;
+// Hover preview: the project's live home-page card, looked up by link.
 
 const [first, ...rest] = site.fullName.split(' ');
 const year = new Date().getFullYear();
@@ -16,6 +25,33 @@ const elsewhere = [
 <!-- After pixeluplabs.com: one hairline box split into columns, with the email as the closing wordmark. -->
 <footer class="ft">
   <div class="ft-box">
+    {projects?.length ? (
+      <nav class="ft-next" aria-label="More work">
+        <p class="label">More work</p>
+        <ul>
+          {projects.map((p) => (
+            <li>
+              <a href={p.href}>
+                {cards.get(p.href) && (() => {
+                  const { Card } = cards.get(p.href)!;
+                  return (
+                    <span class="ft-peek" aria-hidden="true">
+                      <span class="ft-peek-in">
+                        <Card />
+                      </span>
+                    </span>
+                  );
+                })()}
+                <span class="t">{p.title}</span>
+                <span class="k">{p.kind}</span>
+                <span class="v" aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <span class="ft-cursor" aria-hidden="true" data-ft-cursor>View project</span>
+      </nav>
+    ) : null}
     <div class="ft-grid">
       <div class="cell lead">
         <h2 class="ft-title"><span class="serif">Stay</span> connected</h2>
@@ -54,15 +90,40 @@ const elsewhere = [
       </div>
     </div>
 
-    <!-- The hero's clouds again behind the email wordmark, so the page opens and closes on the same sky. -->
+    <!-- After personal-portfolio.framer.wiki's hero: a planet-sized radial gradient whose rim is the only
+         part on screen, read as a glowing horizon, with the email fading out under it. -->
     <div class="ft-sky">
       <Image src={clouds} alt="" widths={[800, 1600, 2400]} sizes="100vw" class="ft-clouds" />
-      <a class="ft-big" href={`mailto:${site.email}`}>{site.email}</a>
+      <Flock ink="rgba(28, 28, 30, 0.72)" count={5} top={0.06} bottom={0.42} />
+      <a class="ft-big" href={`mailto:${site.email}`}><span>{site.email}</span></a>
     </div>
   </div>
 </footer>
 
 <script>
+  // "View project" follows the pointer over the More work row, easing behind it.
+  const row = document.querySelector<HTMLElement>('.ft-next');
+  const pill = document.querySelector<HTMLElement>('[data-ft-cursor]');
+  if (row && pill && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    let x = 0, y = 0, tx = 0, ty = 0, raf = 0;
+    const loop = () => {
+      x += (tx - x) * 0.22;
+      y += (ty - y) * 0.22;
+      pill.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.3 ? requestAnimationFrame(loop) : 0;
+    };
+    row.addEventListener('pointermove', (e) => {
+      const over = (e.target as Element).closest('.ft-next a');
+      pill.classList.toggle('on', !!over);
+      tx = e.clientX; ty = e.clientY;
+      if (!pill.dataset.placed) { x = tx; y = ty; pill.dataset.placed = '1'; }
+      if (!raf) raf = requestAnimationFrame(loop);
+    });
+    row.addEventListener('pointerleave', () => {
+      pill.classList.remove('on');
+      delete pill.dataset.placed;
+    });
+  }
   document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const label = btn.querySelector('[data-copy-label]');
@@ -87,6 +148,142 @@ const elsewhere = [
   .ft-box {
     container-type: inline-size;
     border: 0.5px solid var(--hair);
+  }
+
+  /* Case studies: other projects as the footer's first row, one hairline cell each. */
+  .ft-next {
+    border-bottom: 0.5px solid var(--hair);
+  }
+  .ft-next .label {
+    margin: 0;
+    padding: 20px 32px 0;
+  }
+  .ft-next ul {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+  }
+  .ft-next li + li {
+    border-left: 0.5px solid var(--hair);
+  }
+  /* Each cell is a card that opens on hover. Hovering anywhere on the row opens all three at once,
+     so moving between projects never changes the row's height: only the previews cross-fade (the
+     one under the cursor full, the others faded). Every preview is the same small 16:10 frame. */
+  .ft-next ul {
+    align-items: end;
+  }
+  .ft-next a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 0fr auto auto;
+    gap: 0 16px;
+    padding: 20px 32px 28px;
+    transition:
+      grid-template-rows 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.12s,
+      background 0.35s ease;
+  }
+  .ft-next ul:hover a,
+  .ft-next ul:focus-within a {
+    grid-template-rows: 1fr auto auto;
+    transition-delay: 0s;
+  }
+  .ft-next a:hover,
+  .ft-next a:focus-visible {
+    background: var(--fill);
+    color: var(--strong);
+  }
+  .ft-peek {
+    grid-column: 1 / -1;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .ft-peek-in {
+    position: relative;
+    display: block;
+    width: 240px;
+    max-width: 100%;
+    aspect-ratio: 16 / 10;
+    margin-bottom: 20px;
+    overflow: hidden;
+    /* The cards size everything in cqw, so the preview is their container. */
+    container-type: inline-size;
+    isolation: isolate;
+    border-radius: 4px;
+    background: var(--fill);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.45s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ft-next ul:hover .ft-peek-in,
+  .ft-next ul:focus-within .ft-peek-in {
+    opacity: 0.4;
+    transform: none;
+  }
+  .ft-next a:hover .ft-peek-in,
+  .ft-next a:focus-visible .ft-peek-in {
+    opacity: 1;
+  }
+
+  /* The cursor over a project: a small "View project" pill instead of the arrow. */
+  @media (hover: hover) and (pointer: fine) {
+    .ft-next a {
+      cursor: none;
+    }
+  }
+  .ft-cursor {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 50;
+    padding: 7px 11px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--bg);
+    font: 500 12px/1 var(--font-display);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    scale: 0.6;
+    transition: opacity 0.2s, scale 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ft-cursor:global(.on) {
+    opacity: 1;
+    scale: 1;
+  }
+  .ft-next .t {
+    font: 500 26px/1.05 var(--font-display);
+    letter-spacing: -0.045em;
+    color: var(--strong);
+  }
+  .ft-next .k {
+    grid-row: 3;
+    margin-top: 8px;
+    font: 400 14px/1.2 var(--font-display);
+    letter-spacing: -0.01em;
+    color: var(--muted);
+  }
+  .ft-next .v {
+    grid-row: 2 / 4;
+    grid-column: 2;
+    align-self: center;
+    font: 400 20px/1 var(--font-display);
+    color: var(--strong);
+    transition: transform 0.25s var(--ease);
+  }
+  .ft-next a:hover .v {
+    transform: translateX(4px);
+  }
+  @media (hover: none) {
+    .ft-peek {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ft-next a,
+    .ft-peek-in {
+      transition: none;
+    }
   }
 
   /* Four columns split by hairlines, like the reference. */
@@ -200,45 +397,142 @@ const elsewhere = [
     outline-offset: 3px;
   }
 
-  /* The email as a full-width wordmark over the hero clouds, treated the same way as in the hero. */
+  /* The horizon: same band and wordmark size as before, restyled. The glow is drawn at the reference's
+     16:10 proportions on a layer pinned to the top, so the band only crops it and the curve keeps its shape.
+     The circle's centre sits far above (-444%), so only its rim shows: white sky, a thin silver edge,
+     mid grey, then black. It stays a night sky in both themes, and rises into place as the band scrolls in. */
   .ft-sky {
     position: relative;
     overflow: hidden;
     border-top: 0.5px solid var(--hair);
+    background: #000;
   }
+  .ft-sky::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -12cqw;
+    aspect-ratio: 16 / 10;
+    background: radial-gradient(
+      148% 520% at 51% -444%,
+      #fff 86.6%,
+      #fdfdfd 88.4%,
+      #f2f2f2 89.2%,
+      #e6e6e6 89.8%,
+      #d2d2d2 90.6%,
+      #b6b6b6 91.3%,
+      #949494 92%,
+      #5c5c5c 93%,
+      #434343 93.4%,
+      #393939 93.5%,
+      #2b2b2b 94%,
+      #111 96.5%,
+      #050505 97.8%,
+      #000 98.9%
+    );
+    pointer-events: none;
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .ft-sky::before {
+        animation: ft-rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 100%;
+      }
+    }
+  }
+  @keyframes ft-rise {
+    from {
+      transform: translateY(-22%);
+    }
+  }
+
+  /* The hero's clouds, multiplied into the glow: they show as texture in the bright sky and vanish in
+     the dark, so the page opens and closes on the same sky. */
   .ft-sky :global(.ft-clouds) {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center 30%;
-    opacity: 0.32;
+    object-position: center 22%;
+    filter: grayscale(1) brightness(1.6) contrast(1.15);
+    mix-blend-mode: multiply;
     pointer-events: none;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 45%);
-    mask-image: linear-gradient(to bottom, transparent 0%, #000 45%);
+  }
+
+  /* Light mode: the same horizon in daylight. White sky, a soft silver rim, then it clears to the page
+     colour (transparent, so it suits any page background). The clouds fade out under the rim. */
+  :global([data-theme='light']) .ft-sky {
+    background: transparent;
+  }
+  :global([data-theme='light']) .ft-sky::before {
+    background: radial-gradient(
+      148% 520% at 51% -444%,
+      #fff 86.6%,
+      #fcfcfc 88.4%,
+      #f3f3f3 89.8%,
+      #e2e2e2 91.3%,
+      #cdcdcd 92.6%,
+      rgba(205, 205, 205, 0.55) 94%,
+      rgba(205, 205, 205, 0) 97.5%
+    );
   }
   :global([data-theme='light']) .ft-sky :global(.ft-clouds) {
-    opacity: 0.85;
-    mix-blend-mode: multiply;
+    opacity: 0.5;
+    -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 80%);
+    mask-image: linear-gradient(to bottom, #000 30%, transparent 80%);
   }
+  :global([data-theme='light']) .ft-big span {
+    background-image: radial-gradient(60% 70% at 50% 25%, #0c0c0e 0%, rgba(12, 12, 14, 0) 100%);
+  }
+  :global([data-theme='light']) .ft-sky .ft-big:focus-visible {
+    outline-color: var(--ink);
+  }
+
+  /* The email is filled with a white glow that fades to nothing at its feet, so it sinks into the dark. */
   .ft-big {
     position: relative;
+    z-index: 2;
     display: block;
     padding: 28px 32px 120px;
     font: 500 11.4cqw/0.95 var(--font-display);
     letter-spacing: -0.055em;
     white-space: nowrap;
-    color: var(--strong);
+  }
+  .ft-big span {
+    display: inline-block;
+    padding-bottom: 0.1em;
+    color: transparent;
+    background: radial-gradient(60% 70% at 50% 25%, #fff 0%, rgba(255, 255, 255, 0) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
     transition: opacity 0.2s;
   }
-  .ft-big:hover {
+  .ft-big:hover span {
     opacity: 0.85;
+  }
+  .ft-sky .ft-big:focus-visible {
+    outline-color: #fff;
+    outline-offset: -6px;
   }
 
   @media (max-width: 1023px) {
     .ft-grid {
       grid-template-columns: 1fr 1fr;
+    }
+    /* 44px tap targets on touch screens; the links lose their gap and keep the same rhythm. */
+    .cell ul {
+      gap: 0;
+    }
+    .cell ul a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+    .btn {
+      min-height: 44px;
     }
     .cell:nth-child(3) {
       border-left: 0;
@@ -247,9 +541,27 @@ const elsewhere = [
       border-top: 0.5px solid var(--hair);
     }
   }
+  @media (max-width: 800px) {
+    .ft-next ul {
+      grid-template-columns: 1fr;
+    }
+    .ft-next li + li {
+      border-left: 0;
+      border-top: 0.5px solid var(--hair);
+    }
+  }
   @media (max-width: 600px) {
     .ft {
       padding: 0 16px 16px;
+    }
+    .ft-next .label {
+      padding: 20px 24px 0;
+    }
+    .ft-next a {
+      padding: 16px 24px 20px;
+    }
+    .ft-next .t {
+      font-size: 22px;
     }
     .ft-grid {
       grid-template-columns: 1fr;

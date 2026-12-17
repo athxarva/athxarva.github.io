@@ -46,6 +46,7 @@ body.sorcea .ab-card > .sr-map {
 .sr-h1 {
   max-width: 14em;
   margin-top: 18px;
+  text-wrap: balance;
   font-size: clamp(36px, 4.4vw, 64px);
   font-weight: 500;
   line-height: 1.04;
@@ -151,7 +152,8 @@ body.sorcea .ab-card > .sr-map {
   background: linear-gradient(90deg, var(--brand-2) 50%, transparent 0) 0 0 / 8px 2px repeat-x;
   animation: sr-march 0.6s linear infinite;
 }
-/* The branch stacks under the start, with links running down, unless the card fits it all in one row. */
+/* The branch stacks under the start, with links running down. A script on the page switches it to one
+   row (.row) only when the whole row fits at its natural width, so pills never get squeezed together. */
 .sr-path.alt { container-type: inline-size; }
 .sr-path .tree { display: flex; flex-direction: column; align-items: flex-start; gap: 28px; }
 .sr-path .fork {
@@ -173,19 +175,19 @@ body.sorcea .ab-card > .sr-map {
   background: linear-gradient(180deg, var(--brand-2) 50%, transparent 0) 0 0 / 2px 8px repeat-y;
   animation-name: sr-march-y;
 }
-@container (min-width: 1040px) {
-  .sr-path .tree { flex-direction: row; align-items: center; gap: 0; }
-  .sr-path .fork { display: grid; margin-left: 30px; }
-  .sr-path .tree > .fork + .line { margin-left: 30px; }
-  .sr-path .tree > .fork::before,
-  .sr-path .tree > .fork + .line::before {
-    left: -31.5px;
-    top: 50%;
-    width: 30px;
-    height: 2px;
-    background: linear-gradient(90deg, var(--brand-2) 50%, transparent 0) 0 0 / 8px 2px repeat-x;
-    animation-name: sr-march;
-  }
+.sr-path .tree.row { flex-direction: row; align-items: center; gap: 0; }
+.sr-path .tree.row > * { flex: none; }
+.sr-path .tree.row > .line { flex-wrap: nowrap; }
+.sr-path .tree.row > .fork { display: grid; margin-left: 30px; }
+.sr-path .tree.row > .fork + .line { margin-left: 30px; }
+.sr-path .tree.row > .fork::before,
+.sr-path .tree.row > .fork + .line::before {
+  left: -31.5px;
+  top: 50%;
+  width: 30px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--brand-2) 50%, transparent 0) 0 0 / 8px 2px repeat-x;
+  animation-name: sr-march;
 }
 @keyframes sr-march-y { to { background-position: 0 8px; } }
 @keyframes sr-march { to { background-position: 8px 0; } }
@@ -405,6 +407,8 @@ body.sorcea .ab-card > .sr-map {
 .sr-tabs .clock { display: flex; align-items: baseline; justify-content: space-between; }
 .sr-tabs .clock span { font: 500 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .sr-tabs .clock b { font-size: clamp(32px, 3.4vw, 44px); font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+/* Units after the hours and minutes, so the clock reads as 2h 40m, not a stopwatch. */
+.sr-tabs .clock b i { margin-left: 0.06em; font-size: 0.45em; font-style: normal; font-weight: 500; letter-spacing: 0; color: var(--muted); }
 .sr-tabs .track { position: relative; height: 34px; margin-top: 14px; border-radius: 8px; background: var(--brand-soft); overflow: hidden; }
 .sr-tabs .seg { position: absolute; inset: 0; background: linear-gradient(90deg, var(--gaps)); }
 .sr-tabs .seg::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(-45deg, transparent 0 5px, rgba(52, 80, 92, 0.12) 5px 7px); -webkit-mask: linear-gradient(90deg, var(--gaps)); }

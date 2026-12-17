@@ -1,0 +1,547 @@
+---
+// Lab: "the lens" hero for the brand brief (curiosity, monochrome manga, dithering, hidden layers).
+// The surface is the ink portrait on manga screentone. A lens follows the cursor and shows
+// another layer of the same hero underneath; click to switch lenses. Local only, noindex.
+import Base from '../../layouts/Base.astro';
+
+const layers = [
+  {
+    id: 'night',
+    name: 'Night',
+    eyebrow: 'After hours',
+    h: ['Most of my', 'best ideas', 'show up at 2am.'],
+    sub: 'Then I spend the morning finding out if they still make sense.',
+  },
+  {
+    id: 'source',
+    name: 'Source',
+    eyebrow: 'view-source:atharva',
+    h: ['Computer', 'science roots.', 'Still reads the code.'],
+    sub: 'Designs that engineers don’t have to translate.',
+  },
+  {
+    id: 'spec',
+    name: 'Spec',
+    eyebrow: 'Fig. 1 · Specimen',
+    h: ['curiosity: 100%', 'patience: loading', 'off switch: 404'],
+    sub: 'Tested on real users. Most of them were confused in a good way.',
+  },
+];
+---
+
+<Base title="Lab · Lens hero" showHeader={false}>
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+
+  <section class="lh" data-lh>
+    <div class="lh-stage" data-stage>
+      <!-- Surface -->
+      <div class="lh-layer surface">
+        <div class="lh-copy">
+          <p class="lh-eyebrow">Atharva Wagh · Product designer</p>
+          <h1 class="lh-h">
+            <span>Curiosity</span>
+            <span><em>without</em> an</span>
+            <span>off switch.</span>
+          </h1>
+          <p class="lh-sub">I take things apart to see how they work. Occasionally they’re products.</p>
+        </div>
+        <div class="lh-art"><canvas data-c="surface" aria-hidden="true"></canvas></div>
+      </div>
+
+      <!-- Hidden layers, shown only inside the lens -->
+      {layers.map((l, i) => (
+        <div class={`lh-layer under ${l.id}`} data-under={i} aria-hidden="true">
+          <div class="lh-copy">
+            <p class="lh-eyebrow">{l.eyebrow}</p>
+            <p class="lh-h">{l.h.map((line) => <span>{line}</span>)}</p>
+            <p class="lh-sub">{l.sub}</p>
+          </div>
+          <div class="lh-art">
+            <canvas data-c={l.id}></canvas>
+            {l.id === 'spec' && (
+              <>
+                <span class="tag" style="left:63%;top:66%">earring ×1<br />(non-negotiable)</span>
+                <span class="tag" style="left:8%;top:30%">hair: unmanaged</span>
+                <span class="tag" style="left:30%;top:79%">smile: default state</span>
+                <span class="tag" style="left:58%;top:8%">idea buffer: full</span>
+              </>
+            )}
+          </div>
+        </div>
+      ))}
+
+      <div class="lh-lens" data-lens aria-hidden="true">
+        <span class="lh-lens-label" data-label>Lens 1/3 · Night</span>
+      </div>
+    </div>
+
+    <div class="lh-foot">
+      <p class="lh-hint" data-hint>Move around. Look closer.</p>
+      <div class="lh-pills" role="group" aria-label="Lens">
+        {layers.map((l, i) => (
+          <button type="button" data-pick={i} aria-pressed={i === 0 ? 'true' : 'false'}>{l.name}</button>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-lh]')!;
+  const stage = root.querySelector<HTMLElement>('[data-stage]')!;
+  const lens = root.querySelector<HTMLElement>('[data-lens]')!;
+  const label = root.querySelector<HTMLElement>('[data-label]')!;
+  const hint = root.querySelector<HTMLElement>('[data-hint]')!;
+  const unders = [...root.querySelectorAll<HTMLElement>('[data-under]')];
+  const picks = [...root.querySelectorAll<HTMLButtonElement>('[data-pick]')];
+  const names = ['Night', 'Source', 'Spec'];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ── Lens: eases after the pointer; wanders on its own when left alone (restless). ──
+  let active = 0;
+  let tx = 0, ty = 0, x = 0, y = 0, r = 0, tr = 130;
+  let lastMove = -1e9, found = 0;
+  const seen = new Set<number>([0]);
+
+  function pick(i: number) {
+    active = (i + unders.length) % unders.length;
+    unders.forEach((u, n) => u.classList.toggle('on', n === active));
+    picks.forEach((b, n) => b.setAttribute('aria-pressed', String(n === active)));
+    label.textContent = `Lens ${active + 1}/3 · ${names[active]}`;
+    seen.add(active);
+    if (seen.size === 3 && !found) {
+      found = 1;
+      hint.textContent = 'All three layers found. There are more somewhere.';
+    }
+  }
+  picks.forEach((b, i) => b.addEventListener('click', () => pick(i)));
+
+  stage.addEventListener('pointermove', (e) => {
+    const b = stage.getBoundingClientRect();
+    tx = e.clientX - b.left;
+    ty = e.clientY - b.top;
+    lastMove = performance.now();
+  });
+  stage.addEventListener('pointerdown', () => {
+    lastMove = performance.now();
+  });
+  stage.addEventListener('click', () => pick(active + 1));
+
+  function tick(t: number) {
+    const b = stage.getBoundingClientRect();
+    const idle = t - lastMove > 2600;
+    if (idle) {
+      // Wander a loose loop over the portrait, like it's looking for something.
+      const art = stage.querySelector<HTMLElement>('.surface .lh-art')!.getBoundingClientRect();
+      const cx = art.left - b.left + art.width / 2, cy = art.top - b.top + art.height / 2;
+      const k = t / 1000;
+      tx = cx + Math.sin(k * 0.7) * art.width * 0.28 + Math.sin(k * 1.9) * 18;
+      ty = cy + Math.cos(k * 0.5) * art.height * 0.22 + Math.cos(k * 2.3) * 14;
+    }
+    const e = reduce ? 1 : idle ? 0.03 : 0.16;
+    x += (tx - x) * e;
+    y += (ty - y) * e;
+    tr = Math.min(150, Math.max(96, b.width * 0.085));
+    r += (tr - r) * 0.12;
+    stage.style.setProperty('--x', `${x}px`);
+    stage.style.setProperty('--y', `${y}px`);
+    stage.style.setProperty('--r', `${r}px`);
+    requestAnimationFrame(tick);
+  }
+
+  // ── Art: every layer is drawn from the same ink portrait so they line up exactly. ──
+  const src = new Image();
+  src.src = '/icon-512.png';
+  const N = 512;
+  let ink: Uint8Array, face: Uint8Array, lum: Float32Array;
+
+  function classify() {
+    const c = document.createElement('canvas');
+    c.width = c.height = N;
+    const g = c.getContext('2d', { willReadFrequently: true })!;
+    g.drawImage(src, 0, 0, N, N);
+    const d = g.getImageData(0, 0, N, N).data;
+    ink = new Uint8Array(N * N);
+    face = new Uint8Array(N * N);
+    lum = new Float32Array(N * N);
+    for (let i = 0; i < N * N; i++) {
+      const R = d[i * 4], G = d[i * 4 + 1], B = d[i * 4 + 2];
+      const L = 0.299 * R + 0.587 * G + 0.114 * B;
+      lum[i] = L / 255;
+      if (L < 90) ink[i] = 1;
+      else if (R > 190 && G > 190 && B > 190) face[i] = 1;
+    }
+  }
+
+  // Sample the masks at canvas resolution (nearest neighbour keeps the ink crisp).
+  const at = (m: Uint8Array, px: number, py: number, S: number) =>
+    m[Math.min(N - 1, ((py / S) * N) | 0) * N + Math.min(N - 1, ((px / S) * N) | 0)];
+
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
+
+  function setup(cv: HTMLCanvasElement) {
+    const S = Math.round(cv.parentElement!.getBoundingClientRect().width);
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = cv.height = Math.round(S * dpr);
+    cv.style.width = cv.style.height = `${S}px`;
+    const g = cv.getContext('2d')!;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { g, S, dpr };
+  }
+
+  function drawSurface(cv: HTMLCanvasElement) {
+    const { g, S } = setup(cv);
+    g.fillStyle = '#f3f1ea';
+    g.fillRect(0, 0, S, S);
+    // Manga screentone in the background: dots grow toward the lower right.
+    const cell = Math.max(5, S / 90);
+    g.fillStyle = '#111';
+    for (let py = cell / 2; py < S; py += cell) {
+      for (let px = cell / 2; px < S; px += cell) {
+        if (at(ink, px, py, S) || at(face, px, py, S)) continue;
+        const v = Math.max(0, Math.min(1, (px + py) / (2 * S) * 1.15 - 0.08));
+        const rr = (cell / 2) * Math.sqrt(v) * 0.95;
+        if (rr < 0.35) continue;
+        g.beginPath();
+        g.arc(px, py, rr, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+    drawInk(g, S, '#111', '#fbfaf6');
+  }
+
+  // Ink and face fill at device pixels.
+  function drawInk(g: CanvasRenderingContext2D, S: number, inkC: string, faceC: string) {
+    const step = 1;
+    for (let py = 0; py < S; py += step) {
+      let run = -1, runC = '';
+      for (let px = 0; px <= S; px++) {
+        const c = px === S ? '' : at(ink, px, py, S) ? inkC : at(face, px, py, S) ? faceC : '';
+        if (c !== runC) {
+          if (runC) { g.fillStyle = runC; g.fillRect(run, py, px - run, step); }
+          run = px; runC = c;
+        }
+      }
+    }
+  }
+
+  function drawNight(cv: HTMLCanvasElement) {
+    const { g, S } = setup(cv);
+    g.fillStyle = '#0b0b0c';
+    g.fillRect(0, 0, S, S);
+    // Ordered-dither sky: a soft moon glow in the corner, plus a few stars.
+    const px2 = 3;
+    g.fillStyle = '#e9e7df';
+    for (let py = 0; py < S; py += px2) {
+      for (let px = 0; px < S; px += px2) {
+        if (at(ink, px, py, S) || at(face, px, py, S)) continue;
+        const dx = px - S * 0.82, dy = py - S * 0.16;
+        const glow = Math.max(0, 1 - Math.hypot(dx, dy) / (S * 0.55)) ** 2 * 0.75;
+        const th = BAYER[((py / px2) % 4) * 4 + ((px / px2) % 4)];
+        if (glow > th) g.fillRect(px, py, px2 - 1, px2 - 1);
+      }
+    }
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 70; i++) {
+      const sx = rnd() * S, sy = rnd() * S;
+      if (at(ink, sx, sy, S) || at(face, sx, sy, S)) continue;
+      g.fillRect(sx, sy, rnd() > 0.85 ? 3 : 2, rnd() > 0.85 ? 3 : 2);
+    }
+    // Inverted portrait: the face goes dark, the ink turns to light.
+    drawInk(g, S, '#f1efe8', '#17171a');
+  }
+
+  function drawSource(cv: HTMLCanvasElement) {
+    const { g, S } = setup(cv);
+    g.fillStyle = '#f3f1ea';
+    g.fillRect(0, 0, S, S);
+    const cw = Math.max(7, S / 64);
+    const ramp = ' .,:;-=+*#%@';
+    g.font = `500 ${cw * 1.15}px ui-monospace, Menlo, monospace`;
+    g.textBaseline = 'top';
+    g.fillStyle = '#111';
+    for (let py = 0; py < S; py += cw * 1.25) {
+      for (let px = 0; px < S; px += cw) {
+        const isInk = at(ink, px + cw / 2, py + cw / 2, S);
+        const isFace = at(face, px + cw / 2, py + cw / 2, S);
+        let ch: string;
+        if (isInk) ch = '@';
+        else if (isFace) ch = ' ';
+        else ch = ramp[Math.min(ramp.length - 1, Math.floor(((px + py) / (2 * S)) * 5))] || ' ';
+        if (ch !== ' ') g.fillText(ch, px, py);
+      }
+    }
+  }
+
+  function drawSpec(cv: HTMLCanvasElement) {
+    const { g, S } = setup(cv);
+    g.fillStyle = '#f3f1ea';
+    g.fillRect(0, 0, S, S);
+    // Grid paper.
+    const step = S / 16;
+    g.strokeStyle = 'rgba(17,17,17,.12)';
+    g.lineWidth = 1;
+    for (let i = 0; i <= 16; i++) {
+      g.beginPath(); g.moveTo(i * step + 0.5, 0); g.lineTo(i * step + 0.5, S); g.stroke();
+      g.beginPath(); g.moveTo(0, i * step + 0.5); g.lineTo(S, i * step + 0.5); g.stroke();
+    }
+    // Outline only: ink pixels that touch a non-ink pixel.
+    g.fillStyle = '#111';
+    for (let py = 1; py < S - 1; py++) {
+      for (let px = 1; px < S - 1; px++) {
+        if (!at(ink, px, py, S)) continue;
+        if (!at(ink, px - 1, py, S) || !at(ink, px + 1, py, S) || !at(ink, px, py - 1, S) || !at(ink, px, py + 1, S)) {
+          g.fillRect(px, py, 1, 1);
+        }
+      }
+    }
+    // Dimension line along the bottom.
+    g.strokeStyle = '#111';
+    g.beginPath(); g.moveTo(S * 0.2, S * 0.94); g.lineTo(S * 0.86, S * 0.94); g.stroke();
+    g.beginPath(); g.moveTo(S * 0.2, S * 0.92); g.lineTo(S * 0.2, S * 0.96); g.moveTo(S * 0.86, S * 0.92); g.lineTo(S * 0.86, S * 0.96); g.stroke();
+    g.font = '500 11px ui-monospace, Menlo, monospace';
+    g.fillText('1 head, mostly ideas', S * 0.42, S * 0.905);
+  }
+
+  function drawAll() {
+    if (!ink) return;
+    root.querySelectorAll<HTMLCanvasElement>('canvas[data-c]').forEach((cv) => {
+      const k = cv.dataset.c;
+      if (k === 'surface') drawSurface(cv);
+      else if (k === 'night') drawNight(cv);
+      else if (k === 'source') drawSource(cv);
+      else if (k === 'spec') drawSpec(cv);
+    });
+  }
+
+  src.onload = () => {
+    classify();
+    drawAll();
+  };
+  let rt = 0;
+  addEventListener('resize', () => {
+    clearTimeout(rt);
+    rt = window.setTimeout(drawAll, 150);
+  });
+
+  pick(0);
+  const b0 = stage.getBoundingClientRect();
+  x = tx = b0.width * 0.7;
+  y = ty = b0.height * 0.45;
+  requestAnimationFrame(tick);
+</script>
+
+<style>
+  .lh {
+    --paper: #f3f1ea;
+    --ink: #111;
+    position: relative;
+    min-height: 100vh;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    background: var(--paper);
+    color: var(--ink);
+    overflow: hidden;
+  }
+  .lh-stage {
+    --x: 70%;
+    --y: 45%;
+    --r: 0px;
+    position: relative;
+    cursor: none;
+    touch-action: pan-y;
+  }
+  .lh-layer {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 4vw;
+    padding: 6vh 6vw 2vh;
+    background: var(--paper);
+  }
+  .lh-layer.surface {
+    position: relative;
+    min-height: calc(100vh - 64px);
+  }
+  .lh-layer.under {
+    visibility: hidden;
+    clip-path: circle(var(--r) at var(--x) var(--y));
+  }
+  .lh-layer.under.on {
+    visibility: visible;
+  }
+
+  .lh-copy {
+    max-width: 560px;
+    justify-self: end;
+  }
+  .lh-eyebrow {
+    margin: 0 0 18px;
+    font: 500 12px/1 var(--font-display);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .lh-h {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    font: 500 clamp(44px, 6vw, 92px)/0.92 var(--font-display);
+    letter-spacing: -0.055em;
+  }
+  .lh-h em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+  .lh-sub {
+    margin: 24px 0 0;
+    max-width: 30ch;
+    font: 400 17px/1.4 var(--font-display);
+    letter-spacing: -0.01em;
+    opacity: 0.7;
+  }
+  .lh-art {
+    position: relative;
+    width: min(42vw, 72vh);
+    aspect-ratio: 1;
+  }
+  .lh-art canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Night: everything inverts. */
+  .under.night {
+    background: #0b0b0c;
+    color: #f1efe8;
+  }
+  /* Source: monospace everything. */
+  .under.source .lh-h,
+  .under.source .lh-eyebrow,
+  .under.source .lh-sub {
+    font-family: ui-monospace, Menlo, monospace;
+  }
+  .under.source .lh-h {
+    font-size: clamp(30px, 4vw, 60px);
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+  }
+  /* Spec: annotated like a lab drawing. */
+  .under.spec .lh-h {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: clamp(28px, 3.6vw, 54px);
+    letter-spacing: -0.045em;
+    line-height: 1.08;
+  }
+  .under.spec .lh-h span:last-child {
+    text-decoration: line-through;
+    text-decoration-thickness: 3px;
+  }
+  .tag {
+    position: absolute;
+    padding: 4px 6px;
+    border: 1px solid var(--ink);
+    background: var(--paper);
+    font: 500 11px/1.25 ui-monospace, Menlo, monospace;
+    white-space: nowrap;
+  }
+
+  /* The lens itself: a thin ring with a label, sitting above every layer. */
+  .lh-lens {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: calc(var(--r) * 2);
+    height: calc(var(--r) * 2);
+    transform: translate(-50%, -50%);
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px rgba(243, 241, 234, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+    pointer-events: none;
+    z-index: 5;
+  }
+  .lh-lens::after {
+    /* Little handle, like a magnifying glass. */
+    content: '';
+    position: absolute;
+    right: -26px;
+    bottom: -26px;
+    width: 40px;
+    height: 6px;
+    background: var(--ink);
+    border-radius: 3px;
+    transform: rotate(45deg);
+    transform-origin: 0 50%;
+  }
+  .lh-lens-label {
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 18px);
+    transform: translateX(-50%);
+    padding: 5px 8px;
+    background: var(--ink);
+    color: var(--paper);
+    font: 500 11px/1 ui-monospace, Menlo, monospace;
+    white-space: nowrap;
+  }
+
+  .lh-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 6vw 24px;
+    border-top: 1px solid rgba(17, 17, 17, 0.12);
+    position: relative;
+    z-index: 6;
+    background: var(--paper);
+  }
+  .lh-hint {
+    margin: 0;
+    font: 500 13px/1.3 var(--font-display);
+  }
+  .lh-pills {
+    display: flex;
+    gap: 6px;
+  }
+  .lh-pills button {
+    padding: 7px 12px;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font: 500 12px/1 var(--font-display);
+    cursor: pointer;
+  }
+  .lh-pills button[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  @media (max-width: 820px) {
+    .lh-layer {
+      grid-template-columns: 1fr;
+      align-content: center;
+      justify-items: center;
+      gap: 28px;
+      padding: 48px 20px 12px;
+      text-align: left;
+    }
+    .lh-copy {
+      justify-self: stretch;
+    }
+    .lh-art {
+      width: min(86vw, 46vh);
+    }
+    .lh-foot {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 14px 20px 20px;
+    }
+  }
+</style>

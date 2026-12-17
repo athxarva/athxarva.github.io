@@ -1,0 +1,377 @@
+---
+// Skyn Version 1, rebuilt in HTML from the Figma prototype, so the walkthrough is crisp at any size
+// and the cursor can really fill the form and change the filters. Everything is sized in --u,
+// 1/1512 of the screen's width, so it scales with the laptop like a screenshot would.
+// Elements the player brings to life carry `fx` and `data-fx` (see src/scripts/flow-player.ts).
+interface Props {
+  n: 1 | 2 | 3 | 4;
+}
+const { n } = Astro.props;
+
+const stages = ['Details', 'Filters', 'Preview', 'Dataset', 'Save'];
+const rows = [
+  ['Honey', 'Oily skin', 'Clear skin, even tone', 'Acne, eczema, uneven tone', 'skyn.co/p/1042', 'Loved it!', '4.6'],
+  ['Fair', 'Dry skin', 'Hydrated, radiant complexion', 'Dullness, flaking, redness', 'skyn.co/p/1187', 'Meh', '2.9'],
+  ['Medium', 'Combination', 'Smooth texture, youthful look', 'Shine, clogged pores', 'skyn.co/p/0931', 'Amazing results', '4.8'],
+  ['Amber', 'Normal skin', 'Healthy glow, natural radiance', 'Freckles, age spots', 'skyn.co/p/1220', 'Not great.', '2.4'],
+  ['Olive', 'Oily skin', 'Tight pores, refined skin', 'Dark circles, puffy eyes', 'skyn.co/p/0874', 'Would recommend!', '4.3'],
+  ['Chestnut', 'Mature skin', 'Even pigmentation', 'Fine lines, dryness', 'skyn.co/p/1306', 'Could be better.', '3.1'],
+  ['Sable', 'Acne-prone', 'Balanced oil levels', 'Breakouts, scarring', 'skyn.co/p/0712', 'Absolutely fantastic!', '4.9'],
+  ['Walnut', 'Sun-damaged', 'Fresh, revitalised look', 'Hyperpigmentation', 'skyn.co/p/1158', 'Just okay.', '3.3'],
+  ['Copper', 'Sensitive', 'Calm, less redness', 'Rosacea, irritation', 'skyn.co/p/0995', 'Finally, no sting', '4.5'],
+  ['Ash', 'Eczema-prone', 'Soothed, comfortable skin', 'Eczema, dry patches', 'skyn.co/p/1063', 'Disappointing.', '2.2'],
+  ['Ivory', 'Large pores', 'Sun-kissed, safe glow', 'Enlarged pores, shine', 'skyn.co/p/1274', 'Felt like a facial', '4.4'],
+  ['Burgundy', 'Dull skin', 'Deeply cleansed', 'Dullness, congestion', 'skyn.co/p/0846', 'Average at best.', '3.0'],
+  ['Charcoal', 'Textured', 'Smoother texture', 'Bumps, rough patches', 'skyn.co/p/1119', 'A nice surprise!', '4.1'],
+  ['Slate', 'Oily skin', 'Matte, shine-free finish', 'Shine by midday', 'skyn.co/p/0958', 'Too greasy.', '2.6'],
+  ['Rosewood', 'Repairing', 'Gentle, allergy-tested', 'Barrier damage', 'skyn.co/p/1231', 'Exceeded my hopes', '4.7'],
+  ['Ebony', 'Firming', 'Firmer, lifted look', 'Loss of firmness', 'skyn.co/p/0789', 'Lacked oomph.', '2.8'],
+  ['Mahogany', 'Moisture-loss', 'Lasting moisture', 'Tightness, dryness', 'skyn.co/p/1092', 'Holy grail!', '4.9'],
+  ['Pearl', 'Normal skin', 'Even, bright tone', 'Uneven tone', 'skyn.co/p/1345', 'Underwhelming.', '3.2'],
+];
+// Dataset column widths (%), shared by the fixed header and the scrolling body.
+const cols = [10, 11, 19, 19, 14, 17, 10];
+const filters = [
+  { key: 'city', label: 'City', to: 'Boston' },
+  { key: 'age', label: 'Age group', to: '20–30' },
+  { key: 'gender', label: 'Gender', to: 'Female' },
+  { key: 'rating', label: 'Reviews out of 5', to: 'All' },
+];
+---
+
+<div class:list={['skn', `skn-${n}`]} aria-hidden="true">
+  <header class="nav">
+    <span class="logo">Skyn</span>
+    <span class="links"><span>Home</span><span>Services</span><span>Contact</span></span>
+    <span class="btn dark exit">Save and Exit</span>
+  </header>
+  <div class="steps">
+    {stages.map((s, i) => (
+      <span class:list={['st', { on: i + 1 === n }]}><b>{i + 1}</b>{s}</span>
+    ))}
+  </div>
+  {n > 1 && <p class="bar">Night out serum study · Skyn Skincare Data</p>}
+
+  {n === 1 && (
+    <div class="card form">
+      <h3>Create new project</h3>
+      <p class="sub">Please fill in the details with the required information</p>
+      <label>Name of project*</label>
+      <span class="in"><i class="ph">Analysis 1</i><span class="fx val" data-fx="fill1">Night out serum study</span></span>
+      <label>Your name</label>
+      <span class="in"><i class="ph">Your full name</i><span class="fx val" data-fx="fill2">Priya Shah</span></span>
+      <label>Your email*</label>
+      <span class="in"><i class="ph">you@company.com</i><span class="fx val" data-fx="fill3">priya@brand.com</span></span>
+      <label>Password</label>
+      <span class="in"><i class="ph">••••••••</i><span class="fx val dots" data-fx="fill4">••••••••</span></span>
+      <span class="btn dark next">Next</span>
+    </div>
+  )}
+
+  {n === 2 && (
+    <div class="card form">
+      <h3>Apply filters</h3>
+      <p class="sub">Select from our list of preset filters to modify dataset</p>
+      {filters.map((f) => (
+        <>
+          <label>{f.label}</label>
+          <span class="sel fx" data-fx={f.key}><span class="v"><i class="from">All</i><i class="to">{f.to}</i></span><svg viewBox="0 0 16 16"><path d="M3.5 6l4.5 4.5L12.5 6" /></svg></span>
+        </>
+      ))}
+      <span class="row"><span class="btn ghost">Clear All</span><span class="btn dark">Apply</span></span>
+    </div>
+  )}
+
+  {n === 3 && (
+    <div class="card wide">
+      <p class="chips"><b>Filters applied:</b><span>Gender: Female</span><span>Age group: 20–30</span><span>City: Boston</span></p>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Skin tone</th><th>Skin type</th><th>Skin goals</th><th>Skin issues</th><th>URL</th></tr></thead>
+          <tbody>{rows.slice(0, 7).map((r) => <tr><td>{r[0]}</td><td>{r[1]}</td><td>{r[2]}</td><td>{r[3]}</td><td><u>{r[4]}</u></td></tr>)}</tbody>
+        </table>
+      </div>
+      <span class="row"><span class="btn ghost">Prev</span><span class="btn dark">Next</span></span>
+    </div>
+  )}
+
+  {n === 4 && (
+    <div class="card full">
+      <p class="tools">
+        <span><b class="c">7</b>Columns</span>
+        <span><b class="g">18</b>Rows</span>
+        <span><svg viewBox="0 0 16 16"><path d="M3 2.5v11M1 11.5l2 2 2-2M7.5 4h7M7.5 7.5h5M7.5 11h3" /></svg>Sorted by: Rating</span>
+        <span><svg viewBox="0 0 16 16"><path d="M8 2 2 5l6 3 6-3ZM2 8l6 3 6-3M2 11l6 3 6-3" /></svg>Group</span>
+        <span><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3.5 3.5M5 7h4M7 5v4" /></svg>Zoom in/out</span>
+      </p>
+      <div class="tbl">
+        <table class="head">
+          <colgroup>{cols.map((w) => <col style={`width:${w}%`} />)}</colgroup>
+          <thead><tr><th>Skin tone</th><th>Skin type</th><th>Skin goals</th><th>Skin issues</th><th>URL</th><th>Review</th><th>Rating</th></tr></thead>
+        </table>
+        <div class="body">
+          <table class="fx scroll" data-fx="scroll">
+            <colgroup>{cols.map((w) => <col style={`width:${w}%`} />)}</colgroup>
+            <tbody>{rows.map((r) => <tr>{r.slice(0, 4).map((c) => <td>{c}</td>)}<td><u>{r[4]}</u></td><td>{r[5]}</td><td>{r[6]}</td></tr>)}</tbody>
+          </table>
+          <i class="thumb"></i>
+        </div>
+      </div>
+      <span class="row"><span class="btn ghost">Prev</span><span class="btn dark">Next</span></span>
+    </div>
+  )}
+
+  <span class="fx toast" data-fx="ok"><i></i>{n === 1 ? 'Project created' : n === 2 ? '3 filters applied' : 'Dataset ready'}</span>
+</div>
+
+<style is:global>
+  /* Scoped by .skn; selectors start at .ab-flow-shot so they beat the player's screenshot overlays. */
+  .ab-flow-shot .skn {
+    --u: calc(100cqw / 1512);
+    --teal: #35525c;
+    --line: #dfe2e6;
+    --bg: #f7f8fa;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 8px;
+    background: var(--bg);
+    color: #1f2328;
+    font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+    font-size: calc(15 * var(--u));
+    line-height: 1.3;
+    text-align: left;
+  }
+  .ab-flow-shot .skn * { box-sizing: border-box; }
+
+  /* App chrome: nav, the five-step progress bar, the project's name. */
+  .ab-flow-shot .skn .nav {
+    display: flex;
+    align-items: center;
+    height: calc(84 * var(--u));
+    padding: 0 calc(28 * var(--u));
+    border-bottom: 1px solid var(--line);
+    background: #fff;
+  }
+  .ab-flow-shot .skn .logo {
+    display: grid;
+    place-items: center;
+    width: calc(75 * var(--u));
+    height: calc(36 * var(--u));
+    border: calc(1.5 * var(--u)) solid #b9aa86;
+    border-radius: 99px;
+    box-shadow: inset 0 0 0 calc(2 * var(--u)) #fff, inset 0 0 0 calc(2.8 * var(--u)) #cdbf9e;
+    color: var(--teal);
+    font: 700 calc(21 * var(--u)) / 1 Georgia, 'Times New Roman', serif;
+    letter-spacing: -0.02em;
+  }
+  .ab-flow-shot .skn .links { display: flex; gap: calc(42 * var(--u)); margin-left: calc(24 * var(--u)); font-size: calc(19 * var(--u)); }
+  .ab-flow-shot .skn .exit { margin-left: auto; height: calc(45 * var(--u)); padding: 0 calc(22 * var(--u)); font-size: calc(15 * var(--u)); }
+  .ab-flow-shot .skn .btn {
+    display: inline-grid;
+    place-items: center;
+    height: calc(39 * var(--u));
+    padding: 0 calc(16 * var(--u));
+    border-radius: calc(4 * var(--u));
+    font-size: calc(14 * var(--u));
+    white-space: nowrap;
+  }
+  .ab-flow-shot .skn .btn.dark { background: var(--teal); color: #fff; }
+  .ab-flow-shot .skn .btn.ghost { border: 1px solid #cfd2d6; background: #e8e9ec; color: #2a2e33; }
+  .ab-flow-shot .skn .steps {
+    display: flex;
+    justify-content: center;
+    gap: calc(118 * var(--u));
+    height: calc(96 * var(--u));
+    padding-top: calc(21 * var(--u));
+    border-bottom: 1px solid var(--line);
+  }
+  .ab-flow-shot .skn .st {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: calc(7 * var(--u));
+    width: calc(74 * var(--u));
+    color: #9aa0a6;
+    font-size: calc(13 * var(--u));
+  }
+  .ab-flow-shot .skn .st + .st::before {
+    content: '';
+    position: absolute;
+    top: calc(17 * var(--u));
+    right: calc(100% + 14 * var(--u));
+    width: calc(76 * var(--u));
+    height: 1px;
+    background: #d5d8dc;
+  }
+  .ab-flow-shot .skn .st b {
+    display: grid;
+    place-items: center;
+    width: calc(32 * var(--u));
+    height: calc(32 * var(--u));
+    border-radius: 50%;
+    background: #e5e7ea;
+    color: #8d9399;
+    font-size: calc(15 * var(--u));
+    font-weight: 400;
+  }
+  .ab-flow-shot .skn .st.on { color: #1f2328; }
+  .ab-flow-shot .skn .st.on b { background: var(--teal); color: #fff; }
+  .ab-flow-shot .skn .bar {
+    margin: 0;
+    padding: calc(9 * var(--u)) 0;
+    border-bottom: 1px solid var(--line);
+    font-size: calc(19 * var(--u));
+    text-align: center;
+  }
+
+  /* Cards. */
+  .ab-flow-shot .skn .card {
+    position: relative;
+    margin: calc(24 * var(--u)) auto 0;
+    border: 1px solid var(--line);
+    border-radius: calc(6 * var(--u));
+    background: #fff;
+  }
+  .ab-flow-shot .skn .form { display: flex; flex-direction: column; width: calc(479 * var(--u)); padding: calc(48 * var(--u)) calc(31 * var(--u)) calc(48 * var(--u)); }
+  .ab-flow-shot .skn-2 .form { margin-top: calc(35 * var(--u)); padding-top: calc(36 * var(--u)); }
+  .ab-flow-shot .skn h3 { margin: 0; font-size: calc(29 * var(--u)); font-weight: 600; letter-spacing: -0.01em; text-align: center; }
+  .ab-flow-shot .skn .sub { margin: calc(14 * var(--u)) 0 calc(30 * var(--u)); color: #b9bdc3; font-size: calc(13 * var(--u)); text-align: center; }
+  .ab-flow-shot .skn label { margin-bottom: calc(10 * var(--u)); font-size: calc(12 * var(--u)); }
+  .ab-flow-shot .skn-2 label { margin: calc(18 * var(--u)) 0 calc(9 * var(--u)); font-size: calc(15 * var(--u)); }
+  .ab-flow-shot .skn-2 .sub + label { margin-top: 0; }
+
+  /* Text inputs: the placeholder steps aside once the cursor starts typing. */
+  .ab-flow-shot .skn .in {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: calc(38 * var(--u));
+    margin-bottom: calc(23 * var(--u));
+    padding: 0 calc(16 * var(--u));
+    border-radius: calc(4 * var(--u));
+    background: #f3f3f4;
+    box-shadow: inset 0 0 0 1px transparent;
+    transition: box-shadow 0.2s;
+    font-size: calc(14 * var(--u));
+  }
+  .ab-flow-shot .skn .in .ph { color: #c4c6ca; font-style: normal; }
+  .ab-flow-shot .skn .in:has(.fx.on):not(:has(~ .in .fx.on)) { box-shadow: inset 0 0 0 calc(1.5 * var(--u)) var(--teal); }
+  .ab-flow-shot .skn .in:has(.fx.on) .ph { display: none; }
+  /* Autofill: every field fills at once, tinted the way browsers tint autofilled fields. */
+  .ab-flow .ab-flow-shot .skn .fx.val { position: static; display: none; color: #1f2328; }
+  .ab-flow .ab-flow-shot .skn .fx.val.on { display: inline; }
+  .ab-flow .ab-flow-shot .skn .fx.val.dots { letter-spacing: 0.15em; }
+  .ab-flow-shot .skn .in:has(.fx.val.on) { background: #e8f0fe; transition: background 0.35s; }
+  .ab-flow .ab-flow-shot .skn .fx.type {
+    position: static;
+    display: none;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    color: #1f2328;
+    font: inherit;
+  }
+  .ab-flow .ab-flow-shot .skn .fx.type.on { display: flex; align-items: center; }
+  .ab-flow .ab-flow-shot .skn .fx.type::after { background: var(--teal); }
+  .ab-flow .ab-flow-shot .skn .fx.type.dots { letter-spacing: 0.15em; }
+  /* Only the field being typed in shows a caret. */
+  .ab-flow .ab-flow-shot .skn .in:has(~ .in .fx.on) .fx.type::after { display: none; }
+  .ab-flow-shot .skn .next { align-self: center; margin-top: calc(10 * var(--u)); }
+
+  /* Preset dropdowns: the cursor picks a value and the field takes it. */
+  .ab-flow .ab-flow-shot .skn .sel {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: calc(44 * var(--u));
+    padding: 0 calc(19 * var(--u));
+    border: calc(1.3 * var(--u)) solid #c9ccd1;
+    border-radius: calc(5 * var(--u));
+    opacity: 1;
+    font-size: calc(12 * var(--u));
+    font-weight: 500;
+    transition: border-color 0.25s, background 0.25s;
+  }
+  .ab-flow-shot .skn .sel .v { display: grid; }
+  .ab-flow-shot .skn .sel .v i { grid-area: 1 / 1; font-style: normal; transition: opacity 0.2s, transform 0.25s; }
+  .ab-flow-shot .skn .sel .to { opacity: 0; transform: translateY(40%); }
+  .ab-flow .ab-flow-shot .skn .sel.on { border-color: var(--teal); background: #f1f5f6; }
+  .ab-flow-shot .skn .sel.on .from { opacity: 0; transform: translateY(-40%); }
+  .ab-flow-shot .skn .sel.on .to { opacity: 1; transform: none; }
+  .ab-flow-shot .skn .sel svg { width: calc(15 * var(--u)); fill: none; stroke: #2a2e33; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .ab-flow-shot .skn .row { display: flex; justify-content: space-between; }
+  .ab-flow-shot .skn-2 .row { margin-top: calc(48 * var(--u)); }
+
+  /* Preview: the filters as chips over a small table. */
+  .ab-flow-shot .skn .wide { width: calc(1145 * var(--u)); padding: calc(48 * var(--u)) calc(52 * var(--u)) calc(46 * var(--u)); }
+  .ab-flow-shot .skn .chips { display: flex; justify-content: center; align-items: center; gap: calc(34 * var(--u)); margin: 0 0 calc(20 * var(--u)); font-size: calc(15 * var(--u)); }
+  .ab-flow-shot .skn .chips b { margin-right: calc(-6 * var(--u)); font-size: calc(20 * var(--u)); font-weight: 500; }
+  .ab-flow-shot .skn .chips span { padding: calc(6 * var(--u)) calc(14 * var(--u)); border: 1px solid #9aa0a6; border-radius: calc(6 * var(--u)); }
+  .ab-flow-shot .skn .tbl { overflow: hidden; border: 1px solid var(--line); border-radius: calc(5 * var(--u)); }
+  .ab-flow-shot .skn-3 .tbl { width: calc(769 * var(--u)); margin: 0 auto calc(20 * var(--u)); padding-bottom: calc(15 * var(--u)); }
+  .ab-flow-shot .skn table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: calc(13 * var(--u)); }
+  .ab-flow-shot .skn th { height: calc(39 * var(--u)); padding: 0 calc(15 * var(--u)); border-bottom: 1px solid var(--line); background: var(--bg); font-weight: 500; text-align: left; }
+  .ab-flow-shot .skn td { height: calc(40 * var(--u)); padding: 0 calc(15 * var(--u)); border-bottom: 1px solid #eceef0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ab-flow-shot .skn td u { color: #4a9ad0; text-underline-offset: 0.15em; }
+  .ab-flow-shot .skn tbody tr { transition: background 0.2s; }
+  .ab-flow-shot .skn-3 col, .ab-flow-shot .skn-3 th:nth-child(1), .ab-flow-shot .skn-3 th:nth-child(2) { width: 16%; }
+  .ab-flow-shot .skn-3 th:nth-child(3) { width: 27%; }
+  .ab-flow-shot .skn-3 th:nth-child(4) { width: 26%; }
+  .ab-flow-shot .skn-3 .row { padding: 0 calc(1 * var(--u)); }
+
+  /* Dataset: the whole table, with its tools. */
+  .ab-flow-shot .skn .full { width: calc(1456 * var(--u)); padding: calc(20 * var(--u)) calc(52 * var(--u)) calc(24 * var(--u)); }
+  .ab-flow-shot .skn .tools { display: flex; justify-content: center; gap: calc(34 * var(--u)); margin: 0 0 calc(20 * var(--u)); }
+  .ab-flow-shot .skn .tools span {
+    display: flex;
+    align-items: center;
+    gap: calc(8 * var(--u));
+    height: calc(40 * var(--u));
+    padding: 0 calc(14 * var(--u));
+    border: 1px solid #c9ccd1;
+    border-radius: calc(5 * var(--u));
+    font-size: calc(15 * var(--u));
+  }
+  .ab-flow-shot .skn .tools b { display: grid; place-items: center; width: calc(26 * var(--u)); height: calc(26 * var(--u)); border-radius: 50%; color: #fff; font-size: calc(11 * var(--u)); font-weight: 500; }
+  .ab-flow-shot .skn .tools b.c { background: #4f86a3; }
+  .ab-flow-shot .skn .tools b.g { background: #a7aba3; }
+  .ab-flow-shot .skn .tools svg { width: calc(16 * var(--u)); fill: none; stroke: #1f2328; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .ab-flow-shot .skn-4 .tbl { display: flex; flex-direction: column; height: calc(528 * var(--u)); margin-bottom: calc(22 * var(--u)); }
+  .ab-flow-shot .skn-4 .body { position: relative; flex: 1; overflow: hidden; }
+  /* The cursor scrolls the rows: the body table slides up under the fixed header. */
+  .ab-flow .ab-flow-shot .skn-4 .fx.scroll {
+    position: absolute;
+    inset: 0 0 auto;
+    opacity: 1;
+    transition: transform 2.6s cubic-bezier(0.45, 0, 0.25, 1);
+  }
+  .ab-flow .ab-flow-shot .skn-4 .fx.scroll.on { transform: translateY(calc(-388 * var(--u))); }
+  .ab-flow-shot .skn-4 .thumb {
+    position: absolute;
+    top: calc(4 * var(--u));
+    right: calc(4 * var(--u));
+    width: calc(5 * var(--u));
+    height: 54%;
+    border-radius: 99px;
+    background: rgba(31, 35, 40, 0.22);
+    transition: transform 2.6s cubic-bezier(0.45, 0, 0.25, 1);
+  }
+  .ab-flow-shot .skn-4 .body:has(.fx.scroll.on) .thumb { transform: translateY(80%); }
+  .ab-flow-shot .skn-4 .head th { border-bottom: 1px solid var(--line); }
+  .ab-flow-shot .skn-4 table { font-size: calc(15 * var(--u)); }
+  .ab-flow-shot .skn-4 th { height: calc(48 * var(--u)); padding: 0 calc(19 * var(--u)); }
+  .ab-flow-shot .skn-4 td { height: calc(48 * var(--u)); padding: 0 calc(19 * var(--u)); }
+  .ab-flow-shot .skn-4 .row { padding: 0 calc(184 * var(--u)); }
+
+  /* The toast drops in at the top, clear of whatever the cursor just clicked. */
+  .ab-flow .ab-flow-shot .skn .fx.toast {
+    top: calc(196 * var(--u));
+    bottom: auto;
+    font-size: calc(17 * var(--u));
+    transform: translate(-50%, -0.8em);
+  }
+  .ab-flow .ab-flow-shot .skn-1 .fx.toast { top: calc(108 * var(--u)); }
+  .ab-flow .ab-flow-shot .skn .fx.toast.on { transform: translate(-50%, 0); }
+</style>

@@ -1,14 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
+import DiveHero from '../components/DiveHero.astro';
+import Flock from '../components/Flock.astro';
 import { Image } from 'astro:assets';
 import clouds from '../assets/hero-clouds.png';
-import SorceaCard from '../components/work/SorceaCard.astro';
-import AibiCard from '../components/work/AibiCard.astro';
-import AsuCard from '../components/work/AsuCard.astro';
-import WaterCard from '../components/work/WaterCard.astro';
-import FinsyncCard from '../components/work/FinsyncCard.astro';
-import AmaCard from '../components/work/AmaCard.astro';
-import TeslaCard from '../components/work/TeslaCard.astro';
+import { cards } from '../components/work/cards';
 import { site, featured, others, brands } from '../data/site';
 
 // Hero layout after pixeluplabs.com: a sticky intro column on the left, work scrolling on the right.
@@ -16,39 +12,32 @@ import { site, featured, others, brands } from '../data/site';
 // mockup that tells its project's "from → to" story; it plays only while it is on screen.
 const [sorcea, aibi, asu, water] = featured;
 const [finsync, ama, tesla] = others;
-type Tile = { href: string; label: string; meta: string; ratio: string; Card: any; external?: boolean };
-// Gulls drifting across the hero sky: height, size, crossing time, start offset, wingbeat.
-const birds = [
-  { y: '40%', s: 1, fly: '30s', at: '-8s', flap: '0.75s' },
-  { y: '52%', s: 0.75, fly: '38s', at: '-24s', flap: '0.65s' },
-  { y: '34%', s: 0.6, fly: '44s', at: '-36s', flap: '0.6s' },
-];
+type Tile = { href: string; label: string; meta: string; external?: boolean };
 
-const work: Tile[] = [
-  { href: sorcea.href, label: `${sorcea.name} — ${sorcea.title}`, meta: sorcea.year, ratio: '4 / 3', Card: SorceaCard },
-  { href: aibi.href, label: `${aibi.name} — ${aibi.title}`, meta: aibi.year, ratio: '5 / 4', Card: AibiCard },
-  { href: asu.href, label: `${asu.name} — ${asu.title}`, meta: asu.year, ratio: '6 / 5', Card: AsuCard },
-  { href: water.href, label: `${water.name} — ${water.title}`, meta: water.year, ratio: '4 / 5', Card: WaterCard },
-  { href: finsync.href, label: `${finsync.title} — ${finsync.subtitle}`, meta: finsync.tag, ratio: '4 / 3', Card: FinsyncCard },
-  { href: ama.href, label: `${ama.title} — ${ama.subtitle}`, meta: ama.tag, ratio: '1 / 1', Card: AmaCard, external: ama.external },
-  { href: tesla.href, label: `${tesla.title} — ${tesla.subtitle}`, meta: tesla.tag, ratio: '16 / 11', Card: TeslaCard },
+const list: Tile[] = [
+  { href: sorcea.href, label: `${sorcea.name} — ${sorcea.title}`, meta: sorcea.year },
+  { href: aibi.href, label: `${aibi.name} — ${aibi.title}`, meta: aibi.year },
+  { href: asu.href, label: `${asu.name} — ${asu.title}`, meta: asu.year },
+  { href: water.href, label: `${water.name} — ${water.title}`, meta: water.year },
+  { href: finsync.href, label: `${finsync.title} — ${finsync.subtitle}`, meta: finsync.tag },
+  { href: tesla.href, label: `${tesla.title} — ${tesla.subtitle}`, meta: tesla.tag },
+  { href: ama.href, label: `${ama.title} — ${ama.subtitle}`, meta: ama.tag, external: ama.external },
 ];
+const work = list.map((t) => ({ ...t, ...cards.get(t.href)! }));
 
 const named = brands.filter((b) => b.alt);
 ---
 
 <Base>
+  <!-- Try-out intro: only active at /?dive -->
+  <DiveHero />
   <!-- ───────────── Hero + work ───────────── -->
   <section class="split">
     <aside class="intro">
       <!-- Clouds from the previous atharvawagh.com hero, behind this column only, with a few gulls crossing. -->
       <div class="sky" aria-hidden="true">
         <Image src={clouds} alt="" widths={[640, 960, 1400]} sizes="(max-width: 1023px) 100vw, 440px" loading="eager" fetchpriority="high" />
-        {birds.map((b) => (
-          <span class="bird" style={`--y:${b.y};--s:${b.s};--fly:${b.fly};--at:${b.at};--flap:${b.flap}`}>
-            <svg viewBox="0 0 40 20"><path d="M1 9.5C7 4 13.5 4.5 20 11 26.5 4.5 33 4 39 9.5 32.5 7.5 26.5 9 20 14 13.5 9 7.5 7.5 1 9.5Z" /></svg>
-          </span>
-        ))}
+        <Flock />
       </div>
       <div class="intro-top">
         <h1><span class="serif">I design</span> AI products and complex SaaS workflows, from 0 to 1.</h1>
@@ -60,13 +49,9 @@ const named = brands.filter((b) => b.alt);
       <div class="intro-bottom">
         <div class="trusted">
           <p>Also worked with</p>
-          <div class="strip">
-            <ul>
-              {[...named, ...named].map((b, i) => (
-                <li aria-hidden={i >= named.length ? 'true' : undefined}>{b.alt}</li>
-              ))}
-            </ul>
-          </div>
+          <ul class="names">
+            {named.map((b) => <li>{b.alt}</li>)}
+          </ul>
         </div>
         <div class="ctas">
           <a class="btn" href={site.resume} target="_blank" rel="noopener">
@@ -84,30 +69,22 @@ const named = brands.filter((b) => b.alt);
     <div class="rule" aria-hidden="true"></div>
 
     <div class="work" id="case-studies">
-      {[0, 1].map((col) => (
-        <div class="col">
-          {work.map(({ Card, ...t }, i) => i % 2 === col && (
-            <a
-              class="tile"
-              href={t.href}
-              target={t.external ? '_blank' : undefined}
-              rel={t.external ? 'noopener' : undefined}
-              style={`--d:${i * 80}ms;order:${i}`}
-            >
-              <span class="media" style={`aspect-ratio:${t.ratio}`} role="img" aria-label={t.label}>
-                <Card />
-                <span class="overlay" aria-hidden="true">
-                  <span>{t.label}</span>
-                  <span class="dim">{t.meta}</span>
-                </span>
-              </span>
-              <span class="caption">
-                <span>{t.label}</span>
-                <span class="dim">{t.meta}</span>
-              </span>
-            </a>
-          ))}
-        </div>
+      {work.map(({ Card, ...t }, i) => (
+        <a
+          class="tile"
+          href={t.href}
+          target={t.external ? '_blank' : undefined}
+          rel={t.external ? 'noopener' : undefined}
+          style={`--d:${i * 80}ms`}
+        >
+          <span class="media" style={`aspect-ratio:${t.ratio}`} role="img" aria-label={t.label}>
+            <Card />
+          </span>
+          <span class="caption">
+            <span>{t.label}</span>
+            <span class="dim">{t.meta}</span>
+          </span>
+        </a>
       ))}
     </div>
   </section>
@@ -123,6 +100,34 @@ const named = brands.filter((b) => b.alt);
     { rootMargin: '0px 0px -10% 0px' },
   );
   document.querySelectorAll('.work .media').forEach((m) => io.observe(m));
+
+  // Staggered two columns with the tiles in reading order in the markup, so Tab goes 1, 2, 3… as
+  // the eye does. Odd tiles sit left, even right; each column stacks without gaps. The script gives
+  // every tile its exact rows on a 1px grid; without it the tiles fall back to aligned pairs.
+  const grid = document.querySelector<HTMLElement>('.work');
+  const wide = matchMedia('(min-width: 1024px)');
+  function place() {
+    if (!grid) return;
+    const tiles = [...grid.querySelectorAll<HTMLElement>('.tile')];
+    if (!wide.matches) {
+      grid.removeAttribute('data-masonry');
+      tiles.forEach((t) => (t.style.gridRow = ''));
+      return;
+    }
+    const gap = parseFloat(getComputedStyle(grid).getPropertyValue('--gap')) || 28;
+    const tops = [0, 0];
+    grid.setAttribute('data-masonry', '');
+    tiles.forEach((t, i) => {
+      const h = Math.ceil(t.offsetHeight);
+      t.style.gridRow = `${tops[i % 2] + 1} / span ${h}`;
+      tops[i % 2] += h + gap;
+    });
+  }
+  if (grid) {
+    new ResizeObserver(place).observe(grid);
+    wide.addEventListener('change', place);
+    document.fonts?.ready.then(place);
+  }
 </script>
 
 <style>
@@ -173,61 +178,6 @@ const named = brands.filter((b) => b.alt);
     color: #45454f;
   }
 
-  /* Gulls: white silhouettes crossing left to right, wings beating. */
-  .bird {
-    position: absolute;
-    top: var(--y);
-    left: 0;
-    z-index: 1;
-    width: calc(52px * var(--s));
-    opacity: 0.9;
-    animation: sky-fly var(--fly) linear var(--at) infinite;
-  }
-  .bird svg {
-    display: block;
-    width: 100%;
-    fill: #fff;
-    overflow: visible;
-    transform-box: view-box;
-    transform-origin: 20px 11px;
-    animation: sky-flap var(--flap) ease-in-out infinite alternate;
-  }
-  /* White gulls vanish against the bright light-mode clouds, so they turn charcoal there. */
-  :global([data-theme='light']) .bird svg {
-    fill: #2e2e36;
-  }
-  :global([data-theme='light']) .bird {
-    opacity: 0.7;
-  }
-  @keyframes sky-fly {
-    0% {
-      transform: translate(-40px, 0);
-    }
-    50% {
-      transform: translate(50cqw, -14px);
-    }
-    100% {
-      transform: translate(calc(100cqw + 40px), 6px);
-    }
-  }
-  @keyframes sky-flap {
-    from {
-      transform: scaleY(1);
-    }
-    to {
-      transform: scaleY(-0.4) scaleX(0.92);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .bird,
-    .bird svg {
-      animation: none;
-    }
-    .bird {
-      transform: translateX(calc(30cqw * var(--s)));
-    }
-  }
-
   /* ───── Split hero ───── */
   .split {
     position: relative;
@@ -269,7 +219,7 @@ const named = brands.filter((b) => b.alt);
     max-width: 38ch;
     font: 400 16px/1.3 var(--font-display);
     letter-spacing: -0.02em;
-    color: var(--muted);
+    color: #a6a6b0;
   }
   .intro-top strong {
     font-weight: 500;
@@ -289,30 +239,19 @@ const named = brands.filter((b) => b.alt);
     font: 400 12px/1 var(--font-display);
     color: var(--muted);
   }
-  .strip {
-    overflow: hidden;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  }
-  .strip ul {
+  .names {
     display: flex;
-    gap: 28px;
-    width: max-content;
+    flex-wrap: wrap;
+    gap: 8px 24px;
     margin: 0;
-    padding: 0 14px 0 0;
+    padding: 0;
     list-style: none;
-    animation: slide 26s linear infinite;
   }
-  .strip li {
+  .names li {
     font: 600 15px/1 var(--font-tight);
     letter-spacing: -0.02em;
     color: var(--ink-soft);
     white-space: nowrap;
-  }
-  @keyframes slide {
-    to {
-      transform: translateX(calc(-50% - 14px));
-    }
   }
 
   .ctas {
@@ -360,19 +299,26 @@ const named = brands.filter((b) => b.alt);
   }
 
   /* ───── Work tiles (kaachow-style) ───── */
+  /* Two columns, tiles alternating left / right in reading order. The script below turns this into
+     a staggered layout (data-masonry): 1px rows, each tile spanning its own height. */
   .work {
+    --gap: 28px;
     flex: 1;
     min-width: 0;
-    display: flex;
-    gap: 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gap) 12px;
+    align-items: start;
   }
-  /* Two columns; tiles alternate left / right so reading order stays 1, 2, 3… */
-  .col {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+  .work[data-masonry] {
+    grid-auto-rows: 1px;
+    row-gap: 0;
+  }
+  .tile:nth-child(odd) {
+    grid-column: 1;
+  }
+  .tile:nth-child(even) {
+    grid-column: 2;
   }
   .tile {
     display: block;
@@ -394,17 +340,18 @@ const named = brands.filter((b) => b.alt);
   .media > :global(.stage) {
     transition: transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1);
   }
-  /* Very light film grain on the card backgrounds. It sits under the device mockups
-     (first in paint order), so only the gradient gets the texture. */
-  .media > :global(.stage)::before {
+  /* Frosted paper, after rachelchen.tech: fine fractal noise multiplied over the whole card, mockups
+     included, so every tile reads as printed on the same stock. */
+  .media::after {
     content: '';
     position: absolute;
     inset: 0;
+    z-index: 3;
     pointer-events: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1.6 -0.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-size: 180px 180px;
-    mix-blend-mode: overlay;
-    opacity: 0.6;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 240px auto;
+    mix-blend-mode: multiply;
+    opacity: 0.3;
   }
   .tile:hover .media > :global(.stage) {
     transform: scale(1.025);
@@ -415,42 +362,24 @@ const named = brands.filter((b) => b.alt);
   .media:not([data-live]) :global(*::after) {
     animation-play-state: paused !important;
   }
-  .overlay {
-    position: absolute;
-    inset: auto 0 0;
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 16px;
-    padding: 40px 12px 12px;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.2) 55%, transparent);
-    color: #fff;
-    font: 400 14px/1.5 var(--font-display);
-    opacity: 0;
-    transition: opacity 0.3s;
-    pointer-events: none;
-  }
-  .overlay .dim {
-    opacity: 0.7;
-    flex: none;
-  }
-  .tile:hover .overlay,
-  .tile:focus-visible .overlay {
-    opacity: 1;
-  }
   .tile:focus-visible {
     outline: 2px solid var(--ink);
     outline-offset: 3px;
     border-radius: 4px;
   }
+  /* Project name and year under every tile, at every width. */
   .caption {
-    display: none;
+    display: flex;
     justify-content: space-between;
     align-items: baseline;
     gap: 16px;
     margin-top: 8px;
     font: 400 14px/1.5 var(--font-display);
     color: var(--ink);
+    transition: color 0.2s;
+  }
+  .tile:hover .caption > span:first-child {
+    color: var(--strong);
   }
   .caption .dim {
     flex: none;
@@ -483,28 +412,21 @@ const named = brands.filter((b) => b.alt);
     .rule {
       display: none;
     }
-    /* One column in the original order: the two column wrappers dissolve. */
+    .btn {
+      min-height: 44px;
+    }
+    /* One column in reading order. */
     .work {
+      display: flex;
       flex-direction: column;
+      align-items: stretch;
       gap: 28px;
       width: 100%;
-    }
-    .col {
-      display: contents;
-    }
-    .overlay {
-      display: none;
-    }
-    .caption {
-      display: flex;
     }
   }
   @media (prefers-reduced-motion: reduce) {
     .intro,
     .tile {
-      animation: none;
-    }
-    .strip ul {
       animation: none;
     }
     .media :global(*),

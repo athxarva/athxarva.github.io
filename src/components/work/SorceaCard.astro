@@ -1,4 +1,5 @@
 ---
+import AnimatedGradient from './AnimatedGradient.astro';
 // Sorcea: "from raw data mess to insights". A cursor clicks from the home screen
 // into the dataset, then into Insights, on the Studio Display from the Figma card.
 import { Image } from 'astro:assets';
@@ -12,6 +13,7 @@ const sizes = '(max-width: 1023px) 92vw, 46vw';
 ---
 
 <div class="stage" aria-hidden="true">
+  <AnimatedGradient colors={['#dcef3c', '#ecf76a', '#d2ea2e', '#f4fab0']} />
   <div class="display">
     <Image src={display} alt="" widths={[640, 1100, 1500]} sizes={sizes} class="frame" loading="eager" />
     <div class="screen">
@@ -29,7 +31,10 @@ const sizes = '(max-width: 1023px) 92vw, 46vw';
     position: absolute;
     inset: 0;
     overflow: hidden;
-    background: linear-gradient(170deg, #fbfdd6 0%, #f3f8a4 55%, #eaf26c 100%);
+    background:
+      radial-gradient(62% 115% at 6% 72%, #dcef3c 0%, #e6f45a 26%, rgba(236, 247, 106, 0.95) 50%, rgba(236, 247, 106, 0) 78%),
+      radial-gradient(55% 70% at 0% 0%, #d2ea2e 0%, rgba(210, 234, 46, 0) 70%),
+      #f8faea;
   }
   .display {
     position: absolute;

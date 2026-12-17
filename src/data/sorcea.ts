@@ -14,8 +14,15 @@ export const sorceaSections = [
 ];
 
 export const sorceaOverview = {
-  eyebrow: 'Sorcea Labs · Skyn · 2025',
-  h1: 'Turning skincare data into a product brands decide with',
+  eyebrow: 'Sorcea Labs · Skyn · B2B data platform · 2025',
+  h1: 'Beauty brands now answer their data questions in one tool, not 12 tabs.',
+  // Five-second read: impact numbers, then fit and value in one line.
+  glance: [
+    ['12 → 1', 'tabs, now one tool'],
+    ['50%', 'faster analysis'],
+    ['+21%', 'trust in the data'],
+  ],
+  fit: ['Sole product designer', 'Data product, 0 → 1', 'Research → prototype'],
   lead: 'Sorcea’s skin-scanning app collected data that investors cared about more than the app. I designed Skyn, the platform that lets beauty brands use it.',
   meta: [
     ['Role', 'Product designer'],
@@ -65,34 +72,46 @@ export const sorceaResearch = {
 // Walkthroughs replay the Figma prototypes. Positions are fractions of each screen.
 export const sorceaV1 = {
   lead: 'We took the filters people asked for most and turned them into a five-step flow. Clean, structured, hard to get lost in. Here’s the prototype we tested.',
+  // These screens are rebuilt in HTML (src/components/case/SkynV1.astro), so their typing, picks and
+  // toasts live in the screen itself; `fx` stays empty. Positions are fractions of each screen.
   steps: [
     {
       title: 'Name it', img: 'v1-1', icon: 'pen', zoom: 1.5,
       text: 'Every analysis started as a project with a name.',
       alt: 'Version 1, step one: a create new project form.',
-      fx: [{ key: 'name', kind: 'type', style: 'left:36.4%;top:39.6%;width:27.4%;height:3.6%;--fs:1.05cqw' }, { key: 'ok', kind: 'toast', text: 'Project created' }],
-      play: [['move', 0.42, 0.413], ['click'], ['type', 'name', 'Night out serum study'], ['wait', 300], ['move', 0.5, 0.79], ['click'], ['on', 'ok'], ['wait', 1000]],
+      fx: [],
+      play: [
+        // One click, and autofill fills every field at once.
+        ['move', 0.42, 0.404], ['click'], ['on', 'fill1'], ['on', 'fill2'], ['on', 'fill3'], ['on', 'fill4'],
+        ['wait', 900], ['move', 0.5, 0.741, 800], ['click'], ['on', 'ok'], ['wait', 1100],
+      ],
     },
     {
       title: 'Filter', img: 'v1-2', icon: 'filter', zoom: 1.5,
       text: 'Preset filters only: city, age, gender, rating.',
       alt: 'Version 1, step two: four preset filter dropdowns.',
-      fx: [{ key: 'ok', kind: 'toast', text: '3 filters applied' }],
-      play: [['move', 0.5, 0.42], ['click'], ['wait', 300], ['move', 0.5, 0.508], ['click'], ['wait', 300], ['move', 0.5, 0.604], ['click'], ['wait', 300], ['move', 0.613, 0.799], ['click'], ['on', 'ok'], ['wait', 1000]],
+      fx: [],
+      play: [
+        ['move', 0.56, 0.454], ['click'], ['on', 'city'], ['wait', 350],
+        ['move', 0.56, 0.546, 600], ['click'], ['on', 'age'], ['wait', 350],
+        ['move', 0.56, 0.638, 600], ['click'], ['on', 'gender'], ['wait', 350],
+        ['move', 0.614, 0.821, 700], ['click'], ['on', 'ok'], ['wait', 1100],
+      ],
     },
     {
       title: 'Preview', img: 'v1-3', icon: 'eye', zoom: 1.4,
       text: 'A small preview, to check the filters did what you meant.',
       alt: 'Version 1, step three: a preview of the filtered data.',
       fx: [],
-      play: [['move', 0.44, 0.31], ['wait', 500], ['move', 0.5, 0.55], ['wait', 600], ['move', 0.822, 0.73], ['click'], ['wait', 700]],
+      play: [['move', 0.5, 0.31], ['wait', 500], ['move', 0.44, 0.461], ['wait', 600], ['move', 0.822, 0.743], ['click'], ['wait', 700]],
     },
     {
       title: 'Dataset', img: 'v1-4', icon: 'table', zoom: 1.4,
       text: 'The data itself only showed up at step four.',
       alt: 'Version 1, step four: the full dataset table.',
-      fx: [{ key: 'ok', kind: 'toast', text: 'Dataset ready' }],
-      play: [['move', 0.4, 0.4], ['wait', 500], ['move', 0.87, 0.26], ['wait', 500], ['move', 0.822, 0.933], ['click'], ['on', 'ok'], ['wait', 1100]],
+      fx: [],
+      // Scrolls the full table inside the frame, then moves on.
+      play: [['move', 0.45, 0.5], ['wait', 400], ['on', 'scroll'], ['wait', 2900], ['move', 0.804, 0.916], ['click'], ['on', 'ok'], ['wait', 1100]],
     },
   ],
 };
@@ -114,27 +133,29 @@ export const sorceaV2 = {
   lead: 'V2 dropped the steps. You land on the data, with filters, views and table controls one click away.',
   after: 'Users liked the extra control, and stakeholders were happy to move to launch. But deeper testing showed it worked for power users, not yet for everyone else.',
   turn: 'The question changed from “Does this work?” to “Can this work beyond experts?”',
+  // Rebuilt in HTML (src/components/case/SkynV2.astro): menus, the age filter and the view switch
+  // live in the screen itself, so `fx` stays empty. Positions are fractions of each screen.
   steps: [
     {
       title: 'Filters', img: 'v2-1', icon: 'filter', zoom: 1.45,
       text: 'Filters and presets lived in one menu.',
-      alt: 'Version 2 with the filters and presets menu open.',
-      fx: [{ key: 'ok', kind: 'toast', text: 'Filtered by age range' }],
-      play: [['move', 0.085, 0.18], ['click'], ['wait', 300], ['move', 0.1, 0.285], ['wait', 400], ['move', 0.1, 0.34], ['click'], ['on', 'ok'], ['wait', 1000]],
+      alt: 'Version 2 with the filters and presets menu open, filtering to ages 20 to 30.',
+      fx: [],
+      play: [['move', 0.084, 0.187], ['click'], ['on', 'menu'], ['wait', 450], ['move', 0.084, 0.285, 600], ['click'], ['on', 'agesub'], ['wait', 400], ['move', 0.193, 0.318, 600], ['click'], ['on', 'age'], ['on', 'ok'], ['wait', 900], ['zoom', 0], ['move', 0.5, 0.6, 900], ['wait', 1200]],
     },
     {
       title: 'Views', img: 'v2-2', icon: 'eye', zoom: 1.45,
       text: 'Views showed one slice at a time, like demographics.',
-      alt: 'Version 2 in the demographics view.',
-      fx: [{ key: 'ok', kind: 'toast', text: 'Demographics view' }],
-      play: [['move', 0.25, 0.18], ['click'], ['on', 'ok'], ['wait', 500], ['move', 0.2, 0.5], ['wait', 900]],
+      alt: 'Version 2 going from the full table to the demographics view.',
+      fx: [],
+      play: [['zoom', 0], ['move', 0.55, 0.6, 1000], ['wait', 1600], ['zoom', 1], ['move', 0.244, 0.187], ['click'], ['on', 'vmenu'], ['wait', 450], ['move', 0.241, 0.277, 600], ['click'], ['on', 'demo'], ['on', 'ok'], ['wait', 700], ['zoom', 0], ['move', 0.2, 0.55, 900], ['wait', 1400]],
     },
     {
       title: 'Products', img: 'v2-3', icon: 'tag', zoom: 1.4,
       text: 'Reviews and ratings for each product, by number.',
-      alt: 'Version 2 in the products view, with reviews and ratings.',
-      fx: [{ key: 'ok', kind: 'toast', text: 'Products view' }],
-      play: [['move', 0.235, 0.18], ['click'], ['on', 'ok'], ['wait', 400], ['move', 0.04, 0.33], ['wait', 600], ['move', 0.5, 0.42], ['wait', 900]],
+      alt: 'Version 2 going from the full table to the products view, with reviews and ratings.',
+      fx: [],
+      play: [['zoom', 0], ['move', 0.55, 0.6, 1000], ['wait', 1600], ['zoom', 1], ['move', 0.244, 0.187], ['click'], ['on', 'vmenu'], ['wait', 450], ['move', 0.241, 0.318, 600], ['click'], ['on', 'prod'], ['on', 'ok'], ['wait', 700], ['zoom', 0], ['move', 0.45, 0.55, 900], ['wait', 1400]],
     },
   ],
 };
@@ -170,40 +191,59 @@ export const sorceaData = {
 };
 
 // The final design as a screen recording. Positions are fractions of each screenshot.
+// Rebuilt from the Figma SVG exports (src/components/case/SkynFinal.astro): picks, filters, menus and the
+// chart drawing in live in the screens, so `fx` stays empty. Positions are fractions of the 1512 × 982 frame.
 export const sorceaFlow = [
+  {
+    title: 'Meet Skyn',
+    text: 'The site says what Skyn does in one line, then shows how the data comes together.',
+    img: 'land', zoom: 1.5,
+    alt: 'Skyn’s landing page: the headline, how the data is collected, and why it matters.',
+    fx: [],
+    play: [['zoom', 0], ['move', 0.6, 0.55, 900], ['wait', 600], ['on', 'down'], ['move', 0.55, 0.7, 1800], ['wait', 2600], ['on', 'up'], ['wait', 1500], ['zoom', 1], ['move', 0.907, 0.046], ['click'], ['wait', 700]],
+  },
+  {
+    title: 'Sign in',
+    text: 'One clean sign-in, with the promise kept in view beside it.',
+    img: 'signin', zoom: 1.5,
+    alt: 'Skyn sign-in: email and password on the right, the product pitch on the left.',
+    fx: [],
+    play: [['move', 0.66, 0.439], ['click'], ['type', 'email', 'priya@brand.com'], ['move', 0.66, 0.513, 500], ['click'], ['type', 'pw', '••••••••••'], ['move', 0.707, 0.583, 600], ['click'], ['on', 'ok'], ['wait', 1200]],
+  },
   {
     title: 'Start from data',
     text: 'Datasets and saved dashboards sit on the home screen, ready to open.',
     img: 'home', zoom: 1.5,
     alt: 'Skyn home: featured data sources and dashboards, with recent files below.',
-    fx: [{ key: 'open', kind: 'toast', text: 'Opening ILIA_GLOBAL_DATASET' }],
-    play: [['move', 0.26, 0.255], ['click'], ['on', 'open'], ['wait', 1200]],
+    fx: [],
+    play: [['zoom', 0], ['move', 0.55, 0.6, 900], ['wait', 1000], ['zoom', 1], ['move', 0.265, 0.262], ['on', 'hover'], ['wait', 300], ['click'], ['on', 'ok'], ['wait', 1300]],
   },
   {
     title: 'Pick a dataset',
     text: 'A preview shows what’s inside before you commit to it.',
     img: 'dataset', zoom: 1.5,
     alt: 'Select source dataset dialog with a preview of the data.',
-    fx: [{ key: 'ok', kind: 'toast', text: 'Dataset loaded' }],
-    play: [['move', 0.2, 0.415], ['click'], ['wait', 500], ['move', 0.845, 0.824], ['click'], ['on', 'ok'], ['wait', 1200]],
+    fx: [],
+    play: [['move', 0.2, 0.421], ['click'], ['on', 'pick'], ['wait', 700], ['zoom', 0], ['move', 0.6, 0.5, 900], ['wait', 1300], ['zoom', 1], ['move', 0.845, 0.824], ['click'], ['on', 'ok'], ['wait', 1200]],
   },
   {
     title: 'Filter it',
     text: 'Filters stay open in the sidebar. KPIs, sorting and grouping sit above the table.',
     img: 'table', zoom: 1.6,
     alt: 'Data table with the filter sidebar, KPI cards, and sort and group controls.',
-    fx: [{ key: 'grp', kind: 'toast', text: 'Grouped by product and gender' }],
-    play: [['move', 0.031, 0.335], ['click'], ['wait', 400], ['move', 0.5, 0.29], ['click'], ['on', 'grp'], ['wait', 1200]],
+    fx: [],
+    play: [['move', 0.031, 0.339], ['click'], ['on', 'female'], ['wait', 900], ['move', 0.493, 0.293], ['click'], ['on', 'gmenu'], ['wait', 450], ['move', 0.486, 0.376, 600], ['click'], ['on', 'grp'], ['on', 'ok'], ['wait', 700], ['zoom', 0], ['move', 0.6, 0.6, 900], ['wait', 1400]],
   },
   {
     title: 'See the trends',
     text: 'Insights maps where products sell and charts how that changes over time.',
     img: 'insights', zoom: 1.5,
     alt: 'Insights view with KPI cards, two maps and a trend chart.',
-    fx: [{ key: 'save', kind: 'toast', text: 'Saved to My dashboard' }],
-    play: [['move', 0.05, 0.15], ['click'], ['wait', 300], ['move', 0.3, 0.44], ['wait', 700], ['move', 0.958, 0.03], ['click'], ['on', 'save'], ['wait', 1300]],
+    fx: [],
+    play: [['move', 0.066, 0.151], ['click'], ['zoom', 0], ['on', 'draw'], ['move', 0.6, 0.78, 1200], ['wait', 1400], ['zoom', 1], ['move', 0.961, 0.029], ['click'], ['on', 'ok'], ['wait', 1300]],
   },
 ];
+
 
 export const sorceaResults = {
   stats: [

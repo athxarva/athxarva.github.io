@@ -91,13 +91,17 @@ const nav = ['Dashboard', 'Wallet', 'Stocks', 'Splits', 'Learn'];
 </div>
 
 <style>
+  /* Background: graph paper, like a ledger. Fine squares with a heavier line every fifth. */
   .stage {
     position: absolute;
     inset: 0;
     overflow: hidden;
     background:
-      radial-gradient(140% 58% at 50% 112%, #e8f0fa 0%, #e8f0fa 24%, transparent 64%),
-      linear-gradient(180deg, #0e1730 0%, #3b5f8f 62%, #3b5f8f 100%);
+      linear-gradient(rgba(229, 112, 62, 0.32) 1px, transparent 1px) 0 0 / 12cqw 12cqw,
+      linear-gradient(90deg, rgba(229, 112, 62, 0.32) 1px, transparent 1px) 0 0 / 12cqw 12cqw,
+      linear-gradient(rgba(229, 112, 62, 0.14) 1px, transparent 1px) 0 0 / 2.4cqw 2.4cqw,
+      linear-gradient(90deg, rgba(229, 112, 62, 0.14) 1px, transparent 1px) 0 0 / 2.4cqw 2.4cqw,
+      #f7efe2;
     --T: 9s;
     font-family: var(--font-display);
   }

@@ -13,8 +13,15 @@ export const aibiSections = [
 ];
 
 export const aibiOverview = {
-  eyebrow: 'AiBi · Audit software · B2B SaaS',
-  h1: 'I designed a tool that gets an audit team cleared without anyone chasing emails.',
+  eyebrow: 'AiBi · Audit software · B2B SaaS · Shipped',
+  h1: 'Audit teams now get cleared in a few clicks, not days of chasing.',
+  // Five-second read: impact numbers, then fit and value in one line.
+  glance: [
+    ['~75%', 'fewer manual follow-ups'],
+    ['6 → 1', 'tools, one workflow'],
+    ['3 clicks', 'from request to letter'],
+  ],
+  fit: ['Product designer', 'B2B SaaS, 0 → 1', 'Research → shipped UI'],
   lead:
     'Before an audit starts, everyone on the team has to confirm they have no ties to the client. At AiBi, a stealth audit startup, leads were collecting those answers by hand, across email, calls and spreadsheets. It could take days.',
   meta: [
@@ -160,7 +167,7 @@ export const aibiDropped = [
 // All positions are fractions (0–1) of the screenshot, so they hold at any size.
 // `fx` are layers drawn over the screenshot: `type` fills a field letter by letter, `fill`
 // turns a greyed-out button solid, `ring` pulses around something, `toast` pops a message.
-// `play` is the script: ['move', x, y, ms?], ['click'], ['type', fx, text], ['on', fx], ['wait', ms].
+// `play` is the script: ['move', x, y, ms?], ['click'], ['type', fx, text], ['on', fx], ['wait', ms], ['zoom', 0|1].
 type Box = [number, number, number, number]; // left, top, width, height
 export type FlowFx = { key: string; kind: 'type' | 'fill' | 'ring' | 'toast'; box?: Box; text?: string; size?: number; hl?: boolean };
 export type FlowAct = ['move', number, number, number?] | ['click'] | ['type', string, string] | ['on', string] | ['wait', number];

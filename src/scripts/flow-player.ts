@@ -5,7 +5,7 @@
 // freezes everything mid-move. Plays while in view; a pause from the visitor sticks.
 export function initFlow(flow: HTMLElement, reduce: boolean) {
   {
-    type Act = ['move', number, number, number?] | ['click'] | ['type', string, string] | ['on', string] | ['wait', number];
+    type Act = ['move', number, number, number?] | ['click'] | ['type', string, string] | ['on', string] | ['wait', number] | ['zoom', number];
     const screen = flow.querySelector<HTMLElement>('[data-flow-screen]')!;
     const cursor = flow.querySelector<HTMLElement>('[data-cursor]')!;
     const tabs = [...flow.querySelectorAll<HTMLButtonElement>('[data-flow-tab]')];
@@ -88,6 +88,7 @@ export function initFlow(flow: HTMLElement, reduce: boolean) {
         await tick(a[2].length * KEY, (t) => (el.textContent = a[2].slice(0, Math.round(t * a[2].length))));
         await tick(150);
       } else if (a[0] === 'on') fx(a[1]).classList.add('on');
+      else if (a[0] === 'zoom') zoom(!!a[1] && !reduce);
       else await tick(a[1]);
     }
 
