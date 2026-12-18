@@ -4,13 +4,10 @@
 // Working widgets: music player, Pune clock, next F1 race, to-do list. Photos are placeholders
 // until his own are added in src/data/desktop.ts.
 import { site } from '../../data/site';
-import { cards } from '../work/cards';
 import { tracks, photos, todos, tools } from '../../data/desktop';
 import Photo from './Photo.astro';
 import Flock from '../Flock.astro';
 
-const latest = cards.get('/projects/aibi')!;
-const LatestCard = latest.Card;
 const first = tracks[0];
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 ---
@@ -149,12 +146,12 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
       </div>
     </div>
 
-    <!-- Latest work: the live AiBi card -->
-    <a class="w work" href="/projects/aibi" style="--i:9" data-latest>
-      <span class="work-media" style={`aspect-ratio:${latest.ratio}`}>
-        <LatestCard />
+    <!-- Latest work: Ascend, a side project (opens the live site in a new tab). -->
+    <a class="w work" href="https://mvptwo-roan.vercel.app/" target="_blank" rel="noopener" style="--i:9">
+      <span class="work-media">
+        <img src="/images/desktop/ascend.webp" alt="Ascend's landing page: “Turn someday into every day.” above a calendar drawn in characters" decoding="async" />
       </span>
-      <span class="work-label"><span class="eyebrow">Latest work</span>AiBi · 3-click workflow</span>
+      <span class="work-label"><span class="eyebrow">Latest side project ↗</span>Ascend · make room for goals</span>
     </a>
 
     <Photo class="w wide" photo={photos.wide} style="--i:10">
@@ -498,11 +495,6 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
     todo.addEventListener('change', update);
   }
 
-  // ── Latest work card ── Its animation plays only while the hero is on screen.
-  const latest = document.querySelector<HTMLElement>('[data-latest] .work-media');
-  if (latest) {
-    new IntersectionObserver(([e]) => latest.toggleAttribute('data-live', e.isIntersecting)).observe(latest);
-  }
 </script>
 
 <style>
@@ -1429,14 +1421,17 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
     container-type: inline-size;
     overflow: hidden;
   }
-  .work-media > :global(.stage) {
+  .work-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 12%;
+    background: #fff;
     transition: transform 0.7s var(--ease);
   }
-  .work:hover .work-media > :global(.stage) {
+  .work:hover .work-media img {
     transform: scale(1.04);
-  }
-  .work-media:not([data-live]) :global(*) {
-    animation-play-state: paused !important;
   }
   .work-label {
     position: absolute;
