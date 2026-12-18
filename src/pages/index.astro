@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import DiveHero from '../components/DiveHero.astro';
 import DesktopHero from '../components/desktop/DesktopHero.astro';
+import AthGPT from '../components/AthGPT.astro';
 import { cards } from '../components/work/cards';
 import { featured, others } from '../data/site';
 
@@ -37,6 +38,7 @@ const work = list.map((t) => ({ ...t, ...cards.get(t.href)! }));
       <p class="eyebrow">Selected work <span>{String(work.length).padStart(2, '0')}</span></p>
       <h2 id="work-title">Things I&rsquo;ve taken from <span class="serif">0 to 1.</span></h2>
       <p class="lede">AI products and SaaS workflows. Open any project for the full story: the problem, the calls I made and what shipped.</p>
+      <AthGPT />
     </aside>
 
     <div class="rule" aria-hidden="true"></div>
@@ -117,11 +119,15 @@ const work = list.map((t) => ({ ...t, ...cards.get(t.href)! }));
   }
 
   /* Left column: stays in view while the cards scroll past. */
+  /* A full-height column: the note at the top, AthGPT pinned to the bottom. */
   .intro {
     position: sticky;
     top: 96px;
     flex: none;
+    display: flex;
+    flex-direction: column;
     width: 320px;
+    height: calc(100svh - 96px - 24px);
   }
   .eyebrow {
     display: flex;
@@ -269,6 +275,7 @@ const work = list.map((t) => ({ ...t, ...cards.get(t.href)! }));
     .intro {
       position: static;
       width: 100%;
+      height: auto;
     }
     .intro h2 {
       font-size: 26px;

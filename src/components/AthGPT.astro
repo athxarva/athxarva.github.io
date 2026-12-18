@@ -1,0 +1,702 @@
+---
+// AthGPT: a small "ask about me" chat that sits in the home page's sticky intro column, after
+// rachelchen.tech's RacheLLM (welcome line, ↳ suggestions, slim input). It answers from
+// about-me.md through the Cloudflare Worker (see worker/README.md in the main checkout).
+// With WORKER_URL empty, a built-in mock streams a few canned answers so it works locally.
+
+// Paste the deployed worker URL here. Empty = mock answers.
+const WORKER_URL = '';
+const MAX_QUESTIONS = 6;
+
+const suggestions = [
+  'How do you design AI products?',
+  'What did you work on at AiBi?',
+  'How do you work with engineers?',
+];
+---
+
+<section class="gpt" aria-labelledby="gpt-title" data-gpt data-url={WORKER_URL} data-max={MAX_QUESTIONS}>
+  <header class="gpt-head">
+    <button type="button" class="gpt-handle" data-gpt-handle aria-expanded="false" aria-controls="gpt-drawer">
+      <h3 id="gpt-title"><span class="gpt-dot" aria-hidden="true"></span>AthGPT</h3>
+      <span class="gpt-hint" aria-hidden="true">Ask me anything</span>
+      <svg class="gpt-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10l4-4 4 4" /></svg>
+    </button>
+    <button type="button" class="gpt-reset" data-gpt-reset aria-label="Start a new chat" title="New chat" hidden>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10a6 6 0 1 0 1.8-4.3" /><path d="M4 3.5v3.2h3.2" /></svg>
+    </button>
+  </header>
+
+  <!-- Closed by default. Drag the handle up (or click it) to open, down to close. -->
+  <div class="gpt-drawer" id="gpt-drawer" data-gpt-drawer inert>
+  <div class="gpt-scroll" data-gpt-scroll>
+    <div class="gpt-welcome" data-gpt-welcome>
+      <p class="gpt-sub">Ask me about my work, how I design AI products or how I like to work.</p>
+      <ul class="gpt-suggest">
+        {suggestions.map((q) => (
+          <li><button type="button" data-gpt-q={q}><span aria-hidden="true">↳</span>{q}</button></li>
+        ))}
+      </ul>
+    </div>
+    <ol class="gpt-log" data-gpt-log aria-live="polite"></ol>
+  </div>
+
+  <form class="gpt-form" data-gpt-form>
+    <label class="sr-only" for="gpt-input">Ask about Atharva</label>
+    <textarea id="gpt-input" rows="1" maxlength="600" placeholder="Ask about Atharva…"></textarea>
+    <button type="submit" class="gpt-send" aria-label="Send" disabled>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" /></svg>
+    </button>
+  </form>
+  <p class="gpt-note" data-gpt-note>Answers come from my notes and can be wrong.</p>
+  </div>
+</section>
+
+<script>
+  type Msg = { role: 'user' | 'assistant'; content: string };
+
+  const box = document.querySelector<HTMLElement>('[data-gpt]');
+  if (box) {
+    const url = box.dataset.url || '';
+    const maxQuestions = Number(box.dataset.max) || 6;
+    const scroller = box.querySelector<HTMLElement>('[data-gpt-scroll]')!;
+    const welcome = box.querySelector<HTMLElement>('[data-gpt-welcome]')!;
+    const log = box.querySelector<HTMLOListElement>('[data-gpt-log]')!;
+    const form = box.querySelector<HTMLFormElement>('[data-gpt-form]')!;
+    const input = form.querySelector<HTMLTextAreaElement>('textarea')!;
+    const send = form.querySelector<HTMLButtonElement>('.gpt-send')!;
+    const note = box.querySelector<HTMLElement>('[data-gpt-note]')!;
+    const resetBtn = box.querySelector<HTMLButtonElement>('[data-gpt-reset]')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+    let messages: Msg[] = [];
+    let busy = false;
+    let controller: AbortController | null = null;
+
+    // ── Rendering: paragraphs, "- " bullets, **bold**, and links to this site's own pages.
+    // Built as DOM nodes, never HTML strings.
+    const SAFE_LINK = /^\/(projects\/[a-z0-9-]+|about)\/?$/;
+    function inline(text: string, into: HTMLElement) {
+      const re = /\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*/g;
+      let at = 0;
+      for (const m of text.matchAll(re)) {
+        into.append(text.slice(at, m.index));
+        if (m[1] !== undefined) {
+          if (SAFE_LINK.test(m[2])) {
+            const a = document.createElement('a');
+            a.href = m[2];
+            a.textContent = m[1];
+            into.append(a);
+          } else into.append(m[1]);
+        } else {
+          const b = document.createElement('strong');
+          b.textContent = m[3];
+          into.append(b);
+        }
+        at = (m.index ?? 0) + m[0].length;
+      }
+      into.append(text.slice(at));
+    }
+    function render(text: string, into: HTMLElement) {
+      into.replaceChildren();
+      let list: HTMLUListElement | null = null;
+      for (const raw of text.split('\n')) {
+        const line = raw.trim();
+        if (!line) { list = null; continue; }
+        const bullet = /^[-*•]\s+(.*)$/.exec(line);
+        if (bullet) {
+          if (!list) { list = document.createElement('ul'); into.append(list); }
+          const li = document.createElement('li');
+          inline(bullet[1], li);
+          list.append(li);
+        } else {
+          list = null;
+          const p = document.createElement('p');
+          inline(line, p);
+          into.append(p);
+        }
+      }
+    }
+    function addMsg(role: Msg['role'], text = '') {
+      const li = document.createElement('li');
+      li.className = `gpt-msg ${role}`;
+      const who = document.createElement('span');
+      who.className = 'sr-only';
+      who.textContent = role === 'user' ? 'You asked:' : 'AthGPT:';
+      const body = document.createElement('div');
+      body.className = 'gpt-text';
+      li.append(who, body);
+      if (role === 'user') body.textContent = text;
+      log.append(li);
+      welcome.hidden = true;
+      resetBtn.hidden = false;
+      scrollDown(true);
+      return { li, body };
+    }
+    function scrollDown(force = false) {
+      const near = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 80;
+      if (force || near) scroller.scrollTo({ top: scroller.scrollHeight, behavior: reduce.matches ? 'auto' : 'smooth' });
+    }
+
+    // ── Sending
+    const asked = () => messages.filter((m) => m.role === 'user').length;
+    function syncForm() {
+      const full = asked() >= maxQuestions;
+      input.disabled = busy || full;
+      send.disabled = busy || full || !input.value.trim();
+      note.textContent = full
+        ? 'That’s the limit for one chat. Start a new one to keep asking.'
+        : 'Answers come from my notes and can be wrong.';
+    }
+    async function ask(question: string) {
+      question = question.trim().slice(0, 600);
+      if (!question || busy || asked() >= maxQuestions) return;
+      busy = true;
+      messages.push({ role: 'user', content: question });
+      addMsg('user', question);
+      input.value = '';
+      autosize();
+      syncForm();
+
+      const { li, body } = addMsg('assistant');
+      li.setAttribute('aria-busy', 'true');
+      li.classList.add('thinking');
+      controller = new AbortController();
+      let text = '';
+      try {
+        for await (const chunk of stream(messages, controller.signal)) {
+          text += chunk;
+          li.classList.remove('thinking');
+          render(text, body);
+          scrollDown();
+        }
+        if (!text.trim()) throw new Error('empty');
+        messages.push({ role: 'assistant', content: text });
+      } catch (err) {
+        if ((err as Error).name === 'AbortError') { li.remove(); return; }
+        const m = (err as Error).message;
+        text = m && m !== 'empty' ? m : 'Sorry, I couldn’t answer just now. Try again in a moment.';
+        li.classList.add('error');
+        render(text, body);
+        messages.pop();
+      } finally {
+        li.classList.remove('thinking');
+        li.removeAttribute('aria-busy');
+        busy = false;
+        controller = null;
+        syncForm();
+      }
+    }
+    async function* stream(history: Msg[], signal: AbortSignal): AsyncGenerator<string> {
+      if (!url) {
+        yield* mock(history[history.length - 1].content, signal);
+        return;
+      }
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: history }),
+        signal,
+      });
+      if (!res.ok || !res.body) {
+        let msg = 'Sorry, I couldn’t answer just now. Try again in a moment.';
+        try { msg = (await res.json()).error || msg; } catch {}
+        throw new Error(msg);
+      }
+      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) return;
+        if (value) yield value;
+      }
+    }
+
+    // Local stand-in for the worker: streams a canned answer word by word.
+    const CANNED: [RegExp, string][] = [
+      [/aibi|audit/i, 'At AiBi, a stealth audit startup, I owned the design of an audit platform. One piece I’m proud of: audit leads spent days chasing their team for independence declarations across email, calls and spreadsheets. I mapped a real engagement, tested a rough AI-built prototype with leads, and turned it into a 3-click workflow.\n\nMore in [the AiBi case study](/projects/aibi).'],
+      [/engineer|developer|handoff/i, 'I bring engineers in early. Before I polish anything, we talk through feasibility, edge cases and what’s expensive to build. I also treat handoff as product behaviour, not screens: states, breakpoints, empty states and long content, not just the happy path.'],
+      [/ai|autonomy|trust/i, 'My first question is how much autonomy the AI should have: suggest, prepare, act after approval, or act alone.\n\n- **Clarity** about what the AI is doing\n- **Transparency** into its decisions\n- **Control**, so a person makes the last call\n- **Feedback**, so it gets better\n\nYou can see this in [the AiBi case study](/projects/aibi).'],
+    ];
+    async function* mock(q: string, signal: AbortSignal): AsyncGenerator<string> {
+      const answer =
+        CANNED.find(([re]) => re.test(q))?.[1] ??
+        'This is a local preview, so I only know a few canned answers for now. I’m a product designer based in Pune, open to roles in India. There’s more [about me here](/about).';
+      await wait(450, signal);
+      for (const word of answer.split(/(?<=\s)/)) {
+        await wait(reduce.matches ? 5 : 26, signal);
+        yield word;
+      }
+    }
+    function wait(ms: number, signal: AbortSignal) {
+      return new Promise<void>((resolve, reject) => {
+        const t = setTimeout(resolve, ms);
+        signal.addEventListener('abort', () => { clearTimeout(t); reject(new DOMException('Aborted', 'AbortError')); }, { once: true });
+      });
+    }
+
+    // ── Wiring
+    function autosize() {
+      input.style.height = 'auto';
+      input.style.height = `${Math.min(input.scrollHeight, 120)}px`;
+    }
+    input.addEventListener('input', () => { autosize(); syncForm(); });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        form.requestSubmit();
+      }
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      ask(input.value);
+    });
+    box.querySelectorAll<HTMLButtonElement>('[data-gpt-q]').forEach((b) => b.addEventListener('click', () => ask(b.dataset.gptQ!)));
+    // ── Drawer: closed by default. Drag the handle up to pull it open, down to push it shut;
+    // a click toggles. While open, its height is auto so it keeps growing as answers stream in.
+    const handle = box.querySelector<HTMLButtonElement>('[data-gpt-handle]')!;
+    const drawer = box.querySelector<HTMLElement>('[data-gpt-drawer]')!;
+    let open = false;
+    let drag: { y: number; h: number; full: number; moved: boolean; id: number } | null = null;
+
+    function settle(to: boolean) {
+      open = to;
+      box.classList.toggle('is-open', to);
+      handle.setAttribute('aria-expanded', String(to));
+      drawer.inert = !to;
+      const from = drawer.getBoundingClientRect().height;
+      drawer.style.height = 'auto';
+      const target = to ? drawer.getBoundingClientRect().height : 0;
+      drawer.style.height = `${from}px`;
+      void drawer.offsetHeight;
+      if (reduce.matches || Math.abs(target - from) < 1) {
+        drawer.style.height = to ? '' : '0px';
+      } else {
+        drawer.classList.add('anim');
+        drawer.style.height = `${target}px`;
+        drawer.addEventListener('transitionend', function done(e) {
+          if (e.target !== drawer) return;
+          drawer.removeEventListener('transitionend', done);
+          drawer.classList.remove('anim');
+          if (open) drawer.style.height = '';
+        });
+      }
+      if (to) setTimeout(() => input.focus({ preventScroll: true }), reduce.matches ? 0 : 200);
+    }
+    drawer.style.height = '0px';
+
+    handle.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      const h = drawer.getBoundingClientRect().height;
+      drawer.style.height = 'auto';
+      const full = drawer.getBoundingClientRect().height;
+      drawer.style.height = `${h}px`;
+      drag = { y: e.clientY, h, full, moved: false, id: e.pointerId };
+      handle.setPointerCapture(e.pointerId);
+    });
+    handle.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dy = drag.y - e.clientY; // up = positive
+      if (!drag.moved && Math.abs(dy) < 4) return;
+      drag.moved = true;
+      box.classList.add('dragging');
+      drawer.classList.remove('anim');
+      drawer.style.height = `${Math.max(0, Math.min(drag.full, drag.h + dy))}px`;
+    });
+    const endDrag = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const d = drag;
+      drag = null;
+      box.classList.remove('dragging');
+      if (!d.moved) return; // a plain click: handled by 'click'
+      const h = drawer.getBoundingClientRect().height;
+      const dy = d.y - e.clientY;
+      // Snap by direction once it moved a little, otherwise by how far open it is.
+      settle(Math.abs(dy) > 24 ? dy > 0 : h > d.full / 2);
+      handle.dataset.dragged = '1';
+    };
+    handle.addEventListener('pointerup', endDrag);
+    handle.addEventListener('pointercancel', endDrag);
+    handle.addEventListener('click', () => {
+      if (handle.dataset.dragged) { delete handle.dataset.dragged; return; }
+      settle(!open);
+    });
+    box.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && open) { e.preventDefault(); settle(false); handle.focus(); }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      controller?.abort();
+      messages = [];
+      busy = false;
+      log.replaceChildren();
+      welcome.hidden = false;
+      resetBtn.hidden = true;
+      input.value = '';
+      autosize();
+      syncForm();
+      input.focus();
+    });
+  }
+</script>
+
+<style>
+  /* Quiet, like RacheLLM: a hairline above, small sans for chrome, the welcome in the serif. */
+  /* Sits at the bottom of the sticky column (margin-top: auto) and grows upward as an
+     answer streams in; once it reaches the intro above, the conversation scrolls. */
+  .gpt {
+    display: flex;
+    flex-direction: column;
+    flex: 0 1 auto;
+    min-height: 0;
+    margin-top: auto;
+    padding-top: 20px;
+    border-top: 0.5px solid var(--hair);
+  }
+  .gpt-head,
+  .gpt-drawer > .gpt-form,
+  .gpt-note {
+    flex: none;
+  }
+  .gpt-head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 24px;
+  }
+  /* The handle: the whole bar is a button you can drag or click. */
+  .gpt-handle {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    margin: -10px -8px;
+    padding: 12px 8px 10px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: inherit;
+    text-align: left;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  .gpt.dragging .gpt-handle {
+    cursor: grabbing;
+  }
+  .gpt-hint {
+    flex: 1;
+    font: 400 12px/1 var(--font-display);
+    letter-spacing: -0.01em;
+    color: var(--muted);
+    transition: opacity 0.2s;
+  }
+  .gpt.is-open .gpt-hint {
+    opacity: 0;
+  }
+  .gpt-chev {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .gpt.is-open .gpt-chev {
+    transform: rotate(180deg);
+  }
+  .gpt-handle:focus-visible {
+    outline: 1px solid var(--ink);
+    outline-offset: -1px;
+  }
+
+  /* The drawer body. Its height is driven by the script while dragging or animating,
+     and is auto while open so it grows with the answer. */
+  .gpt-drawer {
+    display: flex;
+    flex-direction: column;
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .gpt-drawer.anim {
+    transition: height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .gpt-drawer > * {
+    transition: opacity 0.3s;
+  }
+  .gpt:not(.is-open):not(.dragging) .gpt-drawer > * {
+    opacity: 0;
+  }
+  .gpt-head h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font: 500 13px/1 var(--font-display);
+    letter-spacing: -0.01em;
+    color: var(--strong);
+  }
+  .gpt-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent, #ff462e);
+  }
+  .gpt-reset {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .gpt-reset[hidden],
+  .gpt:not(.is-open) .gpt-reset {
+    display: none;
+  }
+  .gpt-reset:hover {
+    background: var(--fill);
+    color: var(--strong);
+  }
+  .gpt-reset svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+
+  /* The conversation scrolls inside the sticky column, so the column never outgrows the screen. */
+  .gpt-scroll {
+    flex: 0 1 auto;
+    min-height: 0;
+    margin-top: 14px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .gpt-welcome[hidden] {
+    display: none;
+  }
+  .gpt-sub {
+    margin: 0;
+    max-width: 34ch;
+    font: 400 13px/1.35 var(--font-display);
+    letter-spacing: -0.01em;
+    color: var(--muted);
+  }
+  .gpt-suggest {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .gpt-suggest button {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    padding: 5px 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font: 400 13px/1.3 var(--font-display);
+    letter-spacing: -0.01em;
+    text-align: left;
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+  .gpt-suggest button span {
+    color: var(--ink-soft);
+  }
+  .gpt-suggest button:hover {
+    color: var(--strong);
+  }
+
+  .gpt-log {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .gpt-log :global(.gpt-msg) {
+    display: flex;
+    flex-direction: column;
+  }
+  .gpt-log:empty {
+    display: none;
+  }
+  .gpt-log :global(.gpt-msg.user .gpt-text) {
+    align-self: flex-end;
+    margin-left: auto;
+    width: fit-content;
+    max-width: 88%;
+    padding: 7px 10px;
+    border-radius: 10px 10px 2px 10px;
+    background: var(--fill);
+    color: var(--strong);
+    font: 400 13px/1.35 var(--font-display);
+  }
+  .gpt-log :global(.gpt-msg.assistant .gpt-text) {
+    font: 400 13.5px/1.45 var(--font-display);
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .gpt-log :global(.gpt-text p) {
+    margin: 0 0 8px;
+  }
+  .gpt-log :global(.gpt-text p:last-child),
+  .gpt-log :global(.gpt-text ul:last-child) {
+    margin-bottom: 0;
+  }
+  .gpt-log :global(.gpt-text ul) {
+    margin: 0 0 8px;
+    padding-left: 16px;
+  }
+  .gpt-log :global(.gpt-text li) {
+    margin: 2px 0;
+  }
+  .gpt-log :global(.gpt-text strong) {
+    font-weight: 500;
+    color: var(--strong);
+  }
+  .gpt-log :global(.gpt-text a) {
+    color: var(--strong);
+    text-decoration: underline;
+    text-decoration-color: var(--hair);
+    text-underline-offset: 0.2em;
+  }
+  .gpt-log :global(.gpt-text a:hover) {
+    text-decoration-color: currentColor;
+  }
+  .gpt-log :global(.gpt-msg.error .gpt-text) {
+    color: var(--muted);
+  }
+  /* Three dots while waiting for the first words. */
+  .gpt-log :global(.gpt-msg.thinking .gpt-text)::before {
+    content: '';
+    display: block;
+    width: 22px;
+    height: 6px;
+    background:
+      radial-gradient(circle 2.5px, var(--muted) 98%, transparent) 0 50% / 8px 6px repeat-x;
+    animation: gpt-pulse 1s ease-in-out infinite;
+  }
+  @keyframes gpt-pulse {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  .gpt-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    margin-top: 14px;
+    padding: 6px 6px 6px 12px;
+    border: 0.5px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface, transparent);
+    transition: border-color 0.15s;
+  }
+  .gpt-form:focus-within {
+    border-color: var(--muted);
+  }
+  .gpt-form textarea {
+    flex: 1;
+    min-width: 0;
+    padding: 5px 0;
+    border: 0;
+    background: none;
+    color: var(--strong);
+    font: 400 13px/1.35 var(--font-display);
+    letter-spacing: -0.01em;
+    resize: none;
+    outline: none;
+  }
+  .gpt-form textarea::placeholder {
+    color: var(--muted);
+  }
+  .gpt-send {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--bg);
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .gpt-send:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+  .gpt-send svg {
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .gpt-note {
+    margin: 8px 0 0;
+    font: 400 11px/1.3 var(--font-display);
+    color: var(--muted);
+  }
+  .gpt button:focus-visible {
+    outline: 1px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  .gpt-log :global(.sr-only),
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 1023px) {
+    .gpt {
+      margin-top: 32px;
+    }
+    .gpt-scroll {
+      max-height: 360px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gpt-drawer.anim,
+    .gpt-drawer > *,
+    .gpt-chev {
+      transition: none;
+    }
+    .gpt-log :global(.gpt-msg.thinking .gpt-text)::before {
+      animation: none;
+    }
+  }
+</style>
