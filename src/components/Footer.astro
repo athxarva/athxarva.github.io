@@ -136,7 +136,8 @@ const elsewhere = [
       const r = art.getBoundingClientRect();
       const W = r.width, H = r.height;
       if (!W || !H) return;
-      const CW = W < 700 ? 5 : 7, CH = W < 700 ? 8 : 11;
+      // Small cells: the band is short, so the cloud needs fine characters to keep its shape.
+      const CW = W < 700 ? 4 : 5, CH = W < 700 ? 6 : 8;
       const dpr = Math.min(devicePixelRatio || 1, 2);
       art.width = Math.round(W * dpr);
       art.height = Math.round(H * dpr);
@@ -144,13 +145,12 @@ const elsewhere = [
       const cols = Math.ceil(W / CW), rows = Math.ceil(H / CH);
       sample.width = cols * SUB;
       sample.height = rows * SUB;
-      // Fit the width, and drop the image so the cloud's top edge (about 20% down the picture) starts
-      // just under the email: the address sits over empty stars, the cloud fills the rest of the band.
-      const s = W / img.naturalWidth;
-      const dw = W, dh = img.naturalHeight * s;
-      const big = art.parentElement!.querySelector<HTMLElement>('.ft-big span');
-      const under = big ? big.offsetTop + big.offsetHeight * 0.9 : 0;
-      const top = under - dh * 0.2; // the band's bottom edge crops the rest of the cloud
+      // Fit the width and start just above the cloud's top edge (about 15% down the picture), so
+      // the cloud's rim and swirls fill the right half of the band and the stars the left.
+      const iw = img.naturalWidth, ih = img.naturalHeight;
+      const s = W / iw;
+      const dw = W, dh = ih * s;
+      const top = -dh * 0.15;
       const k = SUB / CW, kh = SUB / CH;
       sctx.fillStyle = '#000';
       sctx.fillRect(0, 0, sample.width, sample.height);
@@ -482,8 +482,8 @@ const elsewhere = [
     height: 100%;
     opacity: 0.8;
     pointer-events: none;
-    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.45) 0%, #000 45%);
-    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.45) 0%, #000 45%);
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.6) 40%, #000 75%);
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.6) 40%, #000 75%);
   }
   :global([data-theme='light']) .ft-art {
     opacity: 0.7;
