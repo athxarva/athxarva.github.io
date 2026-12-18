@@ -1,9 +1,6 @@
 ---
 import { site, nav } from '../data/site';
-import { Image } from 'astro:assets';
 import { cards } from './work/cards';
-import clouds from '../assets/hero-clouds.png';
-import Flock from './Flock.astro';
 
 interface Props {
   /** Case studies pass their "other projects" so they sit inside the footer box. */
@@ -90,11 +87,10 @@ const elsewhere = [
       </div>
     </div>
 
-    <!-- After personal-portfolio.framer.wiki's hero: a planet-sized radial gradient whose rim is the only
-         part on screen, read as a glowing horizon, with the email fading out under it. -->
+    <!-- A night sky with a plane passing a cloud, drawn as a character grid in the theme's ink
+         (like the hero's waves), with the email over the stars. -->
     <div class="ft-sky">
-      <Image src={clouds} alt="" widths={[800, 1600, 2400]} sizes="100vw" class="ft-clouds" />
-      <Flock ink="rgba(28, 28, 30, 0.72)" count={5} top={0.06} bottom={0.42} />
+      <canvas class="ft-art" data-ft-art data-src="/images/footer-night.jpg" aria-hidden="true"></canvas>
       <a class="ft-big" href={`mailto:${site.email}`}><span>{site.email}</span></a>
     </div>
   </div>
@@ -124,6 +120,79 @@ const elsewhere = [
       delete pill.dataset.placed;
     });
   }
+  // Footer art: each cell takes the brightness of the image under it (the cloud, the stars, the plane)
+  // and picks a denser glyph for more light. Stars and the contrail are a pixel or two wide, so a
+  // cell also counts its brightest point, not just the average, or they would vanish.
+  const art = document.querySelector<HTMLCanvasElement>('[data-ft-art]');
+  if (art) {
+    const ctx = art.getContext('2d')!;
+    const img = new Image();
+    const RAMP = ' .,:;-~=+*xo#%@';
+    const SUB = 3; // samples per cell, each way
+    const sample = document.createElement('canvas');
+    const sctx = sample.getContext('2d', { willReadFrequently: true })!;
+    const draw = () => {
+      if (!img.naturalWidth) return;
+      const r = art.getBoundingClientRect();
+      const W = r.width, H = r.height;
+      if (!W || !H) return;
+      const CW = W < 700 ? 5 : 7, CH = W < 700 ? 8 : 11;
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      art.width = Math.round(W * dpr);
+      art.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const cols = Math.ceil(W / CW), rows = Math.ceil(H / CH);
+      sample.width = cols * SUB;
+      sample.height = rows * SUB;
+      // Fit the width, and drop the image so the cloud's top edge (about 20% down the picture) starts
+      // just under the email: the address sits over empty stars, the cloud fills the rest of the band.
+      const s = W / img.naturalWidth;
+      const dw = W, dh = img.naturalHeight * s;
+      const big = art.parentElement!.querySelector<HTMLElement>('.ft-big span');
+      const under = big ? big.offsetTop + big.offsetHeight * 0.9 : 0;
+      const top = under - dh * 0.2; // the band's bottom edge crops the rest of the cloud
+      const k = SUB / CW, kh = SUB / CH;
+      sctx.fillStyle = '#000';
+      sctx.fillRect(0, 0, sample.width, sample.height);
+      sctx.drawImage(img, 0, top * kh, dw * k, dh * kh);
+      const px = sctx.getImageData(0, 0, sample.width, sample.height).data;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = getComputedStyle(art).color;
+      ctx.font = `${CH - 1}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+      ctx.textBaseline = 'top';
+      const sw = sample.width;
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          let sum = 0, max = 0;
+          for (let sy = 0; sy < SUB; sy++) {
+            for (let sx = 0; sx < SUB; sx++) {
+              const i = ((y * SUB + sy) * sw + x * SUB + sx) * 4;
+              const l = (0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]) / 255;
+              sum += l;
+              if (l > max) max = l;
+            }
+          }
+          // The cloud is nearly all bright, so stretch its range (a steep curve) to bring out the shading
+          // and the swirl lines inside it instead of one solid block.
+          const avg = sum / (SUB * SUB);
+          const ink = Math.pow(avg, 2.6);
+          let ch = '';
+          if (ink >= 0.1) ch = RAMP[Math.min(RAMP.length - 1, 1 + Math.floor(((ink - 0.1) / 0.9) * (RAMP.length - 1)))];
+          else if (max > 0.55) ch = max > 0.85 ? '+' : '.'; // a star, or a bit of the plane's trail
+          if (ch && ch !== ' ') ctx.fillText(ch, x * CW, y * CH);
+        }
+      }
+    };
+    img.onload = draw;
+    img.src = art.dataset.src!;
+    let t = 0;
+    new ResizeObserver(() => {
+      clearTimeout(t);
+      t = window.setTimeout(draw, 120);
+    }).observe(art);
+    new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+
   document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const label = btn.querySelector('[data-copy-label]');
@@ -397,95 +466,30 @@ const elsewhere = [
     outline-offset: 3px;
   }
 
-  /* The horizon: same band and wordmark size as before, restyled. The glow is drawn at the reference's
-     16:10 proportions on a layer pinned to the top, so the band only crops it and the curve keeps its shape.
-     The circle's centre sits far above (-444%), so only its rim shows: white sky, a thin silver edge,
-     mid grey, then black. It stays a night sky in both themes, and rises into place as the band scrolls in. */
+  /* The night band: the character-grid art fills it, in the page's ink. Behind the email it fades a
+     little so the address stays the first thing you read. */
   .ft-sky {
     position: relative;
     overflow: hidden;
     border-top: 0.5px solid var(--hair);
-    background: #000;
+    min-height: clamp(140px, 21cqw, 320px);
+    color: var(--strong);
   }
-  .ft-sky::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: -12cqw;
-    aspect-ratio: 16 / 10;
-    background: radial-gradient(
-      148% 520% at 51% -444%,
-      #fff 86.6%,
-      #fdfdfd 88.4%,
-      #f2f2f2 89.2%,
-      #e6e6e6 89.8%,
-      #d2d2d2 90.6%,
-      #b6b6b6 91.3%,
-      #949494 92%,
-      #5c5c5c 93%,
-      #434343 93.4%,
-      #393939 93.5%,
-      #2b2b2b 94%,
-      #111 96.5%,
-      #050505 97.8%,
-      #000 98.9%
-    );
-    pointer-events: none;
-  }
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .ft-sky::before {
-        animation: ft-rise linear both;
-        animation-timeline: view();
-        animation-range: entry 0% entry 100%;
-      }
-    }
-  }
-  @keyframes ft-rise {
-    from {
-      transform: translateY(-22%);
-    }
-  }
-
-  /* The hero's clouds, multiplied into the glow: they show as texture in the bright sky and vanish in
-     the dark, so the page opens and closes on the same sky. */
-  .ft-sky :global(.ft-clouds) {
+  .ft-art {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    object-position: center 22%;
-    filter: grayscale(1) brightness(1.6) contrast(1.15);
-    mix-blend-mode: multiply;
+    opacity: 0.8;
     pointer-events: none;
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.45) 0%, #000 45%);
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.45) 0%, #000 45%);
   }
-
-  /* Light mode: the same horizon in daylight. White sky, a soft silver rim, then it clears to the page
-     colour (transparent, so it suits any page background). The clouds fade out under the rim. */
-  :global([data-theme='light']) .ft-sky {
-    background: transparent;
-  }
-  :global([data-theme='light']) .ft-sky::before {
-    background: radial-gradient(
-      148% 520% at 51% -444%,
-      #fff 86.6%,
-      #fcfcfc 88.4%,
-      #f3f3f3 89.8%,
-      #e2e2e2 91.3%,
-      #cdcdcd 92.6%,
-      rgba(205, 205, 205, 0.55) 94%,
-      rgba(205, 205, 205, 0) 97.5%
-    );
-  }
-  :global([data-theme='light']) .ft-sky :global(.ft-clouds) {
-    opacity: 0.5;
-    -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 80%);
-    mask-image: linear-gradient(to bottom, #000 30%, transparent 80%);
+  :global([data-theme='light']) .ft-art {
+    opacity: 0.7;
   }
   :global([data-theme='light']) .ft-big span {
-    background-image: radial-gradient(60% 70% at 50% 25%, #0c0c0e 0%, rgba(12, 12, 14, 0) 100%);
+    background-image: radial-gradient(60% 70% at 50% 25%, #0c0c0e 0%, rgba(12, 12, 14, 0.25) 100%);
   }
   :global([data-theme='light']) .ft-sky .ft-big:focus-visible {
     outline-color: var(--ink);
@@ -496,7 +500,7 @@ const elsewhere = [
     position: relative;
     z-index: 2;
     display: block;
-    padding: 28px 32px 120px;
+    padding: 28px 32px 24px;
     font: 500 11.4cqw/0.95 var(--font-display);
     letter-spacing: -0.055em;
     white-space: nowrap;
@@ -505,7 +509,7 @@ const elsewhere = [
     display: inline-block;
     padding-bottom: 0.1em;
     color: transparent;
-    background: radial-gradient(60% 70% at 50% 25%, #fff 0%, rgba(255, 255, 255, 0) 100%);
+    background: radial-gradient(60% 70% at 50% 25%, #fff 0%, rgba(255, 255, 255, 0.25) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     transition: opacity 0.2s;
@@ -574,7 +578,7 @@ const elsewhere = [
       padding: 24px;
     }
     .ft-big {
-      padding: 16px 20px 64px;
+      padding: 16px 20px 16px;
     }
   }
 </style>

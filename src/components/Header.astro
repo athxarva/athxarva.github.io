@@ -6,9 +6,7 @@ interface Props {
   tone?: 'light' | 'dark';
 }
 
-// Name on the left; uppercase links and the theme switch together on the right.
-// The name echoes the hero headline: first name in the serif, the rest in Inter Display.
-const [first, ...rest] = site.fullName.split(' ');
+// Logo on the left; uppercase links and the theme switch together on the right.
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isCurrent = (href: string) =>
   href === '/' ? path === '/' || path.startsWith('/projects') : path === href || path.startsWith(`${href}/`);
@@ -17,7 +15,7 @@ const isCurrent = (href: string) =>
 <header class="hdr">
   <div class="hdr-in">
     <div class="side">
-      <a href="/" class="name"><span class="serif">{first}</span> {rest.join(' ')}</a>
+      <a href="/" class="name" aria-label={`${site.fullName}, home`}><span class="mark" aria-hidden="true"></span></a>
     </div>
 
     <div class="side end">
@@ -78,7 +76,7 @@ const isCurrent = (href: string) =>
   .hdr a {
     color: inherit;
   }
-  /* Same voice as the hero h1: strong colour, tight tracking, serif first name a touch larger. */
+  /* Home link: the logo in the strong ink colour. */
   .name {
     pointer-events: auto;
     font-size: 18px;
@@ -86,9 +84,23 @@ const isCurrent = (href: string) =>
     letter-spacing: -0.035em;
     color: var(--strong);
   }
-  .name .serif {
-    font-size: 1.2em;
-    letter-spacing: -0.02em;
+  /* The logo is a transparent outline, used as a mask so it takes the ink colour of each theme:
+     black in light, white in dark. */
+  .mark {
+    display: block;
+    width: 26px;
+    height: 26px;
+    background: currentColor;
+    -webkit-mask: url('/images/logo.webp') center / contain no-repeat;
+    mask: url('/images/logo.webp') center / contain no-repeat;
+    transition: transform 0.3s var(--ease);
+  }
+  .name:hover .mark {
+    transform: rotate(-6deg) scale(1.06);
+  }
+  .name {
+    display: inline-flex;
+    align-items: center;
   }
 
   nav {

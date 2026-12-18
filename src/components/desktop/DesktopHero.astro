@@ -1,0 +1,1328 @@
+---
+// Desktop-wallpaper hero: the headline sits on a wallpaper, framed by widgets and photo tiles,
+// after Atharva's Mac-desktop references. No menu bar or dock: only the wallpaper idea.
+// Working widgets: music player, Pune clock, Pune weather, to-do list. Photos are placeholders
+// until his own are added in src/data/desktop.ts.
+import { site } from '../../data/site';
+import { cards } from '../work/cards';
+import { tracks, photos, todos, tools } from '../../data/desktop';
+import Photo from './Photo.astro';
+import Flock from '../Flock.astro';
+
+const latest = cards.get('/projects/aibi')!;
+const LatestCard = latest.Card;
+const first = tracks[0];
+const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+---
+
+<section class="desk" aria-labelledby="desk-title">
+  <!-- Wallpaper: the waves image redrawn as a faint grid of characters, with gulls crossing. -->
+  <canvas class="wall" data-ascii data-src="/images/desktop/waves-2.webp" aria-hidden="true"></canvas>
+  <div class="gulls" aria-hidden="true"><Flock count={5} top={0.08} bottom={0.42} /></div>
+
+  <div class="grid">
+    <!-- Music player: text and controls on the left, a big spinning record cut off on the right. -->
+    <div class="w music" data-player style="--i:0" role="group" aria-label="Music player">
+      <span class="record" aria-hidden="true">
+        <span class="disc">{first.cover ? <img src={first.cover} alt="" /> : <span class="disc-label" />}</span>
+      </span>
+      <div class="music-meta">
+        <span class="eyebrow">On repeat <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>
+        <strong data-title>{first.title}</strong>
+        <span data-artist>{first.artist}</span>
+      </div>
+      <div class="controls">
+        <button type="button" data-prev aria-label="Previous song">
+          <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z" /></svg>
+        </button>
+        <button type="button" class="play" data-play aria-label="Play">
+          <svg class="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" /></svg>
+          <svg class="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg>
+        </button>
+        <button type="button" data-next aria-label="Next song">
+          <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z" /></svg>
+        </button>
+      </div>
+      <div class="seek">
+        <span data-now>0:00</span>
+        <input class="scrub" type="range" min="0" max={first.duration} value="0" step="1" aria-label="Seek" data-scrub />
+        <span data-len>{fmt(first.duration)}</span>
+      </div>
+      <audio data-audio preload="none"></audio>
+      <script type="application/json" data-tracks set:html={JSON.stringify(tracks)} />
+    </div>
+
+    <Photo class="w pa" photo={photos.a} style="--i:1" />
+    <Photo class="w pb" photo={photos.b} style="--i:2" />
+
+    <!-- Clock: live Pune time as an analog face plus digits, and how far that is from the visitor. -->
+    <div class="w clock" style="--i:3" data-clock>
+      <svg class="face" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="48" class="rim" />
+        {Array.from({ length: 12 }, (_, n) => (
+          <line x1="50" y1={n % 3 === 0 ? 7 : 8} x2="50" y2={n % 3 === 0 ? 15 : 12} class:list={['tick', { major: n % 3 === 0 }]} transform={`rotate(${n * 30} 50 50)`} />
+        ))}
+        <line x1="50" y1="50" x2="50" y2="28" class="hand h" data-h />
+        <line x1="50" y1="50" x2="50" y2="17" class="hand m" data-m />
+        <line x1="50" y1="56" x2="50" y2="14" class="hand s" data-s />
+        <circle cx="50" cy="50" r="2.6" class="pin" />
+      </svg>
+      <div class="clock-txt">
+        <span class="eyebrow">Pune, India</span>
+        <span class="time"><span data-hm>--:--</span><small data-ampm></small></span>
+        <span class="date" data-date></span>
+        <span class="rel" data-rel></span>
+      </div>
+    </div>
+
+    <!-- iMessage-style chat: the intro line, sent as texts. -->
+    <div class="w cap chat" style="--i:4" role="group" aria-label="Messages">
+      <div class="chat-top"><span class="eyebrow">Messages</span><span class="eyebrow">now</span></div>
+      <div class="thread">
+        <span class="stamp" style="--d:0.6s">Today</span>
+        <p class="msg in" style="--d:0.9s">hey! <span aria-hidden="true">👋</span></p>
+        <p class="msg in tail" style="--d:1.3s">so what do you do?</p>
+        <p class="msg out" style="--d:2s">Product designer for AI products and SaaS workflows</p>
+        <p class="msg out" style="--d:2.5s">From 0 to 1</p>
+        <p class="msg out tail" style="--d:3s">Based in Pune <span aria-hidden="true">📍</span></p>
+        <span class="delivered" style="--d:3.4s">Delivered</span>
+      </div>
+    </div>
+
+    <!-- Headline -->
+    <div class="head">
+      <h1 id="desk-title">I make complex software feel <span class="serif">obvious.</span></h1>
+    </div>
+
+    <!-- Weather in Pune (Open-Meteo, no key). The sky colour follows the time of day in Pune
+         (dawn, morning, midday, golden hour, evening, dusk, night). Dashes until it loads. -->
+    <div class="w weather" style="--i:5" data-weather data-phase="day">
+      <span class="orb" aria-hidden="true"></span>
+      <span class="eyebrow">Pune <span class="phase" data-phase-label></span></span>
+      <span class="temp" data-temp>–°</span>
+      <span class="sky">
+        <span data-sky>Weather</span>
+        <span class="hilo" data-hilo></span>
+      </span>
+    </div>
+
+    <!-- Tools "folder" -->
+    <div class="w tools" style="--i:6" role="group" aria-label="Tools I use">
+      {tools.map((t) => (
+        <span class="app" style={`--bg:${t.bg};--fg:${t.fg}`} title={t.name}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={t.path} /></svg>
+          <span class="sr">{t.name}</span>
+        </span>
+      ))}
+    </div>
+
+    <!-- Tall photo, doubles as the contact card -->
+    <a class="w tall" href={`mailto:${site.email}`} style="--i:7" aria-label="Email me">
+      <Photo class="fill" photo={photos.tall} />
+      <span class="say">Come,<br />say<br />hi.</span>
+    </a>
+
+    <!-- To-do, Reminders-style: finished work ticked, the next step open, a progress bar under it. -->
+    <div class="w todo" style="--i:8" data-todo>
+      <div class="todo-head">
+        <span class="todo-title"><span class="todo-icon" aria-hidden="true">✓</span>Today</span>
+        <span class="count" data-count>{todos.filter((t) => !t.done).length}</span>
+      </div>
+      <ul>
+        {todos.map((t, n) => (
+          <li>
+            <input type="checkbox" id={`todo-${n}`} checked={t.done} />
+            <label for={`todo-${n}`}>{t.text}</label>
+            {t.href && <a href={t.href} aria-label={`Read: ${t.text}`}>↗</a>}
+          </li>
+        ))}
+      </ul>
+      <div class="progress">
+        <span class="bar"><span data-bar style={`width:${(todos.filter((t) => t.done).length / todos.length) * 100}%`}></span></span>
+        <span data-done>{todos.filter((t) => t.done).length} of {todos.length} done</span>
+      </div>
+    </div>
+
+    <!-- Latest work: the live AiBi card -->
+    <a class="w work" href="/projects/aibi" style="--i:9" data-latest>
+      <span class="work-media" style={`aspect-ratio:${latest.ratio}`}>
+        <LatestCard />
+      </span>
+      <span class="work-label"><span class="eyebrow">Latest work</span>AiBi · 3-click workflow</span>
+    </a>
+
+    <Photo class="w wide" photo={photos.wide} style="--i:10" />
+  </div>
+</section>
+
+<script>
+  // ── Music player ── Plays a real file when a track has `src`; otherwise runs the clock silently.
+  type Track = { title: string; artist: string; duration: number; src?: string };
+  const root = document.querySelector<HTMLElement>('[data-player]');
+  if (root) {
+    const tracks: Track[] = JSON.parse(root.querySelector('[data-tracks]')!.textContent || '[]');
+    const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const audio = $<HTMLAudioElement>('[data-audio]');
+    const scrub = $<HTMLInputElement>('[data-scrub]');
+    const playBtn = $<HTMLButtonElement>('[data-play]');
+    const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+    let i = 0;
+    let t = 0;
+    let playing = false;
+    let last = 0;
+    let raf = 0;
+
+    const track = () => tracks[i];
+    const paint = () => {
+      scrub.value = String(t);
+      scrub.style.setProperty('--p', `${(t / track().duration) * 100}%`);
+      $('[data-now]').textContent = fmt(t);
+    };
+    const load = (n: number) => {
+      i = (n + tracks.length) % tracks.length;
+      t = 0;
+      const k = track();
+      $('[data-title]').textContent = k.title;
+      $('[data-artist]').textContent = k.artist;
+      $('[data-len]').textContent = fmt(k.duration);
+      scrub.max = String(k.duration);
+      if (k.src) audio.src = k.src;
+      else audio.removeAttribute('src');
+      paint();
+      if (playing) start();
+    };
+    const tick = (now: number) => {
+      if (!playing) return;
+      if (track().src) t = audio.currentTime;
+      else t += (now - last) / 1000;
+      last = now;
+      if (t >= track().duration) return load(i + 1);
+      paint();
+      raf = requestAnimationFrame(tick);
+    };
+    const start = () => {
+      playing = true;
+      root.dataset.playing = '';
+      playBtn.setAttribute('aria-label', 'Pause');
+      if (track().src) {
+        audio.currentTime = t;
+        audio.play().catch(() => {});
+      }
+      cancelAnimationFrame(raf);
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
+    };
+    const stop = () => {
+      playing = false;
+      delete root.dataset.playing;
+      playBtn.setAttribute('aria-label', 'Play');
+      audio.pause();
+      cancelAnimationFrame(raf);
+    };
+
+    playBtn.addEventListener('click', () => (playing ? stop() : start()));
+    $('[data-next]').addEventListener('click', () => load(i + 1));
+    $('[data-prev]').addEventListener('click', () => (t > 3 ? load(i) : load(i - 1)));
+    scrub.addEventListener('input', () => {
+      t = Number(scrub.value);
+      if (track().src) audio.currentTime = t;
+      paint();
+    });
+    paint();
+  }
+
+  // ── Wallpaper ── Draws the waves image as characters: each cell takes the brightness of the
+  // patch of image under it and picks a denser glyph for more ink. Redrawn on resize and theme.
+  const wall = document.querySelector<HTMLCanvasElement>('[data-ascii]');
+  if (wall) {
+    const ctx = wall.getContext('2d')!;
+    const img = new Image();
+    const CW = 7, CH = 11;
+    const RAMP = ' .,:;-~=+*xo#%@';
+    const sample = document.createElement('canvas');
+    const sctx = sample.getContext('2d', { willReadFrequently: true })!;
+    const draw = () => {
+      if (!img.naturalWidth) return;
+      const r = wall.getBoundingClientRect();
+      const W = r.width, H = r.height;
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      wall.width = Math.round(W * dpr);
+      wall.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const cols = Math.ceil(W / CW), rows = Math.ceil(H / CH);
+      sample.width = cols;
+      sample.height = rows;
+      // Cover the first screen of the hero (not its full height, which on phones is several
+      // screens of widgets), with the waves' bottom edge at the bottom of that screen.
+      const V = Math.min(H, window.innerHeight);
+      const s = Math.max(W / img.naturalWidth, V / img.naturalHeight);
+      const dw = img.naturalWidth * s, dh = img.naturalHeight * s;
+      sctx.clearRect(0, 0, cols, rows);
+      sctx.drawImage(img, (W - dw) / 2 / CW, (V - dh) / CH, dw / CW, dh / CH);
+      const px = sctx.getImageData(0, 0, cols, rows).data;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = getComputedStyle(wall).color;
+      ctx.font = `${CH - 1}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+      ctx.textBaseline = 'top';
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const i = (y * cols + x) * 4;
+          // Transparent pixels (a cut-out sky) count as white, so they stay empty.
+          const a = px[i + 3] / 255;
+          const lum = ((0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]) / 255) * a + (1 - a);
+          const ink = 1 - lum; // dark water gets the densest glyphs, in both themes
+          if (ink < 0.24) continue; // leave the pale sky empty so the wave shapes read
+          const ch = RAMP[Math.min(RAMP.length - 1, Math.floor(((ink - 0.24) / 0.76) * RAMP.length))];
+          if (ch !== ' ') ctx.fillText(ch, x * CW, y * CH);
+        }
+      }
+    };
+    img.onload = draw;
+    img.src = wall.dataset.src!;
+    let t = 0;
+    new ResizeObserver(() => {
+      clearTimeout(t);
+      t = window.setTimeout(draw, 120);
+    }).observe(wall);
+    new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+
+  // ── Clock ── Pune time, updated every second: hands, digits, date, and the gap to the visitor's clock.
+  const clock = document.querySelector<HTMLElement>('[data-clock]');
+  if (clock) {
+    const tz = 'Asia/Kolkata';
+    const PUNE_OFFSET = 330; // minutes ahead of UTC, no daylight saving
+    const hm = new Intl.DateTimeFormat('en-IN', { timeZone: tz, hour: 'numeric', minute: '2-digit', hour12: true });
+    const day = new Intl.DateTimeFormat('en-IN', { timeZone: tz, weekday: 'short', day: 'numeric', month: 'short' });
+    const hand = (sel: string, deg: number) => clock.querySelector(sel)!.setAttribute('transform', `rotate(${deg} 50 50)`);
+    const rel = () => {
+      const diff = PUNE_OFFSET + new Date().getTimezoneOffset(); // Pune minus visitor, in minutes
+      if (diff === 0) return 'Same time as you';
+      const a = Math.abs(diff);
+      const span = `${Math.floor(a / 60)}h${a % 60 ? ` ${a % 60}m` : ''}`;
+      return `${span} ${diff > 0 ? 'ahead of' : 'behind'} you`;
+    };
+    const update = () => {
+      const now = new Date();
+      const parts = hm.formatToParts(now);
+      const get = (k: string) => parts.find((p) => p.type === k)?.value ?? '';
+      clock.querySelector('[data-hm]')!.textContent = `${get('hour')}:${get('minute')}`;
+      clock.querySelector('[data-ampm]')!.textContent = get('dayPeriod').toUpperCase();
+      clock.querySelector('[data-date]')!.textContent = day.format(now);
+      clock.querySelector('[data-rel]')!.textContent = rel();
+      const pune = new Date(now.getTime() + (PUNE_OFFSET + now.getTimezoneOffset()) * 60000);
+      const sec = pune.getSeconds(), min = pune.getMinutes() + sec / 60, hr = (pune.getHours() % 12) + min / 60;
+      hand('[data-h]', hr * 30);
+      hand('[data-m]', min * 6);
+      hand('[data-s]', sec * 6);
+    };
+    update();
+    setInterval(update, 1000);
+  }
+
+  // ── Weather ── Current conditions in Pune from Open-Meteo (free, no key, no visitor data sent).
+  const weather = document.querySelector<HTMLElement>('[data-weather]');
+  if (weather) {
+    const label = (c: number) =>
+      c === 0 ? 'Clear' : c <= 2 ? 'Partly cloudy' : c === 3 ? 'Cloudy' : c <= 48 ? 'Hazy' : c <= 67 ? 'Rain' : c <= 77 ? 'Snow' : c <= 82 ? 'Showers' : 'Storm';
+    // Minutes since midnight in Pune, whatever the visitor's own time zone.
+    const puneMin = () => {
+      const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+        .format(new Date())
+        .split(':')
+        .map(Number);
+      return h * 60 + m;
+    };
+    // Typical Pune sunrise / sunset until the real ones arrive.
+    let rise = 6 * 60 + 45;
+    let set = 18 * 60 + 15;
+    const names: Record<string, string> = { night: 'Night', dawn: 'Dawn', morning: 'Morning', day: 'Afternoon', golden: 'Golden hour', evening: 'Evening', dusk: 'Dusk' };
+    const paint = () => {
+      const t = puneMin();
+      const phase =
+        t < rise - 45 ? 'night'
+        : t < rise + 45 ? 'dawn'
+        : t < 11 * 60 ? 'morning'
+        : t < set - 90 ? 'day'
+        : t < set - 15 ? 'golden'
+        : t < set + 30 ? 'evening'
+        : t < set + 90 ? 'dusk'
+        : 'night';
+      weather.dataset.phase = phase;
+      weather.querySelector('[data-phase-label]')!.textContent = `· ${names[phase]}`;
+    };
+    paint();
+    setInterval(paint, 60_000);
+
+    const minOf = (iso: string) => {
+      const [h, m] = iso.slice(11, 16).split(':').map(Number);
+      return h * 60 + m;
+    };
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=18.52&longitude=73.86&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset&forecast_days=1&timezone=Asia%2FKolkata')
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((d) => {
+        weather.querySelector('[data-temp]')!.textContent = `${Math.round(d.current.temperature_2m)}°`;
+        weather.querySelector('[data-sky]')!.textContent = label(d.current.weather_code);
+        const hi = d.daily?.temperature_2m_max?.[0];
+        const lo = d.daily?.temperature_2m_min?.[0];
+        if (hi != null && lo != null) weather.querySelector('[data-hilo]')!.textContent = `H${Math.round(hi)}° L${Math.round(lo)}°`;
+        if (d.daily?.sunrise?.[0] && d.daily?.sunset?.[0]) {
+          rise = minOf(d.daily.sunrise[0]);
+          set = minOf(d.daily.sunset[0]);
+          paint();
+        }
+      })
+      .catch(() => {});
+  }
+
+  // ── To-do ── Ticking updates the open count and the progress bar.
+  const todo = document.querySelector<HTMLElement>('[data-todo]');
+  if (todo) {
+    const update = () => {
+      const all = todo.querySelectorAll('input').length;
+      const done = todo.querySelectorAll('input:checked').length;
+      todo.querySelector('[data-count]')!.textContent = String(all - done);
+      (todo.querySelector('[data-bar]') as HTMLElement).style.width = `${(done / all) * 100}%`;
+      todo.querySelector('[data-done]')!.textContent = `${done} of ${all} done`;
+    };
+    todo.addEventListener('change', update);
+  }
+
+  // ── Latest work card ── Its animation plays only while the hero is on screen.
+  const latest = document.querySelector<HTMLElement>('[data-latest] .work-media');
+  if (latest) {
+    new IntersectionObserver(([e]) => latest.toggleAttribute('data-live', e.isIntersecting)).observe(latest);
+  }
+</script>
+
+<style>
+  .desk {
+    --gap: 14px;
+    --r: 22px;
+    --widget: #1c1c1e;
+    --widget-ink: #f4f4f4;
+    --widget-dim: rgba(244, 244, 244, 0.55);
+    --wall: #f4f3f0;
+    --red: #e0301e;
+    position: relative;
+    isolation: isolate;
+    min-height: 100svh;
+    padding: 76px clamp(12px, 2vw, 28px) 28px;
+    background: var(--wall);
+    color: #141414;
+    overflow: hidden;
+  }
+  :global([data-theme='dark']) .desk {
+    --wall: #161616;
+    --widget: #222224;
+    color: #f2f2f2;
+  }
+
+  .wall {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+  }
+  /* Character grid: subtle by design, it should read as texture first and waves second. */
+  .wall {
+    opacity: 0.55;
+    pointer-events: none;
+  }
+  :global([data-theme='dark']) .wall {
+    opacity: 0.45;
+  }
+  .gulls {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.7;
+  }
+  /* Fine grain over the whole wallpaper, like a printed photo. */
+  .desk::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 220px auto;
+    opacity: 0.07;
+    mix-blend-mode: overlay;
+  }
+
+  /* ───── Layout: 12 columns, headline in the middle, widgets around it ───── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1.3fr)) repeat(8, minmax(0, 1fr)) repeat(2, minmax(0, 1.3fr));
+    grid-template-rows: minmax(150px, 1fr) minmax(96px, 0.7fr) minmax(130px, 1fr) minmax(170px, 1.1fr);
+    grid-template-areas:
+      'music music pa   pa   .    .    .    .    pb   pb   clock clock'
+      'cap   cap   head head head head head head head head wx    tools'
+      'cap   cap   head head head head head head head head tall  tall'
+      'todo  todo  work work wide wide wide .    .    .    tall  tall';
+    gap: var(--gap);
+    max-width: 1440px;
+    height: calc(100svh - 104px);
+    min-height: 640px;
+    margin: 0 auto;
+  }
+  .music { grid-area: music; }
+  .grid > :global(.pa) { grid-area: pa; }
+  .grid > :global(.pb) { grid-area: pb; }
+  .clock { grid-area: clock; }
+  .grid > :global(.cap) { grid-area: cap; }
+  .head { grid-area: head; }
+  .weather { grid-area: wx; }
+  .tools { grid-area: tools; }
+  .tall { grid-area: tall; }
+  .todo { grid-area: todo; }
+  .work { grid-area: work; }
+  .grid > :global(.wide) { grid-area: wide; }
+
+  /* ───── Widget shell ───── */
+  .grid > :global(.w) {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    border-radius: var(--r);
+    overflow: hidden;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.06) inset,
+      0 10px 30px -12px rgba(0, 0, 0, 0.35);
+    animation: drop 0.7s var(--ease) calc(var(--i, 0) * 60ms + 120ms) both;
+    transition: transform 0.35s var(--ease);
+  }
+  .grid > :global(.w:hover) {
+    transform: translateY(-2px);
+  }
+  .music,
+  .clock,
+  .weather,
+  .todo,
+  .tools {
+    background: var(--widget);
+    color: var(--widget-ink);
+    padding: 14px 16px;
+  }
+  .eyebrow {
+    display: block;
+    font: 500 11px/1.2 var(--font-display);
+    letter-spacing: 0.02em;
+    color: var(--widget-dim);
+  }
+  button,
+  a.w,
+  .todo a {
+    -webkit-tap-highlight-color: transparent;
+  }
+  a.w:focus-visible,
+  button:focus-visible,
+  .btn:focus-visible,
+  .todo :focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: 2px;
+  }
+
+  /* ───── Music ───── */
+  /* Text and controls stacked on the left; a big record bleeds off the right edge. */
+  .music {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    background: radial-gradient(120% 120% at 100% 50%, #2c2c30 0%, var(--widget) 60%);
+  }
+  .record {
+    position: absolute;
+    top: 50%;
+    right: -26%;
+    height: 118%;
+    aspect-ratio: 1;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+  .disc {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle, transparent 0 31%, rgba(255, 255, 255, 0.05) 31.5% 32%, transparent 32.5%),
+      repeating-radial-gradient(circle, #0d0d0d 0 2px, #191919 2px 4px);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.06),
+      -12px 0 30px rgba(0, 0, 0, 0.5);
+    animation: spin 5s linear infinite paused;
+  }
+  /* Light catching the grooves. */
+  .disc::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(from 20deg, transparent 0 10%, rgba(255, 255, 255, 0.08) 14%, transparent 20% 60%, rgba(255, 255, 255, 0.06) 64%, transparent 70%);
+  }
+  .disc img,
+  .disc-label {
+    position: absolute;
+    inset: 33%;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .disc-label {
+    background: radial-gradient(circle, #111 0 7%, var(--red) 8%);
+  }
+  [data-playing] .disc {
+    animation-play-state: running;
+  }
+  .music-meta,
+  .controls,
+  .seek {
+    position: relative;
+    max-width: 62%;
+  }
+  .music-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    font: 400 13px/1.3 var(--font-display);
+    color: var(--widget-dim);
+  }
+  .music-meta .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .music-meta strong {
+    overflow: hidden;
+    font: 600 clamp(16px, 1.3vw, 19px)/1.15 var(--font-display);
+    letter-spacing: -0.02em;
+    color: var(--widget-ink);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .eq {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 10px;
+    opacity: 0.35;
+  }
+  .eq i {
+    width: 2px;
+    height: 30%;
+    border-radius: 1px;
+    background: var(--red);
+    animation: eq 0.9s ease-in-out infinite alternate paused;
+  }
+  .eq i:nth-child(2) { animation-delay: -0.3s; }
+  .eq i:nth-child(3) { animation-delay: -0.6s; }
+  .eq i:nth-child(4) { animation-delay: -0.15s; }
+  [data-playing] .eq {
+    opacity: 1;
+  }
+  [data-playing] .eq i {
+    animation-play-state: running;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: auto;
+  }
+  .controls button {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--widget-ink);
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .controls button:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .controls button:active {
+    transform: scale(0.92);
+  }
+  .controls svg {
+    width: 15px;
+    height: 15px;
+    fill: currentColor;
+  }
+  .controls .play {
+    width: 40px;
+    height: 40px;
+    background: var(--widget-ink);
+    color: var(--widget);
+  }
+  .controls .play:hover {
+    background: #fff;
+  }
+  .controls .play svg {
+    width: 17px;
+    height: 17px;
+  }
+  .i-pause,
+  [data-playing] .i-play {
+    display: none;
+  }
+  [data-playing] .i-pause {
+    display: block;
+  }
+  .seek {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: 500 10px/1 var(--font-display);
+    font-variant-numeric: tabular-nums;
+    color: var(--widget-dim);
+  }
+  .scrub {
+    --p: 0%;
+    flex: 1;
+    min-width: 0;
+    height: 4px;
+    margin: 0;
+    border-radius: 2px;
+    background: linear-gradient(to right, var(--widget-ink) var(--p), rgba(255, 255, 255, 0.18) var(--p));
+    appearance: none;
+    cursor: pointer;
+  }
+  .scrub::-webkit-slider-thumb {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--widget-ink);
+    appearance: none;
+  }
+  .scrub::-moz-range-thumb {
+    width: 10px;
+    height: 10px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--widget-ink);
+  }
+
+  /* ───── Clock ───── */
+  /* Analog face on the left, digits on the right, both filling the tile's height. */
+  .clock {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+  }
+  .face {
+    width: 100%;
+    height: auto;
+    max-height: 100%;
+    aspect-ratio: 1;
+  }
+  .rim {
+    fill: #f4f4f2;
+  }
+  .tick {
+    stroke: #9a9a9a;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+  }
+  .tick.major {
+    stroke: #1c1c1e;
+    stroke-width: 2.4;
+  }
+  .hand {
+    stroke: #1c1c1e;
+    stroke-linecap: round;
+  }
+  .hand.h {
+    stroke-width: 4.2;
+  }
+  .hand.m {
+    stroke-width: 2.8;
+  }
+  .hand.s {
+    stroke: var(--red);
+    stroke-width: 1.2;
+  }
+  .pin {
+    fill: var(--red);
+  }
+  .clock-txt {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  .time {
+    margin-top: 2px;
+    font: 600 clamp(24px, 2.3vw, 36px)/1 var(--font-display);
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .time small {
+    margin-left: 3px;
+    font-size: 0.36em;
+    letter-spacing: 0;
+    color: var(--widget-dim);
+  }
+  .date,
+  .sky {
+    font: 500 12px/1.2 var(--font-display);
+    color: var(--widget-dim);
+  }
+  .rel {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font: 500 11px/1.3 var(--font-display);
+    color: #ff8a7a;
+  }
+
+  /* ───── Weather ───── */
+  .weather {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: #fff;
+    /* Sky colours per time of day; JS sets data-phase from Pune's sunrise and sunset. */
+    --sky-a: #2f6fd6;
+    --sky-b: #7fb0ee;
+    --orb: #fff6c9;
+    --orb-glow: rgba(255, 236, 160, 0.7);
+    background: linear-gradient(180deg, var(--sky-a), var(--sky-b));
+  }
+  /* Soft light from the top corner, behind the text; swapped for stars at night. */
+  .weather::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(120% 80% at 85% 0%, rgba(255, 255, 255, 0.22), transparent 60%);
+  }
+  .weather[data-phase='dawn'] { --sky-a: #6d7fc9; --sky-b: #f6b9a6; --orb: #ffe3b0; --orb-glow: rgba(255, 200, 150, 0.75); }
+  .weather[data-phase='morning'] { --sky-a: #3479d6; --sky-b: #82b9ec; }
+  .weather[data-phase='day'] { --sky-a: #1f63d1; --sky-b: #5fa2ef; }
+  .weather[data-phase='golden'] { --sky-a: #d9733a; --sky-b: #eaa857; --orb: #fff1c2; --orb-glow: rgba(255, 210, 120, 0.8); }
+  .weather[data-phase='evening'] { --sky-a: #7a4fb0; --sky-b: #f08aa6; --orb: #ffd2b8; --orb-glow: rgba(255, 150, 150, 0.75); }
+  .weather[data-phase='dusk'] { --sky-a: #2a2a6e; --sky-b: #8a5aa8; --orb: #f1ecff; --orb-glow: rgba(220, 210, 255, 0.5); }
+  .weather[data-phase='night'] { --sky-a: #0b1230; --sky-b: #263a73; --orb: #eef0ff; --orb-glow: rgba(200, 210, 255, 0.45); }
+  @supports (background: linear-gradient(in oklab, red, blue)) {
+    .weather {
+      background: linear-gradient(180deg in oklab, var(--sky-a), var(--sky-b));
+    }
+  }
+  /* Sun by day, a crescent moon at dusk and night. */
+  .orb {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--orb);
+    box-shadow: 0 0 14px 4px var(--orb-glow);
+    transition: background 1.2s ease, box-shadow 1.2s ease;
+  }
+  .weather[data-phase='dusk'] .orb,
+  .weather[data-phase='night'] .orb {
+    background: transparent;
+    box-shadow: inset -5px 3px 0 0 var(--orb), 0 0 12px 0 var(--orb-glow);
+  }
+  /* A few stars at night. */
+  .weather[data-phase='night']::before {
+    background:
+      radial-gradient(1px 1px at 18% 30%, #fff, transparent),
+      radial-gradient(1px 1px at 42% 18%, rgba(255, 255, 255, 0.8), transparent),
+      radial-gradient(1.5px 1.5px at 66% 40%, #fff, transparent),
+      radial-gradient(1px 1px at 30% 58%, rgba(255, 255, 255, 0.6), transparent),
+      radial-gradient(1px 1px at 78% 66%, rgba(255, 255, 255, 0.7), transparent);
+  }
+  .weather .eyebrow {
+    color: rgba(255, 255, 255, 0.9);
+    padding-right: 24px;
+  }
+  .weather .phase {
+    color: rgba(255, 255, 255, 0.7);
+  }
+  .weather .sky {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font: 500 11px/1.25 var(--font-display);
+    color: rgba(255, 255, 255, 0.92);
+  }
+  .hilo {
+    color: rgba(255, 255, 255, 0.72);
+    font-variant-numeric: tabular-nums;
+  }
+  .temp {
+    font: 500 34px/1 var(--font-display);
+    letter-spacing: -0.04em;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.12);
+  }
+
+  /* ───── Tools folder ───── */
+  .tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 12px;
+    background: color-mix(in srgb, var(--widget) 88%, transparent);
+  }
+  .app {
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--fg);
+    font: 700 13px/1 var(--font-display);
+    letter-spacing: -0.02em;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+  .app svg {
+    width: 46%;
+    height: 46%;
+    fill: currentColor;
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* ───── Headline ───── */
+  .head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 8px 4%;
+    text-align: center;
+    animation: rise 0.8s var(--ease) both;
+  }
+  .head h1 {
+    max-width: 13ch;
+    margin: 0;
+    font: 700 clamp(38px, 5vw, 76px)/0.96 var(--font-display);
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+  .head h1 .serif {
+    font: italic 400 1.08em/0.9 var(--font-serif);
+    letter-spacing: -0.02em;
+  }
+  .sub {
+    max-width: 44ch;
+    margin: 0;
+    font: 400 15px/1.4 var(--font-display);
+    opacity: 0.68;
+  }
+  /* ───── iMessage chat ───── */
+  .chat {
+    --chat-bg: #ffffff;
+    --in-bg: #e9e9eb;
+    --in-ink: #0b0b0b;
+    --out-bg: #1a8cff;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 12px 10px;
+    background: var(--chat-bg);
+    color: var(--in-ink);
+  }
+  :global([data-theme='dark']) .chat {
+    --chat-bg: #1c1c1e;
+    --in-bg: #3a3a3c;
+    --in-ink: #f2f2f2;
+  }
+  .chat-top {
+    display: flex;
+    justify-content: space-between;
+  }
+  .chat .eyebrow {
+    color: #8e8e93;
+  }
+  .thread {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 3px;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .msg {
+    position: relative;
+    max-width: 82%;
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 18px;
+    font: 400 14px/1.25 var(--font-display);
+    letter-spacing: -0.01em;
+    animation: msg 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) var(--d) both;
+  }
+  .msg.in {
+    align-self: flex-start;
+    background: var(--in-bg);
+    color: var(--in-ink);
+    transform-origin: 0 100%;
+  }
+  .msg.out {
+    align-self: flex-end;
+    background: var(--out-bg);
+    color: #fff;
+    transform-origin: 100% 100%;
+  }
+  /* The classic tail: a curl of bubble colour, then a scoop cut out in the widget colour. */
+  .msg.tail::before,
+  .msg.tail::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    height: 18px;
+  }
+  .msg.out.tail::before {
+    right: -7px;
+    width: 18px;
+    background: var(--out-bg);
+    border-bottom-left-radius: 15px 13px;
+  }
+  .msg.out.tail::after {
+    right: -10px;
+    width: 10px;
+    background: var(--chat-bg);
+    border-bottom-left-radius: 10px;
+  }
+  .msg.in.tail::before {
+    left: -7px;
+    width: 18px;
+    background: var(--in-bg);
+    border-bottom-right-radius: 15px 13px;
+  }
+  .msg.in.tail::after {
+    left: -10px;
+    width: 10px;
+    background: var(--chat-bg);
+    border-bottom-right-radius: 10px;
+  }
+  .msg.in.tail {
+    margin-bottom: 10px;
+  }
+  .stamp {
+    align-self: center;
+    margin-bottom: 8px;
+    font: 500 10.5px/1 var(--font-display);
+    color: #8e8e93;
+    animation: fade 0.3s ease var(--d) both;
+  }
+  .delivered {
+    align-self: flex-end;
+    margin-top: 2px;
+    font: 500 10px/1 var(--font-display);
+    color: #8e8e93;
+    animation: fade 0.3s ease var(--d) both;
+  }
+  @keyframes msg {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.85);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* ───── Tall contact photo ───── */
+  .tall {
+    display: block;
+    color: #fff;
+  }
+  .tall :global(.fill) {
+    position: absolute;
+    inset: 0;
+    border-radius: 0;
+  }
+  /* Dark fade at the top so the white words read on any photo, and stay clear of his face. */
+  .tall::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 55%;
+    background: linear-gradient(to top, transparent, rgba(0, 0, 0, 0.55));
+    pointer-events: none;
+  }
+  .say {
+    z-index: 1;
+    position: absolute;
+    left: 18px;
+    top: 16px;
+    font: 600 clamp(26px, 2.4vw, 36px)/0.95 var(--font-display);
+    letter-spacing: -0.04em;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
+    transition: transform 0.35s var(--ease);
+  }
+  .tall:hover .say {
+    transform: translateX(4px);
+  }
+
+  /* ───── To-do ───── */
+  /* Reminders-style: title and open count, rows split by hairlines, progress at the foot. */
+  .todo {
+    display: flex;
+    flex-direction: column;
+    padding: 14px 16px;
+  }
+  .todo-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .todo-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: 600 14px/1 var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  .todo-icon {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--red);
+    color: #fff;
+    font: 700 12px/1 var(--font-display);
+  }
+  .count {
+    font: 700 24px/1 var(--font-display);
+    letter-spacing: -0.03em;
+    color: var(--red);
+  }
+  .todo ul {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin: 6px 0;
+    padding: 0;
+    list-style: none;
+  }
+  .todo li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font: 400 12.5px/1.3 var(--font-display);
+  }
+  .todo li:last-child {
+    border-bottom: 0;
+  }
+  .todo input {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    border: 1.5px solid var(--widget-dim);
+    border-radius: 50%;
+    appearance: none;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .todo input:checked {
+    border-color: var(--red);
+    background: radial-gradient(circle, var(--red) 0 4px, transparent 4.5px);
+  }
+  .todo label {
+    cursor: pointer;
+  }
+  .todo input:checked + label {
+    color: var(--widget-dim);
+    text-decoration: line-through;
+  }
+  .todo li a {
+    margin-left: auto;
+    color: var(--widget-dim);
+  }
+  .todo li a:hover {
+    color: var(--widget-ink);
+  }
+  .progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font: 500 10.5px/1 var(--font-display);
+    color: var(--widget-dim);
+    white-space: nowrap;
+  }
+  .bar {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+  .bar > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--red);
+    transition: width 0.4s var(--ease);
+  }
+
+  /* ───── Latest work ───── */
+  .work {
+    display: block;
+    background: var(--tile);
+  }
+  .work-media {
+    position: absolute;
+    inset: 0;
+    container-type: inline-size;
+    overflow: hidden;
+  }
+  .work-media > :global(.stage) {
+    transition: transform 0.7s var(--ease);
+  }
+  .work:hover .work-media > :global(.stage) {
+    transform: scale(1.04);
+  }
+  .work-media:not([data-live]) :global(*) {
+    animation-play-state: paused !important;
+  }
+  .work-label {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: rgba(20, 20, 20, 0.72);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    color: #fff;
+    font: 600 13px/1.2 var(--font-display);
+  }
+  .work-label .eyebrow {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  @keyframes drop {
+    from {
+      opacity: 0;
+      transform: translateY(-18px) scale(0.96);
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  @keyframes eq {
+    to {
+      height: 100%;
+    }
+  }
+
+  /* ───── Tablet: fewer columns, headline on top ───── */
+  @media (max-width: 1023px) {
+    .grid {
+      height: auto;
+      min-height: 0;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: none;
+      grid-auto-rows: 150px;
+      grid-template-areas:
+        'head  head  head  head'
+        'head  head  head  head'
+        'music music clock clock'
+        'cap   pa    wx    tools'
+        'cap   todo  todo  tall'
+        'work  work  wide  tall';
+    }
+    .grid > :global(.pb) {
+      display: none;
+    }
+  }
+  /* ───── Phone: two columns ───── */
+  @media (max-width: 599px) {
+    .desk {
+      --gap: 10px;
+      --r: 18px;
+      padding-top: 72px;
+    }
+    .grid {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: repeat(3, 132px) 176px;
+      grid-auto-rows: 132px;
+      grid-template-areas:
+        'head  head'
+        'head  head'
+        'head  head'
+        'music music'
+        'clock wx'
+        'cap   tools'
+        'cap   tall'
+        'todo  tall'
+        'todo  work';
+    }
+    .grid > :global(.pa),
+    .grid > :global(.wide) {
+      display: none;
+    }
+    /* Phones: the clock tile is narrow, so digits only; the record shrinks back. */
+    .face {
+      display: none;
+    }
+    .clock {
+      grid-template-columns: 1fr;
+    }
+    .record {
+      right: -34%;
+    }
+    /* Short chat on phones: skip the opener, smaller bubbles. */
+    .stamp,
+    .msg.in:not(.tail) {
+      display: none;
+    }
+    .msg {
+      padding: 6px 10px;
+      font-size: 12.5px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .grid > :global(.w),
+    .head {
+      animation: none;
+    }
+    .disc,
+    .eq i,
+    .msg,
+    .stamp,
+    .delivered {
+      animation: none;
+    }
+  }
+</style>
