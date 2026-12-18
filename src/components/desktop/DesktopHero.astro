@@ -1,7 +1,7 @@
 ---
 // Desktop-wallpaper hero: the headline sits on a wallpaper, framed by widgets and photo tiles,
 // after Atharva's Mac-desktop references. No menu bar or dock: only the wallpaper idea.
-// Working widgets: music player, Pune clock, Pune weather, to-do list. Photos are placeholders
+// Working widgets: music player, Pune clock, next F1 race, to-do list. Photos are placeholders
 // until his own are added in src/data/desktop.ts.
 import { site } from '../../data/site';
 import { cards } from '../work/cards';
@@ -96,15 +96,16 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
       <h1 id="desk-title">I make complex software feel <span class="serif">obvious.</span></h1>
     </div>
 
-    <!-- Weather in Pune (Open-Meteo, no key). The sky colour follows the time of day in Pune
-         (dawn, morning, midday, golden hour, evening, dusk, night). Dashes until it loads. -->
-    <div class="w weather" style="--i:5" data-weather data-phase="day">
-      <span class="orb" aria-hidden="true"></span>
-      <span class="eyebrow">Pune <span class="phase" data-phase-label></span></span>
-      <span class="temp" data-temp>–°</span>
-      <span class="sky">
-        <span data-sky>Weather</span>
-        <span class="hilo" data-hilo></span>
+    <!-- Next F1 race (Jolpica F1 API, free, no key). Country code and round number in big F1-red type,
+         the race name and start time (Pune time) under them. Between seasons it says the calendar
+         is coming, and fills in by itself once the next season's races are published. -->
+    <div class="w f1" style="--i:5" data-f1>
+      <span class="f1-code" data-f1-code aria-hidden="true">F1</span>
+      <span class="f1-round" data-f1-round aria-hidden="true">01</span>
+      <img class="f1-car" src="/images/desktop/f1-rear.webp" alt="" aria-hidden="true" decoding="async" />
+      <span class="f1-info">
+        <span class="f1-name" data-f1-name>Next race</span>
+        <span class="f1-when" data-f1-when>Loading…</span>
       </span>
     </div>
 
@@ -435,59 +436,53 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
     setInterval(update, 1000);
   }
 
-  // ── Weather ── Current conditions in Pune from Open-Meteo (free, no key, no visitor data sent).
-  const weather = document.querySelector<HTMLElement>('[data-weather]');
-  if (weather) {
-    const label = (c: number) =>
-      c === 0 ? 'Clear' : c <= 2 ? 'Partly cloudy' : c === 3 ? 'Cloudy' : c <= 48 ? 'Hazy' : c <= 67 ? 'Rain' : c <= 77 ? 'Snow' : c <= 82 ? 'Showers' : 'Storm';
-    // Minutes since midnight in Pune, whatever the visitor's own time zone.
-    const puneMin = () => {
-      const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
-        .format(new Date())
-        .split(':')
-        .map(Number);
-      return h * 60 + m;
+  // ── Next F1 race ── From the Jolpica F1 API (the Ergast successor): free, no key, no visitor
+  // data sent. The race time is shown in Pune time, like the clock.
+  const f1 = document.querySelector<HTMLElement>('[data-f1]');
+  if (f1) {
+    const CODES: Record<string, string> = {
+      Australia: 'AUS', China: 'CHN', Japan: 'JPN', Bahrain: 'BHR', 'Saudi Arabia': 'KSA', USA: 'USA',
+      'United States': 'USA', Italy: 'ITA', Monaco: 'MON', Spain: 'ESP', Canada: 'CAN', Austria: 'AUT',
+      UK: 'GBR', 'United Kingdom': 'GBR', Belgium: 'BEL', Hungary: 'HUN', Netherlands: 'NED',
+      Azerbaijan: 'AZE', Singapore: 'SGP', Mexico: 'MEX', Brazil: 'BRA', Qatar: 'QAT', UAE: 'UAE',
+      'United Arab Emirates': 'UAE', Portugal: 'POR', Germany: 'GER', France: 'FRA', Turkey: 'TUR',
+      'South Africa': 'RSA', Argentina: 'ARG', Korea: 'KOR', Malaysia: 'MAS', India: 'IND', Thailand: 'THA',
     };
-    // Typical Pune sunrise / sunset until the real ones arrive.
-    let rise = 6 * 60 + 45;
-    let set = 18 * 60 + 15;
-    const names: Record<string, string> = { night: 'Night', dawn: 'Dawn', morning: 'Morning', day: 'Afternoon', golden: 'Golden hour', evening: 'Evening', dusk: 'Dusk' };
-    const paint = () => {
-      const t = puneMin();
-      const phase =
-        t < rise - 45 ? 'night'
-        : t < rise + 45 ? 'dawn'
-        : t < 11 * 60 ? 'morning'
-        : t < set - 90 ? 'day'
-        : t < set - 15 ? 'golden'
-        : t < set + 30 ? 'evening'
-        : t < set + 90 ? 'dusk'
-        : 'night';
-      weather.dataset.phase = phase;
-      weather.querySelector('[data-phase-label]')!.textContent = `· ${names[phase]}`;
+    const $ = (k: string) => f1.querySelector<HTMLElement>(`[data-f1-${k}]`)!;
+    const show = (code: string, round: string, name: string, when: string, label: string) => {
+      $('code').textContent = code;
+      $('round').textContent = round;
+      $('name').textContent = name;
+      $('when').textContent = when;
+      f1.setAttribute('aria-label', label);
     };
-    paint();
-    setInterval(paint, 60_000);
-
-    const minOf = (iso: string) => {
-      const [h, m] = iso.slice(11, 16).split(':').map(Number);
-      return h * 60 + m;
+    // The 2027 calendar is published (F1, 16 Sep 2026) but not in the API yet: the opener, until it is.
+    // Start time not announced yet, so the date only.
+    const OPENERS: Record<string, { code: string; name: string; when: string; label: string }> = {
+      '2027': { code: 'BHR', name: 'Bahrain GP', when: 'Race: 14 MAR', label: 'Next F1 race: Bahrain Grand Prix, round 1, 14 March 2027, the season opener' },
     };
-    fetch('https://api.open-meteo.com/v1/forecast?latitude=18.52&longitude=73.86&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset&forecast_days=1&timezone=Asia%2FKolkata')
+    const offSeason = (season: string) => {
+      const o = OPENERS[season];
+      if (o) show(o.code, '01', o.name, o.when, o.label);
+      else show(season.slice(-2), '01', `${season} season opener`, 'Calendar coming soon', `Next F1 race: the ${season} season opener, calendar coming soon`);
+    };
+    fetch('https://api.jolpi.ca/ergast/f1/current/next.json')
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((d) => {
-        weather.querySelector('[data-temp]')!.textContent = `${Math.round(d.current.temperature_2m)}°`;
-        weather.querySelector('[data-sky]')!.textContent = label(d.current.weather_code);
-        const hi = d.daily?.temperature_2m_max?.[0];
-        const lo = d.daily?.temperature_2m_min?.[0];
-        if (hi != null && lo != null) weather.querySelector('[data-hilo]')!.textContent = `H${Math.round(hi)}° L${Math.round(lo)}°`;
-        if (d.daily?.sunrise?.[0] && d.daily?.sunset?.[0]) {
-          rise = minOf(d.daily.sunrise[0]);
-          set = minOf(d.daily.sunset[0]);
-          paint();
-        }
+        const table = d.MRData.RaceTable;
+        const race = table.Races?.[0];
+        if (!race) return offSeason(String(table.season));
+        const country = race.Circuit?.Location?.country ?? '';
+        const code = CODES[country] ?? country.slice(0, 3).toUpperCase();
+        const name = race.raceName.replace(/Grand Prix$/, 'GP');
+        const start = new Date(`${race.date}T${race.time ?? '00:00:00Z'}`);
+        const tz = { timeZone: 'Asia/Kolkata' } as const;
+        const day = new Intl.DateTimeFormat('en-GB', { ...tz, day: 'numeric', month: 'short' }).format(start).toUpperCase();
+        const time = race.time ? new Intl.DateTimeFormat('en-US', { ...tz, hour: 'numeric', minute: '2-digit' }).format(start) : '';
+        const when = time ? `Race: ${day}, ${time} IST` : `Race: ${day}`;
+        show(code, String(race.round).padStart(2, '0'), name, when, `Next F1 race: ${race.raceName}, round ${race.round}. ${when}`);
       })
-      .catch(() => {});
+      .catch(() => show('F1', '', 'Next race', 'Couldn’t load the calendar', 'Next F1 race: couldn’t load the calendar'));
   }
 
   // ── To-do ── Ticking updates the open count and the progress bar.
@@ -596,7 +591,7 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
   .clock { grid-area: clock; }
   .grid > :global(.cap) { grid-area: cap; }
   .head { grid-area: head; }
-  .weather { grid-area: wx; }
+  .f1 { grid-area: wx; }
   .tools { grid-area: tools; }
   .tall { grid-area: tall; }
   .todo { grid-area: todo; }
@@ -621,7 +616,6 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
   }
   .music,
   .clock,
-  .weather,
   .todo,
   .tools {
     background: var(--widget);
@@ -909,90 +903,79 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
     color: #ff8a7a;
   }
 
-  /* ───── Weather ───── */
-  .weather {
+  /* ───── Next F1 race ───── */
+  /* Black tile in both themes, red type sized to the tile, the details at the foot. */
+  .f1 {
+    container-type: size;
     position: relative;
-    isolation: isolate;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: flex-end;
+    padding: 12px 13px;
+    background: #0c0c0c;
     color: #fff;
-    /* Sky colours per time of day; JS sets data-phase from Pune's sunrise and sunset. */
-    --sky-a: #2f6fd6;
-    --sky-b: #7fb0ee;
-    --orb: #fff6c9;
-    --orb-glow: rgba(255, 236, 160, 0.7);
-    background: linear-gradient(180deg, var(--sky-a), var(--sky-b));
   }
-  /* Soft light from the top corner, behind the text; swapped for stars at night. */
-  .weather::before {
+  .f1-code,
+  .f1-round {
+    position: absolute;
+    left: 11%;
+    /* Sized to the tile's width and height, so it fits both the tall and the wide tile. */
+    font: 800 min(34cqw, 29cqh)/0.82 var(--font-display);
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .f1-code {
+    z-index: 1;
+    top: 11%;
+    color: #e10600;
+  }
+  /* The round number sits under the code. */
+  .f1-round {
+    top: calc(11% + min(34cqw, 29cqh) * 0.86);
+    color: #e10600;
+  }
+  /* The back of the car (rear wing and wheel) drives in from the right edge; its cut-off front fades out. */
+  .f1-car {
+    position: absolute;
+    z-index: 2;
+    right: -16%;
+    top: 30%;
+    width: 74%;
+    height: auto;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 30%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 30%);
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6));
+    transition: transform 0.5s var(--ease);
+  }
+  .f1:hover .f1-car {
+    transform: translateX(-6%);
+  }
+  /* Dark fade at the foot so the race details read over the car. */
+  .f1::after {
     content: '';
     position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background: radial-gradient(120% 80% at 85% 0%, rgba(255, 255, 255, 0.22), transparent 60%);
+    inset: 55% 0 0;
+    z-index: 2;
+    background: linear-gradient(to bottom, transparent, rgba(12, 12, 12, 0.92) 55%);
+    pointer-events: none;
   }
-  .weather[data-phase='dawn'] { --sky-a: #6d7fc9; --sky-b: #f6b9a6; --orb: #ffe3b0; --orb-glow: rgba(255, 200, 150, 0.75); }
-  .weather[data-phase='morning'] { --sky-a: #3479d6; --sky-b: #82b9ec; }
-  .weather[data-phase='day'] { --sky-a: #1f63d1; --sky-b: #5fa2ef; }
-  .weather[data-phase='golden'] { --sky-a: #d9733a; --sky-b: #eaa857; --orb: #fff1c2; --orb-glow: rgba(255, 210, 120, 0.8); }
-  .weather[data-phase='evening'] { --sky-a: #7a4fb0; --sky-b: #f08aa6; --orb: #ffd2b8; --orb-glow: rgba(255, 150, 150, 0.75); }
-  .weather[data-phase='dusk'] { --sky-a: #2a2a6e; --sky-b: #8a5aa8; --orb: #f1ecff; --orb-glow: rgba(220, 210, 255, 0.5); }
-  .weather[data-phase='night'] { --sky-a: #0b1230; --sky-b: #263a73; --orb: #eef0ff; --orb-glow: rgba(200, 210, 255, 0.45); }
-  @supports (background: linear-gradient(in oklab, red, blue)) {
-    .weather {
-      background: linear-gradient(180deg in oklab, var(--sky-a), var(--sky-b));
-    }
-  }
-  /* Sun by day, a crescent moon at dusk and night. */
-  .orb {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: var(--orb);
-    box-shadow: 0 0 14px 4px var(--orb-glow);
-    transition: background 1.2s ease, box-shadow 1.2s ease;
-  }
-  .weather[data-phase='dusk'] .orb,
-  .weather[data-phase='night'] .orb {
-    background: transparent;
-    box-shadow: inset -5px 3px 0 0 var(--orb), 0 0 12px 0 var(--orb-glow);
-  }
-  /* A few stars at night. */
-  .weather[data-phase='night']::before {
-    background:
-      radial-gradient(1px 1px at 18% 30%, #fff, transparent),
-      radial-gradient(1px 1px at 42% 18%, rgba(255, 255, 255, 0.8), transparent),
-      radial-gradient(1.5px 1.5px at 66% 40%, #fff, transparent),
-      radial-gradient(1px 1px at 30% 58%, rgba(255, 255, 255, 0.6), transparent),
-      radial-gradient(1px 1px at 78% 66%, rgba(255, 255, 255, 0.7), transparent);
-  }
-  .weather .eyebrow {
-    color: rgba(255, 255, 255, 0.9);
-    padding-right: 24px;
-  }
-  .weather .phase {
-    color: rgba(255, 255, 255, 0.7);
-  }
-  .weather .sky {
+  .f1-info {
+    position: relative;
+    z-index: 3;
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    font: 500 11px/1.25 var(--font-display);
-    color: rgba(255, 255, 255, 0.92);
+    gap: 3px;
   }
-  .hilo {
-    color: rgba(255, 255, 255, 0.72);
+  .f1-name {
+    font: 600 clamp(12px, 11cqw, 15px)/1.15 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  .f1-when {
+    font: 500 clamp(9.5px, 8cqw, 11.5px)/1.2 var(--font-display);
+    color: rgba(255, 255, 255, 0.78);
     font-variant-numeric: tabular-nums;
-  }
-  .temp {
-    font: 500 34px/1 var(--font-display);
-    letter-spacing: -0.04em;
-    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.12);
   }
 
   /* ───── Tools folder ───── */
