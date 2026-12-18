@@ -324,6 +324,50 @@ const suggestions = [
       if (e.key === 'Escape' && open) { e.preventDefault(); settle(false); handle.focus(); }
     });
 
+    // ── Peek: the first time the bar comes into view, the drawer pulls itself about two-thirds
+    // open, as if dragged, holds for a beat so the welcome shows, then tucks back. Once per visit;
+    // skipped with reduced motion, and cancelled the moment someone touches the bar.
+    let peekTimer = 0;
+    const stopPeek = () => {
+      clearTimeout(peekTimer);
+      if (!box.classList.contains('peeking')) return;
+      box.classList.remove('peeking');
+      drawer.classList.remove('peek-anim');
+      if (!open) drawer.style.height = '0px';
+    };
+    handle.addEventListener('pointerdown', stopPeek, { capture: true });
+    handle.addEventListener('keydown', stopPeek);
+    const peek = () => {
+      if (open || drag) return;
+      drawer.style.height = 'auto';
+      const full = drawer.getBoundingClientRect().height;
+      drawer.style.height = '0px';
+      void drawer.offsetHeight;
+      box.classList.add('peeking');
+      drawer.classList.add('peek-anim');
+      drawer.style.height = `${Math.round(Math.min(full * 0.7, 240))}px`;
+      peekTimer = window.setTimeout(() => {
+        drawer.style.height = '0px';
+        peekTimer = window.setTimeout(stopPeek, 700);
+      }, 900 + 1500);
+    };
+    try {
+      if (!reduce.matches && !sessionStorage.getItem('gpt-peeked')) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            if (!entries.some((e) => e.isIntersecting)) return;
+            io.disconnect();
+            sessionStorage.setItem('gpt-peeked', '1');
+            peekTimer = window.setTimeout(peek, 500);
+          },
+          { threshold: 0.9 },
+        );
+        io.observe(handle);
+      }
+    } catch {
+      /* no sessionStorage: skip the peek */
+    }
+
     resetBtn.addEventListener('click', () => {
       controller?.abort();
       messages = [];
@@ -430,8 +474,15 @@ const suggestions = [
   .gpt-drawer > * {
     transition: opacity 0.3s;
   }
-  .gpt:not(.is-open):not(.dragging) .gpt-drawer > * {
+  .gpt:not(.is-open):not(.dragging):not(.peeking) .gpt-drawer > * {
     opacity: 0;
+  }
+  /* The peek is slower than a click, so it reads as a pull rather than a jump. */
+  .gpt-drawer.peek-anim {
+    transition: height 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .gpt.peeking .gpt-chev {
+    transform: rotate(180deg);
   }
   .gpt-head h3 {
     display: flex;
@@ -447,6 +498,25 @@ const suggestions = [
     height: 6px;
     border-radius: 50%;
     background: var(--accent, #ff462e);
+  }
+  /* While the chat is open the dot glows and breathes, like a "connected" light. */
+  .gpt.is-open .gpt-dot {
+    box-shadow: 0 0 6px 1px rgba(255, 70, 46, 0.75);
+    animation: gpt-live 1.8s ease-in-out infinite;
+  }
+  @keyframes gpt-live {
+    0%,
+    100% {
+      box-shadow: 0 0 4px 0 rgba(255, 70, 46, 0.55), 0 0 0 0 rgba(255, 70, 46, 0.35);
+    }
+    50% {
+      box-shadow: 0 0 9px 2px rgba(255, 70, 46, 0.9), 0 0 0 5px rgba(255, 70, 46, 0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gpt.is-open .gpt-dot {
+      animation: none;
+    }
   }
   .gpt-reset {
     position: relative;
