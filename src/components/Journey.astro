@@ -8,14 +8,15 @@ import { stops } from '../data/journey';
 
 const n = stops.length;
 const pad = (i: number) => String(i + 1).padStart(2, '0');
-// One lap of a made-up circuit, driven clockwise from the start/finish straight at the bottom:
-// a hairpin, the esses, a long back straight, a chicane and a final corner home. The finish stop is
-// the end of the path, back on the start line.
+// One lap, after the shape of Valencia's circuit: the main straight along the bottom, up the long
+// right-hand leg, a hairpin back down, the diagonal up into the twisty loop at the top left, then
+// down to the sharp left-hand tip and home. Driven from the start/finish line on the straight;
+// the finish stop is the end of the path, back on that line.
 const TRACK =
-  'M 300 470 L 700 470 C 800 470 840 440 838 392 C 836 344 796 324 744 326 L 662 330 ' +
-  'C 612 332 590 300 612 268 C 634 236 694 244 722 210 C 750 176 728 128 672 124 ' +
-  'L 392 108 C 316 104 262 136 268 186 C 274 232 330 236 362 262 C 394 288 380 334 326 338 ' +
-  'L 236 342 C 178 346 150 386 160 422 C 170 460 220 470 300 470 Z';
+  'M 300 462 L 760 470 C 830 472 870 450 866 400 L 846 150 C 842 90 772 84 766 140 ' +
+  'L 752 370 C 750 400 722 406 708 378 L 620 290 C 590 262 562 248 540 220 ' +
+  'C 515 180 470 150 420 152 C 360 154 330 200 350 236 C 365 262 400 262 430 250 ' +
+  'C 470 234 480 280 440 300 L 150 420 C 110 438 120 466 170 464 L 300 462 Z';
 ---
 
 <section
@@ -734,20 +735,29 @@ const TRACK =
       start.append(make('path', { class: 'grid-slot', d: `M 5 ${side - 4} L 0 ${side - 4} L 0 ${side + 4} L 5 ${side + 4}`, transform: `translate(${g.x} ${g.y}) rotate(${deg(g.ang)})` }));
     });
 
-    // Pit flags stand just outside the track, on the side away from the middle of the circuit,
-    // so they never sit on the road.
-    const mid = pts.reduce((m, p) => ({ x: m.x + p.x / N, y: m.y + p.y / N }), { x: 0, y: 0 });
+    // Pit flags stand just off the track. Each tries eight directions (above, below, beside,
+    // diagonal) and takes the one that leaves the flag furthest from any stretch of road.
+    const roomAt = (x: number, y: number) => Math.min(...pts.map((q) => Math.hypot(q.x - x, q.y - y)));
+    const DIRS = [[0, -1], [0, 1], [-1, 0], [1, 0], [-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.7, 0.7]];
     pits.forEach((g, i) => {
       const p = at(((i + 1) / n) * len * 0.999);
-      let nx = -Math.sin(p.ang), ny = Math.cos(p.ang);
-      if (nx * (p.x - mid.x) + ny * (p.y - mid.y) < 0) (nx = -nx), (ny = -ny);
-      const down = ny > 0.25;
-      g.setAttribute('transform', `translate(${(p.x + nx * 18).toFixed(1)} ${(p.y + ny * 18).toFixed(1)})`);
-      const dir = down ? 1 : -1;
-      g.querySelector('line')!.setAttribute('y2', String(dir * 20));
+      let best = DIRS[0], room = -1, bx = 0, by = 0;
+      for (const [dx, dy] of DIRS) {
+        const ox = dx * 18, oy = dy * 18; // the dot, on the edge of the road
+        const fx = ox + dx * 46, fy = oy + dy * 34; // the middle of the flag
+        const r = Math.min(...[[0, 0], [-22, -13], [22, -13], [-22, 13], [22, 13]].map(([cx, cy]) => roomAt(p.x + fx + cx, p.y + fy + cy)));
+        if (r > room) (room = r), (best = [dx, dy]), (bx = fx - ox), (by = fy - oy);
+      }
+      g.setAttribute('transform', `translate(${(p.x + best[0] * 18).toFixed(1)} ${(p.y + best[1] * 18).toFixed(1)})`);
+      const line = g.querySelector('line')!;
+      line.setAttribute('x2', bx.toFixed(1));
+      line.setAttribute('y2', by.toFixed(1));
       const flag = g.querySelector('rect')!;
-      flag.setAttribute('y', String(down ? 20 : -46));
-      g.querySelector('text')!.setAttribute('y', String(down ? 38 : -28));
+      flag.setAttribute('x', (bx - 22).toFixed(1));
+      flag.setAttribute('y', (by - 13).toFixed(1));
+      const text = g.querySelector('text')!;
+      text.setAttribute('x', bx.toFixed(1));
+      text.setAttribute('y', (by + 5).toFixed(1));
     });
 
     // Trees scattered over the park, kept clear of the track, gravel, stands and pit building.
