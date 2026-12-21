@@ -138,14 +138,18 @@ const TRACK =
     color: var(--strong);
   }
 
-  /* Pinned mode: a tall runway, the stage sticks under the header while you scroll through it. */
+  /* Pinned mode (.pinned, added by the script on wide screens without reduced motion): a tall
+     runway, the stage sticks under the header while you scroll through it. Without the class the
+     section is the static list, so it reads fine before the script runs, or if it never does. */
   .jr-run {
     position: relative;
-    height: calc((var(--jr-stops) + 1) * 100vh);
     max-width: 1200px;
     margin: 0 auto;
   }
-  .jr-stage {
+  .jr.pinned .jr-run {
+    height: calc((var(--jr-stops) + 1) * 100vh);
+  }
+  .jr.pinned .jr-stage {
     position: sticky;
     top: 44px;
     height: calc(100vh - 44px);
@@ -155,7 +159,11 @@ const TRACK =
     border-radius: 6px;
   }
   .jr-map {
+    display: block;
     width: 100%;
+    height: auto;
+  }
+  .jr.pinned .jr-map {
     height: 100%;
   }
 
@@ -236,17 +244,17 @@ const TRACK =
     margin: 0;
     padding: 0;
   }
-  .jr-run .jr-cards {
+  .jr.pinned .jr-cards {
     position: absolute;
     left: 24px;
     bottom: 84px;
     width: min(400px, calc(100% - 48px));
   }
-  .jr.card-right .jr-run .jr-cards {
+  .jr.pinned.card-right .jr-cards {
     left: auto;
     right: 24px;
   }
-  .jr-run .jr-card {
+  .jr.pinned .jr-card {
     position: absolute;
     left: 0;
     bottom: 0;
@@ -256,7 +264,7 @@ const TRACK =
     transform: translateY(16px) scale(0.98);
     transition: opacity 0.3s, transform 0.45s var(--ease), visibility 0s 0.3s;
   }
-  .jr-run .jr-card.on {
+  .jr.pinned .jr-card.on {
     visibility: visible;
     opacity: 1;
     transform: none;
@@ -368,10 +376,6 @@ const TRACK =
   .jr-ctrl button:hover {
     background: var(--btn-bg-hover);
   }
-  .jr-ctrl button:disabled {
-    opacity: 0.35;
-    cursor: default;
-  }
   .jr-ctrl button:focus-visible,
   .go:focus-visible {
     outline: 1px solid var(--ink);
@@ -393,38 +397,22 @@ const TRACK =
     white-space: nowrap;
   }
 
-  /* Static mode: no runway, no sticky, the whole circuit and every card in a list. */
-  .jr.static .jr-run {
-    height: auto;
-  }
-  .jr.static .jr-stage {
-    position: static;
-    height: auto;
-    display: block;
-    overflow: visible;
-  }
-  .jr.static .jr-map {
-    height: auto;
-  }
-  .jr.static .jr-cards {
-    position: static;
-    width: auto;
+  /* Static mode (the default): the whole circuit, then every card in a list. */
+  .jr:not(.pinned) .jr-cards {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
     gap: 12px;
     margin-top: 20px;
   }
-  .jr.static .jr-card {
-    position: static;
-    visibility: visible;
-    opacity: 1;
-    transform: none;
-  }
-  .jr.static .jr-ctrl,
-  .jr.static .car,
-  .jr.static .done,
-  .jr.static .jr-skip {
+  .jr:not(.pinned) .jr-ctrl,
+  .jr:not(.pinned) .car,
+  .jr:not(.pinned) .done,
+  .jr:not(.pinned) .jr-skip {
     display: none;
+  }
+  .jr-ctrl button[aria-disabled='true'] {
+    opacity: 0.35;
+    cursor: default;
   }
 
   @media (max-width: 767px) {
@@ -441,7 +429,7 @@ const TRACK =
 </style>
 
 <script>
-  import { trackState } from '../scripts/journey-track';
+  import { trackState, stepTarget } from '../scripts/journey-track';
 
   const root = document.querySelector<HTMLElement>('[data-jr]');
   if (root) {
@@ -471,21 +459,29 @@ const TRACK =
     });
 
     const mq = matchMedia('(prefers-reduced-motion: reduce), (max-width: 767px)');
-    let active = -2;
+    // `shown`: the stop the car is parked at (its card is up), or -1 while driving.
+    // `last`: the last stop passed. The buttons and counter follow it, so they don't reset mid-drive.
+    let shown = -2, last = -2, skipping = false;
 
-    const setActive = (i: number) => {
-      if (i === active) return;
-      active = i;
+    const setShown = (i: number) => {
+      if (i === shown) return;
+      shown = i;
       cards.forEach((c, k) => c.classList.toggle('on', k === i));
       pits.forEach((g, k) => g.classList.toggle('on', k === i));
-      count.textContent = `${String(Math.max(0, i + 1)).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
-      prev.disabled = i <= 0;
-      next.textContent = i >= n - 1 ? 'Back to start ↺' : i < 0 ? 'Start →' : 'Next stop →';
-      next.setAttribute('aria-label', i >= n - 1 ? 'Back to the first pit stop' : 'Next pit stop');
-      if (i >= 0) {
+      if (i >= 0 && !skipping) {
         const c = cards[i];
         live.textContent = `${i === n - 1 ? 'Finish' : `Pit ${i + 1} of ${n - 1}`}: ${c.querySelector('.who b')?.textContent}, ${c.querySelector('.who span')?.textContent}`;
       }
+    };
+
+    const setLast = (i: number) => {
+      if (i === last) return;
+      last = i;
+      count.textContent = `${String(Math.max(0, i + 1)).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
+      // aria-disabled, not disabled: a disabled button drops keyboard focus mid-scroll.
+      prev.setAttribute('aria-disabled', String(i <= 0));
+      next.textContent = i >= n - 1 ? 'Back to start ↺' : i < 0 ? 'Start →' : 'Next stop →';
+      next.setAttribute('aria-label', i >= n - 1 ? 'Back to the first pit stop' : 'Next pit stop');
     };
 
     const ease = (x: number) => x * x * (3 - 2 * x);
@@ -518,7 +514,8 @@ const TRACK =
       const y = Math.min(H - h, Math.max(0, cy - h / 2) * z + 0);
       svg.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
 
-      setActive(s.atStop ? s.stop : -1);
+      setShown(s.atStop ? s.stop : -1);
+      setLast(s.stop);
       // The finish line is bottom-left of the circuit, so its card goes on the right.
       root.classList.toggle('card-right', s.atStop && s.stop === n - 1);
     };
@@ -534,14 +531,29 @@ const TRACK =
       if (lenis) lenis.scrollTo(top);
       else scrollTo({ top, behavior: 'smooth' });
     };
-    prev.addEventListener('click', () => goTo(Math.max(0, active - 1)));
-    next.addEventListener('click', () => goTo(active >= n - 1 ? 0 : active + 1));
+    prev.addEventListener('click', () => {
+      if (last > 0) goTo(stepTarget(last, -1, n));
+    });
+    next.addEventListener('click', () => goTo(stepTarget(last, 1, n)));
+
+    // Skip jumps past the runway in one go: no lap at speed, no stop announcements on the way.
+    const end = root.querySelector<HTMLElement>('#jr-end')!;
+    root.querySelector('.jr-skip')!.addEventListener('click', (e) => {
+      e.preventDefault();
+      skipping = true;
+      const top = scrollY + end.getBoundingClientRect().top - 60;
+      const lenis = (window as any).__lenis;
+      if (lenis) lenis.scrollTo(top, { immediate: true });
+      else scrollTo({ top, behavior: 'instant' });
+      end.focus({ preventScroll: true });
+      requestAnimationFrame(() => requestAnimationFrame(() => (skipping = false)));
+    });
 
     // Draw only while the section is on screen.
     let visible = false, raf = 0;
     const tick = () => {
       raf = 0;
-      if (visible && !root.classList.contains('static')) draw();
+      if (visible && root.classList.contains('pinned')) draw();
     };
     const request = () => {
       if (!raf) raf = requestAnimationFrame(tick);
@@ -554,14 +566,14 @@ const TRACK =
     addEventListener('resize', request);
 
     const mode = () => {
-      const isStatic = mq.matches;
-      root.classList.toggle('static', isStatic);
-      if (isStatic) {
+      const pinned = !mq.matches;
+      root.classList.toggle('pinned', pinned);
+      if (!pinned) {
         root.classList.remove('card-right');
         svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
         cards.forEach((c) => c.classList.remove('on'));
         pits.forEach((g) => g.classList.remove('on'));
-        active = -2;
+        shown = last = -2;
       } else request();
     };
     mq.addEventListener('change', mode);

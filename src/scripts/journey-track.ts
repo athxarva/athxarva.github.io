@@ -20,3 +20,10 @@ export function trackState(progress: number, stopCount: number, hold = 0.5): Tra
   const ease = k * k * (3 - 2 * k); // smoothstep: the car eases out of one pit and into the next
   return { t: from + (to - from) * ease, stop: seg - 1, atStop: false };
 }
+
+// Prev/next buttons step from the last stop passed (trackState's `stop`), not only when parked,
+// so a press mid-drive still moves forward. Next from the finish laps back to the first stop.
+export function stepTarget(last: number, dir: 1 | -1, stopCount: number): number {
+  if (dir === 1) return last >= stopCount - 1 ? 0 : Math.max(0, last + 1);
+  return Math.max(0, last - 1);
+}

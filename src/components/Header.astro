@@ -222,6 +222,18 @@ const isCurrent = (href: string) =>
       gap: 16px;
     }
   }
+  /* Smallest phones: four nav items plus logo and theme switch need tighter gaps to fit. */
+  @media (max-width: 379px) {
+    .hdr-in {
+      padding: 0 16px;
+    }
+    nav p {
+      gap: 12px;
+    }
+    .end {
+      gap: 12px;
+    }
+  }
 </style>
 
 <script>

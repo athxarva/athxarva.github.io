@@ -1,7 +1,7 @@
-// Run: node --test src/scripts/
+// Run: node --test 'src/scripts/*.test.ts'
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { trackState } from './journey-track.ts';
+import { trackState, stepTarget } from './journey-track.ts';
 import { stops } from '../data/journey.ts';
 import { site } from '../data/site.ts';
 
@@ -45,4 +45,22 @@ test('six stops, the finish links the résumé, every real stop has a result', (
   assert.equal(stops.length, 6);
   assert.equal(stops.at(-1)!.cta!.href, site.resume);
   for (const s of stops.slice(0, -1)) assert.ok(s.result.length > 0, `${s.id} has no result`);
+});
+
+test('next from the last stop passed, even mid-drive', () => {
+  // Driving between stop 3 and 4, trackState reports stop 2 (the last one passed).
+  const s = trackState((3 + 0.25) / 6, 6);
+  assert.equal(s.stop, 2);
+  assert.equal(stepTarget(s.stop, 1, 6), 3);
+  assert.equal(stepTarget(s.stop, -1, 6), 1);
+});
+
+test('before the first stop, next goes to stop 1 and prev stays there', () => {
+  assert.equal(stepTarget(-1, 1, 6), 0);
+  assert.equal(stepTarget(-1, -1, 6), 0);
+});
+
+test('next from the finish laps back to stop 1', () => {
+  assert.equal(stepTarget(5, 1, 6), 0);
+  assert.equal(stepTarget(0, -1, 6), 0);
 });
