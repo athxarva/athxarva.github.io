@@ -1,0 +1,344 @@
+---
+// ASU Navigator (CareerCatalyst Navigator, ASU Learning Enterprise).
+// Built on the AiBi/Sorcea system (aibi.css + asu.css). Screens come from the original
+// Figma files (Downloads/Portfolio/Pathway builder) and live captures of careercatalyst.asu.edu.
+import { Picture } from 'astro:assets';
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import CaseSidebar from '../../components/case/CaseSidebar.astro';
+import SectionPill from '../../components/case/SectionPill.astro';
+import FlowPlayer from '../../components/case/FlowPlayer.astro';
+import '../../styles/aibi.css';
+import '../../styles/asu.css';
+
+import v1Start from '../../assets/asu/v1-start.png';
+import v1Background from '../../assets/asu/v1-background.png';
+import v1Select from '../../assets/asu/v1-select.png';
+import v1Expand from '../../assets/asu/v1-expand.png';
+import v2Home from '../../assets/asu/v2-home.png';
+import v2Goal from '../../assets/asu/v2-goal.png';
+import v2Background from '../../assets/asu/v2-background.png';
+import v2Path from '../../assets/asu/v2-path.png';
+import v3Builder from '../../assets/asu/v3-builder.png';
+import v3Detail from '../../assets/asu/v3-detail.png';
+import v3Edit from '../../assets/asu/v3-edit.png';
+import testBackground from '../../assets/asu/test-background.png';
+import testNavigation from '../../assets/asu/test-navigation.png';
+import testFeedback from '../../assets/asu/test-feedback.png';
+import liveHome from '../../assets/asu/live-home.png';
+import liveBackground from '../../assets/asu/live-background.png';
+import resultsTop from '../../assets/asu/results-top.png';
+import resultsBottom from '../../assets/asu/results-bottom.png';
+import mobileHome from '../../assets/asu/final-mobile-home.png';
+import mobileResults from '../../assets/asu/final-mobile-results.png';
+
+const sections = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'research', label: 'Research' },
+  { id: 'v1', label: 'Version 1' },
+  { id: 'v2', label: 'Version 2' },
+  { id: 'v3', label: 'Version 3' },
+  { id: 'testing', label: 'What testing showed' },
+  { id: 'final', label: 'The final design' },
+  { id: 'outcome', label: 'Outcome' },
+];
+const num = (id: string) => String(sections.findIndex((s) => s.id === id)).padStart(2, '0');
+
+const meta = [
+  ['Role', 'Product designer'],
+  ['Timeline', '4 months'],
+  ['Team', 'Product, engineering'],
+  ['Status', 'Live'],
+];
+
+// Story visual: the catalog wall, then a learner's question, then the pathway.
+const catalog = [
+  'Lean Six Sigma Yellow Belt', 'Agile Project Management', 'Supply Chain Foundations', 'Data Analytics',
+  'Leadership Strategies', 'Sustainability Strategy', 'Emotional Intelligence', 'Business Strategy',
+  'Python for Everyone', 'Digital Marketing', 'Healthcare Management', 'Generative AI at Work',
+  'Cybersecurity Basics', 'Public Speaking', 'Financial Literacy', 'UX Fundamentals',
+  'Negotiation', 'Conflict Resolution', 'Data Visualization', 'Team Leadership',
+];
+const picks: Record<string, [number, string]> = {
+  'Agile Project Management': [1, 'The core skill of the role you want'],
+  'Emotional Intelligence': [2, 'Leading people is the gap in your background'],
+  'Leadership Strategies': [3, 'Ends in a certificate employers know'],
+};
+
+const pains = [
+  ['Is this course relevant to my goal?', 'search'],
+  ['What order do I take them in?', 'steps'],
+  ['Can I make the path my own?', 'pen'],
+];
+const ICON: Record<string, string> = {
+  search: '<circle cx="11" cy="11" r="6" /><path d="m20 20-4.2-4.2" />',
+  steps: '<path d="M4 19h4v-4h4v-4h4V7h4" />',
+  pen: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16Z" /><path d="m13.5 6.5 4 4" />',
+};
+const people = [
+  ['Online students', '18–35'],
+  ['Uber employees', '24–50'],
+  ['Partner stakeholders', 'Uber, Starbucks, Adidas'],
+];
+
+const v1 = [
+  [v1Start, 'Search, or enter a goal'],
+  [v1Background, 'Import your ASU profile or LinkedIn'],
+  [v1Select, 'Two pathways, each with a why'],
+  [v1Expand, 'Expand one, then commit or customise'],
+] as const;
+const v2 = [
+  [v2Home, 'An entry point on the homepage'],
+  [v2Goal, '1 · Pick or type a goal'],
+  [v2Background, '2 · Résumé, LinkedIn or text'],
+  [v2Path, '3 · A path from start to goal'],
+] as const;
+const v3 = [
+  [v3Builder, 'Background and goal on one screen'],
+  [v3Detail, 'Every pathway says why'],
+  [v3Edit, 'Reorder, remove or lock steps'],
+] as const;
+
+const fixes = [
+  { saw: 'Rather than upload a résumé or link LinkedIn, people went back to browsing.', did: 'One plain text box for background.', before: v2Background, after: testBackground },
+  { saw: 'Changing your goal or background meant going back a step and starting over.', did: 'Both stay pinned above the results, ready to edit.', before: v2Path, after: testNavigation },
+  { saw: 'You could delete a course, but never say why it was wrong.', did: 'A thumbs up or down on every set of results.', before: v3Edit, after: testFeedback },
+];
+
+// The final design as a scripted walkthrough. Steps 1–2 are captures of the live site;
+// 3–4 are the final design files (the live results call was down when this was recorded).
+const typeBox = (l: number, t: number, w: number, h: number) =>
+  `left:${l * 100}%;top:${t * 100}%;width:${w * 100}%;height:${h * 100}%;--fs:1.05cqw`;
+const flow = [
+  {
+    title: 'Set a goal', text: 'On the CareerCatalyst homepage, say where you want to go, in your own words.', img: liveHome, icon: 'land', zoom: 1.5,
+    alt: 'The CareerCatalyst homepage with the Navigator box: “What is your goal?”',
+    fx: [{ key: 'goal', kind: 'type' as const, style: typeBox(0.082, 0.368, 0.39, 0.05) }],
+    play: [['move', 0.2, 0.4, 1000], ['click'], ['type', 'goal', 'I want to become a senior project manager'], ['wait', 300], ['move', 0.127, 0.589, 800], ['click'], ['wait', 600]],
+  },
+  {
+    title: 'Add a background', text: 'One text box. No résumé, no LinkedIn, nothing to sign in to.', img: liveBackground, icon: 'pen', zoom: 1.5,
+    alt: 'Background information: a single text box and a “Get my path” button.',
+    fx: [{ key: 'bg', kind: 'type' as const, style: typeBox(0.093, 0.468, 0.385, 0.05) }],
+    play: [['move', 0.2, 0.5, 900], ['click'], ['type', 'bg', 'Marketing degree, junior business analyst'], ['wait', 300], ['move', 0.129, 0.678, 800], ['click'], ['wait', 600]],
+  },
+  {
+    title: 'See the picks', text: 'Your goal and background stay on top. Each program says why it was picked.', img: resultsTop, icon: 'eye', zoom: 1.6,
+    alt: 'Results: background and goal pinned on top, then three recommended programs.',
+    fx: [],
+    play: [['zoom', 0], ['move', 0.17, 0.27, 900], ['wait', 700], ['move', 0.16, 0.35, 600], ['wait', 900], ['zoom', 1], ['move', 0.18, 0.64, 900], ['wait', 1200]],
+  },
+  {
+    title: 'Rate it, add to cart', text: 'Thumbs up or down teaches it what fits. One button adds the set to the cart.', img: resultsBottom, icon: 'tag', zoom: 1.6,
+    alt: 'Results continued: “Why this course” notes, a helpful? rating and “Add 3 to cart”.',
+    fx: [
+      { key: 'rated', kind: 'toast' as const, text: 'Feedback submitted' },
+      { key: 'cart', kind: 'toast' as const, text: '3 programs added to cart' },
+    ],
+    play: [['move', 0.18, 0.48, 900], ['wait', 1300], ['move', 0.262, 0.725, 800], ['click'], ['on', 'rated'], ['wait', 1100], ['move', 0.147, 0.95, 800], ['click'], ['on', 'cart'], ['wait', 1400]],
+  },
+];
+
+const learnings = [
+  ['Make the AI explain itself', 'A reason behind every pick is what made people trust it.'],
+  ['Ask for less', 'Uploads and imports sent people back to browsing. One text box didn’t.'],
+  ['Names set expectations', '“Pathway Builder” promised new courses. “Navigator” promised directions.'],
+];
+
+const next = [
+  { title: 'AiBi', kind: 'B2B SaaS', href: '/projects/aibi' },
+  { title: 'Sorcea Labs', kind: 'B2B, Dashboards', href: '/projects/sorcea' },
+  { title: 'Finsync', kind: 'Concept Project', href: '/projects/finsync' },
+];
+const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif', 'webp'] as const, fallbackFormat: 'webp' as const, widths: [...new Set([500, 900, 1400, img.width].filter((w) => w <= img.width))], sizes, alt: '' });
+---
+
+<CaseStudy title="ASU Navigator" description="How I helped ASU learners go from a huge course catalog to a pathway built around their goal." next={next} bodyClass="aibi asu sheet nav-in" showHeader={false}>
+  <Fragment slot="head">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400;500&display=swap" />
+  </Fragment>
+
+  <CaseSidebar name="ASU Navigator" sections={sections} />
+  <SectionPill name="ASU Navigator" sections={sections} color="#8c1d40" />
+
+  <main class="ab-main">
+    <!-- Hero: headline, details, then Navigator on a maroon band. -->
+    <section class="ab-card ab-sec as-hero" id="overview">
+      <div class="as-hero-text">
+        <p class="as-eyebrow">ASU Learning Enterprise · CareerCatalyst · AI · 2025</p>
+        <h1 class="as-h1">Learners now start from a goal, not a catalog of hundreds of programs.</h1>
+        <div class="as-hero-row">
+          <p class="as-hero-lead">CareerCatalyst sells ASU’s professional programs to working adults, many through employers like Uber. I designed Navigator: say your goal and background, and it picks the programs that get you there, each with a reason.</p>
+          <dl class="as-hero-meta">{meta.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        </div>
+      </div>
+      <figure class="as-band" role="img" aria-label="Navigator's results on a laptop, and the Navigator box on the CareerCatalyst mobile homepage.">
+        <div class="as-browser">
+          <p class="bar" aria-hidden="true"><i></i><i></i><i></i><span>careercatalyst.asu.edu/navigator</span></p>
+          <Picture {...pic(resultsTop, '(min-width: 1200px) 900px, 80vw')} loading="eager" />
+        </div>
+        <div class="as-phone hero"><Picture {...pic(mobileHome, '240px')} loading="eager" /></div>
+      </figure>
+    </section>
+
+    <!-- Opening story: the catalog wall → a learner's question → the pathway. -->
+    <section class="ab-story as-story" data-story aria-label="The story in brief">
+      <div class="ab-pin">
+        <div class="ab-frame" data-beat="1" data-frame>
+          <h2 class="sr-only">ASU's partners gave employees hundreds of programs and no guidance. Learners couldn't tell which ones led to their goal. Navigator turns a goal and a background into a short pathway, with a reason for each pick.</h2>
+          <div class="ab-heads" aria-hidden="true">
+            <div class="ab-step s1"><p class="ab-label">The problem</p><p class="ab-state">Hundreds of programs,<br /><span>no map.</span></p></div>
+            <div class="ab-step s2"><p class="ab-label">The cost</p><p class="ab-state">Which one gets me <span>promoted?</span></p></div>
+            <div class="ab-step s3"><p class="ab-label">The idea</p><p class="ab-state">A goal in, <span>a pathway out.</span></p></div>
+          </div>
+          <div class="as-vis" aria-hidden="true">
+            <div class="as-ask">
+              <p><b>Goal</b>Senior project manager</p>
+              <p><b>Background</b>Junior business analyst</p>
+            </div>
+            <ul class="as-wall">
+              {catalog.map((c, i) => {
+                const p = picks[c];
+                return (
+                  <li class:list={{ pick: !!p }} style={`--i:${i}${p ? `;--n:${p[0]}` : ''}`}>
+                    <span class="t">{c}</span>
+                    {p && <span class="why"><b>{p[0]}</b>{p[1]}</span>}
+                  </li>
+                );
+              })}
+            </ul>
+            <p class="as-q">So… which of these?</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 · Research -->
+    <section class="ab-card ab-sec" id="research">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">{num('research')} · Research</p><h2 class="ab-h">Employees had access to everything, and no idea where to start.</h2></div>
+        <div class="sx-lede"><p>Uber flagged it first. Interviews, surveys and a competitor scan showed every partner had the same three questions.</p></div>
+      </header>
+      <ol class="as-pains">
+        {pains.map(([q, ic], i) => <li><span class="ic" set:html={`<svg viewBox="0 0 24 24">${ICON[ic]}</svg>`} /><span class="n">0{i + 1}</span><b>{q}</b></li>)}
+      </ol>
+      <p class="as-who"><span>Who we talked to</span>{people.map(([h, a]) => <em><b>{h}</b> {a}</em>)}</p>
+    </section>
+
+    <!-- 02 · Version 1 -->
+    <section class="ab-card ab-sec" id="v1">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">{num('v1')} · Version 1</p><h2 class="ab-h">First idea: import your profile, pick a pathway.</h2></div>
+        <div class="sx-lede"><p>Wireframes for a “Pathway Builder” that read your ASU or LinkedIn history and suggested two paths.</p></div>
+      </header>
+      <ol class="as-strip wide">
+        {v1.map(([img, cap], i) => (
+          <li><div class="shot"><Picture {...pic(img, '(min-width: 900px) 30vw, 80vw')} /></div><p><span>0{i + 1}</span>{cap}</p></li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- 03 · Version 2 -->
+    <section class="ab-card ab-sec" id="v2">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">{num('v2')} · Version 2</p><h2 class="ab-h">Then a guided, three-step recommender.</h2></div>
+        <div class="sx-lede"><p>A step-by-step flow on mobile: goal, background, then a course path.</p></div>
+      </header>
+      <ol class="as-strip phones">
+        {v2.map(([img, cap]) => (
+          <li><div class="as-phone"><Picture {...pic(img, '260px')} /></div><p>{cap}</p></li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- 04 · Version 3 -->
+    <section class="ab-card ab-sec" id="v3">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">{num('v3')} · Version 3</p><h2 class="ab-h">Pathway Builder: one screen, and a path you can edit.</h2></div>
+        <div class="sx-lede"><p>Steps collapsed into one form, with time and budget. Every pathway explained itself and could be reordered.</p></div>
+      </header>
+      <ol class="as-strip phones three">
+        {v3.map(([img, cap]) => (
+          <li><div class="as-phone"><Picture {...pic(img, '260px')} /></div><p>{cap}</p></li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- 05 · What testing showed -->
+    <section class="ab-card ab-sec" id="testing">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">{num('testing')} · What testing showed</p><h2 class="ab-h">People skipped the uploads and got lost going back.</h2></div>
+        <div class="sx-lede"><p>Participants browsed, added a goal and background, reviewed a pathway and added it to the cart.</p></div>
+      </header>
+      <ol class="as-fixes">
+        {fixes.map((f, i) => (
+          <li>
+            <div class="shots">
+              <figure class="before"><div class="as-phone mini"><Picture {...pic(f.before, '180px')} /></div><figcaption>Before</figcaption></figure>
+              <span class="arrow" aria-hidden="true">→</span>
+              <figure class="after"><div class="card"><Picture {...pic(f.after, '320px')} /></div><figcaption>After</figcaption></figure>
+            </div>
+            <p class="saw"><span>0{i + 1}</span>{f.saw}</p>
+            <p class="did">{f.did}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="as-rename">
+        <p class="names"><s>Pathway Builder</s><span aria-hidden="true">→</span><b>Navigator</b></p>
+        <p class="why">People read “Pathway Builder” as AI that would generate new courses. The new name says what it does: point you in a direction.</p>
+      </div>
+    </section>
+
+    <!-- 06 · The final design -->
+    <section class="ab-card ab-sec" id="final">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">{num('final')} · The final design</p><h2 class="ab-h">Navigator, live on CareerCatalyst.</h2></div>
+        <div class="sx-lede">
+          <p>Goal, background, then picks you can rate and buy in one go.</p>
+          <p><a class="as-live" href="https://careercatalyst.asu.edu/" target="_blank" rel="noopener">Try it live <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.6" /></svg></a></p>
+        </div>
+      </header>
+      <FlowPlayer steps={flow as any} app="Safari" time="Tue Jul 1&nbsp;&nbsp;9:41 AM" label="Navigator, step by step" />
+      <p class="as-note">Steps 1–2 are recorded on the live site. Steps 3–4 use the final design files.</p>
+      <div class="as-mobile">
+        <div class="as-phone"><Picture {...pic(mobileHome, '260px')} /></div>
+        <div class="as-phone"><Picture {...pic(mobileResults, '260px')} /></div>
+        <p><b>And on a phone.</b> The same two questions on the homepage, and the same pinned goal and reasons in the results.</p>
+      </div>
+    </section>
+
+    <!-- 07 · Outcome -->
+    <section class="ab-card ab-sec" id="outcome">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">{num('outcome')} · Outcome</p><h2 class="ab-h">Launched in July 2025, free for anyone.</h2></div>
+        <div class="sx-lede"><p>ASU launched it as CareerCatalyst Navigator: no transcripts, no prerequisites, a reason behind every pick.</p></div>
+      </header>
+      <ol class="as-learn">
+        {learnings.map(([h, t], i) => <li><span>0{i + 1}</span><b>{h}</b><p>{t}</p></li>)}
+      </ol>
+    </section>
+  </main>
+</CaseStudy>
+
+<script>
+  import Lenis from 'lenis';
+  import 'lenis/dist/lenis.css';
+  import { initFlow } from '../../scripts/flow-player';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce) (window as any).__lenis = new Lenis({ autoRaf: true, lerp: 0.1 });
+
+  // Story stage: three equal steps across the pinned scroll.
+  const story = document.querySelector<HTMLElement>('[data-story]');
+  if (story) {
+    const frame = story.querySelector<HTMLElement>('[data-frame]')!;
+    const update = () => {
+      const r = story.getBoundingClientRect();
+      const p = reduce ? 1 : Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+      frame.dataset.beat = String(Math.min(3, Math.floor(p * 3) + 1));
+    };
+    update();
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-flow]').forEach((f) => initFlow(f, reduce));
+</script>

@@ -40,3 +40,14 @@ words fall back to Instrument Serif. Inter, Inter Tight and Manrope load from Go
 | `hifi-dashboard.png`, `hifi-order.png` | Hi-fi redesign screens (629 wide; the dashboard one is the tall full-page shot) |
 
 The donut chart and the stat counters are built in code, so no images are needed for them.
+
+## Pulled from the old atharvawagh.com pages
+Tesla, Finsync, ASU Navigator and Arizona Water Chatbot images come from the old Framer site, resized
+(no upscaling). Anything below is still a placeholder: the old pages didn't have it.
+
+| Page | Still missing |
+|---|---|
+| `images/tesla/` | `lofi-listing.png`, `lofi-nav.png`, `lofi-menu.png`, `avatar-1.png` … `avatar-4.png` |
+| `images/finsync/` | none (the Split tab shows text only until a screen exists) |
+| `images/asu/` | none |
+| `images/water/` | none |

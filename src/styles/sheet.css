@@ -1,0 +1,673 @@
+/* One system for every case study (body.sheet).
+   A grey canvas with white rounded cards on it. Every section opens the same way:
+   title on the left, a short grey paragraph on the right, then its cards.
+   Same radius, same gaps and the same two type sizes everywhere. */
+
+body.sheet {
+  --sx-canvas: #f0f0f2;
+  --sx-card: #fff;
+  --sx-ink: #18171c;
+  --sx-ink-2: #4c4b52;
+  --sx-muted: #8a8990;
+  --sx-line: #e6e6ea;
+  --sx-r: 20px;
+  --sx-r-sm: 12px;
+  --sx-gap: 12px;
+  --sx-pad: clamp(20px, 2.6vw, 36px);
+  --sx-sec: clamp(88px, 10vw, 136px);
+  --sx-font: 'Geist', var(--font-display);
+
+  background: var(--sx-canvas);
+  color: var(--sx-ink);
+  font-family: var(--sx-font);
+}
+
+/* ── Section header: title left, grey paragraph right ── */
+.sheet .sx-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px clamp(32px, 5vw, 80px);
+  align-items: end;
+  max-width: none;
+  margin-bottom: clamp(24px, 3vw, 36px);
+}
+.sheet .sx-head .ab-eyebrow,
+.sheet .sx-eyebrow {
+  display: block;
+  margin: 0 0 14px;
+  font: 500 12px/1 var(--sx-font);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--sx-muted);
+}
+.sheet .sx-head h2,
+.sheet .sx-head .ab-h,
+.sheet .sx-h {
+  max-width: 16em;
+  margin: 0;
+  font: 500 clamp(30px, 3.2vw, 44px) / 1.06 var(--sx-font);
+  letter-spacing: -0.035em;
+  color: var(--sx-ink);
+}
+.sheet .sx-lede {
+  max-width: 46ch;
+  font: 400 14.5px/1.6 var(--sx-font);
+  color: var(--sx-muted);
+}
+.sheet .sx-lede p {
+  margin: 0;
+}
+.sheet .sx-lede p + p {
+  margin-top: 10px;
+}
+.sheet .sx-lede b,
+.sheet .sx-lede strong {
+  font-weight: 500;
+  color: var(--sx-ink);
+}
+.sheet .sx-lede .sx-q {
+  font-weight: 500;
+  color: var(--sx-ink);
+}
+.sheet .sx-lede a {
+  color: var(--sx-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .sheet .sx-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Cards ── */
+.sheet .sx-card {
+  position: relative;
+  padding: var(--sx-pad);
+  border-radius: var(--sx-r);
+  background: var(--sx-card);
+  color: var(--sx-ink);
+}
+.sheet .sx-card.flush {
+  padding: 0;
+  overflow: hidden;
+}
+.sheet .sx-card.dark {
+  background: #0f1420;
+  color: #f2f2f5;
+}
+.sheet .sx-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+  gap: var(--sx-gap);
+}
+.sheet .sx-stack {
+  display: grid;
+  gap: var(--sx-gap);
+}
+.sheet .sx-stack + .sx-stack,
+.sheet .sx-grid + .sx-grid,
+.sheet .sx-stack + .sx-grid,
+.sheet .sx-grid + .sx-stack,
+.sheet .sx-card + .sx-grid,
+.sheet .sx-grid + .sx-card,
+.sheet :not(.sx-grid, .sx-stack) > .sx-card + .sx-card {
+  margin-top: var(--sx-gap);
+}
+@media (max-width: 860px) {
+  .sheet .sx-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Small grey label that sits at the foot of a card, like "Primary" or "Symbol". */
+.sheet .sx-label {
+  display: block;
+  margin-top: 18px;
+  font: 400 12px/1.4 var(--sx-font);
+  color: var(--sx-muted);
+}
+.sheet .sx-label b {
+  display: block;
+  margin-bottom: 2px;
+  font-weight: 500;
+  color: var(--sx-ink);
+}
+.sheet .sx-card.dark .sx-label {
+  color: rgba(255, 255, 255, 0.55);
+}
+.sheet .sx-card.dark .sx-label b {
+  color: #fff;
+}
+.sheet .sx-title {
+  margin: 0 0 6px;
+  font: 500 18px/1.3 var(--sx-font);
+  letter-spacing: -0.01em;
+}
+.sheet .sx-text {
+  font: 400 14.5px/1.6 var(--sx-font);
+  color: var(--sx-ink-2);
+}
+.sheet .sx-text p + p,
+.sheet .sx-text p + ol,
+.sheet .sx-text ol + p {
+  margin-top: 10px;
+}
+.sheet .sx-text ol {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+.sheet .sx-text li + li {
+  margin-top: 4px;
+}
+/* Media inside a card: a soft inner well, same radius family. */
+.sheet .sx-media {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--sx-r-sm);
+  background: var(--sx-canvas);
+}
+.sheet .sx-media > img,
+.sheet .sx-media > .img-ph {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 0;
+}
+
+/* ── Segmented tabs, like "Default · Zenith · Orbit" ── */
+.sheet .sx-tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--sx-canvas);
+}
+.sheet .sx-tabs button {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font: 500 12px/1 var(--sx-font);
+  color: var(--sx-muted);
+  cursor: pointer;
+  transition:
+    background 0.25s var(--ease),
+    color 0.25s var(--ease),
+    box-shadow 0.25s var(--ease);
+}
+.sheet .sx-tabs button:hover {
+  color: var(--sx-ink);
+}
+.sheet .sx-tabs button[aria-selected='true'] {
+  background: #fff;
+  color: var(--sx-ink);
+  box-shadow: 0 1px 2px rgba(20, 20, 30, 0.08);
+}
+.sheet .sx-tabs button:focus-visible {
+  outline: 2px solid var(--sx-ink);
+  outline-offset: 2px;
+}
+.sheet .sx-card > .sx-tabs:first-child {
+  position: absolute;
+  z-index: 2;
+  top: 16px;
+  left: 16px;
+}
+/* Panels sit on top of each other and crossfade. */
+.sheet .sx-panels {
+  display: grid;
+}
+.sheet .sx-panels > [data-panel] {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition:
+    opacity 0.45s var(--ease),
+    transform 0.6s var(--ease),
+    visibility 0s 0.45s;
+}
+.sheet .sx-panels > [data-panel].on {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.45s var(--ease),
+    transform 0.6s var(--ease),
+    visibility 0s;
+}
+
+/* ── Buttons ── */
+.sheet .sx-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--sx-ink);
+  font: 500 13px/1 var(--sx-font);
+  color: #fff;
+  transition: transform 0.3s var(--ease);
+}
+.sheet .sx-btn:hover {
+  transform: translateY(-1px);
+}
+.sheet .sx-btn svg {
+  transition: transform 0.3s var(--ease);
+}
+.sheet .sx-btn:hover svg {
+  transform: translate(2px, -2px);
+}
+
+/* Cards settle in as they reach the viewport (Base.astro adds .in). */
+@media (prefers-reduced-motion: no-preference) {
+  .sheet [data-reveal]:not(.in) {
+    transform: translateY(18px);
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   AiBi and Sorcea: the same system laid over their existing parts.
+   The selectors carry body.sheet.case so they outrank aibi.css / sorcea.css,
+   which load after this file.
+   ───────────────────────────────────────────────────────────── */
+body.sheet.case.aibi {
+  --canvas: var(--sx-canvas);
+  --line: var(--sx-line);
+  --cs-bg: var(--sx-canvas);
+  --cs-chip: #e6e6ea;
+  --gut: clamp(20px, 3vw, 40px);
+  --stage-r: 16px;
+  font-family: var(--sx-font);
+}
+/* The structural hairlines stay (aibi.css draws them), just fainter. */
+body.sheet.case.aibi {
+  --grid-line: rgba(52, 52, 72, 0.09);
+}
+body.sheet.case.sorcea {
+  --grid-line: rgba(52, 80, 92, 0.1);
+}
+body.sheet.case .ab-card {
+  padding-top: var(--sx-sec);
+}
+body.sheet.case .ab-card > .sx-head {
+  max-width: none;
+}
+/* Rounded corners everywhere again. */
+body.sheet.case .ab-frame,
+body.sheet.case .ab-panel,
+body.sheet.case .ab-flow,
+body.sheet.case .ab-card.dark,
+body.sheet.case .ab-loop,
+body.sheet.case .ab-map,
+body.sheet.case .ab-merge,
+body.sheet.case .ab-heardline,
+body.sheet.case .ab-stats > div,
+body.sheet.case .ab-dropped li {
+  border-radius: var(--sx-r);
+}
+/* The big figures become white cards on the grey canvas, with no outline. */
+body.sheet.case .ab-loop,
+body.sheet.case .ab-map,
+body.sheet.case .ab-merge,
+body.sheet.case .ab-heardline,
+body.sheet.case .ab-frame,
+body.sheet.case .sr-vs,
+body.sheet.case .sr-path,
+body.sheet.case .sr-map,
+body.sheet.case .sr-rename,
+body.sheet.case .sr-day {
+  border-color: transparent;
+  background-color: var(--sx-card);
+  box-shadow: none;
+}
+body.sheet.case .ab-frame {
+  border: 0;
+}
+
+/* ── Pages that bring the sidebar but not aibi.css (Tesla) ── */
+body.sheet.side {
+  --side-w: 220px;
+  --cs-bg: var(--sx-canvas);
+  --cs-ink: var(--sx-ink);
+  --cs-ink-2: var(--sx-ink-2);
+  --cs-muted: var(--sx-muted);
+  --cs-accent: var(--sx-ink);
+  --cs-chip: #e6e6ea;
+}
+@media (min-width: 900px) {
+  body.sheet.side {
+    padding-left: var(--side-w);
+  }
+}
+.sheet .sx-main {
+  --sx-side: clamp(12px, 2vw, 32px);
+  position: relative;
+  isolation: isolate;
+  padding: 16px 16px 40px 0;
+}
+.sheet .sx-sec {
+  position: relative;
+  padding: var(--sx-sec) var(--sx-side) 0;
+  scroll-margin-top: 20px;
+}
+
+/* Hairlines, same as AiBi and Sorcea: one vertical at the sidebar edge, one at the
+   cards' right edge, a line in the gap above every section, and each block's top and
+   bottom edges carried out to the two verticals. All very faint, all behind content. */
+body.sheet.side {
+  --grid-line: rgba(40, 40, 52, 0.09);
+}
+.sheet .sx-main::before,
+.sheet .sx-main::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: -1;
+  width: 1px;
+  background: var(--grid-line);
+  pointer-events: none;
+}
+.sheet .sx-main::before {
+  left: 0;
+}
+.sheet .sx-main::after {
+  right: 16px;
+}
+.sheet .sx-sec + .sx-sec::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--sx-sec) / 2);
+  left: 0;
+  right: 0;
+  z-index: -1;
+  height: 1px;
+  background: var(--grid-line);
+  pointer-events: none;
+}
+.sheet .sx-sec > .sx-card,
+.sheet .sx-sec > .sx-grid,
+.sheet .sx-sec > .sx-stack {
+  position: relative;
+}
+.sheet .sx-sec > .sx-card:not(.tx-hero)::after,
+.sheet .sx-sec > .sx-grid::after,
+.sheet .sx-sec > .sx-stack::after {
+  content: '';
+  position: absolute;
+  inset: 0 calc(-1 * var(--sx-side));
+  z-index: -1;
+  border-block: 1px solid var(--grid-line);
+  pointer-events: none;
+}
+/* The hero card's ::after is its shade, so it carries no lines; the meta row under it does. */
+@media (max-width: 899px) {
+  .sheet .sx-main::before,
+  .sheet .sx-main::after {
+    display: none;
+  }
+}
+.sheet .sx-sec:first-child {
+  padding-top: 0;
+}
+@media (max-width: 899px) {
+  .sheet .sx-main {
+    padding: 12px 12px 32px;
+  }
+}
+
+/* ── AiBi / Sorcea: figures span the full column like the reference's cards;
+   standalone statements keep a readable measure. ── */
+body.sheet.case.aibi {
+  --text-w: 100%;
+}
+body.sheet.case .ab-reframe,
+body.sheet.case .ab-quote,
+body.sheet.case .ab-note,
+body.sheet.case .ab-proto,
+body.sheet.case .sr-take,
+body.sheet.case .sr-mapnote,
+body.sheet.case .ab-card > .ab-lead {
+  max-width: 46em;
+}
+/* Small sub-labels inside a section ("Three things broke it"): sentence case, grey. */
+body.sheet.case .ab-sub {
+  margin-top: clamp(40px, 5vw, 64px);
+  margin-bottom: 14px;
+  font: 500 13px/1.3 var(--sx-font);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--sx-ink);
+}
+/* Lists of points become rows of white cards. */
+body.sheet.case .ab-pains,
+body.sheet.case .ab-principles,
+body.sheet.case .ab-heard,
+body.sheet.case .sr-walls,
+body.sheet.case .sr-people {
+  gap: var(--sx-gap);
+  margin-top: 0;
+}
+body.sheet.case .ab-pains li,
+body.sheet.case .ab-principles li,
+body.sheet.case .sr-walls li,
+body.sheet.case .sr-people li {
+  padding: var(--sx-pad);
+  border: 0;
+  border-radius: var(--sx-r);
+  background: var(--sx-card);
+  box-shadow: none;
+}
+body.sheet.case .ab-pains span {
+  margin-bottom: 36px;
+  font: 500 12px/1 var(--sx-font);
+  color: var(--sx-muted);
+}
+body.sheet.case .ab-pains b {
+  display: block;
+  font: 500 17px/1.3 var(--sx-font);
+  letter-spacing: -0.01em;
+}
+body.sheet.case .ab-heard {
+  display: grid;
+  overflow: hidden;
+  gap: 0;
+  padding: 4px var(--sx-pad);
+  border-radius: var(--sx-r);
+  background: var(--sx-card);
+}
+body.sheet.case .ab-heard li:first-child {
+  border-top: 0;
+}
+body.sheet.case .ab-quote {
+  padding: var(--sx-pad);
+  border: 0;
+  border-radius: var(--sx-r);
+  background: var(--sx-card);
+}
+body.sheet.case .ab-heardline {
+  border-radius: var(--sx-r-sm);
+}
+body.sheet.case .ab-stats > div,
+body.sheet.case .sr-fstats > div,
+body.sheet.case .sr-nums > div {
+  border: 0;
+  border-radius: var(--sx-r);
+  background: var(--sx-card);
+}
+/* Sorcea's frames get the same corners. */
+body.sheet.case .sr-map,
+body.sheet.case .sr-vs,
+body.sheet.case .sr-path,
+body.sheet.case .sr-rename,
+body.sheet.case .sr-day,
+body.sheet.case .sr-tabs,
+body.sheet.case .sr-crop,
+body.sheet.case .sr-pivot {
+  border-radius: var(--sx-r);
+}
+body.sheet.case .sr-day {
+  overflow: hidden;
+}
+
+/* ── Shared page parts: hero, details row, numbered cards, big numbers ── */
+.sheet .sx-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--sx-gap);
+}
+.sheet .sx-hero-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  min-height: 100%;
+}
+.sheet .sx-hero h1 {
+  margin: 0;
+  font: 500 clamp(44px, 5.4vw, 80px) / 0.98 var(--sx-font);
+  letter-spacing: -0.045em;
+}
+.sheet .sx-kicker {
+  margin: 0 0 14px;
+  font: 500 12px/1 var(--sx-font);
+  color: var(--sx-muted);
+}
+.sheet .sx-hero-intro {
+  margin: 0;
+  max-width: 40ch;
+  font: 400 15px/1.6 var(--sx-font);
+  color: var(--sx-ink-2);
+}
+/* A live home-page card used as the hero visual. */
+.sheet .sx-visual {
+  position: relative;
+  overflow: hidden;
+  container-type: inline-size;
+  border-radius: var(--sx-r);
+}
+.sheet .sx-meta {
+  margin: var(--sx-gap) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sheet .sx-meta > * {
+  padding: 18px 20px;
+}
+.sheet .sx-meta .sx-label {
+  margin: 0;
+}
+@media (max-width: 860px) {
+  .sheet .sx-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sheet .sx-meta {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.sheet ol.sx-grid,
+.sheet ul.sx-grid,
+.sheet ol.sx-stack,
+.sheet ul.sx-stack {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sheet .sx-tile {
+  display: flex;
+  flex-direction: column;
+  min-height: 200px;
+}
+.sheet .sx-tile > .sx-n {
+  margin-bottom: auto;
+  padding-bottom: 36px;
+  font: 500 12px/1 var(--sx-font);
+  color: var(--sx-muted);
+}
+.sheet .sx-big {
+  display: block;
+  font: 500 clamp(44px, 4.4vw, 64px) / 1 var(--sx-font);
+  letter-spacing: -0.04em;
+}
+.sheet .sx-tile .sx-big {
+  margin-bottom: auto;
+  padding-bottom: 36px;
+}
+.sheet .sx-quote {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 36px;
+  margin: 0;
+}
+.sheet .sx-quote p {
+  margin: 0;
+  font: 500 clamp(22px, 2.2vw, 30px) / 1.25 var(--sx-font);
+  letter-spacing: -0.02em;
+}
+.sheet .sx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sheet .sx-chips li {
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--sx-canvas);
+  font: 500 12.5px/1 var(--sx-font);
+}
+/* A card with tabs pinned top-left leaves room for them. */
+.sheet .sx-card:has(> .sx-tabs:first-child) {
+  padding-top: 64px;
+}
+.sheet .sx-split {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(20px, 3vw, 48px);
+  align-items: center;
+}
+.sheet .sx-split > .sx-media {
+  aspect-ratio: 16 / 10;
+}
+@media (max-width: 860px) {
+  .sheet .sx-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.sheet figure.sx-card {
+  margin: 0;
+}
+@media (min-width: 861px) and (max-width: 1100px) {
+  .sheet .sx-grid[style*='--cols:4'] {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+/* Many tabs on a narrow screen: scroll sideways inside the pill instead of widening the page. */
+.sheet .sx-tabs {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sheet .sx-tabs::-webkit-scrollbar {
+  display: none;
+}
+.sheet .sx-tabs button {
+  flex: none;
+}
+.sheet .sx-card > .sx-tabs:first-child {
+  max-width: calc(100% - 32px);
+}
+/* Real screenshots and charts: show the whole image on the canvas grey, never crop it. */
+.sheet .sx-media > img {
+  object-fit: contain;
+}
+/* A tab with words but no screen yet. */
+.sheet .sx-split.solo {
+  grid-template-columns: minmax(0, 46em);
+}

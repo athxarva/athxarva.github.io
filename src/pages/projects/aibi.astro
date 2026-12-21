@@ -9,6 +9,7 @@ import ScreenV2 from '../../components/case/aibi/ScreenV2.astro';
 import CaseStudy from '../../layouts/CaseStudy.astro';
 import Glance from '../../components/case/Glance.astro';
 import CaseSidebar from '../../components/case/CaseSidebar.astro';
+import SectionPill from '../../components/case/SectionPill.astro';
 import { aibiSections as sections, aibiOverview as ov, aibiNext, aibiProblem as pb, aibiBefore as bf, aibiBet as bt } from '../../data/aibi';
 import { aibiTries as tr, aibiDropped as dr, aibiFlow as fl, aibiPrinciples as pr, aibiResults as rs } from '../../data/aibi';
 import PixelPond from '../../components/case/PixelPond.astro';
@@ -43,6 +44,13 @@ const reminders = [
   { day: 'Day 4', text: 'Still waiting on 3 people', late: true },
 ];
 const pad = (n: number) => String(n).padStart(2, '0');
+// Each section's short paragraph, shown to the right of its title.
+const LEDE: Record<string, { q?: string; p: string[] }> = {
+  problem: { p: pb.leads },
+  before: { p: bf.leads },
+  bet: { q: bt.hmw, p: [bt.lead] },
+  tries: { p: [tr.lead] },
+};
 // Line icons for the loop's tools (24×24, stroked).
 const ICONS: Record<string, string> = {ask: `<path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/>`, wait: `<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5 5h14l2 8v6H3v-6z"/>`, chase: `<path d="M4 5h16v10H9l-5 4z"/>`, log: `<path d="M3 4h18v16H3z"/><path d="M3 9h18M3 14h18M9 4v16"/>`};
 // Tool logos for "How it worked". Shared drive has no logo yet, so it keeps a plain folder glyph.
@@ -56,7 +64,7 @@ const FOLDER = '<path d="M3 6.5h5l1.5 1.5H17v7.5H3z"/>';
 
 ---
 
-<CaseStudy title="AiBi" description="How I helped audit teams get everyone cleared for an engagement without days of chasing." next={aibiNext} bodyClass="aibi nav-in" showHeader={false}>
+<CaseStudy title="AiBi" description="How I helped audit teams get everyone cleared for an engagement without days of chasing." next={aibiNext} bodyClass="aibi sheet nav-in" showHeader={false}>
   <Fragment slot="head">
     <meta name="robots" content="noindex, nofollow" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400;500&display=swap" />
@@ -66,6 +74,7 @@ const FOLDER = '<path d="M3 6.5h5l1.5 1.5H17v7.5H3z"/>';
     name="AiBi"
     sections={sections.map(({ id, label }) => ({ id, label }))}
   />
+  <SectionPill name="AiBi" sections={sections.map(({ id, label }) => ({ id, label }))} color="#6a0dad" />
 
   <main class="ab-main">
     <!-- Overview opens the page, beside the sidebar. The story stage comes in after it. -->
@@ -135,11 +144,17 @@ const FOLDER = '<path d="M3 6.5h5l1.5 1.5H17v7.5H3z"/>';
 
     {sections.slice(1).map((s, i) => (
       <section class:list={['ab-card', 'ab-sec', { dark: s.dark }]} id={s.id}>
-        <p class="ab-eyebrow">{pad(i + 1)} · {s.label}</p>
-        <h2 class="ab-h">{s.h}</h2>
+        <header class="sx-head">
+          <div><p class="ab-eyebrow">{pad(i + 1)} · {s.label}</p><h2 class="ab-h">{s.h}</h2></div>
+          {LEDE[s.id] && (
+            <div class="sx-lede">
+              {LEDE[s.id].q && <p class="sx-q">{LEDE[s.id].q}</p>}
+              {LEDE[s.id].p.map((t) => <p>{t}</p>)}
+            </div>
+          )}
+        </header>
         {s.id === 'problem' ? (
           <Fragment>
-            {pb.leads.map((t) => <p class="ab-lead">{t}</p>)}
             <!-- The loop, drawn through the tools the lead actually used. A dot travels
                  Email → Inbox → Chat and phone → Spreadsheet and back; each lap is a day,
                  and the tallies in the middle keep climbing until the team is clear. -->
@@ -181,7 +196,6 @@ const FOLDER = '<path d="M3 6.5h5l1.5 1.5H17v7.5H3z"/>';
           </Fragment>
         ) : s.id === 'before' ? (
           <Fragment>
-            {bf.leads.map((t) => <p class="ab-lead">{t}</p>)}
             <!-- The old workflow as a map: each step, the tools it lived in, and where it broke. -->
             <figure class="ab-map" aria-label="The old workflow: six steps spread across six tools.">
               <p class="ab-map-top">
@@ -202,8 +216,6 @@ const FOLDER = '<path d="M3 6.5h5l1.5 1.5H17v7.5H3z"/>';
           </Fragment>
         ) : s.id === 'bet' ? (
           <Fragment>
-            <p class="ab-hmw">{bt.hmw}</p>
-            <p class="ab-lead">{bt.lead}</p>
             <!-- Six tools fold into one place: the chips slide into the window when it scrolls into view. -->
             <figure class="ab-merge" data-merge aria-label="Six separate tools fold into one place with request, track, remind, conflicts and letter.">
               <ul class="ab-merge-from">
@@ -232,7 +244,6 @@ const FOLDER = '<path d="M3 6.5h5l1.5 1.5H17v7.5H3z"/>';
           </Fragment>
         ) : s.id === 'tries' ? (
           <Fragment>
-            <p class="ab-lead">{tr.lead}</p>
             {tr.versions.map((v) => (
               <Fragment>
                 <p class="ab-try-head"><span class="tag">{v.tag}</span>{v.title}</p>

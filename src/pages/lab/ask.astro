@@ -1,0 +1,785 @@
+---
+// Lab: "Ask about me". A chat panel docked on the right that answers questions about
+// Atharva from src/data/about-me.md, through the Cloudflare Worker in /worker.
+// Local only, noindex. With WORKER_URL empty, a built-in mock streams a canned answer.
+import Base from '../../layouts/Base.astro';
+import { site } from '../../data/site';
+
+// Paste the deployed worker URL here (see worker/README.md). Empty = mock answers.
+const WORKER_URL = '';
+
+const suggestions = [
+  'How do you design AI products?',
+  'What did you work on at AiBi?',
+  'How do you work with engineers?',
+];
+const MAX_CHARS = 600;
+const MAX_QUESTIONS = 6;
+---
+
+<Base title={`Ask about me · ${site.fullName}`} description="Ask questions about Atharva’s work, process and background.">
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+
+  <div class="ask-page">
+    <section class="ask-hero">
+      <p class="ask-kicker">Lab · Ask about me</p>
+      <h1>Questions about my work? <span class="serif">Just ask.</span></h1>
+      <p class="ask-lede">
+        A small assistant that knows my case studies, how I design AI products and how I like to work.
+        It answers in my voice, keeps it short, and tells you when it doesn’t know.
+      </p>
+      <button class="ask-cta" type="button" data-ask-open aria-controls="ask-panel" aria-expanded="false">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l1.6 4.4 4.4 1.6-4.4 1.6L10 14.5l-1.6-4.4L4 8.5l4.4-1.6z" /><path d="M15.5 13l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" /></svg>
+        Open the assistant
+      </button>
+    </section>
+
+    <section class="ask-topics" aria-labelledby="ask-topics-h">
+      <h2 id="ask-topics-h">Things it can tell you</h2>
+      <ul>
+        <li><b>The work</b><span>AiBi, Sorcea Labs, ASU Navigator, the Arizona Water Chatbot and more, with links to each case study.</span></li>
+        <li><b>AI product design</b><span>How much autonomy an AI should get, trust, failure states, review and human-in-the-loop.</span></li>
+        <li><b>How I work</b><span>Engineers and PMs, ambiguity, speed versus craft, feedback and handoff.</span></li>
+        <li><b>Background</b><span>Computer science, then an MS in HCI. Based in Pune, open to roles in India.</span></li>
+      </ul>
+    </section>
+  </div>
+
+  <!-- Launcher: top right, under the nav. Hidden while the panel is open. -->
+  <button class="ask-fab" type="button" data-ask-open aria-controls="ask-panel" aria-expanded="false">
+    <span class="ask-dot" aria-hidden="true"></span>
+    Ask about me
+  </button>
+
+  <aside id="ask-panel" class="ask-panel" role="dialog" aria-labelledby="ask-title" hidden>
+    <header class="ap-head">
+      <h2 id="ask-title">Ask <span class="serif">Atharva</span></h2>
+      <div class="ap-actions">
+        <button type="button" class="ap-icon" data-ask-reset aria-label="Start a new chat" title="New chat">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10a6 6 0 1 0 1.8-4.3" /><path d="M4 3.5v3.2h3.2" /></svg>
+        </button>
+        <button type="button" class="ap-icon" data-ask-close aria-label="Close the assistant" title="Close (Esc)">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="ap-body" data-ask-scroll>
+      <div class="ap-welcome" data-ask-welcome>
+        <p class="ap-hi">Hi, I’m an assistant that answers as Atharva.</p>
+        <p class="ap-note">I know his projects, process and background. I can get things wrong, so for anything important, email him.</p>
+        <p class="ap-try" id="ask-try">Try one of these</p>
+        <ul class="ap-chips" aria-labelledby="ask-try">
+          {suggestions.map((q) => <li><button type="button" data-ask-q={q}>{q}</button></li>)}
+        </ul>
+      </div>
+      <ol class="ap-log" data-ask-log role="log" aria-live="polite" aria-label="Conversation"></ol>
+    </div>
+
+    <form class="ap-form" data-ask-form>
+      <label class="sr-only" for="ask-input">Your question</label>
+      <textarea
+        id="ask-input"
+        rows="1"
+        maxlength={MAX_CHARS}
+        placeholder="Ask about my work…"
+        autocomplete="off"
+        aria-describedby="ask-hint"
+      ></textarea>
+      <button type="submit" class="ap-send" aria-label="Send question" disabled>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5" /></svg>
+      </button>
+      <p id="ask-hint" class="ap-hint" data-ask-hint>Enter to send · Shift + Enter for a new line</p>
+    </form>
+  </aside>
+</Base>
+
+<script is:inline define:vars={{ WORKER_URL, MAX_QUESTIONS }}>
+  window.__ASK = { url: WORKER_URL, maxQuestions: MAX_QUESTIONS };
+</script>
+
+<script>
+  type Msg = { role: 'user' | 'assistant'; content: string };
+  const cfg = (window as unknown as { __ASK: { url: string; maxQuestions: number } }).__ASK;
+
+  const root = document.documentElement;
+  const panel = document.getElementById('ask-panel')!;
+  const openers = [...document.querySelectorAll<HTMLButtonElement>('[data-ask-open]')];
+  const closeBtn = panel.querySelector<HTMLButtonElement>('[data-ask-close]')!;
+  const resetBtn = panel.querySelector<HTMLButtonElement>('[data-ask-reset]')!;
+  const scroller = panel.querySelector<HTMLElement>('[data-ask-scroll]')!;
+  const welcome = panel.querySelector<HTMLElement>('[data-ask-welcome]')!;
+  const log = panel.querySelector<HTMLOListElement>('[data-ask-log]')!;
+  const form = panel.querySelector<HTMLFormElement>('[data-ask-form]')!;
+  const input = form.querySelector<HTMLTextAreaElement>('textarea')!;
+  const send = form.querySelector<HTMLButtonElement>('.ap-send')!;
+  const hint = form.querySelector<HTMLElement>('[data-ask-hint]')!;
+  const mobile = matchMedia('(max-width: 767px)');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  let messages: Msg[] = [];
+  let busy = false;
+  let controller: AbortController | null = null;
+  let lastOpener: HTMLElement | null = null;
+
+  // ── Open / close ─────────────────────────────────────────────
+  function setOpen(open: boolean) {
+    if (open === root.classList.contains('ask-open')) return;
+    if (open) {
+      lastOpener = document.activeElement instanceof HTMLElement ? document.activeElement : openers[0];
+      panel.hidden = false;
+      // Force a layout in the closed state so the slide-in transition runs.
+      void panel.offsetWidth;
+      root.classList.add('ask-open');
+      syncModal();
+      input.focus({ preventScroll: true });
+    } else {
+      root.classList.remove('ask-open');
+      panel.removeAttribute('aria-modal');
+      document.body.style.overflow = '';
+      const done = () => { if (!root.classList.contains('ask-open')) panel.hidden = true; };
+      reduce.matches ? done() : setTimeout(done, 320);
+      (lastOpener && document.contains(lastOpener) && !lastOpener.closest('[hidden]') ? lastOpener : openers[0]).focus();
+    }
+    openers.forEach((b) => b.setAttribute('aria-expanded', String(open)));
+  }
+  // On phones the panel is a full-screen sheet, so it behaves as a modal.
+  function syncModal() {
+    if (panel.hidden) return;
+    if (mobile.matches) panel.setAttribute('aria-modal', 'true');
+    else panel.removeAttribute('aria-modal');
+    document.body.style.overflow = mobile.matches ? 'hidden' : '';
+  }
+  mobile.addEventListener('change', syncModal);
+
+  openers.forEach((b) => b.addEventListener('click', () => setOpen(true)));
+  closeBtn.addEventListener('click', () => setOpen(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && root.classList.contains('ask-open')) {
+      e.preventDefault();
+      setOpen(false);
+    }
+    // Keep focus inside the sheet on phones.
+    if (e.key === 'Tab' && !panel.hidden && mobile.matches) {
+      const f = [...panel.querySelectorAll<HTMLElement>('button:not([disabled]), textarea:not([disabled]), a[href]')];
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+
+  // ── Rendering ────────────────────────────────────────────────
+  // A tiny, safe subset of markdown: paragraphs, "- " bullets, **bold**, and links
+  // to this site's own pages. Everything is built as DOM nodes, never as HTML strings.
+  const SAFE_LINK = /^\/(projects\/[a-z0-9-]+|about)\/?$/;
+  function inline(text: string, into: HTMLElement) {
+    const re = /\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*/g;
+    let at = 0;
+    for (const m of text.matchAll(re)) {
+      into.append(text.slice(at, m.index));
+      if (m[1] !== undefined) {
+        if (SAFE_LINK.test(m[2])) {
+          const a = document.createElement('a');
+          a.href = m[2];
+          a.textContent = m[1];
+          into.append(a);
+        } else into.append(m[1]);
+      } else {
+        const b = document.createElement('strong');
+        b.textContent = m[3];
+        into.append(b);
+      }
+      at = (m.index ?? 0) + m[0].length;
+    }
+    into.append(text.slice(at));
+  }
+  function render(text: string, into: HTMLElement) {
+    into.replaceChildren();
+    let list: HTMLUListElement | null = null;
+    for (const raw of text.split('\n')) {
+      const line = raw.trim();
+      if (!line) { list = null; continue; }
+      const bullet = /^[-*•]\s+(.*)$/.exec(line);
+      if (bullet) {
+        if (!list) { list = document.createElement('ul'); into.append(list); }
+        const li = document.createElement('li');
+        inline(bullet[1], li);
+        list.append(li);
+      } else {
+        list = null;
+        const p = document.createElement('p');
+        inline(line, p);
+        into.append(p);
+      }
+    }
+  }
+  function addBubble(role: Msg['role'], text = '') {
+    const li = document.createElement('li');
+    li.className = `ap-msg ${role}`;
+    const who = document.createElement('span');
+    who.className = 'sr-only';
+    who.textContent = role === 'user' ? 'You asked:' : 'Answer:';
+    const body = document.createElement('div');
+    body.className = 'ap-text';
+    li.append(who, body);
+    if (role === 'user') body.textContent = text;
+    log.append(li);
+    welcome.hidden = true;
+    scrollDown(true);
+    return { li, body };
+  }
+  function scrollDown(force = false) {
+    const near = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 120;
+    if (force || near) scroller.scrollTo({ top: scroller.scrollHeight, behavior: reduce.matches ? 'auto' : 'smooth' });
+  }
+
+  // ── Sending ──────────────────────────────────────────────────
+  const asked = () => messages.filter((m) => m.role === 'user').length;
+  function syncForm() {
+    const full = asked() >= cfg.maxQuestions;
+    input.disabled = busy || full;
+    send.disabled = busy || full || !input.value.trim();
+    hint.textContent = full
+      ? 'That’s the limit for one chat. Start a new chat to keep asking.'
+      : 'Enter to send · Shift + Enter for a new line';
+  }
+
+  async function ask(question: string) {
+    question = question.trim().slice(0, 600);
+    if (!question || busy || asked() >= cfg.maxQuestions) return;
+    busy = true;
+    messages.push({ role: 'user', content: question });
+    addBubble('user', question);
+    input.value = '';
+    autosize();
+    syncForm();
+
+    const { li, body } = addBubble('assistant');
+    li.setAttribute('aria-busy', 'true');
+    li.classList.add('thinking');
+    controller = new AbortController();
+    let text = '';
+    try {
+      for await (const chunk of stream(messages, controller.signal)) {
+        text += chunk;
+        li.classList.remove('thinking');
+        render(text, body);
+        scrollDown();
+      }
+      if (!text.trim()) throw new Error('empty');
+      messages.push({ role: 'assistant', content: text });
+    } catch (err) {
+      if ((err as Error).name === 'AbortError') { li.remove(); return; }
+      text = (err as Error).message && (err as Error).message !== 'empty'
+        ? (err as Error).message
+        : 'Sorry, I couldn’t answer just now. Try again in a moment.';
+      li.classList.add('error');
+      render(text, body);
+      messages.pop(); // let them ask again
+    } finally {
+      li.classList.remove('thinking');
+      li.removeAttribute('aria-busy');
+      busy = false;
+      controller = null;
+      syncForm();
+      if (!panel.hidden && !input.disabled) input.focus({ preventScroll: true });
+    }
+  }
+
+  async function* stream(history: Msg[], signal: AbortSignal): AsyncGenerator<string> {
+    if (!cfg.url) {
+      yield* mock(history[history.length - 1].content, signal);
+      return;
+    }
+    const res = await fetch(cfg.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: history }),
+      signal,
+    });
+    if (!res.ok || !res.body) {
+      let msg = 'Sorry, I couldn’t answer just now. Try again in a moment.';
+      try { msg = (await res.json()).error || msg; } catch {}
+      throw new Error(msg);
+    }
+    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) return;
+      if (value) yield value;
+    }
+  }
+
+  // Local stand-in for the worker: streams a canned answer word by word.
+  const CANNED: [RegExp, string][] = [
+    [/aibi|audit/i, 'At AiBi, a stealth audit startup, I owned the design of an audit platform. One piece I’m proud of: audit leads spent days chasing their team for independence declarations across email, calls and spreadsheets. I mapped a real engagement, tested a rough AI-built prototype with leads, and turned it into a 3-click workflow.\n\n- The tracker sorts by what needs action\n- Reminders go out on their own\n- Conflicts and the final letter always wait for a person\n\nMore in [the AiBi case study](/projects/aibi).'],
+    [/engineer|developer|handoff/i, 'I bring engineers in early. Before I polish anything, we talk through feasibility, edge cases and what’s expensive to build. At Sorcea, engineering pushed back on chart animations that would slow the dashboard down, and the fix we found together was better: light interactions up front, richer ones in a detail view.\n\nI also treat handoff as product behaviour, not screens: states, breakpoints, empty states and long content, not just the happy path.'],
+    [/ai|autonomy|trust/i, 'My first question is how much autonomy the AI should have: suggest, prepare, act after approval, or act alone. That depends on the risk, how reversible it is and the cost of being wrong.\n\n- **Clarity** about what the AI is doing\n- **Transparency** into its decisions, with sources over abstract confidence scores\n- **Control**, so a person makes the last call on anything that matters\n- **Feedback**, so it gets better\n\nYou can see this in [the AiBi case study](/projects/aibi).'],
+  ];
+  async function* mock(q: string, signal: AbortSignal): AsyncGenerator<string> {
+    const answer =
+      CANNED.find(([re]) => re.test(q))?.[1] ??
+      'This is the local mock, so I only know a few canned answers. Once the worker is deployed, I’ll answer from my real notes. I’m a product designer based in Pune, open to roles in India. There’s more [about me here](/about) in the meantime.';
+    await wait(500, signal);
+    for (const word of answer.split(/(?<=\s)/)) {
+      await wait(reduce.matches ? 5 : 28, signal);
+      yield word;
+    }
+  }
+  function wait(ms: number, signal: AbortSignal) {
+    return new Promise<void>((resolve, reject) => {
+      const t = setTimeout(resolve, ms);
+      signal.addEventListener('abort', () => { clearTimeout(t); reject(new DOMException('Aborted', 'AbortError')); }, { once: true });
+    });
+  }
+
+  // ── Wiring ───────────────────────────────────────────────────
+  function autosize() {
+    input.style.height = 'auto';
+    input.style.height = `${Math.min(input.scrollHeight, 140)}px`;
+  }
+  input.addEventListener('input', () => { autosize(); syncForm(); });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      form.requestSubmit();
+    }
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    ask(input.value);
+  });
+  panel.querySelectorAll<HTMLButtonElement>('[data-ask-q]').forEach((b) =>
+    b.addEventListener('click', () => ask(b.dataset.askQ!)),
+  );
+  resetBtn.addEventListener('click', () => {
+    controller?.abort();
+    messages = [];
+    busy = false;
+    log.replaceChildren();
+    welcome.hidden = false;
+    input.value = '';
+    autosize();
+    syncForm();
+    input.focus();
+  });
+</script>
+
+<style>
+  /* Desktop: the panel docks on the right and the page reflows beside it. */
+  :global(html) {
+    --ask-w: min(420px, 34vw);
+  }
+  :global(body) {
+    transition: padding-right 0.32s var(--ease), background-color 0.3s, color 0.3s;
+  }
+  :global(html.ask-open body) {
+    padding-right: var(--ask-w);
+  }
+
+  .ask-page {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 140px var(--gutter) 120px;
+  }
+  .ask-kicker {
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .ask-hero h1 {
+    margin-top: 18px;
+    font-weight: 400;
+    font-size: clamp(40px, 6vw, 76px);
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+    color: var(--strong);
+    text-wrap: balance;
+  }
+  .ask-lede {
+    margin-top: 24px;
+    max-width: 560px;
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .ask-cta {
+    margin-top: 32px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--bg);
+    font: 500 15px/1 var(--font-display);
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  .ask-cta:hover {
+    background: var(--primary-hover);
+  }
+  .ask-cta svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+  }
+  .ask-topics {
+    margin-top: 96px;
+    border-top: 0.5px solid var(--hair);
+    padding-top: 32px;
+  }
+  .ask-topics h2 {
+    font-weight: 400;
+    font-size: 15px;
+    color: var(--muted);
+  }
+  .ask-topics ul {
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 28px 32px;
+  }
+  .ask-topics b {
+    display: block;
+    font-weight: 500;
+    color: var(--strong);
+  }
+  .ask-topics span {
+    display: block;
+    margin-top: 8px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  /* Launcher */
+  .ask-fab {
+    position: fixed;
+    top: 60px;
+    right: 24px;
+    z-index: 90;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px 9px 13px;
+    border: 0.5px solid var(--line);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface) 80%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    color: var(--ink);
+    font: 500 14px/1 var(--font-display);
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.2s var(--ease), background-color 0.2s;
+  }
+  .ask-fab:hover {
+    background: var(--fill-2);
+  }
+  .ask-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+  }
+  :global(html.ask-open) .ask-fab {
+    opacity: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
+  }
+
+  button:focus-visible,
+  textarea:focus-visible,
+  .ap-text :global(a:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Panel */
+  .ask-panel {
+    position: fixed;
+    top: 44px;
+    right: 0;
+    bottom: 0;
+    z-index: 95;
+    width: var(--ask-w);
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border-left: 0.5px solid var(--hair);
+    color: var(--ink);
+    transform: translateX(100%);
+    transition: transform 0.32s var(--ease);
+  }
+  .ask-panel[hidden] {
+    display: none;
+  }
+  :global(html.ask-open) .ask-panel {
+    transform: none;
+  }
+  .ap-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 14px 14px 20px;
+    border-bottom: 0.5px solid var(--hair);
+  }
+  .ap-head h2 {
+    font-weight: 500;
+    font-size: 17px;
+    letter-spacing: -0.02em;
+    color: var(--strong);
+  }
+  .ap-head h2 .serif {
+    font-size: 1.18em;
+  }
+  .ap-actions {
+    display: flex;
+    gap: 4px;
+  }
+  .ap-icon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .ap-icon:hover {
+    background: var(--fill);
+    color: var(--ink);
+  }
+  .ap-icon svg,
+  .ap-send svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .ap-body {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 24px 20px;
+  }
+  .ap-welcome[hidden] {
+    display: none;
+  }
+  .ap-hi {
+    font-size: 22px;
+    line-height: 1.25;
+    letter-spacing: -0.03em;
+    color: var(--strong);
+  }
+  .ap-note {
+    margin-top: 10px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .ap-try {
+    margin-top: 28px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .ap-chips {
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+  }
+  .ap-chips button {
+    width: 100%;
+    text-align: left;
+    padding: 12px 14px;
+    border: 0.5px solid var(--line);
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--ink);
+    font: 400 14px/1.4 var(--font-display);
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+  }
+  .ap-chips button:hover {
+    background: var(--fill-2);
+  }
+
+  .ap-log {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 16px;
+  }
+  .ap-msg {
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .ap-msg.user {
+    justify-self: end;
+    max-width: 85%;
+    padding: 10px 14px;
+    border-radius: 16px 16px 4px 16px;
+    background: var(--fill-2);
+    color: var(--strong);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .ap-msg.assistant {
+    color: var(--ink-2);
+  }
+  .ap-msg.error {
+    color: var(--muted);
+  }
+  .ap-text :global(p + p),
+  .ap-text :global(p + ul),
+  .ap-text :global(ul + p) {
+    margin-top: 10px;
+  }
+  .ap-text :global(ul) {
+    margin: 6px 0 0;
+    padding-left: 18px;
+  }
+  .ap-text :global(li + li) {
+    margin-top: 4px;
+  }
+  .ap-text :global(strong) {
+    font-weight: 600;
+    color: var(--strong);
+  }
+  .ap-text :global(a) {
+    color: var(--strong);
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-underline-offset: 3px;
+  }
+  .ap-text :global(a:hover) {
+    text-decoration-color: currentColor;
+  }
+  /* Three dots while waiting for the first words. */
+  .ap-msg.thinking .ap-text::before {
+    content: '';
+    display: block;
+    width: 34px;
+    height: 10px;
+    background:
+      radial-gradient(circle 3px, var(--muted) 98%, transparent) 0 50% / 12px 10px repeat-x;
+    animation: ap-pulse 1s ease-in-out infinite;
+  }
+  @keyframes ap-pulse {
+    50% { opacity: 0.35; }
+  }
+
+  .ap-form {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 8px;
+    padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+    border-top: 0.5px solid var(--hair);
+  }
+  .ap-form textarea {
+    resize: none;
+    min-height: 44px;
+    max-height: 140px;
+    padding: 11px 14px;
+    border: 0.5px solid var(--line);
+    border-radius: 14px;
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 15px/1.4 var(--font-display);
+  }
+  .ap-form textarea::placeholder {
+    color: var(--muted);
+  }
+  .ap-form textarea:disabled {
+    opacity: 0.6;
+  }
+  .ap-send {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--bg);
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .ap-send:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .ap-hint {
+    grid-column: 1 / -1;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Phones: a full-screen sheet over the page, no reflow. */
+  @media (max-width: 767px) {
+    :global(html.ask-open body) {
+      padding-right: 0;
+    }
+    .ask-page {
+      padding-top: 112px;
+    }
+    .ask-fab {
+      top: 56px;
+      right: 16px;
+    }
+    .ask-panel {
+      inset: 0;
+      width: auto;
+      z-index: 200;
+      border-left: 0;
+      transform: translateY(100%);
+    }
+    .ap-hint {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(body),
+    .ask-panel,
+    .ask-fab {
+      transition: none;
+    }
+    .ap-msg.thinking .ap-text::before {
+      animation: none;
+    }
+  }
+</style>

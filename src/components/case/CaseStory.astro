@@ -1,0 +1,399 @@
+---
+// The scroll story that opens a case study, as on AiBi and Sorcea: one pinned stage,
+// three beats, one centred idea per beat, and one small card that changes with them.
+//   Beat 1: the scattered pieces (chips) the problem lives in.
+//   Beat 2: what that costs (a note lands, the chips go grey).
+//   Beat 3: the chips fold away and the result takes their place.
+// Pixel icons swim behind and settle into the card on the last beat.
+import PixelPond from './PixelPond.astro';
+
+interface Step {
+  label: string;
+  setup: string;
+  lead: string;
+  hl: string;
+  detail: string;
+}
+interface Props {
+  id: string;
+  /** Read by screen readers instead of the animated headings. */
+  summary: string;
+  steps: [Step, Step, Step];
+  /** Card title shown on beats 1–2, e.g. "Monthly money check". */
+  card: { title: string; meta: string };
+  chips: string[];
+  note: { text: string; meta: string };
+  result: { title: string; meta?: string; rows: string[]; chip: [string, string] };
+  color?: string;
+  icons?: 'mail' | 'analytics';
+}
+const { id, summary, steps, card, chips, note, result, color = '#18171c', icons = 'analytics' } = Astro.props;
+---
+
+<section class="cst" data-cst aria-label="The story in brief" style={`--brand:${color}`}>
+  <div class="cst-pin">
+    <div class="cst-frame" data-beat="1" data-cst-frame>
+      <PixelPond icons={icons} color={color} paper="#ffffff" settleTo={`#${id}`} density={1.4} />
+      <h2 class="cst-sr">{summary}</h2>
+      <div class="cst-heads" aria-hidden="true">
+        {steps.map((s, i) => (
+          <div class={`cst-step s${i + 1}`}>
+            <p class="cst-label">{s.label}</p>
+            <p class="cst-setup">{s.setup}</p>
+            <p class="cst-state">{s.lead} <span>{s.hl}</span></p>
+            <p class="cst-detail">{s.detail}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="cst-ui" id={id} aria-hidden="true">
+        <div class="cst-top"><b data-a>{card.title}</b><b data-b>{result.title}</b><span data-a>{card.meta}</span><span data-b>{result.meta ?? 'Done'}</span></div>
+        <div class="cst-mess">
+          <ul class="cst-chips">{chips.map((c, i) => <li style={`--i:${i}`}>{c}</li>)}</ul>
+          <p class="cst-note"><span>{note.text}</span><time>{note.meta}</time></p>
+        </div>
+        <div class="cst-done">
+          <ul class="cst-rows">{result.rows.map((r, i) => <li style={`--i:${i}`}><i></i>{r}</li>)}</ul>
+          <div class="cst-bar"><i></i></div>
+          <p class="cst-chip"><b>{result.chip[0]}</b>{result.chip[1]}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-cst]').forEach((story) => {
+    const frame = story.querySelector<HTMLElement>('[data-cst-frame]')!;
+    const update = () => {
+      const r = story.getBoundingClientRect();
+      const p = reduce ? 1 : Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+      frame.dataset.beat = p < 0.3 ? '1' : p < 0.64 ? '2' : '3';
+      // A few icons at first, more as the problem builds, then they swim into the card.
+      frame.dataset.visibleP = String(p < 0.3 ? 0.3 : Math.min(1, 0.3 + ((p - 0.3) / 0.34) * 0.7));
+      frame.dataset.settleP = String(Math.min(1, Math.max(0, (p - 0.66) / 0.16)));
+    };
+    update();
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+  });
+</script>
+
+<style>
+  .cst {
+    position: relative;
+    height: 380vh;
+    --ink: var(--sx-ink, #18171c);
+    --ink-2: var(--sx-ink-2, #4c4b52);
+    --muted: var(--sx-muted, #8a8990);
+    --line: #ececf0;
+    --ok: #2f7d4f;
+    --ok-soft: #eaf5ee;
+  }
+  .cst-pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding: 16px var(--sx-side, 16px);
+  }
+  .cst-frame {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--sx-r, 20px);
+    background-color: #fff;
+    background-image:
+      linear-gradient(rgba(36, 34, 52, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(36, 34, 52, 0.045) 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-position: center;
+  }
+  .cst-frame > :not(canvas) {
+    position: relative;
+    z-index: 1;
+  }
+  .cst-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* Headings: one per beat, crossfading in place. */
+  .cst-heads {
+    display: grid;
+    width: min(760px, 92%);
+    text-align: center;
+  }
+  .cst-step {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity 0.5s var(--ease),
+      transform 0.7s var(--ease);
+  }
+  [data-beat='1'] .s1,
+  [data-beat='2'] .s2,
+  [data-beat='3'] .s3 {
+    opacity: 1;
+    transform: none;
+  }
+  .cst-step > p {
+    width: fit-content;
+    max-width: 100%;
+    margin: 14px auto 0;
+    padding: 3px 10px;
+    border-radius: 8px;
+    background: #fff;
+  }
+  .cst-step > p:first-child {
+    margin-top: 0;
+  }
+  .cst-label {
+    font: 500 11px/1 var(--sx-font, inherit);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .cst-setup {
+    font: 400 16px/1.5 var(--sx-font, inherit);
+    color: var(--ink-2);
+  }
+  .cst-step > .cst-state {
+    padding: 2px 14px 6px;
+    border-radius: 14px;
+    font: 500 clamp(40px, 4.6vw, 64px) / 1.05 var(--sx-font, inherit);
+    letter-spacing: -0.045em;
+    color: var(--ink);
+  }
+  .cst-state span {
+    color: var(--brand);
+  }
+  .cst-detail {
+    font: 400 12px/1.4 var(--sx-font, inherit);
+    color: var(--muted);
+  }
+
+  /* The card */
+  .cst-ui {
+    width: min(380px, 88%);
+    margin-top: clamp(28px, 5vh, 44px);
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 20px 40px -24px rgba(20, 20, 40, 0.22);
+    font: 400 13px/1.4 var(--sx-font, inherit);
+    color: var(--ink);
+  }
+  .cst-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #f0eff3;
+  }
+  .cst-top > * {
+    transition: opacity 0.35s;
+  }
+  .cst-top b {
+    grid-area: 1 / 1;
+    font-weight: 500;
+    transition: opacity 0.35s;
+  }
+  .cst-top [data-b],
+  [data-beat='3'] .cst-top [data-a] {
+    opacity: 0;
+  }
+  [data-beat='3'] .cst-top [data-b] {
+    opacity: 1;
+  }
+  .cst-top span {
+    grid-area: 1 / 2;
+    text-align: right;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* Beats 1–2: the scattered pieces, then what they cost. */
+  .cst-mess,
+  .cst-done {
+    overflow: hidden;
+    transition:
+      max-height 0.5s var(--ease),
+      opacity 0.4s;
+  }
+  .cst-mess {
+    max-height: 220px;
+  }
+  .cst-done {
+    max-height: 0;
+    opacity: 0;
+  }
+  [data-beat='3'] .cst-mess {
+    max-height: 0;
+    opacity: 0;
+  }
+  [data-beat='3'] .cst-done {
+    max-height: 220px;
+    opacity: 1;
+  }
+  .cst-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cst-chips li {
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--ink-2);
+    transform: rotate(calc((var(--i) - 2) * 1.6deg));
+    transition:
+      color 0.4s,
+      background 0.4s,
+      transform 0.6s var(--ease);
+  }
+  [data-beat='2'] .cst-chips li {
+    background: #f7f7f9;
+    color: var(--muted);
+    transform: rotate(calc((var(--i) - 2) * -2.4deg)) translateY(2px);
+  }
+  .cst-note {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    max-height: 0;
+    margin: 0;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #fff6ec;
+    font-size: 12.5px;
+    color: #b3661b;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+      max-height 0.45s var(--ease),
+      margin 0.45s var(--ease),
+      padding 0.45s var(--ease),
+      opacity 0.35s,
+      transform 0.45s var(--ease);
+  }
+  [data-beat='2'] .cst-note {
+    max-height: 80px;
+    margin-top: 10px;
+    padding: 8px 10px;
+    opacity: 1;
+    transform: none;
+  }
+  .cst-note time {
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  /* Beat 3: the result */
+  .cst-rows {
+    display: grid;
+    gap: 6px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cst-rows li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink-2);
+    opacity: 0;
+    transform: translateY(4px);
+    transition:
+      opacity 0.4s calc(0.15s + var(--i) * 0.07s),
+      transform 0.5s calc(0.15s + var(--i) * 0.07s) var(--ease);
+  }
+  [data-beat='3'] .cst-rows li {
+    opacity: 1;
+    transform: none;
+  }
+  .cst-rows i {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='m4 7.2 2 2 4-4.4' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat;
+  }
+  .cst-bar {
+    height: 6px;
+    margin-top: 12px;
+    border-radius: 6px;
+    background: #efeef3;
+    overflow: hidden;
+  }
+  .cst-bar i {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: 6px;
+    background: var(--brand);
+    transition: width 0.9s 0.25s var(--ease);
+  }
+  [data-beat='3'] .cst-bar i {
+    width: 100%;
+  }
+  .cst-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0 0;
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+  .cst-chip b {
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--ok-soft);
+    font-weight: 600;
+    color: var(--ok);
+  }
+
+  @media (max-width: 899px) {
+    .cst-pin {
+      padding: 10px 0;
+    }
+    .cst-step > .cst-state {
+      font-size: 36px;
+    }
+    .cst-setup {
+      font-size: 15px;
+    }
+    .cst-heads {
+      min-height: 210px;
+      align-content: center;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cst {
+      height: auto;
+    }
+    .cst-pin {
+      position: static;
+      height: auto;
+      min-height: 100svh;
+    }
+    .cst *,
+    .cst-ui {
+      transition: none !important;
+    }
+  }
+</style>

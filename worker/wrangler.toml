@@ -1,0 +1,26 @@
+# Cloudflare Worker that proxies the portfolio's "Ask about me" chat to the Claude API.
+# Deploy steps are in README.md. The API key is a Worker secret, never in this file.
+name = "atharva-ask"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Bundle the about-me document (../src/data/about-me.md) as a string.
+[[rules]]
+type = "Text"
+globs = ["**/*.md"]
+fallthrough = true
+
+# Per-IP rate limit (Cloudflare's Workers rate limiting binding): 8 questions a minute.
+# namespace_id is any number unique to this account's rate limiters.
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 8
+  period = 60
+
+[vars]
+# Comma-separated list of origins allowed to call the worker.
+ALLOWED_ORIGINS = "https://athxarva.github.io,http://localhost:4321,http://127.0.0.1:4321"

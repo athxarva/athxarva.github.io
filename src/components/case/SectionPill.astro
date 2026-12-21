@@ -1,0 +1,157 @@
+---
+// Floating pill at the bottom of a case study: "Project / Section  ‹ ›".
+// It names the section you're in and steps to the previous or next one.
+// Desktop only, and only while the sidebar is folded shut (body.side-mini);
+// otherwise the sidebar already shows where you are. Under 900px its chip does this job.
+interface Props {
+  name: string;
+  sections: { id: string; label: string }[];
+  /** Small square swatch beside the name. */
+  color?: string;
+}
+const { name, sections, color = '#18171c' } = Astro.props;
+---
+
+<nav class="sx-pill" data-pill data-ids={JSON.stringify(sections.map((s) => s.id))} aria-label="Section navigation">
+  <span class="sw" style={`background:${color}`} aria-hidden="true"></span>
+  <span class="nm">{name}</span>
+  <span class="sl" aria-hidden="true">/</span>
+  <span class="cur" aria-live="polite" data-pill-cur>{sections[0].label}</span>
+  <button type="button" data-pill-go="-1" aria-label="Previous section">
+    <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" /></svg>
+  </button>
+  <button type="button" data-pill-go="1" aria-label="Next section">
+    <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
+  </button>
+</nav>
+
+<script>
+  const pill = document.querySelector<HTMLElement>('[data-pill]');
+  if (pill) {
+    const ids: string[] = JSON.parse(pill.dataset.ids!);
+    const secs = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    const labels = [...document.querySelectorAll<HTMLAnchorElement>('[data-side-link]')];
+    const cur = pill.querySelector<HTMLElement>('[data-pill-cur]')!;
+    const [prev, next] = [...pill.querySelectorAll<HTMLButtonElement>('[data-pill-go]')];
+    let idx = -1;
+    const labelOf = (i: number) =>
+      labels.find((a) => a.dataset.sideLink === secs[i].id)?.querySelector('span')?.textContent ?? secs[i].id;
+    const update = () => {
+      const line = innerHeight * 0.35;
+      let i = 0;
+      secs.forEach((s, k) => {
+        if (s.getBoundingClientRect().top <= line) i = k;
+      });
+      if (i !== idx) {
+        idx = i;
+        cur.textContent = labelOf(i);
+        prev.disabled = i === 0;
+        next.disabled = i === secs.length - 1;
+      }
+      const end = document.documentElement.scrollHeight - innerHeight - scrollY < 240;
+      pill.classList.toggle('show', scrollY > innerHeight * 0.6 && !end);
+    };
+    const go = (d: number) => {
+      const t = secs[Math.min(secs.length - 1, Math.max(0, idx + d))];
+      const lenis = (window as any).__lenis;
+      if (lenis) lenis.scrollTo(t, { offset: -8 });
+      else t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    prev.addEventListener('click', () => go(-1));
+    next.addEventListener('click', () => go(1));
+    update();
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+  }
+</script>
+
+<style>
+  .sx-pill {
+    position: fixed;
+    z-index: 40;
+    left: calc(50% + var(--side-w, 0px) / 2);
+    bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 6px 6px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.86);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+    box-shadow:
+      0 0 0 1px rgba(20, 20, 30, 0.06),
+      0 10px 30px -12px rgba(20, 20, 30, 0.25);
+    font: 500 12px/1 var(--sx-font, var(--font-display));
+    color: var(--sx-ink, #18171c);
+    opacity: 0;
+    transform: translate(-50%, 12px);
+    pointer-events: none;
+    transition:
+      opacity 0.4s var(--ease),
+      transform 0.5s var(--ease);
+  }
+  /* Only when the sidebar is folded shut: open, it already names the section. */
+  :global(body.side-mini) .sx-pill:global(.show) {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    pointer-events: auto;
+  }
+  .sw {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+  }
+  .sl,
+  .nm {
+    color: var(--sx-muted, #8a8990);
+  }
+  .cur {
+    min-width: 8ch;
+    margin-right: 4px;
+    white-space: nowrap;
+  }
+  button {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--sx-canvas, #f0f0f2);
+    color: inherit;
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      opacity 0.2s;
+  }
+  button:hover:not(:disabled) {
+    background: #e4e4e8;
+  }
+  button:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+  svg path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @media (max-width: 899px) {
+    .sx-pill {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sx-pill {
+      transition: none;
+    }
+  }
+</style>

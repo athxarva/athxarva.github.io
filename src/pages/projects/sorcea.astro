@@ -8,6 +8,7 @@ import CaseStudy from '../../layouts/CaseStudy.astro';
 import Glance from '../../components/case/Glance.astro';
 import PixelPond from '../../components/case/PixelPond.astro';
 import CaseSidebar from '../../components/case/CaseSidebar.astro';
+import SectionPill from '../../components/case/SectionPill.astro';
 import FlowPlayer from '../../components/case/FlowPlayer.astro';
 import SkynV1 from '../../components/case/SkynV1.astro';
 import SkynV2 from '../../components/case/SkynV2.astro';
@@ -77,7 +78,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t}%;width:${w}%;height:${h}%`;
 ---
 
-<CaseStudy title="Sorcea Labs" description="How I turned a skincare app's data into Skyn, a platform beauty brands decide with." next={sorceaNext} bodyClass="aibi sorcea nav-in" showHeader={false}>
+<CaseStudy title="Sorcea Labs" description="How I turned a skincare app's data into Skyn, a platform beauty brands decide with." next={sorceaNext} bodyClass="aibi sorcea sheet nav-in" showHeader={false}>
   <Fragment slot="head">
     <meta name="robots" content="noindex, nofollow" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400;500&display=swap" />
@@ -86,6 +87,7 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
   </Fragment>
 
   <CaseSidebar name="Sorcea Labs" sections={sections.map(({ id, label }) => ({ id, label }))} />
+  <SectionPill name="Sorcea" sections={sections.map(({ id, label }) => ({ id, label }))} color="#34505c" />
 
   <main class="ab-main">
     <!-- Hero, full width: headline left, details under it, Skyn's dashboard on a dotted teal band. -->
@@ -150,9 +152,10 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
 
     <!-- 01 · Research: who, what an analysis cost them, what got in the way, and the tools they had. -->
     <section class="ab-card ab-sec" id="research">
-      <p class="ab-eyebrow">01 · Research</p>
-      <h2 class="ab-h">{H('research')}</h2>
-      <p class="ab-lead">{rr.lead}</p>
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">01 · Research</p><h2 class="ab-h">{H('research')}</h2></div>
+        <div class="sx-lede"><p>{rr.lead}</p></div>
+      </header>
 
       <ul class="sr-people">
         {rr.users.map((u, i) => (
@@ -210,17 +213,19 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
 
     <!-- 02 · Version 1: the prototype, replayed. -->
     <section class="ab-card ab-sec" id="v1">
-      <p class="ab-eyebrow">02 · Version 1</p>
-      <h2 class="ab-h">{H('v1')}</h2>
-      <p class="ab-lead">{v1.lead}</p>
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">02 · Version 1</p><h2 class="ab-h">{H('v1')}</h2></div>
+        <div class="sx-lede"><p>{v1.lead}</p></div>
+      </header>
       <FlowPlayer steps={steps(v1.steps)} tone="light" rail={false} label="Version 1 prototype, step by step" />
     </section>
 
     <!-- 03 · What testing showed: the path we expected vs. the one analysts took, looping. -->
     <section class="ab-card ab-sec" id="v1-feedback">
-      <p class="ab-eyebrow">03 · What testing showed</p>
-      <h2 class="ab-h">{H('v1-feedback')}</h2>
-      {f1.leads.map((t) => <p class="ab-lead">{t}</p>)}
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">03 · What testing showed</p><h2 class="ab-h">{H('v1-feedback')}</h2></div>
+        <div class="sx-lede">{f1.leads.map((t) => <p>{t}</p>)}</div>
+      </header>
       <figure class="sr-paths" aria-label="The flow we expected was one straight line. How analysts worked started from the data and branched.">
         <div class="sr-path">
           <p class="k">What we expected</p>
@@ -239,9 +244,10 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
 
     <!-- 04 · Version 2: the prototype, replayed. -->
     <section class="ab-card ab-sec" id="v2">
-      <p class="ab-eyebrow">04 · Version 2</p>
-      <h2 class="ab-h">{H('v2')}</h2>
-      <p class="ab-lead">{v2.lead}</p>
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">04 · Version 2</p><h2 class="ab-h">{H('v2')}</h2></div>
+        <div class="sx-lede"><p>{v2.lead}</p></div>
+      </header>
       <FlowPlayer steps={steps(v2.steps)} tone="light" rail={false} label="Version 2 prototype, view by view" />
       <p class="ab-lead">{v2.after}</p>
       <p class="ab-reframe"><span>{v2.turn}</span></p>
@@ -249,8 +255,9 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
 
     <!-- 05 · Feedback and changes -->
     <section class="ab-card ab-sec" id="v2-feedback">
-      <p class="ab-eyebrow">05 · Feedback and changes</p>
-      <h2 class="ab-h">What deeper testing showed.</h2>
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">05 · Feedback and changes</p><h2 class="ab-h">What deeper testing showed.</h2></div>
+      </header>
       <dl class="sr-fstats">{f2.stats.map(([n, l]) => <div><dt>{l}</dt><dd>{n}</dd></div>)}</dl>
       <div class="sr-crops">
         {f2.notes.map((t, i) => (
@@ -274,9 +281,10 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
 
     <!-- 06 · Deep dive: customer questions mapped onto the data we held. -->
     <section class="ab-card ab-sec" id="data">
-      <p class="ab-eyebrow">06 · Deep dive</p>
-      <h2 class="ab-h">{H('data')}</h2>
-      <p class="ab-lead">{dt.lead}</p>
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">06 · Deep dive</p><h2 class="ab-h">{H('data')}</h2></div>
+        <div class="sx-lede"><p>{dt.lead}</p></div>
+      </header>
       <div class="sr-map" data-map>
         <div class="col q">
           <p class="k">What customers asked</p>
@@ -301,15 +309,17 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
 
     <!-- 07 · The final design, as a screen recording -->
     <section class="ab-card ab-sec" id="flow">
-      <p class="ab-eyebrow">07 · The final design</p>
-      <h2 class="ab-h">{H('flow')}</h2>
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">07 · The final design</p><h2 class="ab-h">{H('flow')}</h2></div>
+      </header>
       <FlowPlayer steps={steps(fl)} tone="light" label="The final design, step by step" />
     </section>
 
     <!-- Results -->
     <section class="ab-card ab-sec" id="results">
-      <p class="ab-eyebrow">08 · Results</p>
-      <h2 class="ab-h">{H('results')}</h2>
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">08 · Results</p><h2 class="ab-h">{H('results')}</h2></div>
+      </header>
       <dl class="ab-stats">{rs.stats.map(([n, l]) => <div><dt>{l}</dt><dd>{n}</dd></div>)}</dl>
     </section>
   </main>

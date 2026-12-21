@@ -1,0 +1,349 @@
+---
+// Arizona Water Chatbot (ASU Julie Ann Wrigley Global Futures Laboratory).
+// Built on the AiBi/Sorcea system (aibi.css + water.css). Content from the live atharvawagh.com page;
+// low-fi frames captured from it, the eye-tracking video is its YouTube embed.
+import { Picture } from 'astro:assets';
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import CaseSidebar from '../../components/case/CaseSidebar.astro';
+import SectionPill from '../../components/case/SectionPill.astro';
+import '../../styles/aibi.css';
+import '../../styles/water.css';
+
+import before from '../../assets/water/before.png';
+import after from '../../assets/water/after.jpg';
+import final from '../../assets/water/final.png';
+import notes from '../../assets/water/interview-notes.jpg';
+import brainstorm from '../../assets/water/brainstorm.jpg';
+import teamFeedback from '../../assets/water/team-feedback.jpg';
+import alex from '../../assets/water/persona-alex.png';
+import mark from '../../assets/water/persona-mark.png';
+import sarah from '../../assets/water/persona-sarah.png';
+import lofi1 from '../../assets/water/lofi-1.png';
+import lofi2 from '../../assets/water/lofi-2.png';
+import lofi3 from '../../assets/water/lofi-3.png';
+
+const sections = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'review', label: 'Heuristic review' },
+  { id: 'competitors', label: 'Competitors' },
+  { id: 'research', label: 'Interviews' },
+  { id: 'round1', label: 'Testing, round 1' },
+  { id: 'lofi', label: 'Low fidelity' },
+  { id: 'redesign', label: 'The redesign' },
+  { id: 'round2', label: 'Testing, round 2' },
+  { id: 'outcome', label: 'Outcome' },
+];
+const num = (id: string) => String(sections.findIndex((s) => s.id === id)).padStart(2, '0');
+
+const meta = [
+  ['Role', 'UX designer, researcher'],
+  ['Timeline', '5 months'],
+  ['Team', 'Professors, engineering'],
+  ['Status', 'Redesign tested'],
+];
+
+// Story: the sources a resident juggles, what's wrong with them, then one answer from Blue.
+const tabs = [
+  ['City utility site', 'Last updated 2019'],
+  ['State water report', '96-page PDF'],
+  ['News article', 'Opinion'],
+  ['Neighbourhood forum', 'No source'],
+  ['Federal dataset', 'Raw numbers'],
+];
+
+// Severity: 3 high, 2 medium, 1 low.
+const issues = [
+  [3, 'You can’t stop a reply, even after a typo.', 'A pause button, plus edit, delete and copy.'],
+  [3, 'Newcomers face a blank box.', 'An optional guided mode and a short tour.'],
+  [3, 'Replies can’t be copied or shared.', 'Copy and share on every reply.'],
+  [2, 'Typing is the only way in.', 'A microphone in the chat bar.'],
+  [2, 'The lab’s nav sits above the bot. Which page is this?', 'Chatbot pages, like FAQs, in the top nav.'],
+  [1, '“Would you like to know more?” looks clickable, but isn’t.', 'Yes and No buttons.'],
+] as const;
+const sev = ['', 'Low', 'Medium', 'High'];
+
+const bots = ['AZ Water', 'Bard', 'ChatGPT', 'Copilot', 'Cullie', 'DeepAI'];
+const matrix: [string, number[]][] = [
+  ['Onboarding', [1, 1, 1, 1, 1, 1]],
+  ['FAQs and help', [1, 1, 1, 1, 1, 1]],
+  ['User-friendly UI', [0, 1, 1, 0, 1, 0]],
+  ['Edit and pause', [0, 1, 1, 1, 0, 1]],
+  ['Response feedback', [1, 1, 1, 1, 0, 0]],
+  ['Chat history', [0, 1, 1, 1, 0, 1]],
+];
+
+const needs = [
+  ['Trust', 'Is this reliable?'],
+  ['Ease of use', 'Can I just ask?'],
+  ['Personalisation', 'Is it about my area?'],
+  ['Engagement', 'Will I come back?'],
+];
+const personas = [
+  [alex, 'Alex'],
+  [mark, 'Mark'],
+  [sarah, 'Sarah'],
+] as const;
+
+const scenarios = ['Water use in your area', 'Arizona’s water future', 'Water quality', 'Anything you like'];
+const findings = [
+  ['Missed “Action items” in the sidebar', 'A tooltip on hover'],
+  ['Didn’t know what “Action items” meant', 'Removed; replies use bullets by default'],
+  ['Got distracted waiting for a reply', 'Stream the answer as it’s written'],
+  ['The bot repeated an old answer in a new chat', 'New chat clears the history'],
+  ['Typed before clicking the box', 'The chat box is focused by default'],
+];
+
+const lofi = [
+  [lofi1, 'Sources and “New chat” in a side panel'],
+  [lofi2, 'Short, detailed or action items under each reply'],
+  [lofi3, 'Feedback right on the reply'],
+] as const;
+
+// Hotspots on the final screen: % of the image.
+const changes = [
+  { x: 35.5, y: 9, h: 'Chatbot first', t: '“Arizona Water Chatbot” is the heading; the lab’s name gets smaller.' },
+  { x: 55, y: 47, h: 'View source', t: 'Jumps to the part of the source behind that reply.' },
+  { x: 30.5, y: 47, h: 'Descriptive or short', t: 'Two clear modes with hover hints. “Action items” is gone.' },
+  { x: 8, y: 53, h: 'One-tap feedback', t: 'Thumbs up or down; “Write a review?” if you want more.' },
+  { x: 65, y: 56.5, h: 'Familiar layout', t: 'You on the right, Blue on the left, like any chat.' },
+  { x: 74, y: 54, h: 'History and resources', t: 'Past chats and the sources Blue draws on, always in view.' },
+];
+
+const impact = [
+  ['7M+', 'Arizona residents it could serve'],
+  ['70%', 'less time to an answer'],
+  ['80%', 'usability rating'],
+];
+const learnings = [
+  ['Trust is a feature', 'Residents asked for reliability first, so every answer shows its source.'],
+  ['Critique before you draw', 'The heuristic review picked what to fix first.'],
+  ['Fit the genre', 'People expect a chatbot to behave like the ones they already use.'],
+];
+
+const next = [
+  { title: 'AiBi', kind: 'B2B SaaS', href: '/projects/aibi' },
+  { title: 'ASU Navigator', kind: 'AI, B2C', href: '/projects/careercatalyst' },
+  { title: 'Finsync', kind: 'Concept', href: '/projects/finsync' },
+];
+const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif', 'webp'] as const, fallbackFormat: 'webp' as const, widths: [...new Set([500, 900, 1400, 2000, img.width].filter((w) => w <= img.width))], sizes, alt: '' });
+---
+
+<CaseStudy title="Arizona Water Chatbot" description="Researching and redesigning an AI chatbot that gives Arizona residents clear, sourced answers about water." next={next} bodyClass="aibi water sheet nav-in" showHeader={false}>
+  <Fragment slot="head">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400;500&display=swap" />
+  </Fragment>
+
+  <CaseSidebar name="Arizona Water Chatbot" sections={sections} />
+  <SectionPill name="Water Chatbot" sections={sections} color="#1f6f86" />
+
+  <main class="ab-main">
+    <section class="ab-card ab-sec wt-hero" id="overview">
+      <div class="wt-hero-text">
+        <p class="wt-eyebrow">ASU Global Futures Laboratory · AI chatbot · 2024</p>
+        <h1 class="wt-h1">One clear, sourced answer about Arizona’s water, instead of five tabs that disagree.</h1>
+        <div class="wt-hero-row">
+          <p class="wt-hero-lead">Blue, the Arizona Water Chatbot, answers residents’ questions about drought, supply and quality. I reviewed it, ran the research with the team, and redesigned it.</p>
+          <dl class="wt-hero-meta">{meta.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        </div>
+      </div>
+      <figure class="wt-band" role="img" aria-label="The redesigned Arizona Water Chatbot in a browser.">
+        <div class="wt-browser">
+          <p class="bar" aria-hidden="true"><i></i><i></i><i></i><span>azwaterbot.asu.edu</span></p>
+          <Picture {...pic(final, '(min-width: 1200px) 1000px, 90vw')} loading="eager" />
+        </div>
+      </figure>
+    </section>
+
+    <!-- Opening story: the tabs a resident juggles → why none of them work → one answer from Blue. -->
+    <section class="ab-story wt-story" data-story aria-label="The story in brief">
+      <div class="ab-pin">
+        <div class="ab-frame" data-beat="1" data-frame>
+          <h2 class="sr-only">Arizona has faced drought for 19 years, and water information is scattered across the internet. Residents couldn't tell which source to trust. The chatbot gives one answer with its source underneath.</h2>
+          <div class="ab-heads" aria-hidden="true">
+            <div class="ab-step s1"><p class="ab-label">The problem</p><p class="ab-state">19 years of drought,<br /><span>answers everywhere.</span></p></div>
+            <div class="ab-step s2"><p class="ab-label">The cost</p><p class="ab-state">Which one do I <span>trust?</span></p></div>
+            <div class="ab-step s3"><p class="ab-label">The fix</p><p class="ab-state">Ask once, <span>see the source.</span></p></div>
+          </div>
+          <div class="wt-vis" aria-hidden="true">
+            <p class="wt-ask">What are the major challenges Arizona faces in managing its water?</p>
+            <ul class="wt-tabs">
+              {tabs.map(([t, flag], i) => <li style={`--i:${i}`}><b>{t}</b><span class="flag">{flag}</span><i></i><i></i><i></i></li>)}
+            </ul>
+            <div class="wt-chat">
+              <p class="who"><span class="drop"></span>Blue</p>
+              <p>Here are the main ones, in short:</p>
+              <ul><li>Drought and rising demand</li><li>The Colorado River’s shrinking supply</li><li>Groundwater and aquifers</li></ul>
+              <p class="acts"><span class="on">Descriptive</span><span>Short</span><span class="src">View source</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 · Heuristic review -->
+    <section class="ab-card ab-sec" id="review">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">{num('review')} · Heuristic review</p><h2 class="ab-h">First, what was broken in the bot we had.</h2></div>
+        <div class="sx-lede"><p>I rated each issue against usability heuristics, high to low, and paired it with a fix.</p></div>
+      </header>
+      <div class="wt-review">
+        <figure class="wt-shot"><Picture {...pic(before, '(min-width: 1100px) 560px, 90vw')} /><figcaption>The chatbot before</figcaption></figure>
+        <ol class="wt-issues">
+          {issues.map(([s, issue, fix]) => (
+            <li><span class={`sev s${s}`}>{sev[s]}</span><p class="i">{issue}</p><p class="f">{fix}</p></li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- 02 · Competitors -->
+    <section class="ab-card ab-sec" id="competitors">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">{num('competitors')} · Competitors</p><h2 class="ab-h">Behind on basics other chatbots have.</h2></div>
+        <div class="sx-lede"><p>Five chatbots, six basics. Ours missed three of them.</p></div>
+      </header>
+      <div class="wt-matrix" role="table" aria-label="Feature comparison">
+        <div class="r h" role="row"><span role="columnheader"></span>{bots.map((b, i) => <span role="columnheader" class:list={{ us: i === 0 }}>{b}</span>)}</div>
+        {matrix.map(([f, v]) => (
+          <div class="r" role="row">
+            <span role="rowheader">{f}</span>
+            {v.map((x, i) => <span role="cell" class:list={[x ? 'y' : 'n', { us: i === 0 }]} aria-label={x ? 'Yes' : 'No'}>{x ? '✓' : '✕'}</span>)}
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- 03 · Interviews and personas -->
+    <section class="ab-card ab-sec" id="research">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">{num('research')} · Interviews</p><h2 class="ab-h">Residents named trust first.</h2></div>
+        <div class="sx-lede"><p>We asked where people get water news, how they save water and what they know of state plans. Four needs came up again and again.</p></div>
+      </header>
+      <ol class="wt-needs">
+        {needs.map(([h, q], i) => <li><span>0{i + 1}</span><b>{h}</b><em>{q}</em></li>)}
+      </ol>
+      <div class="wt-gallery">
+        <figure class="tall"><Picture {...pic(notes, '(min-width: 1100px) 360px, 45vw')} /><figcaption>Interview notes</figcaption></figure>
+        <figure><Picture {...pic(brainstorm, '(min-width: 1100px) 760px, 90vw')} /><figcaption>Brainstorming who we were designing for</figcaption></figure>
+        <figure><Picture {...pic(teamFeedback, '(min-width: 1100px) 760px, 90vw')} /><figcaption>The team’s notes on our draft personas</figcaption></figure>
+      </div>
+      <p class="ab-eyebrow wt-sub">Three personas: a property owner, a housing-reliant resident and a tenant</p>
+      <ol class="wt-personas">
+        {personas.map(([img, name]) => <li><Picture {...pic(img, '(min-width: 1100px) 380px, 90vw')} alt={`Persona: ${name}`} /></li>)}
+      </ol>
+    </section>
+
+    <!-- 04 · Testing, round 1 -->
+    <section class="ab-card ab-sec" id="round1">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">{num('round1')} · Testing, round 1</p><h2 class="ab-h">Five snags in four scenarios.</h2></div>
+        <div class="sx-lede"><p>Residents asked Blue about their own water, with short surveys before and after.</p></div>
+      </header>
+      <p class="wt-scen"><span>Scenarios</span>{scenarios.map((s, i) => <em><b>{i + 1}</b>{s}</em>)}</p>
+      <ol class="wt-find">
+        <li class="h"><span>What we saw</span><span>What we changed</span></li>
+        {findings.map(([a, b]) => <li><span>{a}</span><span>{b}</span></li>)}
+      </ol>
+    </section>
+
+    <!-- 05 · Low fidelity -->
+    <section class="ab-card ab-sec" id="lofi">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">{num('lofi')} · Low fidelity</p><h2 class="ab-h">Fewer inputs, faster answers.</h2></div>
+        <div class="sx-lede"><p>Wireframes we tested to cut the steps between a question and a useful answer.</p></div>
+      </header>
+      <ol class="wt-lofi">
+        {lofi.map(([img, cap], i) => <li><div class="shot"><Picture {...pic(img, '(min-width: 1100px) 420px, 90vw')} /></div><p><span>0{i + 1}</span>{cap}</p></li>)}
+      </ol>
+    </section>
+
+    <!-- 06 · The redesign, annotated -->
+    <section class="ab-card ab-sec" id="redesign">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">{num('redesign')} · The redesign</p><h2 class="ab-h">Six changes, each from something we saw.</h2></div>
+        <div class="sx-lede"><p>Hover or tap a number to see what changed and why.</p></div>
+      </header>
+      <div class="wt-anno" data-anno>
+        <div class="wt-anno-shot">
+          <Picture {...pic(final, '(min-width: 1200px) 1000px, 92vw')} />
+          {changes.map((c, i) => <button type="button" class="dot" style={`left:${c.x}%;top:${c.y}%`} data-dot={i} aria-label={c.h}>{i + 1}</button>)}
+        </div>
+        <ol class="wt-anno-list">
+          {changes.map((c, i) => <li data-item={i}><span>{i + 1}</span><b>{c.h}</b><p>{c.t}</p></li>)}
+        </ol>
+      </div>
+    </section>
+
+    <!-- 07 · Testing, round 2 -->
+    <section class="ab-card ab-sec" id="round2">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">{num('round2')} · Testing, round 2</p><h2 class="ab-h">Same people, now with eye tracking.</h2></div>
+        <div class="sx-lede"><p>We retested the redesign with the same participants and watched where their eyes went.</p></div>
+      </header>
+      <div class="wt-video">
+        <iframe src="https://www.youtube-nocookie.com/embed/evWwGiYE8A8?rel=0&modestbranding=1&playsinline=1&mute=1&loop=1&playlist=evWwGiYE8A8" title="Eye-tracking session on the redesigned chatbot" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+      </div>
+      <p class="ab-eyebrow wt-sub">Before and after · drag to compare</p>
+      <div class="wt-compare" data-compare style="--p:50%">
+        <Picture {...pic(after, '(min-width: 1200px) 1000px, 92vw')} alt="After: the redesigned chatbot." />
+        <div class="b"><Picture {...pic(before, '(min-width: 1200px) 1000px, 92vw')} alt="Before: the original chatbot." /></div>
+        <span class="tag l">Before</span><span class="tag r">After</span>
+        <input type="range" min="0" max="100" value="50" aria-label="Compare before and after" />
+        <i class="handle" aria-hidden="true"></i>
+      </div>
+    </section>
+
+    <!-- 08 · Outcome -->
+    <section class="ab-card ab-sec" id="outcome">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">{num('outcome')} · Outcome</p><h2 class="ab-h">Faster answers people could trust.</h2></div>
+        <div class="sx-lede"><p>Potential impact, from the round-two sessions.</p></div>
+      </header>
+      <dl class="wt-impact">{impact.map(([n, l]) => <div><dd>{n}</dd><dt>{l}</dt></div>)}</dl>
+      <ol class="wt-learn">
+        {learnings.map(([h, t], i) => <li><span>0{i + 1}</span><b>{h}</b><p>{t}</p></li>)}
+      </ol>
+    </section>
+  </main>
+</CaseStudy>
+
+<script>
+  import Lenis from 'lenis';
+  import 'lenis/dist/lenis.css';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce) (window as any).__lenis = new Lenis({ autoRaf: true, lerp: 0.1 });
+
+  const story = document.querySelector<HTMLElement>('[data-story]');
+  if (story) {
+    const frame = story.querySelector<HTMLElement>('[data-frame]')!;
+    const update = () => {
+      const r = story.getBoundingClientRect();
+      const p = reduce ? 1 : Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+      frame.dataset.beat = String(Math.min(3, Math.floor(p * 3) + 1));
+    };
+    update();
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+  }
+
+  // Annotated redesign: a dot and its list item light up together.
+  const anno = document.querySelector<HTMLElement>('[data-anno]');
+  if (anno) {
+    const dots = [...anno.querySelectorAll<HTMLElement>('[data-dot]')];
+    const items = [...anno.querySelectorAll<HTMLElement>('[data-item]')];
+    const set = (i: number) => { dots.forEach((d, k) => d.classList.toggle('on', k === i)); items.forEach((d, k) => d.classList.toggle('on', k === i)); };
+    [...dots, ...items].forEach((el) => {
+      const i = Number(el.dataset.dot ?? el.dataset.item);
+      el.addEventListener('mouseenter', () => set(i));
+      el.addEventListener('focus', () => set(i));
+      el.addEventListener('click', () => set(i));
+    });
+    set(0);
+  }
+
+  // Before/after slider.
+  document.querySelectorAll<HTMLElement>('[data-compare]').forEach((c) => {
+    const r = c.querySelector<HTMLInputElement>('input')!;
+    r.addEventListener('input', () => c.style.setProperty('--p', `${r.value}%`));
+  });
+</script>

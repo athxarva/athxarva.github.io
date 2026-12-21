@@ -74,12 +74,12 @@ const work = list.map((t) => ({ ...t, ...cards.get(t.href)! }));
     },
     { rootMargin: '0px 0px -10% 0px' },
   );
-  document.querySelectorAll('.work .media').forEach((m) => io.observe(m));
+  document.querySelectorAll('#case-studies .media').forEach((m) => io.observe(m));
 
   // Staggered two columns with the tiles in reading order in the markup, so Tab goes 1, 2, 3… as
   // the eye does. Odd tiles sit left, even right; each column stacks without gaps. The script gives
   // every tile its exact rows on a 1px grid; without it the tiles fall back to aligned pairs.
-  const grid = document.querySelector<HTMLElement>('.work');
+  const grid = document.querySelector<HTMLElement>('#case-studies');
   const wide = matchMedia('(min-width: 1024px)');
   function place() {
     if (!grid) return;

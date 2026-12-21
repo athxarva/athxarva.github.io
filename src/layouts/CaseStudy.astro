@@ -2,6 +2,7 @@
 import Base from './Base.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/case.css';
+import '../styles/sheet.css';
 
 interface Props {
   title: string;
@@ -25,10 +26,41 @@ const { title, description, next, headerTone = 'dark', bodyClass, showHeader = t
   themeLock="light"
   bodyClass={['case', bodyClass].filter(Boolean).join(' ')}
 >
-  <slot name="head" slot="head" />
+  <Fragment slot="head">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&display=swap" />
+    <slot name="head" />
+  </Fragment>
   <slot />
   <Footer slot="footer" projects={next} />
 </Base>
+
+<script>
+  // Segmented tabs: <div data-tabset> holds .sx-tabs buttons [data-tab=i] and
+  // .sx-panels children [data-panel=i]. The selected panel crossfades in.
+  document.querySelectorAll<HTMLElement>('[data-tabset]').forEach((set) => {
+    const tabs = [...set.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+    const panels = [...set.querySelectorAll<HTMLElement>('[data-panel]')];
+    const pick = (i: number) => {
+      tabs.forEach((t, k) => t.setAttribute('aria-selected', String(k === i)));
+      panels.forEach((p, k) => {
+        p.classList.toggle('on', k === i);
+        p.setAttribute('aria-hidden', String(k !== i));
+      });
+    };
+    tabs.forEach((t, i) => {
+      t.setAttribute('role', 'tab');
+      t.addEventListener('click', () => pick(i));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        const n = (i + d + tabs.length) % tabs.length;
+        pick(n);
+        tabs[n].focus();
+      });
+    });
+    pick(0);
+  });
+</script>
 
 <script>
   // Count-up numbers: <span data-count="77" data-suffix="%+">
