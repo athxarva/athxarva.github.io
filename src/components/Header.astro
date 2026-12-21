@@ -25,9 +25,11 @@ const isCurrent = (href: string) =>
             <span>
               <a
                 href={item.href}
-                class:list={{ on: isCurrent(item.href) }}
-                aria-current={isCurrent(item.href) ? 'page' : undefined}
-              >{item.label}</a>
+                class:list={{ on: !item.external && isCurrent(item.href) }}
+                aria-current={!item.external && isCurrent(item.href) ? 'page' : undefined}
+                target={item.external ? '_blank' : undefined}
+                rel={item.external ? 'noopener' : undefined}
+              >{item.label}{item.external && <span class="ext" aria-hidden="true">↗</span>}{item.external && <span class="sr"> (opens in a new tab)</span>}</a>
             </span>
           ))}
         </p>
@@ -124,6 +126,10 @@ const isCurrent = (href: string) =>
     color: var(--muted);
     transition: color 0.15s;
   }
+  nav .ext {
+    margin-left: 2px;
+    font-size: 0.85em;
+  }
   nav a:hover {
     color: var(--strong);
   }
@@ -214,6 +220,18 @@ const isCurrent = (href: string) =>
     }
     .end {
       gap: 16px;
+    }
+  }
+  /* Smallest phones: four nav items plus logo and theme switch need tighter gaps to fit. */
+  @media (max-width: 379px) {
+    .hdr-in {
+      padding: 0 16px;
+    }
+    nav p {
+      gap: 12px;
+    }
+    .end {
+      gap: 12px;
     }
   }
 </style>
