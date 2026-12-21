@@ -18,16 +18,24 @@ const TRACK =
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&display=swap" />
 
-<section class="jr" aria-labelledby="jr-title" data-jr style={`--jr-stops:${n}`}>
+<section
+  class="jr"
+  aria-labelledby="jr-title"
+  data-jr
+  data-codes={JSON.stringify(stops.map((s) => s.code))}
+  style={`--jr-stops:${n}`}
+>
   <header class="jr-head">
-    <p class="eyebrow">The journey</p>
-    <h2 id="jr-title">One lap, <span class="serif">six pit stops.</span></h2>
+    <p class="eyebrow"><i aria-hidden="true"></i>The journey</p>
+    <h2 id="jr-title">One lap, <span class="hot">six pit stops.</span></h2>
     <p class="jr-lede">From a computer science degree in Pune to AI products in the US, and back.</p>
     <a class="jr-skip" href="#jr-end">Skip the track</a>
   </header>
 
   <div class="jr-run" data-run>
     <div class="jr-stage">
+      <!-- The current stop's code, huge and faded behind the track (like a driver's name behind them). -->
+      <p class="jr-ghost" aria-hidden="true"><span data-ghost>LAP</span></p>
       <svg class="jr-map" viewBox="0 0 1000 560" data-map aria-hidden="true">
         <defs>
           <pattern id="jr-check" width="10" height="10" patternUnits="userSpaceOnUse">
@@ -61,33 +69,44 @@ const TRACK =
       <ol class="jr-cards" data-cards>
         {stops.map((s, i) => (
           <li class="jr-card" data-card={i}>
-            <span class="ghost" aria-hidden="true">{s.code}</span>
-            <p class="race">{i === n - 1 ? 'FINISH' : `PIT ${pad(i)}`} · <span>{s.place}</span></p>
-            <h3 class="who">{s.company}<span>{s.role}</span></h3>
-            <p class="stat"><b>{s.stat}</b><span>{s.statLabel}</span></p>
+            <div class="top">
+              <span class="badge" aria-hidden="true">{s.initials}</span>
+              <span class="who">
+                <b>{s.company}</b>
+                <span>{s.role}</span>
+              </span>
+              <span class="no">{i === n - 1 ? 'FINISH' : `PIT ${pad(i)}`}</span>
+            </div>
+            <p class="when">{s.dates} · {s.place}</p>
             {s.quirk && <p class="quirk">{s.quirk}</p>}
             <p class="result">{s.result}</p>
-            <div class="foot">
-              <span class="when">{s.dates}</span>
-              {s.href && <a class="go" href={s.href}>Case study <span aria-hidden="true">→</span></a>}
-              {s.cta && (
-                <a class="go cta" href={s.cta.href} target="_blank" rel="noopener">
-                  {s.cta.label} <span aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span>
-                </a>
-              )}
-            </div>
+            {s.href && <a class="go" href={s.href}>Read the case study <span aria-hidden="true">→</span></a>}
+            {s.cta && (
+              <a class="go cta" href={s.cta.href} target="_blank" rel="noopener">
+                {s.cta.label} <span aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span>
+              </a>
+            )}
           </li>
         ))}
       </ol>
 
-      <div class="jr-ctrl" data-ctrl>
-        <button type="button" data-prev aria-label="Previous pit stop">←</button>
-        <span class="count" aria-hidden="true">
-          <span class="dots">{stops.map(() => <i data-dot />)}</span>
-          <span data-count>00/{String(n).padStart(2, '0')}</span>
-        </span>
-        <button type="button" data-next aria-label="Next pit stop">Next stop →</button>
+      <!-- Lap progress widget: a dot matrix that fills as the car goes round. -->
+      <div class="jr-prog" aria-hidden="true">
+        <span class="mx">{Array.from({ length: 24 }, () => <i data-mx />)}</span>
+        <b data-pct>0%</b>
+        <span><span data-count>0/{n}</span> pit stops done</span>
       </div>
+
+      <!-- Frosted tab bar: previous, a button per stop, next. -->
+      <nav class="jr-ctrl" data-ctrl aria-label="Pit stops">
+        <button type="button" class="arrow" data-prev aria-label="Previous pit stop">←</button>
+        {stops.map((s, i) => (
+          <button type="button" class="chip" data-jump={i} aria-label={`Pit stop ${i + 1}: ${s.company}`}>
+            {i === n - 1 ? '🏁' : i + 1}
+          </button>
+        ))}
+        <button type="button" class="arrow next" data-next aria-label="Next pit stop">Next →</button>
+      </nav>
       <p class="sr" aria-live="polite" data-live></p>
     </div>
   </div>
@@ -96,8 +115,9 @@ const TRACK =
 
 <style>
   .jr {
-    --track: color-mix(in srgb, var(--ink) 16%, var(--bg));
-    --kerb: color-mix(in srgb, var(--ink) 7%, var(--bg));
+    --f1: #e8202a;
+    --go: #2fd36b;
+    --wide: 'Unbounded', var(--font-display);
     padding: 64px 24px 80px;
     border-top: 0.5px solid var(--hair);
   }
@@ -110,18 +130,31 @@ const TRACK =
     margin: 0 auto 24px;
   }
   .jr-head .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     grid-column: 1 / -1;
     margin: 0;
-    font: 500 12px var(--font-display);
+    font: 600 11px var(--wide);
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.12em;
     color: var(--muted);
+  }
+  .jr-head .eyebrow i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--f1);
+    box-shadow: 0 0 10px var(--f1);
   }
   .jr h2 {
     margin: 0;
-    font: 500 clamp(30px, 3.6vw, 48px)/1.02 var(--font-tight);
-    letter-spacing: -0.035em;
+    font: 800 clamp(30px, 4.2vw, 58px)/0.98 var(--wide);
+    letter-spacing: -0.05em;
     color: var(--strong);
+  }
+  .jr h2 .hot {
+    color: var(--f1);
   }
   .jr-lede {
     justify-self: end;
@@ -151,14 +184,74 @@ const TRACK =
   .jr.pinned .jr-run {
     height: calc((var(--jr-stops) * 1.5 + 1) * 100vh);
   }
+  /* The stage is always a dark race-app panel, in either site theme: near-black, a red glow from
+     the corners, a faint grid. Theme tokens are reset inside it so the cards render dark too. */
+  .jr-stage {
+    --bg: #0b0b0c;
+    --surface: #18181b;
+    --ink: #ececec;
+    --strong: #f6f6f6;
+    --muted: #9b9ba6;
+    --line: rgba(255, 255, 255, 0.14);
+    --hair: rgba(255, 255, 255, 0.1);
+    --fill: rgba(255, 255, 255, 0.08);
+    --btn-bg-hover: rgba(255, 255, 255, 0.14);
+    --primary-hover: #fff;
+    --track: #232327;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 12px;
+    border: 0.5px solid rgba(255, 255, 255, 0.08);
+    border-radius: 28px;
+    background:
+      radial-gradient(60% 70% at 0% 100%, rgba(232, 32, 42, 0.3), transparent 70%),
+      radial-gradient(45% 50% at 100% 0%, rgba(232, 32, 42, 0.14), transparent 70%),
+      linear-gradient(180deg, #121214, #0a0a0b);
+    color: var(--ink);
+  }
+  .jr-stage::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 48px 48px,
+      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 48px 48px;
+    -webkit-mask: radial-gradient(80% 80% at 50% 50%, #000, transparent);
+    mask: radial-gradient(80% 80% at 50% 50%, #000, transparent);
+  }
   .jr.pinned .jr-stage {
     position: sticky;
-    top: 44px;
-    height: calc(100vh - 44px);
+    top: 56px;
+    height: calc(100vh - 68px);
     display: grid;
     place-items: center;
-    overflow: hidden;
-    border-radius: 6px;
+    padding: 0;
+  }
+  .jr-ghost {
+    position: absolute;
+    right: -0.04em;
+    bottom: -0.16em;
+    z-index: -1;
+    margin: 0;
+    font: 800 clamp(120px, 24vw, 340px)/1 var(--wide);
+    letter-spacing: -0.07em;
+    color: rgba(232, 32, 42, 0.2);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .jr-ghost span {
+    display: inline-block;
+  }
+  .jr-ghost span.swap {
+    animation: ghost-in 0.6s var(--ease);
+  }
+  @keyframes ghost-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.12em);
+    }
   }
   .jr-map {
     display: block;
@@ -179,7 +272,7 @@ const TRACK =
     stroke-linecap: round;
   }
   .kerb {
-    stroke: color-mix(in srgb, #fff 80%, var(--bg));
+    stroke: #d9d9de;
     stroke-width: 40;
     opacity: 0.55;
   }
@@ -195,7 +288,7 @@ const TRACK =
     stroke-width: 30;
   }
   .line {
-    stroke: var(--bg);
+    stroke: #0b0b0c;
     stroke-width: 1.2;
     stroke-dasharray: 10 12;
     opacity: 0.7;
@@ -225,32 +318,34 @@ const TRACK =
   }
 
   .pit-stem {
-    stroke: var(--muted);
+    stroke: rgba(255, 255, 255, 0.35);
     stroke-width: 1.5;
   }
   .pit-flag {
-    fill: var(--surface);
-    stroke: var(--line);
+    fill: rgba(24, 24, 27, 0.92);
+    stroke: rgba(255, 255, 255, 0.16);
     transition: fill 0.3s;
   }
   .pit-no {
-    font: 600 13px var(--font-display);
+    font: 600 12px var(--wide);
     text-anchor: middle;
-    fill: var(--strong);
-    letter-spacing: 0.02em;
+    fill: #f3f3f3;
   }
   .pit-dot {
-    fill: var(--bg);
-    stroke: var(--strong);
+    fill: #0b0b0c;
+    stroke: #f3f3f3;
     stroke-width: 2;
   }
+  .pit {
+    transition: filter 0.3s;
+  }
+  .pit.on {
+    filter: drop-shadow(0 0 10px rgba(232, 32, 42, 0.85));
+  }
   .pit.on .pit-flag {
-    fill: var(--accent);
+    fill: var(--f1);
+    stroke: none;
   }
-  .pit.on .pit-no {
-    fill: #fff;
-  }
-
 
   /* Cards: in pinned mode only the current one shows, bottom-left of the stage. */
   .jr-cards {
@@ -262,7 +357,7 @@ const TRACK =
     position: absolute;
     left: 24px;
     bottom: 84px;
-    width: min(380px, calc(100% - 48px));
+    width: min(400px, calc(100% - 48px));
   }
   .jr.pinned.card-right .jr-cards {
     left: auto;
@@ -284,100 +379,71 @@ const TRACK =
     transform: none;
     transition: opacity 0.3s, transform 0.45s var(--ease), visibility 0s;
   }
-  /* Cards after the driver-stat widgets: always dark, a giant code behind, one big number. */
   .jr-card {
-    --c-ink: #f3f3f3;
-    --c-muted: #9a9aa3;
-    position: relative;
-    overflow: hidden;
-    padding: 18px 20px 18px;
-    border: 0.5px solid rgba(255, 255, 255, 0.1);
-    border-radius: 22px;
-    background:
-      radial-gradient(120% 70% at 100% 120%, rgba(232, 32, 42, 0.35), transparent 60%),
-      #0e0e10;
-    box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.7);
-    color: var(--c-ink);
+    padding: 16px 18px 18px;
+    border: 0.5px solid var(--line);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.6);
+    color: var(--ink);
   }
-  .jr-card > * {
-    position: relative;
+  .top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
   }
-  .ghost {
-    position: absolute;
-    top: -14px;
-    right: -6px;
-    font: 800 96px/1 'Unbounded', var(--font-display);
-    letter-spacing: -0.04em;
-    color: rgba(232, 32, 42, 0.16);
-    white-space: nowrap;
-    pointer-events: none;
-  }
-  .race {
-    margin: 0;
-    font: 600 11px 'Unbounded', var(--font-display);
-    letter-spacing: 0.08em;
-    color: var(--c-muted);
-  }
-  .race span {
-    color: #e8202a;
+  .badge {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--fill);
+    font: 600 13px var(--font-display);
+    color: var(--strong);
   }
   .who {
     display: grid;
-    margin: 10px 0 0;
-    font: 600 22px/1.1 var(--font-tight);
-    letter-spacing: -0.02em;
+    min-width: 0;
+    font: 400 14px/1.3 var(--font-display);
+    color: var(--muted);
   }
-  .who span {
-    margin-top: 4px;
-    font: 400 14px var(--font-display);
-    letter-spacing: 0;
-    color: var(--c-muted);
+  .who b {
+    font-weight: 500;
+    color: var(--strong);
   }
-  .stat {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    margin: 16px 0 0;
-  }
-  .stat b {
-    font: 800 44px/0.9 'Unbounded', var(--font-display);
-    letter-spacing: -0.04em;
-    color: #e8202a;
-  }
-  .stat span {
-    font: 500 13px var(--font-display);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--c-ink);
-  }
-  .quirk {
-    margin: 14px 0 0;
-    font: 500 18px/1.25 var(--font-tight);
-    letter-spacing: -0.01em;
-  }
-  .result {
-    margin: 12px 0 0;
-    font: 400 14px/1.45 var(--font-display);
-    color: color-mix(in srgb, var(--c-ink) 82%, transparent);
-  }
-  .foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-top: 14px;
-    padding-top: 12px;
-    border-top: 0.5px solid rgba(255, 255, 255, 0.1);
+  .no {
+    flex: none;
+    white-space: nowrap;
+    margin-left: auto;
+    align-self: start;
+    font: 600 11px var(--font-display);
+    letter-spacing: 0.08em;
+    color: var(--accent);
   }
   .when {
-    font: 500 12px var(--font-display);
-    font-variant-numeric: tabular-nums;
-    color: var(--c-muted);
+    margin: 12px 0 0;
+    font: 400 13px var(--font-display);
+    color: var(--muted);
+  }
+  .quirk {
+    margin: 10px 0 0;
+    font: 500 20px/1.2 var(--font-tight);
+    letter-spacing: -0.02em;
+    color: var(--strong);
+  }
+  .result {
+    margin: 10px 0 0;
+    font: 400 15px/1.45 var(--font-display);
   }
   .go {
+    display: inline-block;
+    margin-top: 12px;
     font: 500 14px var(--font-display);
-    color: var(--c-ink);
-    white-space: nowrap;
+    color: var(--strong);
   }
   .go:hover {
     text-decoration: underline;
@@ -385,69 +451,108 @@ const TRACK =
   .cta {
     padding: 8px 14px;
     border-radius: 99px;
-    background: #f3f3f3;
-    color: #0e0e10;
+    background: var(--strong);
+    color: var(--bg);
   }
   .cta:hover {
     text-decoration: none;
-    background: #fff;
+    background: var(--primary-hover);
   }
 
+  /* Frosted tab bar, bottom centre. */
   .jr-ctrl {
     position: absolute;
-    right: 24px;
-    bottom: 24px;
+    left: 50%;
+    bottom: 20px;
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 4px;
-    border: 0.5px solid var(--line);
+    gap: 4px;
+    padding: 6px;
+    border: 0.5px solid rgba(255, 255, 255, 0.12);
     border-radius: 99px;
-    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    background: rgba(30, 30, 33, 0.72);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    backdrop-filter: blur(20px) saturate(1.4);
+    box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.8);
+    transform: translateX(-50%);
   }
   .jr-ctrl button {
-    height: 36px;
-    min-width: 36px;
-    padding: 0 14px;
+    display: grid;
+    place-items: center;
+    height: 40px;
+    min-width: 40px;
+    padding: 0 12px;
     border: 0;
     border-radius: 99px;
-    background: var(--fill);
-    font: 500 14px var(--font-display);
-    color: var(--strong);
+    background: transparent;
+    font: 600 13px var(--wide);
+    color: #c9c9cf;
     cursor: pointer;
+    transition: background 0.2s, color 0.2s;
   }
   .jr-ctrl button:hover {
-    background: var(--btn-bg-hover);
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+  }
+  .jr-ctrl .chip {
+    padding: 0;
+  }
+  .jr-ctrl .chip[aria-current='step'] {
+    background: var(--f1);
+    color: #fff;
+    box-shadow: 0 0 16px rgba(232, 32, 42, 0.6);
+  }
+  .jr-ctrl .next {
+    margin-left: 4px;
+    background: #f3f3f3;
+    color: #0b0b0c;
+  }
+  .jr-ctrl .next:hover {
+    background: #fff;
+    color: #0b0b0c;
   }
   .jr-ctrl button:focus-visible,
   .go:focus-visible {
-    outline: 1px solid var(--ink);
+    outline: 1px solid #fff;
     outline-offset: 2px;
   }
-  .count {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 0 6px;
-    font: 600 12px 'Unbounded', var(--font-display);
-    font-variant-numeric: tabular-nums;
+
+  /* Lap progress widget, top left: dot matrix, a big green percentage, a caption. */
+  .jr-prog {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    display: grid;
+    gap: 6px;
+    width: 172px;
+    padding: 14px 16px 14px;
+    border: 0.5px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    background: rgba(18, 18, 20, 0.72);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
     color: var(--muted);
+    font: 500 11px var(--font-display);
   }
-  .dots {
-    display: flex;
-    gap: 4px;
+  .mx {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 5px;
+    margin-bottom: 4px;
   }
-  .dots i {
-    width: 8px;
-    height: 8px;
+  .mx i {
+    aspect-ratio: 1;
     border-radius: 50%;
-    background: var(--fill);
-    box-shadow: inset 0 0 0 1px var(--line);
-    transition: background 0.3s;
+    background: rgba(255, 255, 255, 0.1);
+    transition: background 0.25s;
   }
-  .dots i.on {
-    background: #2fd36b;
-    box-shadow: none;
+  .mx i.on {
+    background: var(--go);
+  }
+  .jr-prog b {
+    font: 800 30px/1 var(--wide);
+    letter-spacing: -0.04em;
+    color: var(--go);
   }
   .sr {
     position: absolute;
@@ -475,6 +580,9 @@ const TRACK =
     opacity: 0.35;
     cursor: default;
   }
+  .jr:not(.pinned) .jr-prog {
+    display: none;
+  }
 
   @media (max-width: 767px) {
     .jr {
@@ -498,7 +606,11 @@ const TRACK =
     const svg = root.querySelector<SVGSVGElement>('[data-map]')!;
     const path = root.querySelector<SVGPathElement>('[data-path]')!;
     const trails = [...root.querySelectorAll<SVGPathElement>('[data-trail]')];
-    const dots = [...root.querySelectorAll<HTMLElement>('[data-dot]')];
+    const mx = [...root.querySelectorAll<HTMLElement>('[data-mx]')];
+    const pct = root.querySelector<HTMLElement>('[data-pct]')!;
+    const ghost = root.querySelector<HTMLElement>('[data-ghost]')!;
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-jump]')];
+    const codes: string[] = JSON.parse(root.dataset.codes || '[]');
     const car = root.querySelector<SVGGElement>('[data-car]')!;
     const pits = [...root.querySelectorAll<SVGGElement>('[data-pit]')];
     const cards = [...root.querySelectorAll<HTMLElement>('[data-card]')];
@@ -531,7 +643,7 @@ const TRACK =
       if (i >= 0 && !skipping) {
         const c = cards[i];
         const role = c.querySelector('.who span')?.textContent ?? '';
-        const company = (c.querySelector('.who')?.firstChild?.textContent ?? '').trim();
+        const company = c.querySelector('.who b')?.textContent ?? '';
         live.textContent = `${i === n - 1 ? 'Finish' : `Pit ${i + 1} of ${n - 1}`}: ${company}, ${role}`;
       }
     };
@@ -539,11 +651,15 @@ const TRACK =
     const setLast = (i: number) => {
       if (i === last) return;
       last = i;
-      count.textContent = `${String(Math.max(0, i + 1)).padStart(2, '0')}/${String(n).padStart(2, '0')}`;
-      dots.forEach((d, k) => d.classList.toggle('on', k <= i));
+      count.textContent = `${Math.max(0, i + 1)}/${n}`;
+      chips.forEach((c, k) => (k === i ? c.setAttribute('aria-current', 'step') : c.removeAttribute('aria-current')));
+      ghost.textContent = i >= 0 ? codes[i] : 'LAP';
+      ghost.classList.remove('swap');
+      void ghost.offsetWidth; // restart the fade-in
+      ghost.classList.add('swap');
       // aria-disabled, not disabled: a disabled button drops keyboard focus mid-scroll.
       prev.setAttribute('aria-disabled', String(i <= 0));
-      next.textContent = i >= n - 1 ? 'Back to start ↺' : i < 0 ? 'Start →' : 'Next stop →';
+      next.textContent = i >= n - 1 ? 'Again ↺' : i < 0 ? 'Start →' : 'Next →';
       next.setAttribute('aria-label', i >= n - 1 ? 'Back to the first pit stop' : 'Next pit stop');
     };
 
@@ -598,6 +714,10 @@ const TRACK =
       setLast(s.stop);
       // The finish line is bottom-left of the circuit, so its card goes on the right.
       root.classList.toggle('card-right', parked && s.stop === n - 1);
+      // Lap progress widget follows the car itself.
+      const lit = Math.round(ct * mx.length);
+      mx.forEach((d, k) => d.classList.toggle('on', k < lit));
+      pct.textContent = `${Math.round(ct * 100)}%`;
       return settled;
     };
 
@@ -616,6 +736,7 @@ const TRACK =
       if (last > 0) goTo(stepTarget(last, -1, n));
     });
     next.addEventListener('click', () => goTo(stepTarget(last, 1, n)));
+    chips.forEach((c, i) => c.addEventListener('click', () => goTo(i)));
 
     // Skip jumps past the runway in one go: no lap at speed, no stop announcements on the way.
     const end = root.querySelector<HTMLElement>('#jr-end')!;

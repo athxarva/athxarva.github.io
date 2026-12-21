@@ -65,10 +65,6 @@ test('next from the finish laps back to stop 1', () => {
   assert.equal(stepTarget(0, -1, 6), 0);
 });
 
-test('every stop has a short code and a headline stat for its card', () => {
-  for (const s of stops) {
-    assert.ok(/^[A-Z0-9]{2,6}$/.test(s.code), `${s.id} code "${s.code}"`);
-    assert.ok(s.stat.length > 0 && s.stat.length <= 6, `${s.id} stat "${s.stat}"`);
-    assert.ok(s.statLabel.length > 0, `${s.id} has no stat label`);
-  }
+test('every stop has a short code for the stage', () => {
+  for (const s of stops) assert.ok(/^[A-Z0-9]{2,6}$/.test(s.code), `${s.id} code "${s.code}"`);
 });
