@@ -18,6 +18,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # The AiBi case study is encrypted at build time with this password (repo secret).
+    env:
+      AIBI_PASSWORD: ${{ secrets.AIBI_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: withastro/action@v3
