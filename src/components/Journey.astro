@@ -35,6 +35,11 @@ const TRACK =
 
   <div class="jr-run" data-run>
     <div class="jr-stage">
+      <div class="jr-mapwrap">
+      <!-- Character art: the script redraws the world and the track below as text characters here,
+           every frame, through the same camera as the map. The vector drawing underneath is the
+           fallback if the script never runs. -->
+      <canvas class="jr-ascii" data-ascii aria-hidden="true"></canvas>
       <svg class="jr-map" viewBox="0 0 1000 560" data-map aria-hidden="true">
         <defs>
           <pattern id="jr-check" width="6" height="6" patternUnits="userSpaceOnUse">
@@ -58,6 +63,7 @@ const TRACK =
         </defs>
         <!-- The world around the circuit (drawn well past the map edges, so a full screen never
              runs out): city, roads, the circuit park, grandstands, the pit building. -->
+        <g class="art">
         <rect class="ground" x="-800" y="-500" width="2600" height="1560" />
         <rect x="-800" y="-500" width="2600" height="1560" fill="url(#jr-blocks)" />
         <path class="road" d="M -800 590 L 1800 590 M -800 -20 L 1800 -20 M 40 -500 L 40 1060 M 960 -500 L 960 1060 M 960 590 L 1800 1060 M -800 -400 L 40 -20" />
@@ -81,6 +87,7 @@ const TRACK =
         <path class="tarmac" d={TRACK} data-path />
         <path class="rubber" d={TRACK} />
         <g data-start></g>
+        </g>
         <!-- Tyre trail behind the car: three short stretches of the path, hot nearest the car. -->
         <path class="trail t3" d={TRACK} data-trail="150" />
         <path class="trail t2" d={TRACK} data-trail="90" />
@@ -98,6 +105,7 @@ const TRACK =
           <image href="/images/journey/car.png" x="-27.1" y="-16.4" width="54.1" height="30.5" />
         </g>
       </svg>
+      </div>
 
       <p class="jr-place" aria-hidden="true" data-place></p>
       <ol class="jr-cards" data-cards>
@@ -218,6 +226,33 @@ const TRACK =
     height: auto;
     border-radius: 12px;
   }
+  .jr-mapwrap {
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--w-ground);
+  }
+  .jr.pinned .jr-mapwrap {
+    position: absolute;
+    inset: 0;
+    border-radius: 0;
+  }
+  .jr-ascii {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+  }
+  .jr.ascii .jr-ascii {
+    display: block;
+  }
+  .jr.ascii .art {
+    opacity: 0;
+  }
+  .jr-map {
+    position: relative;
+  }
   .jr.pinned .jr-map {
     position: absolute;
     inset: 0;
@@ -230,6 +265,8 @@ const TRACK =
      and white, or the red at a lower strength. */
   .jr {
     --w-red: #e8202a;
+    --a-dim: #3d3d3d;
+    --a-ink: #b9b9b9;
     --w-ground: #0b0b0b;
     --w-block: #151515;
     --w-road: #1e1e1e;
@@ -241,7 +278,9 @@ const TRACK =
     --w-seat: #2a2a2a;
   }
   :global([data-theme='light']) .jr {
-    --w-ground: #f2f2f2;
+    --a-dim: #c2c2c2;
+    --a-ink: #3a3a3a;
+    --w-ground: #ffffff;
     --w-block: #e4e4e4;
     --w-road: #ffffff;
     --w-park: #fafafa;
@@ -709,6 +748,7 @@ const TRACK =
     });
     const kerbs = root.querySelector<SVGGElement>('[data-kerbs]')!;
     const gravel = root.querySelector<SVGGElement>('[data-gravel]')!;
+    const kerbDs: string[] = [];
     for (let i = 0; i < N; ) {
       if (bend[i] < 0.011) {
         i++;
@@ -721,6 +761,7 @@ const TRACK =
         const d = pts.slice(from, to + 1).map((p, k) => `${k ? 'L' : 'M'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
         kerbs.append(make('path', { class: 'kerb', d }), make('path', { class: 'kerb-red', d }));
         gravel.append(make('path', { class: 'gravel', d }));
+        kerbDs.push(d);
       }
       i = j;
     }
@@ -770,12 +811,215 @@ const TRACK =
     ];
     const near = pts.filter((_, i) => i % 3 === 0);
     const trees = root.querySelector<SVGGElement>('[data-trees]')!;
+    const treeList: number[][] = [];
     for (let k = 0; k < 900 && trees.childElementCount < 150; k++) {
       const x = 60 + rnd() * 880, y = 0 + rnd() * 570, r = 5 + rnd() * 7;
       if (clear.some(([cx, cy, w, h]) => x > cx - r && x < cx + w + r && y > cy - r && y < cy + h + r)) continue;
       if (near.some((p) => (p.x - x) ** 2 + (p.y - y) ** 2 < (46 + r) ** 2)) continue;
       trees.append(make('circle', { class: 'tree', cx: x.toFixed(1), cy: y.toFixed(1), r: r.toFixed(1) }));
+      treeList.push([x, y, r]);
     }
+
+    // ── Character art ──
+    // The world and the track are drawn once into an offscreen density map: grey for how much ink
+    // a spot wants, pure red for the red bits (kerbs, gravel). Each frame, every character cell of
+    // the canvas looks up the map under it through the current camera and picks a glyph from the
+    // same ramp as the footer art: denser spots get heavier characters.
+    const ascii = root.querySelector<HTMLCanvasElement>('[data-ascii]')!;
+    const actx = ascii.getContext('2d');
+    const RAMP = ' .,:;-~=+*xo#%@';
+    const RX = -220, RY = -260, RW = 1440, RH = 1080, RS = 1.5;
+    let dens: Uint8ClampedArray | null = null;
+    {
+      const off = document.createElement('canvas');
+      off.width = RW * RS;
+      off.height = RH * RS;
+      const o = off.getContext('2d', { willReadFrequently: true });
+      if (o) {
+        o.setTransform(RS, 0, 0, RS, -RX * RS, -RY * RS);
+        o.fillStyle = '#000';
+        o.fillRect(RX, RY, RW, RH);
+        const grey = (v: number) => `rgb(${v},${v},${v})`;
+        o.lineCap = o.lineJoin = 'round';
+        // Gravel run-off at the corners: faint red.
+        o.strokeStyle = 'rgb(60,0,0)';
+        o.lineWidth = 74;
+        kerbDs.forEach((d) => o.stroke(new Path2D(d)));
+        // Trees: small dense blobs.
+        o.fillStyle = grey(95);
+        treeList.forEach(([x, y, r]) => {
+          o.beginPath();
+          o.arc(x, y, r, 0, Math.PI * 2);
+          o.fill();
+        });
+        // Grandstands with rows of seats, the pit building with its doors, the pit lane.
+        const stand = (x: number, y: number, w: number, h: number, rot = 0) => {
+          o.save();
+          o.translate(x + w / 2, y + h / 2);
+          o.rotate(rot);
+          o.fillStyle = grey(120);
+          o.fillRect(-w / 2, -h / 2, w, h);
+          o.fillStyle = grey(190);
+          for (let k = -h / 2 + 2; k < h / 2; k += 6) o.fillRect(-w / 2, k, w, 2.5);
+          o.restore();
+        };
+        stand(420, 62, 220, 20, (3.2 * Math.PI) / 180);
+        stand(400, 546, 260, 20);
+        o.fillStyle = grey(130);
+        o.fillRect(420, 420, 200, 22);
+        o.fillStyle = grey(200);
+        for (let k = 0; k < 9; k++) o.fillRect(426 + k * 21.5, 436, 16, 6);
+        o.fillStyle = grey(80);
+        o.fillRect(400, 446, 240, 7);
+        // The track: kerbs (white, red blocks over them) wider than on the vector map so they
+        // survive at character size, then the white edge lines, tarmac, a darker racing line.
+        const track = new Path2D(path.getAttribute('d')!);
+        o.lineCap = 'butt';
+        kerbDs.forEach((d) => {
+          const k = new Path2D(d);
+          o.setLineDash([]);
+          o.strokeStyle = grey(255);
+          o.lineWidth = 54;
+          o.stroke(k);
+          o.setLineDash([10, 10]);
+          o.strokeStyle = 'rgb(255,0,0)';
+          o.stroke(k);
+        });
+        o.setLineDash([]);
+        o.lineCap = 'round';
+        o.strokeStyle = grey(255);
+        o.lineWidth = 34;
+        o.stroke(track);
+        o.strokeStyle = grey(175);
+        o.lineWidth = 29;
+        o.stroke(track);
+        o.strokeStyle = grey(140);
+        o.lineWidth = 9;
+        o.stroke(track);
+        // Start/finish: a checkered strip across the road.
+        o.save();
+        o.translate(s0.x, s0.y);
+        o.rotate(s0.ang);
+        for (let a = 0; a < 2; a++)
+          for (let b = 0; b < 6; b++) {
+            o.fillStyle = (a + b) % 2 ? grey(255) : grey(0);
+            o.fillRect(-5 + a * 5, -15 + b * 5, 5, 5);
+          }
+        o.restore();
+        try {
+          dens = o.getImageData(0, 0, off.width, off.height).data;
+        } catch {
+          dens = null;
+        }
+      }
+    }
+    const DW = RW * RS, DH = RH * RS;
+
+    // Smooth value noise, for the texture of the ground: cloudy patches of characters outside the
+    // circuit park, a sparse sprinkle inside it.
+    const hash = (x: number, y: number) => {
+      const h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+      return h - Math.floor(h);
+    };
+    const vnoise = (x: number, y: number) => {
+      const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+      const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+      const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+      return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+    };
+    const fbm = (x: number, y: number) => 0.6 * vnoise(x / 70, y / 70) + 0.4 * vnoise(x / 23, y / 23);
+
+    let inks = { dim: '#3d3d3d', ink: '#b9b9b9', red: '#e8202a' };
+    const readInks = () => {
+      const cs = getComputedStyle(root);
+      inks = { dim: cs.getPropertyValue('--a-dim').trim(), ink: cs.getPropertyValue('--a-ink').trim(), red: cs.getPropertyValue('--w-red').trim() };
+    };
+    readInks();
+    new MutationObserver(() => {
+      readInks();
+      paintAscii();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    const glyph = (d: number) => (d < 0.05 ? ' ' : RAMP[Math.min(RAMP.length - 1, 1 + Math.floor(((d - 0.05) / 0.95) * (RAMP.length - 1)))]);
+
+    // Draws the characters for the map's current viewBox. Called from draw() every frame in pinned
+    // mode, and on resize / theme change.
+    const paintAscii = () => {
+      if (!actx || !dens) return;
+      const r = ascii.getBoundingClientRect();
+      const Wp = r.width, Hp = r.height;
+      if (!Wp || !Hp) return;
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      if (ascii.width !== Math.round(Wp * dpr) || ascii.height !== Math.round(Hp * dpr)) {
+        ascii.width = Math.round(Wp * dpr);
+        ascii.height = Math.round(Hp * dpr);
+      }
+      const CH = Wp < 700 ? 7 : 12;
+      actx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      actx.clearRect(0, 0, Wp, Hp);
+      actx.font = `${CH - 1}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+      actx.textBaseline = 'top';
+      const CW = actx.measureText('M').width;
+      const cols = Math.ceil(Wp / CW), rows = Math.ceil(Hp / CH);
+      // Camera: the same mapping the SVG uses for its viewBox (slice when pinned, meet otherwise).
+      const vb = svg.viewBox.baseVal;
+      const slice = svg.getAttribute('preserveAspectRatio')?.includes('slice');
+      const k = slice ? Math.max(Wp / vb.width, Hp / vb.height) : Math.min(Wp / vb.width, Hp / vb.height);
+      const ox = vb.x + vb.width / 2 - Wp / (2 * k), oy = vb.y + vb.height / 2 - Hp / (2 * k);
+      const cu = CW / k, cv = CH / k; // one cell, in map units
+      const lines = { dim: [] as string[], ink: [] as string[], red: [] as string[] };
+      for (let y = 0; y < rows; y++) {
+        let dim = '', ink = '', red = '';
+        for (let x = 0; x < cols; x++) {
+          const u0 = ox + x * cu, v0 = oy + y * cv;
+          // Sample the cell at 3×3 points: the average sets the glyph, the brightest point keeps
+          // thin lines (edge lines, seat rows) from vanishing.
+          let g = 0, gmax = 0, rr = 0;
+          for (let sy = 0; sy < 3; sy++)
+            for (let sx = 0; sx < 3; sx++) {
+              const px = ((u0 + ((sx + 0.5) / 3) * cu - RX) * RS) | 0;
+              const py = ((v0 + ((sy + 0.5) / 3) * cv - RY) * RS) | 0;
+              if (px < 0 || py < 0 || px >= DW || py >= DH) continue;
+              const i = (py * DW + px) * 4;
+              const R = dens[i], G = dens[i + 1];
+              if (R > G + 40) rr += R - G;
+              else {
+                g += G;
+                if (G > gmax) gmax = G;
+              }
+            }
+          g /= 9 * 255;
+          rr /= 9 * 255;
+          gmax /= 255;
+          const cxu = u0 + cu / 2, cyu = v0 + cv / 2;
+          const inPark = cxu > 40 && cxu < 960 && cyu > -20 && cyu < 590;
+          const n = fbm(cxu, cyu);
+          const ground = inPark ? (n > 0.6 ? 0.1 : 0) : Math.max(0, (n - 0.24) * 0.95);
+          let ch = ' ', layer: 'dim' | 'ink' | 'red' = 'dim';
+          if (rr > 0.12) {
+            ch = glyph(0.35 + rr * 0.65);
+            layer = 'red';
+          } else {
+            const d = Math.max(g, gmax > 0.95 ? 0.5 : 0, ground);
+            ch = glyph(d);
+            layer = d >= 0.42 ? 'ink' : 'dim';
+          }
+          dim += layer === 'dim' ? ch : ' ';
+          ink += layer === 'ink' ? ch : ' ';
+          red += layer === 'red' ? ch : ' ';
+        }
+        lines.dim.push(dim);
+        lines.ink.push(ink);
+        lines.red.push(red);
+      }
+      // One fillText per row and colour; the monospace font keeps the columns lined up.
+      for (const key of ['dim', 'ink', 'red'] as const) {
+        actx.fillStyle = inks[key];
+        lines[key].forEach((line, y) => line.trim() && actx.fillText(line, 0, y * CH));
+      }
+    };
+    if (actx && dens) root.classList.add('ascii');
+    new ResizeObserver(() => paintAscii()).observe(ascii);
 
     const mq = matchMedia('(prefers-reduced-motion: reduce), (max-width: 767px)');
     // `shown`: the stop the car is parked at (its card is up), or -1 while driving.
@@ -862,6 +1106,7 @@ const TRACK =
       svg.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
       // Fill the whole screen in pinned mode (cropping the long side) rather than letterboxing.
       svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+      paintAscii();
 
       // A card opens once the car has actually pulled into its stop, not when the scroll gets there.
       const parked = s.atStop && Math.abs(s.t - ct) < 0.004;
@@ -959,6 +1204,7 @@ const TRACK =
         root.classList.remove('card-right', 'done');
         svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
         svg.removeAttribute('preserveAspectRatio');
+        paintAscii();
         cards.forEach((c) => c.classList.remove('on'));
         pits.forEach((g) => g.classList.remove('on'));
         shown = last = -2;
