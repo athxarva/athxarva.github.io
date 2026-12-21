@@ -499,17 +499,27 @@ const TRACK =
     transform: translateY(16px) scale(0.98);
     transition: opacity 0.3s, transform 0.45s var(--ease), visibility 0s 0.3s;
   }
-  /* Over the character art: a solid card, a firmer edge, a deeper shadow, and a soft halo in
-     the ground colour that clears the characters right around it. */
+  /* Over the character art: a solid card, a firmer edge, a deeper shadow, and a fog in the
+     ground colour behind it that thins the characters out gradually as they near the card. */
   .jr.pinned .jr-card {
+    position: relative;
+    isolation: isolate;
     background: var(--surface);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
-    box-shadow:
-      0 0 0 14px var(--w-ground),
-      0 0 40px 26px var(--w-ground),
-      0 30px 70px -18px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 30px 70px -18px rgba(0, 0, 0, 0.45);
+  }
+  .jr.pinned .jr-card::before {
+    content: '';
+    position: absolute;
+    inset: -36px -44px;
+    z-index: -1;
+    border-radius: 64px;
+    background: var(--w-ground);
+    filter: blur(30px);
+    opacity: 0.92;
+    pointer-events: none;
   }
   .jr.pinned .jr-card.on {
     pointer-events: auto;
