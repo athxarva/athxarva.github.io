@@ -18,7 +18,13 @@ const TRACK =
   'L 236 342 C 178 346 150 386 160 422 C 170 460 220 470 300 470 Z';
 ---
 
-<section class="jr" aria-labelledby="jr-title" data-jr style={`--jr-stops:${n}`}>
+<section
+  class="jr"
+  aria-labelledby="jr-title"
+  data-jr
+  data-places={JSON.stringify(stops.map((s) => s.place))}
+  style={`--jr-stops:${n}`}
+>
   <header class="jr-head">
     <p class="eyebrow">The journey</p>
     <h2 id="jr-title">One lap, <span class="serif">six pit stops.</span></h2>
@@ -37,7 +43,35 @@ const TRACK =
           <filter id="jr-soft" x="-10%" y="-10%" width="120%" height="130%">
             <feGaussianBlur stdDeviation="7" />
           </filter>
+          <!-- City blocks outside the circuit park: rows of buildings with streets between. -->
+          <pattern id="jr-blocks" width="120" height="96" patternUnits="userSpaceOnUse">
+            <rect class="blk" x="8" y="8" width="46" height="34" rx="3" />
+            <rect class="blk" x="62" y="8" width="50" height="20" rx="3" />
+            <rect class="blk" x="62" y="34" width="22" height="18" rx="3" />
+            <rect class="blk" x="8" y="50" width="30" height="38" rx="3" />
+            <rect class="blk" x="46" y="58" width="66" height="30" rx="3" />
+          </pattern>
+          <pattern id="jr-seats" width="6" height="6" patternUnits="userSpaceOnUse">
+            <rect class="seat" width="6" height="3" />
+          </pattern>
         </defs>
+        <!-- The world around the circuit (drawn well past the map edges, so a full screen never
+             runs out): city, roads, the circuit park, grandstands, the pit building. -->
+        <rect class="ground" x="-800" y="-500" width="2600" height="1560" />
+        <rect x="-800" y="-500" width="2600" height="1560" fill="url(#jr-blocks)" />
+        <path class="road" d="M -800 590 L 1800 590 M -800 -20 L 1800 -20 M 40 -500 L 40 1060 M 960 -500 L 960 1060 M 960 590 L 1800 1060 M -800 -400 L 40 -20" />
+        <rect class="park" x="40" y="-20" width="920" height="610" rx="28" />
+        <g data-gravel></g>
+        <g data-trees></g>
+        <g class="stands">
+          <rect x="420" y="62" width="220" height="20" rx="3" transform="rotate(3.2 530 72)" />
+          <rect x="400" y="546" width="260" height="20" rx="3" />
+        </g>
+        <g class="garages">
+          <rect x="420" y="420" width="200" height="22" rx="3" />
+          {Array.from({ length: 9 }, (_, k) => <rect class="door" x={426 + k * 21.5} y="436" width="16" height="6" />)}
+          <rect class="pitlane" x="400" y="446" width="240" height="7" rx="3.5" />
+        </g>
         <!-- Layers, bottom up: soft shadow, corner kerbs, white edge lines, tarmac, rubbered racing
              line, start/finish markings, tyre trail. Kerbs and markings are placed by the script. -->
         <path class="shade" d={TRACK} />
@@ -64,6 +98,7 @@ const TRACK =
         </g>
       </svg>
 
+      <p class="jr-place" aria-hidden="true" data-place></p>
       <ol class="jr-cards" data-cards>
         {stops.map((s, i) => (
           <li class="jr-card" data-card={i}>
@@ -93,6 +128,7 @@ const TRACK =
         <span class="count" aria-hidden="true">
           <span class="dots">{stops.map(() => <i data-dot />)}</span>
           <span data-count>00/{String(n).padStart(2, '0')}</span>
+          <span class="where" data-where>Start</span>
         </span>
         <button type="button" data-next aria-label="Next pit stop">Next stop →</button>
       </div>
@@ -156,25 +192,129 @@ const TRACK =
     max-width: 1200px;
     margin: 0 auto;
   }
+  /* Full bleed: the runway breaks out of the page column to the full window width. */
   .jr.pinned .jr-run {
+    width: 100vw;
+    max-width: none;
+    margin-left: calc(50% - 50vw);
     height: calc((var(--jr-stops) * 1.5 + 1) * 100vh);
+  }
+  /* After one full lap the runway folds down to a single screen: scrolling back up passes the
+     finished lap instead of driving it again. "Back to start" unfolds it. */
+  .jr.pinned.done .jr-run {
+    height: calc(100vh - 44px);
   }
   .jr.pinned .jr-stage {
     position: sticky;
     top: 44px;
     height: calc(100vh - 44px);
-    display: grid;
-    place-items: center;
     overflow: hidden;
-    border-radius: 6px;
+    background: var(--w-ground);
   }
   .jr-map {
     display: block;
     width: 100%;
     height: auto;
+    border-radius: 12px;
   }
   .jr.pinned .jr-map {
+    position: absolute;
+    inset: 0;
     height: 100%;
+    border-radius: 0;
+  }
+
+  /* The world's colours, per theme. Dark is the default. */
+  .jr {
+    --w-ground: #121315;
+    --w-block: #1a1b1e;
+    --w-road: #202124;
+    --w-park: #131915;
+    --w-gravel: #29251e;
+    --w-tree: #1b271d;
+    --w-tree-edge: #223024;
+    --w-stand: #222327;
+    --w-seat: #2c2d32;
+  }
+  :global([data-theme='light']) .jr {
+    --w-ground: #ecebe5;
+    --w-block: #e0ded6;
+    --w-road: #f8f7f3;
+    --w-park: #e1e7d2;
+    --w-gravel: #ece0c3;
+    --w-tree: #c6d3ab;
+    --w-tree-edge: #b4c296;
+    --w-stand: #d6d4cc;
+    --w-seat: #c7c5bd;
+  }
+  .ground {
+    fill: var(--w-ground);
+  }
+  .blk {
+    fill: var(--w-block);
+  }
+  .road {
+    fill: none;
+    stroke: var(--w-road);
+    stroke-width: 14;
+  }
+  .park {
+    fill: var(--w-park);
+  }
+  .jr-map :global(.gravel) {
+    fill: none;
+    stroke: var(--w-gravel);
+    stroke-width: 74;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .jr-map :global(.tree) {
+    fill: var(--w-tree);
+    stroke: var(--w-tree-edge);
+    stroke-width: 1.5;
+  }
+  .stands rect {
+    fill: url(#jr-seats);
+    stroke: var(--w-stand);
+    stroke-width: 3;
+  }
+  .seat {
+    fill: var(--w-seat);
+  }
+  .stands rect {
+    paint-order: stroke;
+  }
+  .garages > rect:first-child {
+    fill: var(--w-stand);
+  }
+  .door {
+    fill: var(--w-seat);
+  }
+  .pitlane {
+    fill: var(--w-road);
+  }
+
+  /* The current place, written faintly across the top, like a city name on a map. */
+  .jr-place {
+    position: absolute;
+    top: 28px;
+    left: 0;
+    right: 0;
+    margin: 0;
+    text-align: center;
+    font: 600 clamp(20px, 2.4vw, 32px) var(--font-display);
+    letter-spacing: 0.45em;
+    text-transform: uppercase;
+    color: var(--muted);
+    opacity: 0.45;
+    pointer-events: none;
+    transition: opacity 0.4s;
+  }
+  .jr-place.swap {
+    opacity: 0;
+  }
+  .jr:not(.pinned) .jr-place {
+    display: none;
   }
 
   .shade,
@@ -293,27 +433,31 @@ const TRACK =
     margin: 0;
     padding: 0;
   }
+  /* Docked on the left, vertically centred, like an app's side panel over the map. */
   .jr.pinned .jr-cards {
     position: absolute;
-    left: 24px;
-    bottom: 84px;
-    width: min(400px, calc(100% - 48px));
+    top: 0;
+    bottom: 0;
+    left: 32px;
+    display: grid;
+    align-content: center;
+    width: min(420px, calc(100% - 64px));
+    pointer-events: none;
   }
   .jr.pinned.card-right .jr-cards {
     left: auto;
-    right: 24px;
+    right: 32px;
   }
   .jr.pinned .jr-card {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 100%;
+    grid-area: 1 / 1;
+    align-self: center;
     visibility: hidden;
     opacity: 0;
     transform: translateY(16px) scale(0.98);
     transition: opacity 0.3s, transform 0.45s var(--ease), visibility 0s 0.3s;
   }
   .jr.pinned .jr-card.on {
+    pointer-events: auto;
     visibility: visible;
     opacity: 1;
     transform: none;
@@ -401,8 +545,13 @@ const TRACK =
 
   .jr-ctrl {
     position: absolute;
-    right: 24px;
-    bottom: 24px;
+    left: 50%;
+    bottom: 28px;
+    transform: translateX(-50%);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 16px 40px -20px rgba(0, 0, 0, 0.5);
+    white-space: nowrap;
     display: flex;
     align-items: center;
     gap: 6px;
@@ -438,6 +587,11 @@ const TRACK =
     font: 600 12px var(--font-display);
     font-variant-numeric: tabular-nums;
     color: var(--muted);
+  }
+  .where {
+    padding-left: 4px;
+    font-weight: 500;
+    color: var(--strong);
   }
   .dots {
     display: flex;
@@ -512,9 +666,12 @@ const TRACK =
     const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
     const count = root.querySelector<HTMLElement>('[data-count]')!;
     const live = root.querySelector<HTMLElement>('[data-live]')!;
+    const place = root.querySelector<HTMLElement>('[data-place]')!;
+    const where = root.querySelector<HTMLElement>('[data-where]')!;
+    const places: string[] = JSON.parse(root.dataset.places || '[]');
     const n = cards.length;
     const len = path.getTotalLength();
-    const W = 1000, H = 560, ZOOM = 2;
+    const W = 1000, H = 560, ZOOM = 1.55;
     // The first and last slices of the runway are the overview: zoom in, then pull back out.
     const INTRO = 0.06, OUTRO = 0.1;
 
@@ -547,6 +704,7 @@ const TRACK =
       return Math.abs(d) / (6 * STEP);
     });
     const kerbs = root.querySelector<SVGGElement>('[data-kerbs]')!;
+    const gravel = root.querySelector<SVGGElement>('[data-gravel]')!;
     for (let i = 0; i < N; ) {
       if (bend[i] < 0.011) {
         i++;
@@ -558,6 +716,7 @@ const TRACK =
         const from = Math.max(0, i - 3), to = Math.min(N - 1, j + 3);
         const d = pts.slice(from, to + 1).map((p, k) => `${k ? 'L' : 'M'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
         kerbs.append(make('path', { class: 'kerb', d }), make('path', { class: 'kerb-red', d }));
+        gravel.append(make('path', { class: 'gravel', d }));
       }
       i = j;
     }
@@ -588,10 +747,27 @@ const TRACK =
       g.querySelector('text')!.setAttribute('y', String(down ? 38 : -28));
     });
 
+    // Trees scattered over the park, kept clear of the track, gravel, stands and pit building.
+    // A fixed seed, so they land in the same places on every visit.
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const clear = [
+      [400, 50, 260, 50], // top grandstand
+      [390, 410, 280, 160], // pit building, lane, bottom grandstand
+    ];
+    const near = pts.filter((_, i) => i % 3 === 0);
+    const trees = root.querySelector<SVGGElement>('[data-trees]')!;
+    for (let k = 0; k < 900 && trees.childElementCount < 150; k++) {
+      const x = 60 + rnd() * 880, y = 0 + rnd() * 570, r = 5 + rnd() * 7;
+      if (clear.some(([cx, cy, w, h]) => x > cx - r && x < cx + w + r && y > cy - r && y < cy + h + r)) continue;
+      if (near.some((p) => (p.x - x) ** 2 + (p.y - y) ** 2 < (46 + r) ** 2)) continue;
+      trees.append(make('circle', { class: 'tree', cx: x.toFixed(1), cy: y.toFixed(1), r: r.toFixed(1) }));
+    }
+
     const mq = matchMedia('(prefers-reduced-motion: reduce), (max-width: 767px)');
     // `shown`: the stop the car is parked at (its card is up), or -1 while driving.
     // `last`: the last stop passed. The buttons and counter follow it, so they don't reset mid-drive.
-    let shown = -2, last = -2, skipping = false;
+    let shown = -2, last = -2, skipping = false, done = false;
 
     const setShown = (i: number) => {
       if (i === shown) return;
@@ -615,12 +791,22 @@ const TRACK =
       prev.setAttribute('aria-disabled', String(i <= 0));
       next.textContent = i >= n - 1 ? 'Back to start ↺' : i < 0 ? 'Start →' : 'Next stop →';
       next.setAttribute('aria-label', i >= n - 1 ? 'Back to the first pit stop' : 'Next pit stop');
+      const name = i >= 0 ? places[i] : '';
+      where.textContent = name || 'Start';
+      if (place.textContent !== name) {
+        place.classList.add('swap');
+        setTimeout(() => {
+          place.textContent = name;
+          place.classList.remove('swap');
+        }, 250);
+      }
     };
 
     const ease = (x: number) => x * x * (3 - 2 * x);
     const clamp = (x: number) => Math.min(1, Math.max(0, x));
 
     const runProgress = () => {
+      if (done) return 1; // folded: hold the finished lap
       const r = run.getBoundingClientRect();
       const span = r.height - (innerHeight - 44);
       return span > 0 ? clamp((44 - r.top) / span) : 0;
@@ -657,10 +843,12 @@ const TRACK =
       const scale = 1 + (ZOOM - 1) * z;
       const w = W / scale, h = H / scale;
       // Keep the car a little right of centre so the card on the left doesn't cover it.
-      const cx = pt.x - w * 0.12, cy = pt.y;
+      const cx = pt.x - w * 0.16, cy = pt.y;
       const x = Math.min(W - w, Math.max(0, cx - w / 2) * z);
       const y = Math.min(H - h, Math.max(0, cy - h / 2) * z);
       svg.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
+      // Fill the whole screen in pinned mode (cropping the long side) rather than letterboxing.
+      svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
 
       // A card opens once the car has actually pulled into its stop, not when the scroll gets there.
       const parked = s.atStop && Math.abs(s.t - ct) < 0.004;
@@ -671,8 +859,39 @@ const TRACK =
       return settled;
     };
 
+    const jump = (top: number) => {
+      const lenis = (window as any).__lenis;
+      if (lenis) lenis.scrollTo(top, { immediate: true, force: true });
+      else scrollTo({ top, behavior: 'instant' });
+    };
+
+    // Fold the runway once the lap is over: the scroll has reached the end of the runway (or gone
+    // past it) and the car has settled on the finish line. The folded stage shows exactly the same
+    // frame, and the removed height comes off the scroll position, so nothing on screen moves.
+    const fold = () => {
+      if (done || !root.classList.contains('pinned') || runProgress() < 1) return;
+      if (Math.abs(ct - 1) > 0.0005) return;
+      // Read the scroll position first: shrinking the page clamps it straight away.
+      const before = run.offsetHeight, y = scrollY;
+      done = true;
+      root.classList.add('done');
+      jump(y - (before - run.offsetHeight));
+      request();
+    };
+    const unfold = () => {
+      if (!done) return;
+      done = false;
+      root.classList.remove('done');
+      ct = cq = -1; // start the car fresh rather than easing back round
+    };
+
     // Scroll to the middle of a stop's hold zone.
     const goTo = (i: number) => {
+      if (done) {
+        // Unfold, put the window at the start of the runway, then drive to the stop from there.
+        unfold();
+        jump(scrollY + run.getBoundingClientRect().top - 44);
+      }
       const p = (i + 0.75) / n;
       const q = INTRO + p * (1 - INTRO - OUTRO);
       const r = run.getBoundingClientRect();
@@ -692,6 +911,7 @@ const TRACK =
     root.querySelector('.jr-skip')!.addEventListener('click', (e) => {
       e.preventDefault();
       skipping = true;
+      ct = 1; // the lap counts as done, so the runway folds behind you
       const top = scrollY + end.getBoundingClientRect().top - 60;
       const lenis = (window as any).__lenis;
       if (lenis) lenis.scrollTo(top, { immediate: true });
@@ -704,7 +924,9 @@ const TRACK =
     let visible = false, raf = 0;
     const tick = () => {
       raf = 0;
-      if (visible && root.classList.contains('pinned') && !draw()) request();
+      if (!visible || !root.classList.contains('pinned')) return;
+      if (!draw()) request();
+      else fold();
     };
     const request = () => {
       if (!raf) raf = requestAnimationFrame(tick);
@@ -720,8 +942,10 @@ const TRACK =
       const pinned = !mq.matches;
       root.classList.toggle('pinned', pinned);
       if (!pinned) {
-        root.classList.remove('card-right');
+        done = false;
+        root.classList.remove('card-right', 'done');
         svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+        svg.removeAttribute('preserveAspectRatio');
         cards.forEach((c) => c.classList.remove('on'));
         pits.forEach((g) => g.classList.remove('on'));
         shown = last = -2;
