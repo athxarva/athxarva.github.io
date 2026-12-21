@@ -11,10 +11,11 @@ export const site = {
   status: 'Open to work',
 };
 
-export const nav = [
+export const nav: { label: string; href: string; external?: boolean }[] = [
   { label: 'Work', href: '/' },
   { label: 'Play', href: '/creative' },
   { label: 'About', href: '/about' },
+  { label: 'Résumé', href: site.resume, external: true },
 ];
 
 // "Prev." chips in the header. Add `logo` (a path to a mono PNG/SVG) to show a logo instead of initials.

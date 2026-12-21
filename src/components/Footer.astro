@@ -59,7 +59,7 @@ const elsewhere = [
       <nav class="cell" aria-label="Footer pages">
         <p class="label">Pages</p>
         <ul>
-          {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+          {nav.filter((item) => !item.external).map((item) => <li><a href={item.href}>{item.label}</a></li>)}
         </ul>
       </nav>
 

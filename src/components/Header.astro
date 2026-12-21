@@ -25,9 +25,11 @@ const isCurrent = (href: string) =>
             <span>
               <a
                 href={item.href}
-                class:list={{ on: isCurrent(item.href) }}
-                aria-current={isCurrent(item.href) ? 'page' : undefined}
-              >{item.label}</a>
+                class:list={{ on: !item.external && isCurrent(item.href) }}
+                aria-current={!item.external && isCurrent(item.href) ? 'page' : undefined}
+                target={item.external ? '_blank' : undefined}
+                rel={item.external ? 'noopener' : undefined}
+              >{item.label}{item.external && <span class="ext" aria-hidden="true">↗</span>}{item.external && <span class="sr"> (opens in a new tab)</span>}</a>
             </span>
           ))}
         </p>
@@ -123,6 +125,10 @@ const isCurrent = (href: string) =>
     letter-spacing: 0.02em;
     color: var(--muted);
     transition: color 0.15s;
+  }
+  nav .ext {
+    margin-left: 2px;
+    font-size: 0.85em;
   }
   nav a:hover {
     color: var(--strong);
