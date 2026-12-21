@@ -225,27 +225,30 @@ const TRACK =
   }
 
   /* The world's colours, per theme. Dark is the default. */
+  /* Three colours only: black, white and the one red. Everything else is a step between black
+     and white, or the red at a lower strength. */
   .jr {
-    --w-ground: #121315;
-    --w-block: #1a1b1e;
-    --w-road: #202124;
-    --w-park: #131915;
-    --w-gravel: #29251e;
-    --w-tree: #1b271d;
-    --w-tree-edge: #223024;
-    --w-stand: #222327;
-    --w-seat: #2c2d32;
+    --w-red: #e8202a;
+    --w-ground: #0b0b0b;
+    --w-block: #151515;
+    --w-road: #1e1e1e;
+    --w-park: #101010;
+    --w-gravel: rgba(232, 32, 42, 0.13);
+    --w-tree: #181818;
+    --w-tree-edge: #262626;
+    --w-stand: #1f1f1f;
+    --w-seat: #2a2a2a;
   }
   :global([data-theme='light']) .jr {
-    --w-ground: #ecebe5;
-    --w-block: #e0ded6;
-    --w-road: #f8f7f3;
-    --w-park: #e1e7d2;
-    --w-gravel: #ece0c3;
-    --w-tree: #c6d3ab;
-    --w-tree-edge: #b4c296;
-    --w-stand: #d6d4cc;
-    --w-seat: #c7c5bd;
+    --w-ground: #f2f2f2;
+    --w-block: #e4e4e4;
+    --w-road: #ffffff;
+    --w-park: #fafafa;
+    --w-gravel: rgba(232, 32, 42, 0.1);
+    --w-tree: #e6e6e6;
+    --w-tree-edge: #d4d4d4;
+    --w-stand: #dadada;
+    --w-seat: #c9c9c9;
   }
   .ground {
     fill: var(--w-ground);
@@ -357,12 +360,12 @@ const TRACK =
     stroke-width: 32;
   }
   .tarmac {
-    --asphalt: #2b2b2f;
+    --asphalt: #262626;
     stroke: var(--asphalt);
     stroke-width: 29;
   }
   :global([data-theme='light']) .tarmac {
-    --asphalt: #3a3a3f;
+    --asphalt: #333333;
   }
   :global([data-theme='light']) .edge {
     stroke: #fff;
@@ -387,12 +390,12 @@ const TRACK =
     stroke-linecap: butt;
   }
   .t3 {
-    stroke: #ffd400;
-    opacity: 0.35;
+    stroke: var(--w-red);
+    opacity: 0.18;
   }
   .t2 {
-    stroke: #ff8a00;
-    opacity: 0.6;
+    stroke: var(--w-red);
+    opacity: 0.45;
   }
   .t1 {
     stroke: #e8202a;
@@ -420,7 +423,7 @@ const TRACK =
     stroke-width: 2;
   }
   .pit.on .pit-flag {
-    fill: var(--accent);
+    fill: var(--w-red);
   }
   .pit.on .pit-no {
     fill: #fff;
@@ -606,7 +609,7 @@ const TRACK =
     transition: background 0.3s;
   }
   .dots i.on {
-    background: #2fd36b;
+    background: var(--w-red);
     box-shadow: none;
   }
   .sr {
