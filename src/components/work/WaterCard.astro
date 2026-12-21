@@ -1,71 +1,184 @@
 ---
-// Arizona Water Chatbot: the Figma frame (2643 × 1748, exported from the design file) shown in a
-// browser window. The view eases in on the conversation, holds, then pulls back to the whole page.
+// Arizona Water Chatbot: the conversation itself, floating on an Arizona sky. Blue's welcome
+// arrives, the answer-style buttons follow, a resident asks a question and Blue starts typing.
+// Rebuilt in HTML from the Figma frame so the text stays sharp at any size.
 import { Image } from 'astro:assets';
-import BrowserBar from './BrowserBar.astro';
-import page from '../../assets/cards/water-chatbot.webp';
+import blue from '../../assets/cards/water-blue.png';
 ---
 
 <div class="stage" aria-hidden="true">
-  <div class="win">
-    <BrowserBar url="azwaterbot.asu.edu" />
-    <div class="view">
-      <Image src={page} alt="" widths={[800, 1400, 2643]} sizes="(max-width: 1023px) 90vw, 460px" class="page" />
+  <div class="chat">
+    <div class="bot b1">
+      <Image src={blue} alt="" widths={[110]} class="blue" loading="eager" />
+      <div class="txt">
+        <p>Hi! My name is Blue! I’m here to answer your questions about water in Arizona.</p>
+        <p>Not sure where to start? Try asking about:</p>
+        <ul>
+          <li>Arizona’s rivers, lakes, groundwater and aquifers</li>
+          <li>The Colorado River’s role in our water supply</li>
+          <li>Programs that address drought in Arizona</li>
+        </ul>
+      </div>
+      <span class="help">?</span>
+    </div>
+
+    <div class="acts b2">
+      <span class="fb"><svg viewBox="0 0 24 24"><path d="M7 11v9H4v-9zM7 11l4-7c1.4 0 2.2 1 2 2.3L12.5 10H19a1.6 1.6 0 0 1 1.6 1.9l-1.3 6.6A2 2 0 0 1 17.4 20H7" /></svg><svg viewBox="0 0 24 24" class="dn"><path d="M7 11v9H4v-9zM7 11l4-7c1.4 0 2.2 1 2 2.3L12.5 10H19a1.6 1.6 0 0 1 1.6 1.9l-1.3 6.6A2 2 0 0 1 17.4 20H7" /></svg><span class="review">Write a review ?</span></span>
+      <span class="btn fill">Get a more detailed answer</span>
+      <span class="btn">Get a more concise answer</span>
+    </div>
+
+    <div class="me b3">
+      <span class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4" /><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6z" /></svg></span>
+      <p>What are the major challenges Arizona faces in managing its water resources?</p>
+    </div>
+
+    <div class="bot typing b4">
+      <Image src={blue} alt="" widths={[110]} class="blue" loading="eager" />
+      <span class="dots"><i></i><i></i><i></i></span>
     </div>
   </div>
 </div>
 
 <style>
-  /* Background: halftone. Blue dots on pale water, thickening toward the bottom corner. */
+  /* Arizona sky: deep blue at the top, washing out to haze. */
   .stage {
+    --bubble: #c3ebf2;
+    --maroon: #8c1d40;
     position: absolute;
     inset: 0;
     overflow: hidden;
-    background: #e3edf7;
+    background: linear-gradient(180deg, #7dbcf3 0%, #a6cff5 42%, #d9e7f5 78%, #e6eef7 100%);
+    font-family: Arial, Helvetica, sans-serif;
+    color: #1f1f1f;
   }
-  .stage::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle, #2446c8 0 30%, transparent 36%) 0 0 / 1.7cqw 1.7cqw;
-    -webkit-mask-image: radial-gradient(120% 110% at 100% 100%, #000 10%, rgba(0, 0, 0, 0.25) 55%, transparent 85%);
-    mask-image: radial-gradient(120% 110% at 100% 100%, #000 10%, rgba(0, 0, 0, 0.25) 55%, transparent 85%);
-  }
-
-
-  /* The whole page fits the window; the window sits in the middle of the card. */
-  .win {
+  .chat {
     position: absolute;
     left: 6cqw;
-    right: 6cqw;
+    right: 5cqw;
     top: 50%;
+    display: grid;
+    gap: 3.6cqw;
     transform: translateY(-50%);
-    border-radius: 1.2cqw;
-    overflow: hidden;
-    background: #fafafa;
-    box-shadow: 0 2.5cqw 7cqw -1cqw rgba(4, 16, 90, 0.55);
-  }
-  .view {
-    aspect-ratio: 2643 / 1748;
-    overflow: hidden;
-  }
-  .page {
-    display: block;
-    width: 100%;
-    height: auto;
-    transform-origin: 30% 52%;
-    animation: wa-look 14s cubic-bezier(0.65, 0, 0.35, 1) infinite;
   }
 
-  /* Whole page → closer on the chat → back out. */
-  @keyframes wa-look {
-    0%, 18% { transform: none; }
-    38%, 72% { transform: scale(1.6); }
-    92%, 100% { transform: none; }
+  /* Blue's bubble: pale aqua with a tail at the bottom left. */
+  .bot {
+    position: relative;
+    display: flex;
+    gap: 3cqw;
+    align-items: flex-start;
+    width: 82cqw;
+    padding: 4.4cqw 9cqw 4.4cqw 4.4cqw;
+    border-radius: 4.5cqw;
+    background: var(--bubble);
+    font-size: 2.55cqw;
+    line-height: 1.45;
   }
+  .bot::after {
+    content: '';
+    position: absolute;
+    left: -1.6cqw;
+    bottom: 0;
+    border: 1.6cqw solid transparent;
+    border-right-color: var(--bubble);
+    border-bottom-color: var(--bubble);
+    border-radius: 0 0 0.6cqw 0;
+  }
+  .bot :global(.blue) {
+    flex: none;
+    width: 8cqw;
+    height: auto;
+  }
+  .txt p { margin: 0 0 1.6cqw; }
+  .txt ul { margin: 0; padding-left: 3.4cqw; }
+  .txt li { margin: 0.3cqw 0; }
+  .help {
+    position: absolute;
+    top: 3.4cqw;
+    right: 3.4cqw;
+    display: grid;
+    place-items: center;
+    width: 5cqw;
+    height: 5cqw;
+    border: 0.25cqw solid var(--maroon);
+    border-radius: 1.6cqw;
+    color: var(--maroon);
+    font-size: 2.4cqw;
+  }
+
+  /* Feedback and the answer-style buttons under Blue's message. */
+  .acts {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 1.6cqw;
+    align-items: center;
+    font-size: 2.05cqw;
+    white-space: nowrap;
+  }
+  .fb { display: flex; gap: 1.4cqw; align-items: center; margin-right: auto; color: var(--maroon); }
+  .fb svg { width: 3cqw; height: 3cqw; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+  .fb .dn { transform: scale(1, -1); }
+  .review { text-decoration: underline; text-underline-offset: 0.5cqw; }
+  .btn {
+    padding: 1.4cqw 2.2cqw;
+    border: 0.25cqw solid var(--maroon);
+    border-radius: 1.6cqw;
+    background: #fff;
+    color: var(--maroon);
+  }
+  .btn.fill { background: var(--maroon); color: #fff; }
+
+  /* The resident's question: grey, tail at the bottom right, maroon avatar. */
+  .me {
+    position: relative;
+    display: flex;
+    gap: 3.4cqw;
+    align-items: center;
+    justify-self: end;
+    width: 64cqw;
+    padding: 3.2cqw 4.4cqw;
+    border-radius: 4.5cqw;
+    background: #e7e8ec;
+    font-size: 2.55cqw;
+    line-height: 1.45;
+  }
+  .me::after {
+    content: '';
+    position: absolute;
+    right: -1.6cqw;
+    bottom: 0;
+    border: 1.6cqw solid transparent;
+    border-left-color: #e7e8ec;
+    border-bottom-color: #e7e8ec;
+  }
+  .me p { margin: 0; }
+  .av { display: grid; flex: none; place-items: center; width: 7.4cqw; height: 7.4cqw; border-radius: 50%; background: var(--maroon); }
+  .av svg { width: 4cqw; fill: #fff; }
+
+  /* Blue thinking. */
+  .typing { width: auto; justify-self: start; align-items: center; padding: 2.4cqw 4.4cqw 2.4cqw 3cqw; }
+  .typing :global(.blue) { width: 6cqw; }
+  .dots { display: flex; gap: 1cqw; }
+  .dots i { width: 1.5cqw; height: 1.5cqw; border-radius: 50%; background: #2a7f95; animation: wa-dot 1.1s ease-in-out infinite; }
+  .dots i:nth-child(2) { animation-delay: 0.15s; }
+  .dots i:nth-child(3) { animation-delay: 0.3s; }
+
+  /* The conversation plays in turn, holds, then clears and starts again. */
+  .b1, .b2, .b3, .b4 { opacity: 0; }
+  .b1 { animation: wa-b1 12s cubic-bezier(0.2, 0.8, 0.2, 1) infinite; }
+  .b2 { animation: wa-b2 12s cubic-bezier(0.2, 0.8, 0.2, 1) infinite; }
+  .b3 { animation: wa-b3 12s cubic-bezier(0.2, 0.8, 0.2, 1) infinite; }
+  .b4 { animation: wa-b4 12s cubic-bezier(0.2, 0.8, 0.2, 1) infinite; }
+  @keyframes wa-b1 { 0%, 3% { opacity: 0; transform: translateY(2cqw); } 9%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  @keyframes wa-b2 { 0%, 14% { opacity: 0; transform: translateY(2cqw); } 20%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  @keyframes wa-b3 { 0%, 30% { opacity: 0; transform: translateY(2cqw); } 36%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  @keyframes wa-b4 { 0%, 46% { opacity: 0; transform: translateY(2cqw); } 52%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  @keyframes wa-dot { 0%, 100% { opacity: 0.35; transform: none; } 50% { opacity: 1; transform: translateY(-0.6cqw); } }
+
+  /* Without motion, show the whole conversation at once. */
   @media (prefers-reduced-motion: reduce) {
-    .page {
-      animation: none;
-    }
+    .b1, .b2, .b3, .b4 { opacity: 1; animation: none; }
+    .dots i { animation: none; }
   }
 </style>

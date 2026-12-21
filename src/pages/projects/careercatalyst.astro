@@ -4,6 +4,7 @@
 // Figma files (Downloads/Portfolio/Pathway builder) and live captures of careercatalyst.asu.edu.
 import { Picture } from 'astro:assets';
 import CaseStudy from '../../layouts/CaseStudy.astro';
+import Glance from '../../components/case/Glance.astro';
 import CaseSidebar from '../../components/case/CaseSidebar.astro';
 import SectionPill from '../../components/case/SectionPill.astro';
 import FlowPlayer from '../../components/case/FlowPlayer.astro';
@@ -30,19 +31,34 @@ import resultsTop from '../../assets/asu/results-top.png';
 import resultsBottom from '../../assets/asu/results-bottom.png';
 import mobileHome from '../../assets/asu/final-mobile-home.png';
 import mobileResults from '../../assets/asu/final-mobile-results.png';
+import mkHome from '../../assets/asu/mk-home.png';
+import mkResults from '../../assets/asu/mk-results.png';
+import mkBuilder from '../../assets/asu/mk-builder.png';
+import mkDetail from '../../assets/asu/mk-detail.png';
+import mkEdit from '../../assets/asu/mk-edit.png';
+import illMap from '../../assets/asu/ill-map.png';
+import illSearch from '../../assets/asu/ill-search.png';
+import illList from '../../assets/asu/ill-list.png';
+import illDoc from '../../assets/asu/ill-doc.png';
+import illPin from '../../assets/asu/ill-pin.png';
+import illBanner from '../../assets/asu/ill-banner.png';
+import illChecklist from '../../assets/asu/ill-checklist.png';
 
 const sections = [
   { id: 'overview', label: 'Overview' },
   { id: 'research', label: 'Research' },
   { id: 'v1', label: 'Version 1' },
   { id: 'v2', label: 'Version 2' },
-  { id: 'v3', label: 'Version 3' },
   { id: 'testing', label: 'What testing showed' },
+  { id: 'v3', label: 'Version 3' },
+  { id: 'craft', label: 'Illustrations' },
   { id: 'final', label: 'The final design' },
   { id: 'outcome', label: 'Outcome' },
 ];
 const num = (id: string) => String(sections.findIndex((s) => s.id === id)).padStart(2, '0');
 
+const glance = [['5 → 2', 'steps to a pathway'], ['3 picks', 'per learner, each with a reason'], ['Jul 2025', 'launched, free for anyone']];
+const fit = ['Product designer', 'AI, B2C, live', 'Research → shipped UI'];
 const meta = [
   ['Role', 'Product designer'],
   ['Timeline', '4 months'],
@@ -65,9 +81,15 @@ const picks: Record<string, [number, string]> = {
 };
 
 const pains = [
-  ['Is this course relevant to my goal?', 'search'],
-  ['What order do I take them in?', 'steps'],
-  ['Can I make the path my own?', 'pen'],
+  { q: 'Is this course relevant to my goal?', note: 'Program pages listed topics, not the jobs they lead to.', img: illSearch },
+  { q: 'What order do I take them in?', note: 'Nothing said which course comes first, or what builds on what.', img: illMap },
+  { q: 'Can I make the path my own?', note: 'Every learner got the same list, whatever they already knew.', img: illList },
+];
+const scale = [
+  ['100s', 'programs in one catalog'],
+  ['3', 'partner companies in the study'],
+  ['18–50', 'age range of the learners'],
+  ['3', 'methods: interviews, surveys, competitor scan'],
 ];
 const ICON: Record<string, string> = {
   search: '<circle cx="11" cy="11" r="6" /><path d="m20 20-4.2-4.2" />',
@@ -93,9 +115,9 @@ const v2 = [
   [v2Path, '3 · A path from start to goal'],
 ] as const;
 const v3 = [
-  [v3Builder, 'Background and goal on one screen'],
-  [v3Detail, 'Every pathway says why'],
-  [v3Edit, 'Reorder, remove or lock steps'],
+  [mkBuilder, 'Background and goal on one screen'],
+  [mkDetail, 'Every pathway says why'],
+  [mkEdit, 'Reorder, remove or lock steps'],
 ] as const;
 
 const fixes = [
@@ -138,6 +160,13 @@ const flow = [
   },
 ];
 
+const impact = [
+  ['Jul 2025', 'launched on CareerCatalyst, free for anyone'],
+  ['5 → 2', 'steps to a pathway: a goal and a background'],
+  ['3 picks', 'per learner, each with a reason'],
+  ['< 60 s', 'from landing to a pathway', 'Design target'],
+];
+const owned = ['Research synthesis', 'Three rounds of concepts', 'Usability testing', 'Final UI, desktop and mobile', 'The illustration set'];
 const learnings = [
   ['Make the AI explain itself', 'A reason behind every pick is what made people trust it.'],
   ['Ask for less', 'Uploads and imports sent people back to browsing. One text box didn’t.'],
@@ -166,6 +195,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
       <div class="as-hero-text">
         <p class="as-eyebrow">ASU Learning Enterprise · CareerCatalyst · AI · 2025</p>
         <h1 class="as-h1">Learners now start from a goal, not a catalog of hundreds of programs.</h1>
+        <Glance stats={glance} fit={fit} />
         <div class="as-hero-row">
           <p class="as-hero-lead">CareerCatalyst sells ASU’s professional programs to working adults, many through employers like Uber. I designed Navigator: say your goal and background, and it picks the programs that get you there, each with a reason.</p>
           <dl class="as-hero-meta">{meta.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
@@ -176,7 +206,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
           <p class="bar" aria-hidden="true"><i></i><i></i><i></i><span>careercatalyst.asu.edu/navigator</span></p>
           <Picture {...pic(resultsTop, '(min-width: 1200px) 900px, 80vw')} loading="eager" />
         </div>
-        <div class="as-phone hero"><Picture {...pic(mobileHome, '240px')} loading="eager" /></div>
+        <div class="as-mock hero"><Picture {...pic(mkHome, '240px')} loading="eager" /></div>
       </figure>
     </section>
 
@@ -218,8 +248,16 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
         <div><p class="ab-eyebrow">{num('research')} · Research</p><h2 class="ab-h">Employees had access to everything, and no idea where to start.</h2></div>
         <div class="sx-lede"><p>Uber flagged it first. Interviews, surveys and a competitor scan showed every partner had the same three questions.</p></div>
       </header>
+      <dl class="as-scale">{scale.map(([n, t]) => <div><dt>{n}</dt><dd>{t}</dd></div>)}</dl>
       <ol class="as-pains">
-        {pains.map(([q, ic], i) => <li><span class="ic" set:html={`<svg viewBox="0 0 24 24">${ICON[ic]}</svg>`} /><span class="n">0{i + 1}</span><b>{q}</b></li>)}
+        {pains.map((p, i) => (
+          <li>
+            <div class="art"><Picture {...pic(p.img, '(min-width: 900px) 360px, 80vw')} /></div>
+            <span class="n">0{i + 1}</span>
+            <b>{p.q}</b>
+            <p>{p.note}</p>
+          </li>
+        ))}
       </ol>
       <p class="as-who"><span>Who we talked to</span>{people.map(([h, a]) => <em><b>{h}</b> {a}</em>)}</p>
     </section>
@@ -232,7 +270,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
       </header>
       <ol class="as-strip wide">
         {v1.map(([img, cap], i) => (
-          <li><div class="shot"><Picture {...pic(img, '(min-width: 900px) 30vw, 80vw')} /></div><p><span>0{i + 1}</span>{cap}</p></li>
+          <li><p><span>0{i + 1}</span>{cap}</p><div class="shot"><Picture {...pic(img, '(min-width: 900px) 46vw, 90vw')} /></div></li>
         ))}
       </ol>
     </section>
@@ -245,46 +283,75 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
       </header>
       <ol class="as-strip phones">
         {v2.map(([img, cap]) => (
-          <li><div class="as-phone"><Picture {...pic(img, '260px')} /></div><p>{cap}</p></li>
+          <li><p>{cap}</p><div class="as-iphone"><div class="ip-scr"><Picture {...pic(img, '260px')} /></div></div></li>
         ))}
       </ol>
     </section>
 
-    <!-- 04 · Version 3 -->
-    <section class="ab-card ab-sec" id="v3">
-      <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('v3')} · Version 3</p><h2 class="ab-h">Pathway Builder: one screen, and a path you can edit.</h2></div>
-        <div class="sx-lede"><p>Steps collapsed into one form, with time and budget. Every pathway explained itself and could be reordered.</p></div>
-      </header>
-      <ol class="as-strip phones three">
-        {v3.map(([img, cap]) => (
-          <li><div class="as-phone"><Picture {...pic(img, '260px')} /></div><p>{cap}</p></li>
-        ))}
-      </ol>
-    </section>
-
-    <!-- 05 · What testing showed -->
+    <!-- 04 · What testing showed -->
     <section class="ab-card ab-sec" id="testing">
       <header class="sx-head">
         <div><p class="ab-eyebrow">{num('testing')} · What testing showed</p><h2 class="ab-h">People skipped the uploads and got lost going back.</h2></div>
         <div class="sx-lede"><p>Participants browsed, added a goal and background, reviewed a pathway and added it to the cart.</p></div>
       </header>
-      <ol class="as-fixes">
-        {fixes.map((f, i) => (
-          <li>
-            <div class="shots">
-              <figure class="before"><div class="as-phone mini"><Picture {...pic(f.before, '180px')} /></div><figcaption>Before</figcaption></figure>
+      <div class="as-tests" data-tests>
+        <div class="list" role="tablist" aria-label="What testing found">
+          {fixes.map((f, i) => (
+            <button type="button" role="tab" id={`tt-${i}`} aria-controls={`tp-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+              <span class="n">0{i + 1}</span>
+              <span class="saw">{f.saw}</span>
+              <span class="did"><em>Fix</em>{f.did}</span>
+            </button>
+          ))}
+        </div>
+        <div class="stage">
+          {fixes.map((f, i) => (
+            <div class="pair" role="tabpanel" id={`tp-${i}`} aria-labelledby={`tt-${i}`} hidden={i !== 0}>
+              <figure class="before">
+                <figcaption>Before</figcaption>
+                <div class="as-iphone"><div class="ip-scr"><Picture {...pic(f.before, '(min-width: 900px) 220px, 40vw')} alt={`Before: ${f.saw}`} /></div></div>
+              </figure>
               <span class="arrow" aria-hidden="true">→</span>
-              <figure class="after"><div class="card"><Picture {...pic(f.after, '320px')} /></div><figcaption>After</figcaption></figure>
+              <figure class="after">
+                <figcaption>After</figcaption>
+                <div class="screen"><Picture {...pic(f.after, '(min-width: 900px) 360px, 70vw')} alt={`After: ${f.did}`} /></div>
+              </figure>
             </div>
-            <p class="saw"><span>0{i + 1}</span>{f.saw}</p>
-            <p class="did">{f.did}</p>
-          </li>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 · Version 3 -->
+    <section class="ab-card ab-sec" id="v3">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">{num('v3')} · Version 3</p><h2 class="ab-h">Pathway Builder: one screen, and a path you can edit.</h2></div>
+        <div class="sx-lede"><p>Built from what testing showed: the steps collapsed into one form, with time and budget. Every pathway explained itself and could be reordered.</p></div>
+      </header>
+      <ol class="as-strip mocks">
+        {v3.map(([img, cap], i) => (
+          <li><p><span>0{i + 1}</span>{cap}</p><div class="as-mock"><Picture {...pic(img, '300px')} /></div></li>
         ))}
       </ol>
       <div class="as-rename">
         <p class="names"><s>Pathway Builder</s><span aria-hidden="true">→</span><b>Navigator</b></p>
         <p class="why">People read “Pathway Builder” as AI that would generate new courses. The new name says what it does: point you in a direction.</p>
+      </div>
+    </section>
+
+    <!-- Illustrations: the set I drew for Navigator -->
+    <section class="ab-card ab-sec" id="craft">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">{num('craft')} · Illustrations</p><h2 class="ab-h">I drew the illustrations so the AI felt like a guide, not a form.</h2></div>
+        <div class="sx-lede"><p>One hand-drawn set in ASU maroon and gold: a map for pathways, magnifiers for search, a pin for where you are now.</p></div>
+      </header>
+      <div class="as-craft">
+        <figure class="wide"><Picture {...pic(illBanner, '(min-width: 900px) 50vw, 90vw')} /><figcaption>The homepage entry point</figcaption></figure>
+        <figure class="tall"><Picture {...pic(illChecklist, '(min-width: 900px) 24vw, 60vw')} /><figcaption>Building a pathway</figcaption></figure>
+        <figure class="tall"><Picture {...pic(illPin, '(min-width: 900px) 24vw, 60vw')} /><figcaption>The background step</figcaption></figure>
+        <ul class="icons">
+          {[[illMap, 'Pathways'], [illSearch, 'Is it relevant?'], [illList, 'Your list'], [illDoc, 'Course details']].map(([im, t]) => <li><Picture {...pic(im as ImageMetadata, '220px')} /><span>{t}</span></li>)}
+        </ul>
       </div>
     </section>
 
@@ -300,9 +367,19 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
       <FlowPlayer steps={flow as any} app="Safari" time="Tue Jul 1&nbsp;&nbsp;9:41 AM" label="Navigator, step by step" />
       <p class="as-note">Steps 1–2 are recorded on the live site. Steps 3–4 use the final design files.</p>
       <div class="as-mobile">
-        <div class="as-phone"><Picture {...pic(mobileHome, '260px')} /></div>
-        <div class="as-phone"><Picture {...pic(mobileResults, '260px')} /></div>
-        <p><b>And on a phone.</b> The same two questions on the homepage, and the same pinned goal and reasons in the results.</p>
+        <div class="copy">
+          <p class="ab-eyebrow">Mobile</p>
+          <h3>And on a phone.</h3>
+          <ol>
+            <li><span>01</span><b>Goal first</b>The same question opens the homepage, one thumb away.</li>
+            <li><span>02</span><b>Pinned context</b>Background and goal stay on top of the results, ready to edit.</li>
+            <li><span>03</span><b>Reasons on every pick</b>“Why this course” sits under each card, not behind a tap.</li>
+          </ol>
+        </div>
+        <div class="phones">
+          <div class="as-mock"><Picture {...pic(mkHome, '300px')} /></div>
+          <div class="as-mock"><Picture {...pic(mkResults, '300px')} /></div>
+        </div>
       </div>
     </section>
 
@@ -312,12 +389,34 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
         <div><p class="ab-eyebrow">{num('outcome')} · Outcome</p><h2 class="ab-h">Launched in July 2025, free for anyone.</h2></div>
         <div class="sx-lede"><p>ASU launched it as CareerCatalyst Navigator: no transcripts, no prerequisites, a reason behind every pick.</p></div>
       </header>
+      <dl class="as-impact">{impact.map(([n, t, tag]) => <div class:list={{ target: !!tag }}><dt>{n}</dt><dd>{t}{tag && <em>{tag}</em>}</dd></div>)}</dl>
+      <p class="as-owned"><span>What I owned</span>{owned.map((o) => <em>{o}</em>)}</p>
       <ol class="as-learn">
         {learnings.map(([h, t], i) => <li><span>0{i + 1}</span><b>{h}</b><p>{t}</p></li>)}
       </ol>
     </section>
   </main>
 </CaseStudy>
+
+<script>
+  // Testing findings: a tab list that swaps the before/after pair.
+  document.querySelectorAll<HTMLElement>('[data-tests]').forEach((box) => {
+    const tabs = [...box.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const panels = [...box.querySelectorAll<HTMLElement>('[role=tabpanel]')];
+    const show = (i: number, focus = false) => {
+      tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; });
+      panels.forEach((p, k) => (p.hidden = k !== i));
+      if (focus) tabs[i].focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => show(i));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+        if (d) { e.preventDefault(); show((i + d + tabs.length) % tabs.length, true); }
+      });
+    });
+  });
+</script>
 
 <script>
   import Lenis from 'lenis';

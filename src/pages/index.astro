@@ -4,6 +4,9 @@ import DiveHero from '../components/DiveHero.astro';
 import DesktopHero from '../components/desktop/DesktopHero.astro';
 import AthGPT from '../components/AthGPT.astro';
 import { cards } from '../components/work/cards';
+import FinsyncWidget from '../components/work/widgets/FinsyncWidget.astro';
+import TeslaWidget from '../components/work/widgets/TeslaWidget.astro';
+import AmaWidget from '../components/work/widgets/AmaWidget.astro';
 import { featured, others } from '../data/site';
 
 // Desktop-wallpaper hero on top (components/desktop), work below it.
@@ -18,11 +21,15 @@ const list: Tile[] = [
   { href: aibi.href, label: `${aibi.name} — ${aibi.title}`, meta: aibi.year },
   { href: asu.href, label: `${asu.name} — ${asu.title}`, meta: asu.year },
   { href: water.href, label: `${water.name} — ${water.title}`, meta: water.year },
-  { href: finsync.href, label: `${finsync.title} — ${finsync.subtitle}`, meta: finsync.tag },
-  { href: tesla.href, label: `${tesla.title} — ${tesla.subtitle}`, meta: tesla.tag },
-  { href: ama.href, label: `${ama.title} — ${ama.subtitle}`, meta: ama.tag, external: ama.external },
 ];
 const work = list.map((t) => ({ ...t, ...cards.get(t.href)! }));
+
+// Smaller projects as a row of square widgets under the main grid.
+const more = [
+  { href: finsync.href, name: finsync.title, label: `${finsync.title} — ${finsync.subtitle}`, meta: finsync.tag, Widget: FinsyncWidget },
+  { href: tesla.href, name: tesla.title, label: `${tesla.title} — ${tesla.subtitle}`, meta: tesla.tag, Widget: TeslaWidget },
+  { href: ama.href, name: 'AMA Phoenix', label: `${ama.title} — ${ama.subtitle}`, meta: ama.tag, external: ama.external, Widget: AmaWidget },
+];
 
 ---
 
@@ -35,7 +42,7 @@ const work = list.map((t) => ({ ...t, ...cards.get(t.href)! }));
   <!-- Work: a short sticky note on the left, the project cards on the right. -->
   <section class="split" aria-labelledby="work-title">
     <aside class="intro">
-      <p class="eyebrow">Selected work <span>{String(work.length).padStart(2, '0')}</span></p>
+      <p class="eyebrow">Selected work <span>{String(work.length + more.length).padStart(2, '0')}</span></p>
       <h2 id="work-title">Things I&rsquo;ve taken from <span class="serif">0 to 1.</span></h2>
       <p class="lede">AI products and SaaS workflows. Open any project for the full story: the problem, the calls I made and what shipped.</p>
       <AthGPT />
@@ -43,6 +50,7 @@ const work = list.map((t) => ({ ...t, ...cards.get(t.href)! }));
 
     <div class="rule" aria-hidden="true"></div>
 
+    <div class="col">
     <div class="work" id="case-studies">
       {work.map(({ Card, ...t }, i) => (
         <a
@@ -62,6 +70,27 @@ const work = list.map((t) => ({ ...t, ...cards.get(t.href)! }));
         </a>
       ))}
     </div>
+
+    <div class="more" aria-label="More projects" role="group">
+        {more.map(({ Widget, ...t }, i) => (
+          <a
+            class="tile"
+            href={t.href}
+            target={t.external ? '_blank' : undefined}
+            rel={t.external ? 'noopener' : undefined}
+            style={`--d:${(work.length + i) * 80}ms`}
+          >
+            <span class="media" style="aspect-ratio:1 / 1" role="img" aria-label={t.label}>
+              <Widget />
+            </span>
+            <span class="caption">
+              <span>{t.name}</span>
+              <span class="dim">{t.meta}</span>
+            </span>
+          </a>
+        ))}
+    </div>
+    </div>
   </section>
 
 </Base>
@@ -74,7 +103,7 @@ const work = list.map((t) => ({ ...t, ...cards.get(t.href)! }));
     },
     { rootMargin: '0px 0px -10% 0px' },
   );
-  document.querySelectorAll('#case-studies .media').forEach((m) => io.observe(m));
+  document.querySelectorAll('#case-studies .media, .more .media').forEach((m) => io.observe(m));
 
   // Staggered two columns with the tiles in reading order in the markup, so Tab goes 1, 2, 3… as
   // the eye does. Odd tiles sit left, even right; each column stacks without gaps. The script gives
@@ -173,23 +202,35 @@ const work = list.map((t) => ({ ...t, ...cards.get(t.href)! }));
   /* ───── Work tiles (kaachow-style) ───── */
   /* Two columns, tiles alternating left / right in reading order. The script below turns this into
      a staggered layout (data-masonry): 1px rows, each tile spanning its own height. */
-  .work {
-    --gap: 28px;
+  .col {
     flex: 1;
     min-width: 0;
+  }
+  .work {
+    --gap: 28px;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: var(--gap) 12px;
     align-items: start;
   }
+  /* Smaller projects: three square widgets in a row under the main grid. */
+  .more {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 28px;
+  }
+  .more .caption {
+    font-size: 13px;
+  }
   .work[data-masonry] {
     grid-auto-rows: 1px;
     row-gap: 0;
   }
-  .tile:nth-child(odd) {
+  .work > .tile:nth-child(odd) {
     grid-column: 1;
   }
-  .tile:nth-child(even) {
+  .work > .tile:nth-child(even) {
     grid-column: 2;
   }
   .tile {
@@ -285,12 +326,20 @@ const work = list.map((t) => ({ ...t, ...cards.get(t.href)! }));
       display: none;
     }
     /* One column in reading order. */
+    .col {
+      width: 100%;
+    }
     .work {
       display: flex;
       flex-direction: column;
       align-items: stretch;
       gap: 28px;
       width: 100%;
+    }
+    /* Widgets stay small: two across on tablets and phones, the third wraps. */
+    .more {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px 12px;
     }
   }
   @media (prefers-reduced-motion: reduce) {

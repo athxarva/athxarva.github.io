@@ -16,7 +16,7 @@ export const cards = new Map<string, { Card: any; ratio: string }>([
   [sorcea.href, { Card: SorceaCard, ratio: '4 / 3' }],
   [aibi.href, { Card: AibiCard, ratio: '5 / 4' }],
   [asu.href, { Card: AsuCard, ratio: '6 / 5' }],
-  [water.href, { Card: WaterCard, ratio: '4 / 5' }],
+  [water.href, { Card: WaterCard, ratio: '1 / 1' }],
   [finsync.href, { Card: FinsyncCard, ratio: '4 / 3' }],
   [tesla.href, { Card: TeslaCard, ratio: '1 / 1' }],
   [ama.href, { Card: AmaCard, ratio: '4 / 3' }],

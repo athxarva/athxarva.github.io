@@ -4,6 +4,7 @@
 // images from ~/Downloads/Portfolio (Finsync folder, fslf*, fsmf*) in src/assets/finsync/.
 import { Picture } from 'astro:assets';
 import CaseStudy from '../../layouts/CaseStudy.astro';
+import Glance from '../../components/case/Glance.astro';
 import CaseSidebar from '../../components/case/CaseSidebar.astro';
 import SectionPill from '../../components/case/SectionPill.astro';
 import '../../styles/aibi.css';
@@ -46,6 +47,8 @@ const sections = [
 ];
 const num = (id: string) => String(sections.findIndex((s) => s.id === id)).padStart(2, '0');
 
+const glance = [['4 → 1', 'apps for spending, cards, splits, stocks'], ['12', 'people interviewed'], ['72%', 'juggled 3–5 money apps']];
+const fit = ['Product designer', 'FinTech concept', 'Research → tested UI'];
 const meta = [
   ['Role', 'Product designer'],
   ['Timeline', 'Aug – Nov 2024'],
@@ -137,6 +140,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
       <div class="fs-hero-text">
         <p class="fs-eyebrow">Concept · FinTech · 2024</p>
         <h1 class="fs-h1">Spending, cards, splits and stocks in one app, instead of four.</h1>
+        <Glance stats={glance} fit={fit} />
         <div class="fs-hero-row">
           <p class="fs-hero-lead">Finsync is a finance app concept from my product design course. I researched it, designed it for desktop and mobile, and tested it with real users.</p>
           <dl class="fs-hero-meta">{meta.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>

@@ -29,6 +29,11 @@ const FLOW_ICONS: Record<string, string> = {
   remind: '<path d="M6 9a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9Z" /><path d="M10 19.5a2 2 0 0 0 4 0" />',
   letter: '<rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m3.5 7 8.5 6 8.5-6" />',
 };
+// Where each click in the recording lands: these become the targets the visitor presses.
+const hotspots = (play: any[]) => {
+  let at = [0.5, 0.5];
+  return play.flatMap((a) => (a[0] === 'move' ? ((at = [a[1], a[2]]), []) : a[0] === 'click' ? [at] : []));
+};
 const SHOTS = { start: startShot, answer: answerShot, track: trackShot, remind: remindShot, letter: letterShot };
 
 // Illustrative content for the opening (not real data).
@@ -64,7 +69,7 @@ const FOLDER = '<path d="M3 6.5h5l1.5 1.5H17v7.5H3z"/>';
 
 ---
 
-<CaseStudy title="AiBi" description="How I helped audit teams get everyone cleared for an engagement without days of chasing." next={aibiNext} bodyClass="aibi sheet nav-in" showHeader={false}>
+<CaseStudy title="AiBi" description="How I helped audit teams get everyone cleared for an engagement without days of chasing." next={aibiNext} bodyClass="aibi aibi-cs sheet nav-in" showHeader={false}>
   <Fragment slot="head">
     <meta name="robots" content="noindex, nofollow" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400;500&display=swap" />
@@ -78,24 +83,23 @@ const FOLDER = '<path d="M3 6.5h5l1.5 1.5H17v7.5H3z"/>';
 
   <main class="ab-main">
     <!-- Overview opens the page, beside the sidebar. The story stage comes in after it. -->
-    <section class="ab-card ab-sec" id="overview">
-      <div class="ab-ov">
-        <div class="ab-ov-text">
-          <p class="ab-eyebrow">{ov.eyebrow}</p>
-          <h2 class="ab-h">{ov.h1}</h2>
-          <Glance stats={ov.glance} fit={ov.fit} />
-          <p class="ab-lead">{ov.lead}</p>
-          <dl class="ab-meta">{ov.meta.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-          <p class="ab-note">{ov.nda}</p>
+    <section class="ab-card ab-sec ai-hero" id="overview">
+      <div class="ai-hero-text">
+        <p class="ai-eyebrow">{ov.eyebrow}</p>
+        <h1 class="ai-h1">{ov.h1}</h1>
+        <Glance stats={ov.glance} fit={ov.fit} />
+        <div class="ai-hero-row">
+          <p class="ai-hero-lead">{ov.lead}</p>
+          <dl class="ai-hero-meta">{ov.meta.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         </div>
-        <!-- Tilted in 3D at rest; straightens and fits fully on hover or keyboard focus. -->
-        <figure class="ab-tilt" tabindex="0" aria-label="Finished tracker screenshot. Hover or focus to see it straight.">
-          <div class="ab-tilt-card">
-            <Picture src={completedShot} formats={['avif', 'webp']} fallbackFormat="webp" widths={[800, 1280, 1920]} sizes="(min-width: 1200px) 900px, 92vw" alt="The finished tracker with everyone answered and the independence letter ready." />
-          </div>
-          <figcaption>Everyone has answered, so the letter to the audit committee is ready to send.</figcaption>
-        </figure>
       </div>
+      <figure class="ai-band">
+        <div class="ai-browser">
+          <p class="bar" aria-hidden="true"><i></i><i></i><i></i><span>app.aibi.ai/independence</span></p>
+          <Picture src={completedShot} formats={['avif', 'webp']} fallbackFormat="webp" widths={[800, 1280, 1920]} sizes="(min-width: 1200px) 1000px, 92vw" alt="The finished tracker with everyone answered and the independence letter ready." loading="eager" />
+        </div>
+        <figcaption>{ov.nda}</figcaption>
+      </figure>
     </section>
 
     <!-- Opening: one framed stage, one centred idea per step. Pinned while you scroll. -->
@@ -104,7 +108,7 @@ const FOLDER = '<path d="M3 6.5h5l1.5 1.5H17v7.5H3z"/>';
         <div class="ab-frame" data-beat="1" data-frame>
           <PixelPond color="#6a0dad" paper="#ffffff" settleTo=".ab-ui" density={1.6} />
 
-          <h1 class="sr-only">The form took minutes. The chasing took days. With AiBi it takes three clicks.</h1>
+          <h2 class="sr-only">The form took minutes. The chasing took days. With AiBi it takes three clicks.</h2>
           <div class="ab-heads" aria-hidden="true">
             {steps.map((s, i) => (
               <div class={`ab-step s${i + 1}`}>
@@ -271,10 +275,10 @@ const FOLDER = '<path d="M3 6.5h5l1.5 1.5H17v7.5H3z"/>';
           </ul>
         ) : s.id === 'flow' ? (
           <div class="ab-flow" data-flow>
-            <!-- Plays like a screen recording on a MacBook: a cursor clicks through each screen.
-                 The icons beside the laptop are chapters; each one's ring fills as its step plays.
-                 Plays while in view, unless someone pauses it. -->
-            <p class="ab-flow-cap" aria-live="polite"><span class="n" data-flow-n>01</span><b data-flow-now>{fl[0].title}</b><span data-flow-desc>{fl[0].text}</span></p>
+            <!-- The visitor runs the flow: a pulsing target sits on the button to press on each screen.
+                 The icons beside the laptop jump between steps; each ring fills as its step is done. -->
+            <p class="ab-flow-cap"><span class="n" data-flow-n>01</span><b data-flow-now>{fl[0].title}</b><span data-flow-desc>{fl[0].text}</span></p>
+            <p class="ab-flow-hint" aria-live="polite"><span class="you">Your turn</span><span data-flow-hint>{fl[0].hints[0]}</span></p>
             <div class="ab-flow-rail">
               <ol class="ab-flow-steps" aria-label="The flow, step by step">
                 {fl.map((f, i) => (
@@ -289,16 +293,12 @@ const FOLDER = '<path d="M3 6.5h5l1.5 1.5H17v7.5H3z"/>';
                   </li>
                 ))}
               </ol>
-              <button type="button" class="pp" data-flow-pp aria-label="Pause">
-                <svg class="pause" viewBox="0 0 16 16" width="12" height="12"><rect x="3" y="2" width="3.5" height="12" rx="1" /><rect x="9.5" y="2" width="3.5" height="12" rx="1" /></svg>
-                <svg class="play" viewBox="0 0 16 16" width="12" height="12"><path d="M4 2.2v11.6a.8.8 0 0 0 1.2.7l9-5.8a.8.8 0 0 0 0-1.4l-9-5.8a.8.8 0 0 0-1.2.7Z" /></svg>
-              </button>
             </div>
             <div class="ab-flow-stage">
               <!-- MacBook lid, cut off by the bottom of the dark stage like the First tries boards. -->
               <div class="ab-flow-lid">
                 <i class="notch" aria-hidden="true"></i>
-                <div class="ab-flow-screen" data-flow-screen role="img" aria-label={fl[0].alt}>
+                <div class="ab-flow-screen" data-flow-screen role="group" aria-label={fl[0].alt}>
                   <div class="mbar" aria-hidden="true">
                     <span class="l">
                       <svg class="apple" viewBox="0 0 14 17"><path d="M11.6 9c0-2 1.6-2.9 1.7-3a3.7 3.7 0 0 0-2.9-1.6c-1.2-.1-2.4.7-3 .7s-1.6-.7-2.6-.7A3.9 3.9 0 0 0 1.5 6.4C.1 8.8 1.1 12.4 2.5 14.4c.7 1 1.5 2 2.5 2s1.4-.6 2.6-.6 1.5.6 2.6.6 1.7-1 2.4-2a8 8 0 0 0 1.1-2.2A3.4 3.4 0 0 1 11.6 9ZM9.6 3.1A3.4 3.4 0 0 0 10.4.6a3.5 3.5 0 0 0-2.3 1.2 3.3 3.3 0 0 0-.8 2.4 2.9 2.9 0 0 0 2.3-1.1Z" /></svg>
@@ -314,7 +314,7 @@ const FOLDER = '<path d="M3 6.5h5l1.5 1.5H17v7.5H3z"/>';
                     {fl.map((f, i) => {
                       const img = SHOTS[f.img as keyof typeof SHOTS];
                       return (
-                        <div class:list={['ab-flow-shot', { on: i === 0 }]} data-flow-panel={i} data-play={JSON.stringify(f.play)} data-zoom={f.zoom ?? 1} data-alt={f.alt} style={`--ar:${img.width}/${img.height};--r:${img.width / img.height};--k:${f.scale ?? 1}`}>
+                        <div class:list={['ab-flow-shot', { on: i === 0 }]} data-flow-panel={i} data-play={JSON.stringify(f.play)} data-zoom={f.zoom ?? 1} data-hints={JSON.stringify(f.hints)} data-alt={f.alt} style={`--ar:${img.width}/${img.height};--r:${img.width / img.height};--k:${f.scale ?? 1}`}>
                           <Picture src={img} formats={['avif', 'webp']} fallbackFormat="webp" widths={[640, 1024, 1600]} sizes="(min-width: 1200px) 860px, 92vw" alt="" loading="lazy" />
                           {f.fx.map((x) =>
                             x.kind === 'toast' ? (
@@ -323,13 +323,13 @@ const FOLDER = '<path d="M3 6.5h5l1.5 1.5H17v7.5H3z"/>';
                               <span class:list={['fx', x.kind, { hl: x.hl }]} data-fx={x.key} style={`left:${x.box![0] * 100}%;top:${x.box![1] * 100}%;width:${x.box![2] * 100}%;height:${x.box![3] * 100}%;--fs:${x.size ?? 1}cqw`}>{x.kind === 'fill' ? x.text : ''}</span>
                             ),
                           )}
+                          {hotspots(f.play).map(([x, y], k) => (
+                            <button type="button" class="ab-hot" data-hot={k} hidden={k !== 0 || i !== 0} style={`left:${x * 100}%;top:${y * 100}%`} aria-label={f.hints[k]}></button>
+                          ))}
                         </div>
                       );
                     })}
-                    <span class="ab-cursor" data-cursor aria-hidden="true">
-                      <svg viewBox="0 0 20 24" width="20" height="24"><path d="M2 1.5v18.2l4.6-4.3 3.1 7 3-1.3-3-6.9h6.4Z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round" /></svg>
-                      <i class="ripple"></i>
-                    </span>
+                    <button type="button" class="ab-flow-next" data-flow-next hidden>Next</button>
                   </div>
                 </div>
               </div>
@@ -363,7 +363,7 @@ const FOLDER = '<path d="M3 6.5h5l1.5 1.5H17v7.5H3z"/>';
 <script>
   import Lenis from 'lenis';
   import 'lenis/dist/lenis.css';
-  import { initFlow } from '../../scripts/flow-player';
+  import { initFlowTry } from '../../scripts/flow-try';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!reduce) (window as any).__lenis = new Lenis({ autoRaf: true, lerp: 0.1 });
 
@@ -385,9 +385,9 @@ const FOLDER = '<path d="M3 6.5h5l1.5 1.5H17v7.5H3z"/>';
   addEventListener('scroll', update, { passive: true });
   addEventListener('resize', update);
 
-  // 06 · The flow: the scripted screen recording (src/scripts/flow-player.ts).
+  // 06 · The flow, played by the visitor (src/scripts/flow-try.ts).
   const flow = document.querySelector<HTMLElement>('[data-flow]');
-  if (flow) initFlow(flow, reduce);
+  if (flow) initFlowTry(flow, reduce);
 
   // 03 · The bet: fold the six tools into one place once it is on screen.
   const merge = document.querySelector<HTMLElement>('[data-merge]');

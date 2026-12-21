@@ -1,10 +1,8 @@
 ---
-import AnimatedGradient from './AnimatedGradient.astro';
 // Sorcea: "from raw data mess to insights". A cursor clicks from the home screen
 // into the dataset, then into Insights, on the Studio Display from the Figma card.
 import { Image } from 'astro:assets';
 import display from '../../assets/cards/studio-display.png';
-import macStudio from '../../assets/cards/mac-studio.png';
 import dataset from '../../assets/cards/sorcea-dataset.png';
 import home from '../../assets/sorcea/final-home.png';
 import insights from '../../assets/sorcea/final-insights.png';
@@ -13,7 +11,30 @@ const sizes = '(max-width: 1023px) 92vw, 46vw';
 ---
 
 <div class="stage" aria-hidden="true">
-  <AnimatedGradient colors={['#dcef3c', '#ecf76a', '#d2ea2e', '#f4fab0']} />
+  <!-- The rating trend from Skyn's dashboard, drawn across the card on a loop: the line and the
+       shaded area under it grow left to right with the data point riding the tip, hold, then clear. -->
+  <svg class="wave" viewBox="0 0 400 300">
+    <defs>
+      <linearGradient id="so-area" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#2f4a54" stop-opacity="0.5" />
+        <stop offset="1" stop-color="#2f4a54" stop-opacity="0.12" />
+      </linearGradient>
+      <clipPath id="so-reveal">
+        <rect x="-10" y="0" width="0" height="300">
+          <animate attributeName="width" dur="9s" repeatCount="indefinite" calcMode="spline" values="0;420;420;420" keyTimes="0;0.42;0.97;1" keySplines="0.45 0 0.25 1;0 0 1 1;0 0 1 1" />
+          <animate attributeName="x" dur="9s" repeatCount="indefinite" calcMode="spline" values="-10;-10;410;410" keyTimes="0;0.74;0.95;1" keySplines="0 0 1 1;0.6 0 0.4 1;0 0 1 1" />
+        </rect>
+      </clipPath>
+    </defs>
+    <g clip-path="url(#so-reveal)">
+      <path class="area" d="M-10 258 C 70 250 110 205 175 196 S 300 205 335 158 S 395 118 410 112 L 410 300 L -10 300 Z" />
+      <path class="line" d="M-10 258 C 70 250 110 205 175 196 S 300 205 335 158 S 395 118 410 112" />
+    </g>
+    <circle class="pt" r="6">
+      <animateMotion dur="9s" repeatCount="indefinite" calcMode="spline" keyPoints="0;0.985;0.985;0.985" keyTimes="0;0.42;0.97;1" keySplines="0.45 0 0.25 1;0 0 1 1;0 0 1 1" path="M-10 258 C 70 250 110 205 175 196 S 300 205 335 158 S 395 118 410 112" />
+      <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.04;0.36;0.42;1" />
+    </circle>
+  </svg>
   <div class="display">
     <Image src={display} alt="" widths={[640, 1100, 1500]} sizes={sizes} class="frame" loading="eager" />
     <div class="screen">
@@ -23,7 +44,6 @@ const sizes = '(max-width: 1023px) 92vw, 46vw';
       <svg class="cursor" viewBox="0 0 16 20"><path d="M1 1v15.5l4.2-4 2.8 6.3 2.6-1.1-2.8-6.2H14z" fill="#111" stroke="#fff" stroke-width="1.2" stroke-linejoin="round" /></svg>
     </div>
   </div>
-  <Image src={macStudio} alt="" widths={[400, 700]} sizes="(max-width: 1023px) 30vw, 14vw" class="mac" />
 </div>
 
 <style>
@@ -31,16 +51,34 @@ const sizes = '(max-width: 1023px) 92vw, 46vw';
     position: absolute;
     inset: 0;
     overflow: hidden;
-    background:
-      radial-gradient(62% 115% at 6% 72%, #dcef3c 0%, #e6f45a 26%, rgba(236, 247, 106, 0.95) 50%, rgba(236, 247, 106, 0) 78%),
-      radial-gradient(55% 70% at 0% 0%, #d2ea2e 0%, rgba(210, 234, 46, 0) 70%),
-      #f8faea;
+    background: linear-gradient(180deg, #a9b5b4 0%, #a2afae 55%, #98a6a5 100%);
+  }
+  .wave {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .wave .line {
+    fill: none;
+    stroke: #2f4a54;
+    stroke-width: 13;
+    stroke-linecap: round;
+  }
+  .wave .area {
+    fill: url(#so-area);
+  }
+  .wave .pt {
+    fill: #fff;
+    stroke: #2f4a54;
+    stroke-width: 4.5;
   }
   .display {
     position: absolute;
     left: 9cqw;
-    top: 8.5cqw;
+    top: 11cqw;
     width: 82cqw;
+    filter: drop-shadow(0 2cqw 3cqw rgba(30, 50, 55, 0.25));
   }
   .display :global(.frame) {
     display: block;
@@ -82,13 +120,6 @@ const sizes = '(max-width: 1023px) 92vw, 46vw';
     width: 2.1cqw;
     filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
     animation: so-cur 11s cubic-bezier(0.45, 0, 0.2, 1) infinite;
-  }
-  .mac {
-    position: absolute;
-    left: 66cqw;
-    top: 61.5cqw;
-    width: 27cqw;
-    height: auto;
   }
 
   /* 0–28% home · click the dataset row · 31–60% dataset · click Insights · 63–94% insights */

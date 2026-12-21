@@ -10,8 +10,8 @@ body.sheet {
   --sx-ink-2: #4c4b52;
   --sx-muted: #8a8990;
   --sx-line: #e6e6ea;
-  --sx-r: 20px;
-  --sx-r-sm: 12px;
+  --sx-r: 6px;
+  --sx-r-sm: 4px;
   --sx-gap: 12px;
   --sx-pad: clamp(20px, 2.6vw, 36px);
   --sx-sec: clamp(88px, 10vw, 136px);
@@ -22,12 +22,12 @@ body.sheet {
   font-family: var(--sx-font);
 }
 
-/* ── Section header: title left, grey paragraph right ── */
+/* ── Section header: eyebrow, title, then the grey paragraph under it ── */
 .sheet .sx-head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 16px clamp(32px, 5vw, 80px);
-  align-items: end;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
   max-width: none;
   margin-bottom: clamp(24px, 3vw, 36px);
 }
@@ -50,8 +50,8 @@ body.sheet {
   color: var(--sx-ink);
 }
 .sheet .sx-lede {
-  max-width: 46ch;
-  font: 400 14.5px/1.6 var(--sx-font);
+  max-width: 60ch;
+  font: 400 16px/1.55 var(--sx-font);
   color: var(--sx-muted);
 }
 .sheet .sx-lede p {

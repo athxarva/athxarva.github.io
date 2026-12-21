@@ -4,6 +4,7 @@
 // low-fi frames captured from it, the eye-tracking video is its YouTube embed.
 import { Picture } from 'astro:assets';
 import CaseStudy from '../../layouts/CaseStudy.astro';
+import Glance from '../../components/case/Glance.astro';
 import CaseSidebar from '../../components/case/CaseSidebar.astro';
 import SectionPill from '../../components/case/SectionPill.astro';
 import '../../styles/aibi.css';
@@ -35,6 +36,8 @@ const sections = [
 ];
 const num = (id: string) => String(sections.findIndex((s) => s.id === id)).padStart(2, '0');
 
+const glance = [['7M+', 'Arizona residents it could serve'], ['70%', 'less time to an answer'], ['80%', 'usability rating']];
+const fit = ['UX designer and researcher', 'Public service, AI chatbot', 'Review → tested redesign'];
 const meta = [
   ['Role', 'UX designer, researcher'],
   ['Timeline', '5 months'],
@@ -141,6 +144,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
       <div class="wt-hero-text">
         <p class="wt-eyebrow">ASU Global Futures Laboratory · AI chatbot · 2024</p>
         <h1 class="wt-h1">One clear, sourced answer about Arizona’s water, instead of five tabs that disagree.</h1>
+        <Glance stats={glance} fit={fit} />
         <div class="wt-hero-row">
           <p class="wt-hero-lead">Blue, the Arizona Water Chatbot, answers residents’ questions about drought, supply and quality. I reviewed it, ran the research with the team, and redesigned it.</p>
           <dl class="wt-hero-meta">{meta.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
@@ -300,6 +304,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
         <div class="sx-lede"><p>Potential impact, from the round-two sessions.</p></div>
       </header>
       <dl class="wt-impact">{impact.map(([n, l]) => <div><dd>{n}</dd><dt>{l}</dt></div>)}</dl>
+      <p class="wt-learn-h">What I learned</p>
       <ol class="wt-learn">
         {learnings.map(([h, t], i) => <li><span>0{i + 1}</span><b>{h}</b><p>{t}</p></li>)}
       </ol>

@@ -1,0 +1,108 @@
+---
+// Tesla as a small widget: the Model S under the showroom light, its paint cycling through the
+// configurator's colours while the matching swatch is picked below.
+import { Image } from 'astro:assets';
+import car from '../../../assets/tesla/car.png';
+
+const colors = [
+  { n: 'Deep Blue', c: '#1f4fb5', f: 'none' },
+  { n: 'Ultra Red', c: '#c4141c', f: 'hue-rotate(131deg) saturate(1.6)' },
+  { n: 'Stealth Grey', c: '#4b5360', f: 'saturate(0.08) brightness(1.05)' },
+  { n: 'Pearl White', c: '#eeeeee', f: 'saturate(0) brightness(3.6) contrast(0.7)' },
+];
+---
+
+<div class="stage" aria-hidden="true">
+  <span class="t">Model S</span>
+  <span class="names">{colors.map((c, i) => <b style={`--i:${i}`}>{c.n}</b>)}</span>
+  <div class="car">
+    {colors.map((c, i) => (
+      <Image src={car} alt="" widths={[400, 700]} sizes="(max-width: 1023px) 60vw, 300px" class="shot" style={`--i:${i};filter:${c.f}`} />
+    ))}
+  </div>
+  <span class="sw">{colors.map((c, i) => <i style={`--c:${c.c};--i:${i}`}></i>)}</span>
+</div>
+
+<style>
+  /* Tesla's own light studio: a soft white cyclorama fading to a grey floor.*/
+  .stage {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background:
+      radial-gradient(48% 9% at 50% 61%, rgba(0, 0, 0, 0.14) 0%, transparent 100%),
+      linear-gradient(180deg, #ffffff 0%, #f4f4f5 55%, #e4e5e8 100%);
+    color: #171a20;
+    font-family: var(--font-display);
+    --T: 12s;
+  }
+  .t {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 11cqw;
+    text-align: center;
+    font: 500 7.5cqw/1 var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  .names {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 21cqw;
+    display: grid;
+    justify-items: center;
+    font: 400 3.8cqw/1 var(--font-display);
+    color: #5c5e62;
+  }
+  .names b { grid-area: 1 / 1; font-weight: 400; }
+  .car {
+    position: absolute;
+    left: 6cqw;
+    right: 6cqw;
+    top: 32cqw;
+    aspect-ratio: 1010 / 400;
+  }
+  .car :global(.shot) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: auto;
+  }
+  .sw {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 12cqw;
+    display: flex;
+    justify-content: center;
+    gap: 4cqw;
+  }
+  .sw i {
+    width: 7cqw;
+    height: 7cqw;
+    border-radius: 50%;
+    background: var(--c);
+    box-shadow: inset 0 0 0 0.4cqw rgba(0, 0, 0, 0.12);
+    outline: 0.5cqw solid transparent;
+    outline-offset: 0.8cqw;
+  }
+
+  /* Four colours, a quarter of the loop each: paint, name and swatch move together. */
+  .names b, .car :global(.shot) { opacity: 0; animation: tw-show var(--T) infinite; animation-delay: calc(var(--i) * var(--T) / 4 - 0.5s); }
+  .sw i { animation: tw-ring var(--T) infinite; animation-delay: calc(var(--i) * var(--T) / 4 - 0.5s); }
+  @keyframes tw-show {
+    0% { opacity: 0; }
+    4%, 25% { opacity: 1; }
+    29%, 100% { opacity: 0; }
+  }
+  @keyframes tw-ring {
+    0% { outline-color: transparent; }
+    4%, 25% { outline-color: #3e6ae1; }
+    29%, 100% { outline-color: transparent; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .names b:first-child, .car :global(.shot:first-child) { opacity: 1; }
+    .sw i:first-child { outline-color: #3e6ae1; }
+  }
+</style>

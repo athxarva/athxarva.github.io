@@ -87,13 +87,31 @@ const { notes, width, height, label, app = 'AiBi' } = Astro.props;
       else board.dataset.active = i;
       board.querySelectorAll<HTMLElement>('[data-note], [data-sel]').forEach((el) => el.classList.toggle('on', (el.dataset.note ?? el.dataset.sel) === i));
     };
-    board.querySelectorAll<HTMLElement>('[data-note], [data-sel] .cpin').forEach((el) => {
-      const i = el.dataset.note ?? el.closest<HTMLElement>('[data-sel]')!.dataset.sel!;
+    board.querySelectorAll<HTMLElement>('[data-note]').forEach((el) => {
+      const i = el.dataset.note!;
       el.addEventListener('pointerenter', () => focus(i));
       el.addEventListener('pointerleave', () => focus(null));
       el.addEventListener('focus', () => focus(i));
       el.addEventListener('blur', () => focus(null));
     });
+    // On the screen, anywhere inside a marked area (or on its pin) selects that note.
+    // Where areas overlap, the smallest one under the pointer wins.
+    let hovered: string | null = null;
+    const hit = (x: number, y: number) => {
+      let best: string | null = null, area = Infinity;
+      sels.forEach((el) => {
+        const r = el.getBoundingClientRect(), pad = 14; // the pin sits just outside the box
+        if (x < r.left - pad || x > r.right + pad || y < r.top - pad || y > r.bottom + pad) return;
+        const a = r.width * r.height;
+        if (a < area) { area = a; best = el.dataset.sel!; }
+      });
+      return best;
+    };
+    wrap.addEventListener('pointermove', (e) => {
+      const i = hit(e.clientX, e.clientY);
+      if (i !== hovered) { hovered = i; focus(i); }
+    });
+    wrap.addEventListener('pointerleave', () => { hovered = null; focus(null); });
 
     new ResizeObserver(layout).observe(board);
     document.fonts?.ready.then(layout);

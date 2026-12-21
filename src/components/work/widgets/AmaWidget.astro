@@ -1,0 +1,97 @@
+---
+// AMA Phoenix as a small widget: the redesign's headline with its hand-drawn underline,
+// and the member count ticking up, on the faint AMA lettering from the full card.
+---
+
+<div class="stage" aria-hidden="true">
+  <span class="logo">AMA<small>PHOENIX</small></span>
+  <p class="h">Elevate your marketing <span class="mark">career<svg viewBox="0 0 120 14" preserveAspectRatio="none"><path d="M3 9c22-5 60-8 114-4M18 12c25-3 52-4 80-2" /></svg></span></p>
+  <div class="st"><b class="num"></b><small>Members worldwide</small></div>
+</div>
+
+<style>
+  @property --n {
+    syntax: '<integer>';
+    inherits: false;
+    initial-value: 0;
+  }
+  .stage {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: #e9e2d6;
+    color: #0f1d4b;
+    font-family: var(--font-display);
+    --T: 8s;
+  }
+  .stage::before {
+    content: 'AMA';
+    position: absolute;
+    left: -4cqw;
+    bottom: -10cqw;
+    font: 500 62cqw/0.8 var(--font-display);
+    letter-spacing: -0.07em;
+    color: rgba(92, 114, 234, 0.17);
+    white-space: nowrap;
+  }
+  .logo {
+    position: absolute;
+    left: 9cqw;
+    top: 9cqw;
+    display: flex;
+    flex-direction: column;
+    font: 600 6cqw/1 var(--font-display);
+    letter-spacing: 0.02em;
+  }
+  .logo small { font: 500 2.2cqw/1.4 var(--font-display); letter-spacing: 0.24em; }
+  .h {
+    position: absolute;
+    left: 9cqw;
+    right: 9cqw;
+    top: 26cqw;
+    margin: 0;
+    font: 500 9.4cqw/1.08 var(--font-display);
+    letter-spacing: -0.03em;
+  }
+  .mark { position: relative; white-space: nowrap; }
+  .mark svg { position: absolute; left: -2%; bottom: -1.8cqw; width: 104%; height: 3.4cqw; overflow: visible; }
+  .mark path {
+    fill: none;
+    stroke: #5c72ea;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-dasharray: 140;
+    stroke-dashoffset: 140;
+    animation: aw-draw var(--T) var(--ease) infinite;
+  }
+  .st {
+    position: absolute;
+    left: 9cqw;
+    bottom: 9cqw;
+    display: flex;
+    flex-direction: column;
+    gap: 1.4cqw;
+    padding: 4cqw 5cqw;
+    border-radius: 4cqw;
+    background: #0f1d4b;
+    color: #fff;
+  }
+  .num { --n: 12; counter-reset: n var(--n); font: 500 8cqw/1 var(--font-display); letter-spacing: -0.02em; animation: aw-count var(--T) cubic-bezier(0.2, 0.8, 0.2, 1) infinite; }
+  .num::before { content: counter(n); }
+  .num::after { content: ',000+'; }
+  .st small { font: 400 3.2cqw/1 var(--font-display); color: rgba(255, 255, 255, 0.65); }
+
+  @keyframes aw-draw {
+    0%, 8% { stroke-dashoffset: 140; }
+    30%, 90% { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: 140; }
+  }
+  @keyframes aw-count {
+    0%, 10% { --n: 12; }
+    40%, 100% { --n: 29; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mark path { stroke-dashoffset: 0; }
+    .num { --n: 29; }
+  }
+</style>

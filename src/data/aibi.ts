@@ -172,15 +172,15 @@ type Box = [number, number, number, number]; // left, top, width, height
 export type FlowFx = { key: string; kind: 'type' | 'fill' | 'ring' | 'toast'; box?: Box; text?: string; size?: number; hl?: boolean };
 export type FlowAct = ['move', number, number, number?] | ['click'] | ['type', string, string] | ['on', string] | ['wait', number];
 // `zoom` is how far the camera pushes in while the cursor works (it follows the cursor).
-export const aibiFlow: { title: string; text: string; img: string; alt: string; scale?: number; zoom?: number; fx: FlowFx[]; play: FlowAct[] }[] = [
+export const aibiFlow: { title: string; text: string; img: string; alt: string; scale?: number; zoom?: number; hints: string[]; fx: FlowFx[]; play: FlowAct[] }[] = [
   {
-    title: 'Start', text: 'One button sends the declaration to the whole team.', img: 'start', zoom: 1.45,
+    title: 'Start', text: 'One button sends the declaration to the whole team.', img: 'start', zoom: 1.45, hints: ['Send the requests'],
     alt: 'Empty state with one button to send declaration requests.',
     fx: [{ key: 'sent', kind: 'toast', text: 'Requests sent to 7 team members' }],
     play: [['move', 0.648, 0.487, 1200], ['wait', 250], ['click'], ['on', 'sent'], ['wait', 1300]],
   },
   {
-    title: 'Answer', text: 'Each person answers one question in under a minute.', img: 'answer', zoom: 1.8,
+    title: 'Answer', text: 'Each person answers one question in under a minute.', img: 'answer', zoom: 1.8, hints: ['Pick “Yes, I am independent”', 'Sign with your name', 'Submit the declaration'],
     alt: 'The declaration screen: one question, independent or conflict, then a name to confirm.',
     fx: [
       { key: 'name', kind: 'type', box: [0.3725, 0.4935, 0.283, 0.041], size: 0.95 },
@@ -190,19 +190,19 @@ export const aibiFlow: { title: string; text: string; img: string; alt: string; 
     play: [['move', 0.4175, 0.4248, 1000], ['click'], ['wait', 200], ['move', 0.45, 0.517, 700], ['click'], ['type', 'name', 'James Turner'], ['on', 'submit'], ['wait', 250], ['move', 0.728, 0.577, 900], ['click'], ['on', 'sent'], ['wait', 1300]],
   },
   {
-    title: 'Track', text: 'Live progress, with whoever is still pending at the top.', img: 'track', zoom: 1.6,
+    title: 'Track', text: 'Live progress, with whoever is still pending at the top.', img: 'track', zoom: 1.6, hints: ['Remind everyone still pending'],
     alt: 'The tracker with everyone pending and progress at zero.',
     fx: [{ key: 'nudged', kind: 'toast', text: 'Reminders sent to 6 people' }],
     play: [['move', 0.47, 0.42, 1000], ['wait', 500], ['move', 0.892, 0.477, 1000], ['wait', 200], ['click'], ['on', 'nudged'], ['wait', 1300]],
   },
   {
-    title: 'Remind and resolve', text: 'Reminders go out on their own. Conflicts get flagged for review.', img: 'remind', zoom: 1.7,
+    title: 'Remind and resolve', text: 'Reminders go out on their own. Conflicts get flagged for review.', img: 'remind', zoom: 1.7, hints: ['Open the independence letter'],
     alt: 'The tracker part way through, with a conflict flagged and counts updating.',
     fx: [{ key: 'conflict', kind: 'ring', box: [0.426, 0.616, 0.062, 0.028] }],
     play: [['move', 0.47, 0.645, 1000], ['on', 'conflict'], ['wait', 1400], ['move', 0.89, 0.478, 1000], ['wait', 200], ['click'], ['wait', 600]],
   },
   {
-    title: 'Send the letter', text: 'The letter to the audit committee drafts itself from the answers.', img: 'letter', zoom: 1.8,
+    title: 'Send the letter', text: 'The letter to the audit committee drafts itself from the answers.', img: 'letter', zoom: 1.8, hints: ['Address it to the committee', 'Publish the draft'],
     alt: 'The letter builder with a preview of the independence letter.',
     fx: [
       { key: 'to', kind: 'type', box: [0.36, 0.558, 0.195, 0.034], size: 1.05 },

@@ -442,7 +442,7 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
         const x1 = q.right - box.left, y1 = q.top + q.height / 2 - box.top;
         const x2 = f.left - box.left, y2 = Math.min(f.bottom - 14, f.top + 20) - box.top;
         const mx = (x1 + x2) / 2;
-        return `<path class="${k === 'product' ? 'hot' : ''}" d="M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}" pathLength="1" />`;
+        return `<path class="${k === 'product' ? 'hot' : ''}" d="M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}" />`;
       }).join('');
     };
     const go = (i: number) => { cur = i; draw(); };

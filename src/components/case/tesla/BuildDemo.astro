@@ -1,0 +1,270 @@
+---
+// "One page, four versions": the Model S build page rebuilt in HTML, switchable between
+// tesla.com as tested, the low-fi wireframe, the first hi-fi pass and the final design.
+// Colour, wheels and save all work, so a visitor can feel what each version fixed.
+// Car and wheel art are crops of the final design file (assets/tesla).
+import { Image } from 'astro:assets';
+import car from '../../../assets/tesla/car.png';
+import w1 from '../../../assets/tesla/wheel-1.png';
+import w2 from '../../../assets/tesla/wheel-2.png';
+import w3 from '../../../assets/tesla/wheel-3.png';
+
+const versions = [
+  { k: 'Before', h: 'tesla.com, as tested', t: 'Price after gas savings. No history, no way back to a build.' },
+  { k: 'Low fi', h: 'Build your own', t: 'Breadcrumbs, the real starting price, save, share and recently viewed.' },
+  { k: 'Hi-fi, first pass', h: 'Real photos', t: 'Wheels show their range trade-off. Total price sits next to checkout.' },
+  { k: 'Final', h: 'Tightened', t: 'Wheel choice framed, recently viewed under the build, one clear total.' },
+];
+// Illustrative option prices for the demo, base price from the final design.
+const colors = [
+  { n: 'Deep Blue', c: '#1f4fb5', p: 1000, f: 'none' },
+  { n: 'Ultra Red', c: '#c4141c', p: 2000, f: 'hue-rotate(131deg) saturate(1.6)' },
+  { n: 'Stealth Grey', c: '#4b5360', p: 0, f: 'saturate(0.08) brightness(1.05)' },
+  { n: 'Solid Black', c: '#0b0b0c', p: 1500, f: 'saturate(0) brightness(0.5) contrast(1.2)' },
+  { n: 'Pearl White', c: '#eeeeee', p: 1500, f: 'saturate(0) brightness(3.6) contrast(0.7)' },
+];
+const wheels = [
+  { n: '19" Vallhala', img: w1, p: 0, r: '405 mi' },
+  { n: '19" Tempest', img: w2, p: 0, r: '405 mi' },
+  { n: '21" Arachnid', img: w3, p: 4500, r: '375 mi' },
+];
+const BASE = 74990;
+const fmt = (n: number) => '$' + n.toLocaleString('en-US');
+---
+
+<div class="bd" data-build data-v="3" data-base={BASE}>
+  <div class="bd-tabs" role="tablist" aria-label="Versions of the build page">
+    {versions.map((v, i) => (
+      <button type="button" role="tab" aria-selected={i === 3 ? 'true' : 'false'} data-ver={i}>
+        <span class="n">0{i + 1}</span><b>{v.k}</b><span class="h">{v.h}</span>
+      </button>
+    ))}
+  </div>
+  <p class="bd-note" aria-live="polite" data-note>{versions[3].t}</p>
+  <script type="application/json" data-notes set:html={JSON.stringify(versions.map((v) => v.t))} />
+
+  <div class="bd-browser">
+    <p class="bar" aria-hidden="true"><i></i><i></i><i></i><span>tesla.com/models/design</span></p>
+    <div class="bd-page">
+      <nav class="bd-nav">
+        <span class="logo">T E S L A</span>
+        <span class="links"><b>Vehicles</b><span>Energy</span><span>Charging</span><span>Discover</span><span>Shop</span></span>
+        <span class="ico v1"><i class="srch"></i><i class="save" data-saved-ico></i><i class="user"></i></span>
+      </nav>
+      <p class="crumbs v1">Home › Vehicles › <b>Model S</b> <em class="new">new</em></p>
+
+      <div class="bd-top">
+        <h4>Model S</h4>
+        <p class="price old v0"><b>From {fmt(71090)}*</b><span>*After est. gas savings</span></p>
+        <p class="price v1"><b>Starting at {fmt(BASE)}</b><span>Before any savings or credits</span><em class="new">new</em></p>
+        <dl class="specs"><div><dt>405 mi</dt><dd>Range</dd></div><div><dt>149 mph</dt><dd>Top speed</dd></div><div><dt>3.1 s</dt><dd>0–60 mph</dd></div></dl>
+      </div>
+
+      <div class="bd-car">
+        <Image src={car} alt="" widths={[600, 1000]} sizes="(min-width: 1100px) 640px, 80vw" data-car />
+        <span class="wf" aria-hidden="true"></span>
+      </div>
+
+      <div class="bd-opts">
+        <p class="lbl">Color <span data-color-name>Deep Blue</span></p>
+        <div class="sw" role="radiogroup" aria-label="Color">
+          {colors.map((c, i) => (
+            <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-color={i} data-f={c.f} data-p={c.p} data-name={c.n} style={`--c:${c.c}`}><i></i>{c.n}</button>
+          ))}
+        </div>
+        <p class="lbl">Wheels <span data-wheel-name>19" Vallhala</span></p>
+        <div class="wh" role="radiogroup" aria-label="Wheels">
+          {wheels.map((w, i) => (
+            <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-wheel={i} data-p={w.p} data-name={w.n}>
+              <Image src={w.img} alt="" width={120} />
+              <span class="wn">{w.n}</span>
+              <span class="wp">{w.p ? '+' + fmt(w.p) : 'Included'}</span>
+              <span class="wr v2">Range {w.r}</span>
+            </button>
+          ))}
+          <em class="new v3only">framed</em>
+        </div>
+      </div>
+
+      <div class="bd-foot">
+        <p class="total v2"><span>Total price</span><b data-total>{fmt(BASE + 1000)}</b><em class="new">new</em></p>
+        <p class="total v0only"><span>Est. delivery</span><b>Sep – Oct</b></p>
+        <div class="acts">
+          <button type="button" class="ghost v1" data-save>♡ Save build</button>
+          <button type="button" class="ghost v1" data-share>↗ Share</button>
+          <button type="button" class="cta">Order now</button>
+        </div>
+      </div>
+
+      <div class="bd-recent v1">
+        <p class="lbl">Recently viewed <em class="new">new</em></p>
+        <ul data-recent>
+          <li class="empty">Save a build and it shows up here.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .bd { --red: #e31937; margin-top: 32px; }
+  .bd-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .bd-tabs button { display: grid; gap: 4px; justify-items: start; padding: 14px 16px; border: 1px solid var(--line); border-left: 2px solid transparent; border-radius: 0; background: #fff; box-shadow: none; color: var(--ink-2); font: inherit; text-align: left; cursor: pointer; transition: border-color 0.2s, color 0.2s, background-color 0.2s; }
+  .bd-tabs .n { font: 500 11px/1 var(--mono); color: var(--muted); transition: color 0.2s; }
+  .bd-tabs b { font-size: 15px; font-weight: 500; color: inherit; }
+  .bd-tabs .h { font-size: 13px; color: var(--muted); }
+  .bd-tabs button[aria-selected='true'] { border-left-color: var(--red); color: var(--ink); }
+  .bd-tabs button[aria-selected='true'] .n { color: var(--red); }
+  .bd-tabs button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+  .bd-note { min-height: 1.5em; margin: 14px 0 0; font-size: 15px; color: var(--ink-2); }
+
+  .bd-browser { margin-top: 14px; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: #fff; box-shadow: 0 30px 60px -40px rgba(0, 0, 0, 0.35); }
+  .bd-browser .bar { display: flex; align-items: center; gap: 6px; margin: 0; padding: 10px 14px; background: #f1f3f4; border-bottom: 1px solid #e3e6e8; }
+  .bd-browser .bar i { width: 10px; height: 10px; border-radius: 50%; background: #d6dadd; }
+  .bd-browser .bar span { margin-left: 12px; padding: 3px 12px; border-radius: 6px; background: #fff; color: var(--muted); font: 400 11px/1.4 var(--mono); }
+
+  .bd-page { position: relative; padding: 18px clamp(18px, 3vw, 40px) 28px; color: #171a20; font-size: 14px; }
+  .bd-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .bd-nav .logo { font-weight: 600; letter-spacing: 0.32em; font-size: 15px; }
+  .bd-nav .links { display: flex; gap: 18px; font-size: 13px; color: #5c5e62; }
+  .bd-nav .links b { font-weight: 500; color: #171a20; }
+  .bd-nav .ico { display: flex; gap: 12px; }
+  .bd-nav .ico i { width: 16px; height: 16px; border: 1.6px solid #171a20; border-radius: 50%; }
+  .bd-nav .ico .save { border-radius: 3px 3px 8px 8px; transition: background 0.2s; }
+  .bd-nav .ico .save.on { background: var(--red); border-color: var(--red); }
+  .crumbs { margin: 14px 0 0; font-size: 12px; color: #5c5e62; }
+  .crumbs b { font-weight: 500; color: #171a20; }
+
+  .bd-top { display: grid; grid-template-columns: auto 1fr auto; align-items: end; gap: 8px 28px; margin-top: 18px; }
+  .bd-top h4 { margin: 0; font-size: clamp(28px, 3.4vw, 44px); font-weight: 500; letter-spacing: -0.02em; }
+  .price { display: grid; margin: 0; }
+  .price b { font-size: 18px; font-weight: 500; }
+  .price .new { justify-self: start; margin: 4px 0 0; }
+  .price span { font-size: 12px; color: #5c5e62; }
+  .price.old b { color: #171a20; }
+  .specs { display: flex; gap: 24px; margin: 0; }
+  .specs dt { font-size: 18px; font-weight: 500; }
+  .specs dd { margin: 0; font-size: 11px; color: #5c5e62; }
+
+  .bd-car { position: relative; display: grid; place-items: center; height: clamp(180px, 22vw, 290px); margin-top: 10px; }
+  .bd-car img { width: auto; height: 100%; max-width: 78%; object-fit: contain; mix-blend-mode: multiply; transition: filter 0.4s ease; }
+  .bd-car .wf { position: absolute; inset: 6% 14%; display: none; border: 1.5px solid #9a9a9a; background: linear-gradient(to top right, transparent calc(50% - 0.75px), #9a9a9a 50%, transparent calc(50% + 0.75px)), linear-gradient(to top left, transparent calc(50% - 0.75px), #9a9a9a 50%, transparent calc(50% + 0.75px)), #e9e9e9; }
+
+  .bd-opts { display: grid; gap: 12px; }
+  .bd-opts .lbl { margin: 8px 0 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+  .bd-opts .lbl span { margin-left: 8px; font-weight: 400; letter-spacing: 0; text-transform: none; color: #5c5e62; }
+  .sw { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sw button { display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border: 1px solid #d0d1d2; border-radius: 8px; background: #fff; color: #171a20; font: inherit; font-size: 13px; cursor: pointer; }
+  .sw i { width: 26px; height: 20px; border-radius: 5px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+  .sw button[aria-checked='true'] { border-color: #171a20; box-shadow: 0 0 0 1px #171a20; }
+  .wh { position: relative; display: flex; flex-wrap: wrap; gap: 10px; }
+  .wh button { display: grid; justify-items: center; gap: 2px; width: 140px; padding: 10px 8px; border: 1px solid transparent; border-radius: 10px; background: none; color: #171a20; font: inherit; cursor: pointer; }
+  .wh img { width: 74px; height: 74px; object-fit: contain; mix-blend-mode: multiply; }
+  .wh .wn { margin-top: 6px; font-size: 13px; font-weight: 500; }
+  .wh .wp, .wh .wr { font-size: 12px; color: #5c5e62; }
+  .wh button[aria-checked='true'] { border-color: #3e6ae1; }
+
+  .bd-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-top: 18px; padding-top: 18px; border-top: 1px solid #e6e6e6; }
+  .total { display: flex; align-items: baseline; gap: 10px; margin: 0; }
+  .total span { font-size: 13px; color: #5c5e62; }
+  .total b { font-size: 22px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .acts { display: flex; gap: 8px; margin-left: auto; }
+  .acts button { padding: 10px 18px; border-radius: 6px; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+  .acts .ghost { border: 1px solid #d0d1d2; background: #fff; color: #171a20; }
+  .acts .ghost.on { border-color: var(--red); color: var(--red); }
+  .acts .cta { border: 0; background: #3e6ae1; color: #fff; }
+
+  .bd-recent { margin-top: 22px; }
+  .bd-recent .lbl { margin: 0 0 10px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+  .bd-recent ul { display: flex; gap: 10px; margin: 0; padding: 0; list-style: none; min-height: 70px; }
+  .bd-recent li { display: grid; gap: 4px; width: 150px; padding: 8px; border: 1px solid #e6e6e6; border-radius: 8px; font-size: 11px; color: #5c5e62; animation: pop 0.35s ease both; }
+  .bd-recent li img { width: 100%; height: 48px; object-fit: contain; mix-blend-mode: multiply; }
+  .bd-recent li b { font-weight: 500; color: #171a20; }
+  .bd-recent li.empty { width: auto; place-items: center; padding: 0 16px; border-style: dashed; animation: none; }
+  @keyframes pop { from { opacity: 0; transform: translateY(6px); } }
+
+  .new { display: none; margin-left: 6px; padding: 1px 6px; border-radius: 99px; background: var(--red); color: #fff; font: 500 9px/1.5 var(--mono); font-style: normal; letter-spacing: 0.06em; text-transform: uppercase; vertical-align: 2px; }
+  .wh > .new { position: absolute; top: -8px; left: -6px; }
+
+  /* Which pieces each version has. v0 before · v1 low fi · v2 hi-fi · v3 final. */
+  [data-v='0'] .v1, [data-v='0'] .v2, [data-v='1'] .v2, [data-v='1'] .v0only, [data-v='2'] .v0only, [data-v='3'] .v0only { display: none; }
+  [data-v='1'] .v0, [data-v='2'] .v0, [data-v='3'] .v0 { display: none; }
+  [data-v='0'] .v0only { display: flex; }
+  [data-v='2'] .bd-recent { display: none; }
+  [data-v='1'] .new, [data-v='3'] .v3only { display: inline-block; }
+  [data-v='3'] .wh button[aria-checked='true'] { border-color: #171a20; background: #f4f4f4; }
+  [data-v='0'] .wh button[aria-checked='true'], [data-v='1'] .wh button[aria-checked='true'] { border-color: transparent; }
+  [data-v='3'] .bd-recent .new, [data-v='2'] .total .new { display: inline-block; }
+  /* Low fi: grey wireframe. */
+  [data-v='1'] .bd-page { filter: grayscale(1); font-family: 'Geist Mono', ui-monospace, monospace; }
+  [data-v='1'] .bd-car img { visibility: hidden; }
+  [data-v='1'] .bd-car .wf { display: block; }
+  [data-v='1'] .wh img { opacity: 0.25; }
+  [data-v='1'] .acts .cta { background: #888; }
+  [data-v='1'] .new { filter: none; }
+
+  @media (max-width: 760px) {
+    .bd-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bd-nav .links { display: none; }
+    .bd-top { grid-template-columns: 1fr; }
+    .wh button { width: 96px; }
+  }
+</style>
+
+<script>
+  const fmt = (n: number) => '$' + n.toLocaleString('en-US');
+  document.querySelectorAll<HTMLElement>('[data-build]').forEach((root) => {
+    const base = Number(root.dataset.base);
+    const notes: string[] = JSON.parse(root.querySelector('[data-notes]')!.textContent || '[]');
+    const car = root.querySelector<HTMLImageElement>('[data-car]')!;
+    const total = root.querySelector<HTMLElement>('[data-total]')!;
+    const recent = root.querySelector<HTMLElement>('[data-recent]')!;
+    const saveBtn = root.querySelector<HTMLButtonElement>('[data-save]')!;
+    const saveIco = root.querySelector<HTMLElement>('[data-saved-ico]')!;
+    let color = root.querySelector<HTMLButtonElement>('[data-color][aria-checked="true"]')!;
+    let wheel = root.querySelector<HTMLButtonElement>('[data-wheel][aria-checked="true"]')!;
+
+    const price = () => base + Number(color.dataset.p) + Number(wheel.dataset.p);
+    const sync = () => {
+      car.style.filter = color.dataset.f!;
+      total.textContent = fmt(price());
+      root.querySelector('[data-color-name]')!.textContent = color.dataset.name!;
+      root.querySelector('[data-wheel-name]')!.textContent = wheel.dataset.name!;
+      saveBtn.classList.remove('on');
+      saveBtn.textContent = '♡ Save build';
+      saveIco.classList.remove('on');
+    };
+    const pick = (group: string, btn: HTMLButtonElement) => {
+      root.querySelectorAll<HTMLButtonElement>(`[data-${group}]`).forEach((b) => b.setAttribute('aria-checked', String(b === btn)));
+    };
+    root.querySelectorAll<HTMLButtonElement>('[data-color]').forEach((b) => b.addEventListener('click', () => { color = b; pick('color', b); sync(); }));
+    root.querySelectorAll<HTMLButtonElement>('[data-wheel]').forEach((b) => b.addEventListener('click', () => { wheel = b; pick('wheel', b); sync(); }));
+
+    saveBtn.addEventListener('click', () => {
+      saveBtn.classList.add('on');
+      saveBtn.textContent = '♥ Saved';
+      saveIco.classList.add('on');
+      recent.querySelector('.empty')?.remove();
+      const li = document.createElement('li');
+      const img = car.cloneNode() as HTMLImageElement;
+      img.removeAttribute('data-car');
+      img.alt = '';
+      li.append(img);
+      li.insertAdjacentHTML('beforeend', `<b>${color.dataset.name} · ${wheel.dataset.name}</b><span>${fmt(price())}</span>`);
+      recent.prepend(li);
+      while (recent.children.length > 3) recent.lastElementChild!.remove();
+    });
+    root.querySelector<HTMLButtonElement>('[data-share]')!.addEventListener('click', (e) => {
+      const b = e.currentTarget as HTMLButtonElement;
+      b.textContent = '✓ Link ready';
+      setTimeout(() => (b.textContent = '↗ Share'), 1400);
+    });
+
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-ver]')];
+    tabs.forEach((t) => t.addEventListener('click', () => {
+      tabs.forEach((x) => x.setAttribute('aria-selected', String(x === t)));
+      root.dataset.v = t.dataset.ver;
+      root.querySelector('[data-note]')!.textContent = notes[Number(t.dataset.ver)];
+    }));
+  });
+</script>

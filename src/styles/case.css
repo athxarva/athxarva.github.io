@@ -192,7 +192,7 @@ body.case {
   gap: 40px;
   margin-top: 70px;
   padding: 26px 34px 50px;
-  border-radius: 22px;
+  border-radius: 6px;
   background: #fdf6e8;
 }
 .case .issue.red {
@@ -234,7 +234,7 @@ body.case {
 }
 .case .issue-media img,
 .case .issue-media .img-ph {
-  border-radius: 10px;
+  border-radius: 4px;
   box-shadow: 0 8px 30px -12px rgba(0, 0, 0, 0.25);
 }
 
@@ -259,7 +259,7 @@ body.case {
 .case .panel {
   margin-top: 80px;
   padding: 26px;
-  border-radius: 14px;
+  border-radius: 6px;
   background: #eef3fb;
 }
 .case .panel img,
@@ -276,7 +276,7 @@ body.case {
   margin-top: 40px;
   padding: 50px;
   border: 1px solid #e6e6e6;
-  border-radius: 16px;
+  border-radius: 6px;
 }
 .case .insights figure {
   margin: 0;
@@ -316,7 +316,7 @@ body.case {
   margin-top: 50px;
   padding: 40px 50px 50px;
   border: 1px solid #e6e6e6;
-  border-radius: 20px;
+  border-radius: 6px;
 }
 .case .stats {
   display: grid;

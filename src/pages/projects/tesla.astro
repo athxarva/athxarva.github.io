@@ -4,33 +4,26 @@
 // low-fi wireframes captured from it, build pages and the "before" frame from ~/Downloads.
 import { Picture } from 'astro:assets';
 import CaseStudy from '../../layouts/CaseStudy.astro';
+import Glance from '../../components/case/Glance.astro';
 import CaseSidebar from '../../components/case/CaseSidebar.astro';
 import SectionPill from '../../components/case/SectionPill.astro';
 import '../../styles/aibi.css';
 import '../../styles/tesla.css';
+import BuildDemo from '../../components/case/tesla/BuildDemo.astro';
 
 import heroShot from '../../assets/tesla/hifi-dashboard.jpg';
 import mockup from '../../assets/tesla/mockup.png';
-import before from '../../assets/tesla/before.png';
 import min1 from '../../assets/tesla/minimalism-1.png';
 import min2 from '../../assets/tesla/minimalism-2.png';
 import vis1 from '../../assets/tesla/visibility-1.png';
 import vis2 from '../../assets/tesla/visibility-2.png';
 import recog from '../../assets/tesla/recognition.png';
-import wcag from '../../assets/tesla/wcag-audit.jpg';
-import inPref from '../../assets/tesla/insight-preference.jpg';
-import inParams from '../../assets/tesla/insight-parameters.jpg';
-import inEv from '../../assets/tesla/insight-ev.jpg';
-import inExp from '../../assets/tesla/insight-experience.jpg';
 import pBuyer from '../../assets/tesla/persona-buyer.jpg';
 import pOwner from '../../assets/tesla/persona-owner.jpg';
 import pFan from '../../assets/tesla/persona-enthusiast.jpg';
-import lofiBuild from '../../assets/tesla/lofi-build.png';
 import lofiListing from '../../assets/tesla/lofi-listing.png';
 import lofiNav from '../../assets/tesla/lofi-nav.png';
 import lofiMenu from '../../assets/tesla/lofi-menu.png';
-import v1Build from '../../assets/tesla/v1-build.png';
-import finalBuild from '../../assets/tesla/final-build.png';
 import order from '../../assets/tesla/hifi-order.jpg';
 
 const sections = [
@@ -47,6 +40,8 @@ const sections = [
 ];
 const num = (id: string) => String(sections.findIndex((s) => s.id === id)).padStart(2, '0');
 
+const glance = [['7', 'people tested in person'], ['77%', 'task success on tesla.com'], ['25+', 'usability issues found']];
+const fit = ['UX research and redesign', 'Automotive e-commerce', 'Audit → redesign'];
 const meta = [
   ['Role', 'UX research, redesign'],
   ['Timeline', 'Aug – Dec 2023'],
@@ -64,12 +59,19 @@ const issues = [
   { s: 0, h: 'Aesthetic and minimalist design', t: 'Clean, confident and well shot. Car landing pages could balance their white space better.', imgs: [[min1, 'Model S landing page.'], [min2, 'Model X landing page.']] },
 ] as const;
 
-const insights = [
-  [inPref, '81%', 'would rather buy at a showroom than online'],
-  [inParams, 'Top 3', 'price, mileage and reliability drive the choice'],
-  [inExp, '2 to 10', 'how satisfied people were ordering on tesla.com'],
-  [inEv, 'Most', 'showed strong interest in EVs'],
+// Survey results, read off the Google Forms charts (11 responses).
+const considerations = [
+  ['Price', 10], ['Mileage', 7], ['Size and specs', 7], ['Reliability', 6], ['Maintenance', 4], ['Top speed', 3], ['Resale value', 0], ['Insurance and running costs', 0],
 ] as const;
+const satisfaction = [0, 2, 2, 1, 1, 1, 1, 1, 1, 1];
+const wcagRows = [
+  ['A', 'Low colour contrast fails the required ratio', 'Visual', 'Perceivable'],
+  ['AA', 'Buttons have no labels for screen readers', 'Clickable', 'Operable'],
+  ['A', 'No H1 title on the page', 'Visual', 'Robust'],
+  ['A', 'Forms lack labels and validation states', 'Cognitive', 'Robust'],
+  ['A', 'Carousels and their buttons have no landmarks', 'Cognitive', 'Operable'],
+  ['AA', 'Off-screen content isn’t hidden from screen readers', 'Visual, cognitive', 'Perceivable'],
+];
 
 const personas = [
   [pBuyer, 'Ravi', 'Buyer', 'I want to compare Tesla models so I can pick one that fits my budget and needs.'],
@@ -90,12 +92,6 @@ const quotes = [
   'The “choose me” is really great and should be highlighted!',
 ];
 
-const steps = [
-  { img: before, k: 'Before', h: 'tesla.com today', t: 'Price after gas savings, no history, no way back.' },
-  { img: lofiBuild, k: 'Low fi', h: 'Build your own', t: 'Breadcrumbs, a real price, save, share and recently viewed.' },
-  { img: v1Build, k: 'Hi-fi, first pass', h: 'Real photos', t: 'Wheels with range trade-offs, total price next to checkout.' },
-  { img: finalBuild, k: 'Final', h: 'Tightened', t: 'Starting price up top, wheel choice framed, a full footer.' },
-] as const;
 const lofiMore = [
   [lofiListing, 'A page per model, with “Available now” and “Help me choose”'],
   [lofiNav, 'Clearer labels: trade-in, demo drive, fleet, used'],
@@ -139,6 +135,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
       <div class="tx-hero-text">
         <p class="tx-eyebrow">Coursework · Usability · 2023</p>
         <h1 class="tx-h1">Making a great website better: clear prices, and a way back to the car you liked.</h1>
+        <Glance stats={glance} fit={fit} />
         <div class="tx-hero-row">
           <p class="tx-hero-lead">A usability, accessibility and redesign study of tesla.com’s car pages. I audited the site, surveyed buyers, tested it with 7 people and redesigned the build and checkout pages.</p>
           <dl class="tx-hero-meta">{meta.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
@@ -200,10 +197,12 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
       <div class="tx-issues">
         {issues.map((it) => (
           <article class={`s${it.s}`}>
-            <div class="t"><span class="tx-sev"><b>{it.s}</b>{sev[it.s]}</span><h3>{it.h}</h3><p>{it.t}</p></div>
             <div class:list={['m', { two: it.imgs.length > 1 }]}>
-              {it.imgs.map(([img, alt]) => <figure><Picture {...pic(img, '(min-width: 1100px) 420px, 90vw')} alt={alt} /></figure>)}
+              {it.imgs.map(([img, alt]) => <figure><Picture {...pic(img, '(min-width: 1100px) 300px, 90vw')} alt={alt} /></figure>)}
             </div>
+            <span class="tx-sev"><b>{it.s}</b>{sev[it.s]}</span>
+            <h3>{it.h}</h3>
+            <p>{it.t}</p>
           </article>
         ))}
       </div>
@@ -215,12 +214,19 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
         <div><p class="ab-eyebrow">{num('accessibility')} · Accessibility</p><h2 class="ab-h">Level A. Not yet AA.</h2></div>
         <div class="sx-lede"><p>A WCAG 2.0 audit found low contrast, unlabelled buttons and missing landmarks. Testing added more: no search, no back button and no visible scrollbar.</p></div>
       </header>
-      <ol class="tx-levels">
-        <li class="met"><b>A</b><span>Met</span></li>
-        <li><b>AA</b><span>Not met</span></li>
-        <li><b>AAA</b><span>Not met</span></li>
-      </ol>
-      <figure class="tx-wcag"><Picture {...pic(wcag, '(min-width: 1100px) 1100px, 92vw')} alt="WCAG audit table: page, criterion, level, issue and reason." /></figure>
+      <div class="tx-a11y">
+        <ol class="tx-levels">
+          <li class="met"><b>A</b><span>Met</span></li>
+          <li><b>AA</b><span>Not met</span></li>
+          <li><b>AAA</b><span>Not met</span></li>
+        </ol>
+        <table class="tx-wcag">
+          <caption class="sr-only">WCAG 2.0 issues on the tesla.com home page</caption>
+          <thead><tr><th>Level</th><th>Issue</th><th>Type</th><th>Principle</th></tr></thead>
+          <tbody>{wcagRows.map(([l, i, t, p]) => <tr><td><span class:list={['lv', { aa: l === 'AA' }]}>{l}</span></td><td>{i}</td><td>{t}</td><td>{p}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p class="tx-also"><span>Testing added</span><em>No search</em><em>No back button</em><em>No visible scrollbar</em></p>
     </section>
 
     <!-- 04 · Survey -->
@@ -229,9 +235,30 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
         <div><p class="ab-eyebrow">{num('research')} · Survey</p><h2 class="ab-h">Most would still rather buy at a showroom.</h2></div>
         <div class="sx-lede"><p>A survey of 11 people on how they buy cars and how tesla.com treated them.</p></div>
       </header>
-      <ul class="tx-insights">
-        {insights.map(([img, n, t]) => <li><div class="chart"><Picture {...pic(img, '(min-width: 1100px) 260px, 45vw')} alt="" /></div><b>{n}</b><span>{t}</span></li>)}
-      </ul>
+      <div class="tx-charts" data-charts>
+        <figure class="c-pie">
+          <figcaption><b>81%</b> would rather buy at a showroom than online</figcaption>
+          <div class="tx-donut" style="--a:81.8" role="img" aria-label="81.8% showroom, 18.2% online"><span><b>9</b> of 11</span></div>
+          <p class="key"><span><i class="k1"></i>Showroom 81.8%</span><span><i class="k2"></i>Online 18.2%</span></p>
+        </figure>
+        <figure class="c-bars">
+          <figcaption><b>Price first</b>Then mileage and size</figcaption>
+          <ul aria-label="Top considerations when buying a car, 11 responses">
+            {considerations.map(([k, n]) => <li style={`--v:${n / 11}`} tabindex="0"><span class="k">{k}</span><span class="tr"><i></i></span><span class="v">{n}</span></li>)}
+          </ul>
+        </figure>
+        <figure class="c-hist">
+          <figcaption><b>4 of 11</b> rated ordering on tesla.com 3 or lower</figcaption>
+          <ol aria-label="Satisfaction ordering on tesla.com, 1 to 10">
+            {satisfaction.map((n, i) => <li style={`--v:${n / 2}`} class:list={{ low: i < 3 }} tabindex="0"><span class="col"><i></i><em>{n}</em></span><span class="x">{i + 1}</span></li>)}
+          </ol>
+        </figure>
+        <figure class="c-pie ev">
+          <figcaption><b>Most</b> showed strong interest in EVs</figcaption>
+          <div class="tx-donut" style="--a:63.6" role="img" aria-label="63.6% strong interest"><span><b>7</b> of 11</span></div>
+          <p class="key"><span><i class="k1"></i>Strong interest</span><span><i class="k2"></i>Other answers</span></p>
+        </figure>
+      </div>
     </section>
 
     <!-- 05 · Personas -->
@@ -265,18 +292,9 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <section class="ab-card ab-sec" id="iterations">
       <header class="sx-head">
         <div><p class="ab-eyebrow">{num('iterations')} · Iterations</p><h2 class="ab-h">One page, four versions.</h2></div>
-        <div class="sx-lede"><p>The build page from today’s site to the final design. Scroll inside each frame.</p></div>
+        <div class="sx-lede"><p>The build page, rebuilt so you can try it. Switch versions, pick a colour and wheels, and save a build.</p></div>
       </header>
-      <ol class="tx-steps">
-        {steps.map((s, i) => (
-          <li>
-            <div class="frame"><Picture {...pic(s.img, '(min-width: 1100px) 300px, 80vw')} alt={`${s.k}: ${s.h}`} /></div>
-            <p class="ab-eyebrow"><span>0{i + 1}</span>{s.k}</p>
-            <h3>{s.h}</h3>
-            <p>{s.t}</p>
-          </li>
-        ))}
-      </ol>
+      <BuildDemo />
       <p class="ab-eyebrow tx-sub">More low-fi fixes</p>
       <ul class="tx-lofi">
         {lofiMore.map(([img, t]) => <li><figure><Picture {...pic(img, '(min-width: 1100px) 360px, 90vw')} alt="" /></figure><p>{t}</p></li>)}
@@ -330,7 +348,13 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
   }
 
   // Frames that scroll inside the page shouldn't hand their wheel to Lenis.
-  document.querySelectorAll<HTMLElement>('.tx-steps .frame').forEach((f) => f.setAttribute('data-lenis-prevent', ''));
+
+  // Survey charts grow in when they reach the screen.
+  const charts = document.querySelector<HTMLElement>('[data-charts]');
+  if (charts) {
+    if (reduce) charts.classList.add('in');
+    else new IntersectionObserver((es, io) => es.forEach((e) => { if (e.isIntersecting) { charts.classList.add('in'); io.disconnect(); } }), { threshold: 0.3 }).observe(charts);
+  }
 
   document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((box) => {
     const btns = [...box.querySelectorAll<HTMLButtonElement>('[data-tab]')];
