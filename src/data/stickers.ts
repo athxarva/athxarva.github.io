@@ -53,7 +53,7 @@ export const stickers: Sticker[] = [
   {
     id: 'bobber', page: 'right', x: 24, y: 82, w: 350, r: -4, src: img('bobber'),
     alt: 'Copper Jawa 42 Bobber motorcycle',
-    fact: 'Jawa 42 Bobber. I keep visiting it in the showroom like it’s a museum piece.',
+    fact: 'My custom Jawa 42 Bobber.',
   },
   {
     id: 'mandai', page: 'right', x: 402, y: 80, w: 150, r: 7, src: img('mandai-stamp'),

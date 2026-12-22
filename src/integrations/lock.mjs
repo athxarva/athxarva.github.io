@@ -32,13 +32,15 @@ async function encrypt(text, password) {
   return { s: b64(salt), i: b64(iv), d: b64(data), n: ITER };
 }
 
-const gate = ({ name, payload, id }) => `
+// `summary` is public: it sits in plain text above the password box. Only approved wording goes there.
+const gate = ({ name, summary, payload, id }) => `
 <div class="lk" id="lk" hidden>
   <form class="lk-box" id="lk-form" autocomplete="off">
     <a class="lk-back" href="/">← Back to work</a>
     <p class="lk-k">Protected case study</p>
     <h1 class="lk-h">${name}</h1>
-    <p class="lk-p">This work is under NDA. Enter the password to read it.</p>
+    ${summary ? `<p class="lk-p lk-s">${summary}</p>
+    <p class="lk-p">The full case study is under NDA. Enter the password to read it.</p>` : `<p class="lk-p">This work is under NDA. Enter the password to read it.</p>`}
     <label class="lk-l" for="lk-pw">Password</label>
     <div class="lk-row">
       <input id="lk-pw" type="password" autocomplete="current-password" required autofocus />
@@ -49,7 +51,7 @@ const gate = ({ name, payload, id }) => `
   </form>
 </div>
 <style>
-  .lk { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 24px; background: #f6f5f2; color: #151515; font-family: var(--font-display, Inter, system-ui, sans-serif); }
+  .lk { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 24px; overflow-y: auto; background: #f6f5f2; color: #151515; font-family: var(--font-display, Inter, system-ui, sans-serif); }
   .lk[hidden] { display: none; }
   .lk-box { width: min(400px, 100%); }
   .lk-back { display: inline-block; margin-bottom: 48px; color: #6b6b6b; font-size: 14px; text-decoration: none; }
@@ -57,6 +59,7 @@ const gate = ({ name, payload, id }) => `
   .lk-k { margin: 0 0 8px; color: #6b6b6b; font-size: 13px; letter-spacing: 0.02em; }
   .lk-h { margin: 0 0 12px; font-size: 40px; font-weight: 500; letter-spacing: -0.03em; line-height: 1; }
   .lk-p { margin: 0 0 32px; color: #4a4a4a; font-size: 16px; line-height: 1.5; }
+  .lk-p.lk-s { margin-bottom: 12px; color: #151515; font-size: 18px; }
   .lk-l { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 500; }
   .lk-row { display: flex; gap: 8px; }
   .lk-row input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; border: 1px solid #d6d4cf; border-radius: 6px; background: #fff; font: inherit; font-size: 16px; color: inherit; }
@@ -127,7 +130,7 @@ const gate = ({ name, payload, id }) => `
 </script>
 `;
 
-/** @param {{ pages: { path: string, name: string, env: string }[] }} opts */
+/** @param {{ pages: { path: string, name: string, env: string, summary?: string }[] }} opts */
 export default function lock({ pages }) {
   return {
     name: 'page-lock',
@@ -148,7 +151,7 @@ export default function lock({ pages }) {
           const start = open.index + open[0].length;
           const payload = await encrypt(html.slice(start, close), password);
           const id = p.path.replace(/\W+/g, '');
-          await writeFile(file, html.slice(0, start) + gate({ name: p.name, payload, id }) + html.slice(close));
+          await writeFile(file, html.slice(0, start) + gate({ name: p.name, summary: p.summary, payload, id }) + html.slice(close));
           logger.info(`locked ${p.path}`);
         }
       },

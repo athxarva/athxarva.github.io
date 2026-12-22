@@ -1,7 +1,7 @@
 ---
 // Sorcea Labs · Skyn case study. A vision project, built on the AiBi page's parts
 // (sidebar, story stage, Figma-style review boards, the screen-recording player).
-// noindex and local only until Atharva says otherwise.
+// noindex until Atharva says otherwise.
 import type { ImageMetadata } from 'astro';
 import { Picture } from 'astro:assets';
 import CaseStudy from '../../layouts/CaseStudy.astro';
@@ -13,10 +13,13 @@ import FlowPlayer from '../../components/case/FlowPlayer.astro';
 import SkynV1 from '../../components/case/SkynV1.astro';
 import SkynV2 from '../../components/case/SkynV2.astro';
 import SkynFinal from '../../components/case/SkynFinal.astro';
+import Brief from '../../components/case/Brief.astro';
+import MetricTag from '../../components/case/MetricTag.astro';
+import DataDecision from '../../components/case/DataDecision.astro';
 import SkynDashboard from '../../components/case/SkynDashboard.astro';
 import {
   sorceaSections as sections, sorceaOverview as ov, sorceaResearch as rr, sorceaStory as story, sorceaV1 as v1, sorceaV1Feedback as f1,
-  sorceaV2 as v2, sorceaV2Feedback as f2, sorceaData as dt, sorceaFlow as fl, sorceaResults as rs, sorceaNext,
+  sorceaV2 as v2, sorceaV2Feedback as f2, sorceaData as dt, sorceaFlow as fl, sorceaResults as rs, sorceaBrief, sorceaNext,
 } from '../../data/sorcea';
 import '../../styles/aibi.css';
 import '../../styles/sorcea.css';
@@ -78,7 +81,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t}%;width:${w}%;height:${h}%`;
 ---
 
-<CaseStudy title="Sorcea Labs" description="How I turned a skincare app's data into Skyn, a platform beauty brands decide with." next={sorceaNext} bodyClass="aibi sorcea sheet nav-in" showHeader={false}>
+<CaseStudy title="Sorcea Labs" description="Skyn, a vision for turning a skincare app's data into something beauty brands could decide with." next={sorceaNext} bodyClass="aibi sorcea sheet nav-in" showHeader={false}>
   <Fragment slot="head">
     <meta name="robots" content="noindex, nofollow" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400;500&display=swap" />
@@ -95,27 +98,29 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
       <div class="sr-hero-text">
         <p class="sr-eyebrow">{ov.eyebrow}</p>
         <h1 class="sr-h1">{ov.h1}</h1>
-        <Glance stats={ov.glance} fit={ov.fit} />
+        <Glance stats={ov.glance} />
         <div class="sr-hero-row">
           <p class="sr-hero-lead">{ov.lead}</p>
           <dl class="sr-hero-meta">{ov.meta.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         </div>
       </div>
-      <figure class="sr-band" role="img" aria-label="Skyn's dashboard: rating, review and repurchase numbers, top products by skin type, a rating trend and the skin type mix.">
+      <figure class="sr-band" role="img" aria-label="Skyn's dashboard: sample rating and review numbers, top products by skin type, a rating trend and the skin type mix.">
         <div class="sr-band-shot"><SkynDashboard /></div>
       </figure>
     </section>
 
-    <!-- Opening story: one pinned stage, three steps. The real app in hand, the data it
+    <Brief {...sorceaBrief} />
+
+    <!-- Opening story: one pinned stage, two steps. The real app and the data it
          collects, then that data as a dataset brands could use. -->
     <section class="ab-story sr-story" data-story aria-label="The story in brief">
       <div class="ab-pin">
-        <div class="ab-frame" data-beat="1" data-frame>
+        <div class="ab-frame" data-beat="2" data-frame>
           <PixelPond icons="analytics" color="#34505c" paper="#ffffff" settleTo=".sr-ds" density={1.4} />
-          <h2 class="sr-only">Investors asked about Sorcea's data. The data could be the product. The founders asked me to prototype a way to give brands that data.</h2>
+          <h2 class="sr-only">Investors and customers asked about Sorcea's data. The data could be the product. The founders asked me to prototype a way to give brands that data.</h2>
           <div class="ab-heads" aria-hidden="true">
             {story.map((s, i) => (
-              <div class={`ab-step s${i + 1}`}>
+              <div class={`ab-step s${i + 2}`}>
                 <p class="ab-label">{s.label}</p>
                 <p class="ab-setup">{s.setup}</p>
                 <p class="ab-state">{s.lead} <span>{s.hl}</span></p>
@@ -125,7 +130,7 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
           </div>
           <div class="sr-vis" aria-hidden="true">
             <div class="sr-photo">
-              <Picture src={phoneShot} formats={['avif', 'webp']} fallbackFormat="webp" widths={[750]} sizes="460px" alt="" />
+              <Picture src={phoneShot} formats={['avif', 'webp']} fallbackFormat="webp" widths={[750]} sizes="460px" alt="" loading="eager" />
             </div>
             <ul class="sr-chips">
               <li style="--x:-6%;--y:18%;--i:0"><span>Skin type</span><b>Oily</b></li>
@@ -182,12 +187,10 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
         </div>
         <dl class="sr-nums">
           {rr.stats.map(([n, l]) => <div><dd>{n}</dd><dt>{l}</dt></div>)}
-          <div class="trust">
-            <dd>{rr.trust}%</dd><dt>trusted the tools they had</dt>
-            <p class="dots" aria-hidden="true">{Array.from({ length: 50 }, (_, i) => <i class:list={{ y: i < rr.trust / 2 }} style={`--i:${i}`}></i>)}</p>
-          </div>
         </dl>
       </div>
+
+      <MetricTag kind="Research finding" note={rr.method} />
 
       <p class="ab-eyebrow ab-sub">What got in their way</p>
       <ol class="sr-walls">
@@ -259,6 +262,7 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
         <div><p class="ab-eyebrow">05 · Feedback and changes</p><h2 class="ab-h">What deeper testing showed.</h2></div>
       </header>
       <dl class="sr-fstats">{f2.stats.map(([n, l]) => <div><dt>{l}</dt><dd>{n}</dd></div>)}</dl>
+      <MetricTag kind="Usability test" note="Moderated sessions on V2." />
       <div class="sr-crops">
         {f2.notes.map((t, i) => (
           <figure class="sr-crop">
@@ -287,7 +291,7 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
       </header>
       <div class="sr-map" data-map>
         <div class="col q">
-          <p class="k">What customers asked</p>
+          <p class="k">Questions it could answer, looking back</p>
           {dt.questions.map((q, i) => <button type="button" data-q={i} data-uses={q.uses.join(' ')} aria-pressed={i === 0 ? 'true' : 'false'}><span class="ic" set:html={ico('search')} />{q.q}</button>)}
         </div>
         <svg class="wires" data-wires aria-hidden="true"></svg>
@@ -313,14 +317,25 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
         <div><p class="ab-eyebrow">07 · The final design</p><h2 class="ab-h">{H('flow')}</h2></div>
       </header>
       <FlowPlayer steps={steps(fl)} tone="light" label="The final design, step by step" />
+      <p class="ab-note">The screens use sample data. I relabelled some cards and charts after the project, because the originals had placeholder titles and sales figures the data couldn’t support. Brand names show what a dataset would look like. They don’t mean those brands use Skyn.</p>
+    </section>
+
+    <!-- 08 · Retrospective exploration: one question from data to a decision -->
+    <section class="ab-card ab-sec" id="decision">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">08 · From data to a decision</p><h2 class="ab-h">{H('decision')}</h2></div>
+        <div class="sx-lede"><p>A dashboard shows a number. Someone still has to decide what it means. This is how I’d take one question all the way.</p></div>
+      </header>
+      <DataDecision />
     </section>
 
     <!-- Results -->
     <section class="ab-card ab-sec" id="results">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">08 · Results</p><h2 class="ab-h">{H('results')}</h2></div>
+        <div><p class="ab-eyebrow">09 · Results</p><h2 class="ab-h">{H('results')}</h2></div>
       </header>
-      <dl class="ab-stats">{rs.stats.map(([n, l]) => <div><dt>{l}</dt><dd>{n}</dd></div>)}</dl>
+      <dl class="ab-stats">{rs.stats.map(([n, l, kind]) => <div><dt>{l}{kind && <MetricTag kind={kind as any} />}</dt><dd>{n}</dd></div>)}</dl>
+      <p class="ab-lead">{rs.note}</p>
     </section>
   </main>
 </CaseStudy>
@@ -345,17 +360,17 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!reduce) (window as any).__lenis = new Lenis({ autoRaf: true, lerp: 0.1 });
 
-  // Story stage: three equal steps across the pinned scroll.
+  // Story stage: steps 2 and 3 only. The hero and 60-second version cover step 1.
   const story = document.querySelector<HTMLElement>('[data-story]');
   if (story) {
     const frame = story.querySelector<HTMLElement>('[data-frame]')!;
     const update = () => {
       const r = story.getBoundingClientRect();
       const p = reduce ? 1 : Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
-      frame.dataset.beat = String(Math.min(3, Math.floor(p * 3) + 1));
+      frame.dataset.beat = p < 0.5 ? '2' : '3';
       // Pixel analytics icons: a few while the app collects data, more as it becomes the
       // product, then they swim into the founders' brief on the last step.
-      frame.dataset.visibleP = String(p < 0.33 ? 0.3 : Math.min(1, 0.3 + ((p - 0.33) / 0.33) * 0.7));
+      frame.dataset.visibleP = String(Math.min(1, 0.5 + p));
       frame.dataset.settleP = String(Math.min(1, Math.max(0, (p - 0.72) / 0.2)));
     };
     update();

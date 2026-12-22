@@ -5,6 +5,7 @@
 import { Picture } from 'astro:assets';
 import CaseStudy from '../../layouts/CaseStudy.astro';
 import Glance from '../../components/case/Glance.astro';
+import MetricTag from '../../components/case/MetricTag.astro';
 import CaseSidebar from '../../components/case/CaseSidebar.astro';
 import SectionPill from '../../components/case/SectionPill.astro';
 import '../../styles/aibi.css';
@@ -47,7 +48,7 @@ const sections = [
 ];
 const num = (id: string) => String(sections.findIndex((s) => s.id === id)).padStart(2, '0');
 
-const glance = [['4 → 1', 'apps for spending, cards, splits, stocks'], ['12', 'people interviewed'], ['72%', 'juggled 3–5 money apps']];
+const glance = [['4 → 1', 'apps for spending, cards, splits, stocks', 'Design target'], ['12', 'people interviewed', 'Research finding'], ['7 of 12', 'found splitting costs a chore', 'Research finding']];
 const fit = ['Product designer', 'FinTech concept', 'Research → tested UI'];
 const meta = [
   ['Role', 'Product designer'],
@@ -69,17 +70,17 @@ const interviewees = [
   [3, 'Business owners', '45–60'],
   [2, 'Seasoned professionals', '65–75'],
 ] as const;
+// 72% and 68% can't come from 12 people, so those two are in words until the raw counts turn up.
 const quant = [
-  ['72%', 'switch between 3–5 apps to manage their money'],
-  ['58%', 'say splitting shared costs is tedious or inaccurate'],
-  ['68%', 'lack a clear view of their monthly spending'],
+  ['7 of 12', 'said splitting shared costs is tedious or inaccurate'],
+  ['Most', 'switch between 3–5 apps to manage their money'],
+  ['Most', 'don’t have a clear view of their monthly spending'],
 ];
 const themes = ['Missed payments', 'Little help with financial literacy', 'Too many investment choices'];
 
 const rivals = ['Splitwise', 'Spendee', 'Chase', 'Robinhood', 'Apple Stocks', 'Finsync'];
 const matrix: [string, number[]][] = [
   ['Investment portfolio', [0, 0, 0, 1, 1, 1]],
-  ['Multiple cards', [0, 0, 0, 0, 0, 1]],
   ['Expense splitting', [1, 1, 0, 0, 0, 1]],
   ['Budget', [1, 1, 1, 0, 0, 1]],
 ];
@@ -87,7 +88,7 @@ const matrix: [string, number[]][] = [
 const tabs = [
   { id: 'dashboard', label: 'Dashboard', img: dashboard, t: 'Spending, transactions and trends in one view. The first version kept each feature apart, which felt as scattered as the apps it replaced.' },
   { id: 'cards', label: 'Cards', img: cards, t: 'Every connected card on one dashboard, with balances and transfers.' },
-  { id: 'stocks', label: 'Stocks', img: stocks, t: '72% wanted investments next to spending. Pinned stocks sit up top.' },
+  { id: 'stocks', label: 'Stocks', img: stocks, t: 'People wanted investments next to spending. Pinned stocks sit up top.' },
   { id: 'learn', label: 'Learn', img: learn, t: 'Finance basics, from budgeting to investing, for people who asked to learn in the app.' },
 ];
 const phones = [
@@ -115,8 +116,8 @@ const type = [
 
 const learnings = [
   ['Research early', 'Splits and Pinned stocks came straight from what people said in interviews and tests.'],
-  ['Pivot on feedback', 'Moving from a website to desktop and mobile apps made Finsync more private and easier on the go.'],
-  ['Know the market', 'No competitor handled several cards. That became the place to stand apart.'],
+  ['Pivot on feedback', 'Moving from a website to desktop and mobile apps made Finsync easier to use on the go.'],
+  ['Know the market', 'None of the five apps I looked at covered splits, budgets and investments together. That was the gap.'],
 ];
 
 const next = [
@@ -132,7 +133,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400;500&family=Lato:wght@400;600;700&family=Roboto:wght@400;600&display=swap" />
   </Fragment>
 
-  <CaseSidebar name="Finsync" sections={sections} />
+  <CaseSidebar name="Finsync" sections={sections} back={{ href: '/play', label: 'Play' }} />
   <SectionPill name="Finsync" sections={sections} color="#19499C" />
 
   <main class="ab-main">
@@ -156,17 +157,16 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <section class="ab-story fs-story" data-story aria-label="The story in brief">
       <div class="ab-pin">
         <div class="ab-frame" data-beat="1" data-frame>
-          <h2 class="sr-only">People track money across a bank, a budgeting app, a splitting app and a stock app. They spend about four hours a week switching between them. Finsync brings it into one view.</h2>
+          <h2 class="sr-only">People track money across a bank, a budgeting app, a splitting app and a stock app. One report puts managing money across apps at about four hours a week. Finsync brings it into one view.</h2>
           <div class="ab-heads" aria-hidden="true">
             <div class="ab-step s1"><p class="ab-label">The problem</p><p class="ab-state">One paycheck, <span>four apps.</span></p></div>
-            <div class="ab-step s2"><p class="ab-label">The cost</p><p class="ab-state"><span>4 hours a week</span> spent switching.</p></div>
+            <div class="ab-step s2"><p class="ab-label">The cost</p><p class="ab-state"><span>4 hours a week</span> managing money.</p></div>
             <div class="ab-step s3"><p class="ab-label">The idea</p><p class="ab-state">One app, <span>one view.</span></p></div>
           </div>
           <div class="fs-vis" aria-hidden="true">
             <ul class="fs-apps">
               {apps.map(([name, k, v, ic], i) => <li style={`--i:${i}`}><span class="ic">{ic}</span><b>{name}</b><em>{k}</em><strong>{v}</strong></li>)}
             </ul>
-            <p class="fs-clock">≈ 200 hours a year</p>
             <div class="fs-one">
               <p class="top"><span>FINSYNC</span><em>Good morning, Peter</em></p>
               <div class="grid">
@@ -190,7 +190,11 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
           <div class="bar">{interviewees.map(([n]) => <span style={`flex:${n}`}></span>)}</div>
           <ul>{interviewees.map(([n, g, a]) => <li><b>{n}</b><span>{g}</span><em>{a}</em></li>)}</ul>
         </div>
-        <ol class="fs-quant">{quant.map(([n, t]) => <li><b>{n}</b><span>{t}</span></li>)}</ol>
+        <div>
+        <ol class="fs-quant">{quant.map(([n, t]) => <li><b>{n}</b><span>{t}</span></li>)}
+        </ol>
+        <div class="fs-src"><MetricTag kind="Research finding" n="12 people" note="In-person interviews. A small group, so read these as a pattern, not a market figure." /></div>
+        </div>
       </div>
       <div class="fs-qual">
         <blockquote>“I often miss payments because I forget which account has auto-pay enabled.”</blockquote>
@@ -206,8 +210,8 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <!-- 02 · Competitors -->
     <section class="ab-card ab-sec" id="competitors">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('competitors')} · Competitors</p><h2 class="ab-h">No one handled more than one card.</h2></div>
-        <div class="sx-lede"><p>Each app did one or two jobs well. None did all four, and none let you connect several cards.</p></div>
+        <div><p class="ab-eyebrow">{num('competitors')} · Competitors</p><h2 class="ab-h">Each app did part of the job.</h2></div>
+        <div class="sx-lede"><p>I compared five apps on three jobs. Each did one or two of them. None did all three.</p></div>
       </header>
       <div class="fs-matrix" role="table" aria-label="Feature comparison">
         <div class="r h" role="row"><span role="columnheader"></span>{rivals.map((b, i) => <span role="columnheader" class:list={{ us: i === rivals.length - 1 }}>{b}</span>)}</div>
@@ -237,7 +241,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <section class="ab-card ab-sec" id="feedback">
       <header class="sx-head">
         <div><p class="ab-eyebrow">{num('feedback')} · Feedback</p><h2 class="ab-h">From a website to an app.</h2></div>
-        <div class="sx-lede"><p>My professor and peers pushed for privacy and use on the go, so Finsync became a desktop and mobile app. Two more changes came out of the same review.</p></div>
+        <div class="sx-lede"><p>My professor and peers pushed for something people could use on the go, so Finsync became a desktop and mobile app. Two more changes came out of the same review.</p></div>
       </header>
       <figure class="fs-mid"><Picture {...pic(midMobile, '(min-width: 1100px) 1100px, 92vw')} alt="Mid-fidelity mobile screens: wallet, budget, investments, cards and learn." /></figure>
       <div class="fs-fixes">

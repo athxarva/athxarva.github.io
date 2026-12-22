@@ -40,6 +40,17 @@ export type Featured = {
 
 export const featured: Featured[] = [
   {
+    slug: 'careercatalyst',
+    name: 'ASU Navigator',
+    href: '/projects/careercatalyst',
+    company: 'ASU NAVIGATOR',
+    title: 'From choice overload to personalized recommendations',
+    year: '2025',
+    tags: ['B2C', 'AI workflow', 'Shipped'],
+    cover: '/images/projects/careercatalyst.png',
+    coverBg: 'linear-gradient(180deg,#e0607e 0%,#b8324f 100%)',
+  },
+  {
     slug: 'sorcea',
     name: 'Sorcea Labs',
     href: '/projects/sorcea',
@@ -62,24 +73,13 @@ export const featured: Featured[] = [
     coverBg: 'linear-gradient(180deg,#b9a2f2 0%,#9b6ee6 100%)',
   },
   {
-    slug: 'careercatalyst',
-    name: 'ASU Navigator',
-    href: '/projects/careercatalyst',
-    company: 'ASU NAVIGATOR',
-    title: 'From choice overload to personalized recommendations',
-    year: '2025',
-    tags: ['B2C', 'AI workflow', 'Shipped'],
-    cover: '/images/projects/careercatalyst.png',
-    coverBg: 'linear-gradient(180deg,#e0607e 0%,#b8324f 100%)',
-  },
-  {
     slug: 'azwaterchatbot',
     name: 'Arizona Water Chatbot',
     href: '/projects/azwaterchatbot',
     company: 'ARIZONA WATER CHATBOT',
     title: 'From complex water data to clear answers',
     year: '2024',
-    tags: ['AI', 'Research', 'Shipped'],
+    tags: ['AI', 'Research', 'Redesign'],
     cover: '/images/projects/azwater.png',
     coverBg: 'linear-gradient(180deg,#5d8ff0 0%,#2f5fd3 100%)',
   },
@@ -96,26 +96,18 @@ export type Other = {
 
 export const others: Other[] = [
   {
-    href: '/projects/finsync',
-    title: 'Finsync',
-    subtitle: 'How I design managing finances',
-    tag: 'Data Viz',
-    cover: '/images/projects/finsync.png',
-  },
-  {
-    href: 'https://www.behance.net/gallery/224792875/AMA-Phoenix-UX-Development',
-    title: 'AMA Phoenix Website Redesign',
-    subtitle: 'How I revamped web design for AMA',
-    tag: 'B2C',
-    cover: '/images/projects/ama.png',
-    external: true,
-  },
-  {
     href: '/projects/tesla',
     title: 'Tesla Usability Study',
     subtitle: 'How I made a great website better',
     tag: 'Coursework',
     cover: '/images/projects/tesla.png',
+  },
+  {
+    href: '/projects/ama',
+    title: 'AMA Phoenix Website Redesign',
+    subtitle: 'Giving careers a place in the menu',
+    tag: 'B2C',
+    cover: '/images/projects/ama.png',
   },
 ];
 

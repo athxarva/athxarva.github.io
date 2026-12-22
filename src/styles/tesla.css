@@ -251,3 +251,5 @@ body.tesla .tx-tabs .panel[hidden] { display: none; }
 .tx-cfg .avail { position: absolute; left: 22px; right: 22px; bottom: 26px; margin: 0; padding: 12px 14px; border-radius: 4px; background: #f6f6f7; color: var(--ink-2); font-size: 13px; transition: opacity 0.4s; }
 .tx-cfg .avail b { font-weight: 500; color: var(--brand); }
 [data-beat='2'] .tx-cfg .avail, [data-beat='3'] .tx-cfg .avail { opacity: 0; }
+body.tesla .ab-card > .mtag { margin: 14px 0 24px; }
+body.tesla .mtag { --brand: #c8102e; }

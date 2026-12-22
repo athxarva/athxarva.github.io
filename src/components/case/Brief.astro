@@ -1,0 +1,111 @@
+---
+// The 60-second version: problem, role, outcome, three decisions and one trade-off,
+// for people who won't scroll the whole case study.
+interface Props {
+  problem: string;
+  role: string;
+  outcome: string;
+  decisions: [string, string][];
+  tradeoff: string;
+  /** 'Trade-off' unless the honest answer is a limit on the work. */
+  limitLabel?: string;
+}
+const { problem, role, outcome, decisions, tradeoff, limitLabel = 'Trade-off' } = Astro.props;
+---
+
+<section class="ab-card ab-sec brief" aria-labelledby="brief-h">
+  <h2 class="brief-h" id="brief-h">The 60-second version</h2>
+  <div class="brief-grid">
+    <dl>
+      <div><dt>Problem</dt><dd>{problem}</dd></div>
+      <div><dt>My role</dt><dd>{role}</dd></div>
+      <div><dt>Outcome</dt><dd>{outcome}</dd></div>
+      <div><dt>{limitLabel}</dt><dd>{tradeoff}</dd></div>
+    </dl>
+    <div class="calls">
+      <h3>Three key decisions</h3>
+      <ol>{decisions.map(([h, t]) => <li><b>{h}</b><p>{t}</p></li>)}</ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Case sections sit on a three-column grid; this one uses the full width. */
+  .brief .brief-h,
+  .brief .brief-grid {
+    grid-column: 1 / -1;
+  }
+  .brief-h {
+    margin: 0 0 clamp(20px, 2.4vw, 28px);
+    font: var(--h3);
+    letter-spacing: var(--h-track);
+  }
+  .brief .brief-grid {
+    max-width: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+  dl,
+  .calls {
+    margin: 0;
+    padding: var(--sx-pad);
+    border-radius: var(--sx-r);
+    background: var(--sx-card);
+  }
+  dl {
+    display: grid;
+    gap: 18px;
+    align-content: start;
+  }
+  dt,
+  .brief .calls h3 {
+    margin: 0;
+    font: 500 13px/1.3 var(--sx-font);
+    letter-spacing: 0;
+    color: var(--sx-muted-text, #6b6a72);
+  }
+  dd {
+    margin: 4px 0 0;
+    font: 400 16px/1.5 var(--sx-font);
+    color: var(--sx-ink);
+  }
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: c;
+  }
+  li {
+    position: relative;
+    padding: 16px 0 16px 34px;
+    counter-increment: c;
+  }
+  li + li {
+    border-top: 1px solid var(--sx-line);
+  }
+  li:last-child {
+    padding-bottom: 0;
+  }
+  .brief li::before {
+    content: counter(c);
+    position: absolute;
+    left: 0;
+    top: 17px;
+    font: 500 15px/1.4 var(--sx-font);
+    color: var(--brand);
+  }
+  b {
+    font: 500 17px/1.35 var(--sx-font);
+  }
+  li p {
+    margin: 4px 0 0;
+    font: 400 15px/1.5 var(--sx-font);
+    color: var(--sx-ink-2);
+  }
+  @media (max-width: 900px) {
+    .brief .brief-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

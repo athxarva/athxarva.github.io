@@ -223,7 +223,7 @@ body.water #overview { display: block; min-height: 0; padding-top: clamp(96px, 1
 }
 .wt-impact div { padding: clamp(28px, 3.5vw, 44px); }
 .wt-impact div + div { border-left: 1px solid rgba(31, 111, 134, 0.2); }
-.wt-impact dd { margin: 0; font-size: clamp(44px, 5vw, 72px); font-weight: 500; letter-spacing: -0.045em; line-height: 1; color: var(--brand); }
+.wt-impact dd { margin: 0; font-size: clamp(40px, 4vw, 60px); font-weight: 500; letter-spacing: -0.045em; line-height: 1; color: var(--brand); }
 .wt-impact dt { margin-top: 12px; font-size: 15px; color: var(--ink-2); }
 .wt-learn-h { margin: clamp(48px, 6vw, 72px) 0 0; font: 500 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .wt-learn { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 3vw, 48px); margin: 26px 0 0; padding: 0 0 clamp(40px, 6vw, 80px); list-style: none; }
@@ -232,5 +232,9 @@ body.water #overview { display: block; min-height: 0; padding-top: clamp(96px, 1
 .wt-learn span { display: block; font: 500 11px/1 var(--mono); color: var(--brand); }
 .wt-learn b { display: block; margin-top: 14px; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; }
 .wt-learn p { margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
-@media (max-width: 760px) { .wt-impact, .wt-learn { grid-template-columns: 1fr; } .wt-impact div { padding: 22px 24px; } .wt-impact div + div { border-left: 0; border-top: 1px solid rgba(31, 111, 134, 0.2); } }
+@media (max-width: 1000px) { .wt-impact { grid-template-columns: 1fr; } .wt-impact div { padding: 22px 24px; } .wt-impact div + div { border-left: 0; border-top: 1px solid rgba(31, 111, 134, 0.2); } }
 @media (max-width: 760px) { .wt-impact, .wt-learn { grid-template-columns: 1fr; } }
+
+/* A plain note under a figure: what it means, or what it can't tell you. */
+body.water .ab-card > .wt-aside { max-width: 46em; margin: 18px 0 0; font-size: 16px; line-height: 1.55; color: var(--ink-2); }
+.wt-aside b { font-weight: 500; color: var(--ink); }

@@ -4,7 +4,7 @@
 // Brand dataset names match the Figma file; the numbers are illustrative.
 const nav = ['Home', 'Datasets', 'Insights', 'Dashboards', 'Saved'];
 const sets = [['ILIA Global', '#34505c'], ['The Ordinary', '#9db84a'], ['Revlon', '#d9718a'], ['Sorcea panel', '#e3a33c']];
-const kpis = [['4.6', '★', 'Average rating', '+0.3'], ['12,480', '', 'Verified reviews', '+18.2%'], ['62%', '', 'Would buy again', '+6.4%']];
+const kpis = [['4.6', '★', 'Average rating', '+0.3'], ['12,480', '', 'Verified reviews', '+18.2%'], ['15,210', '', 'Ratings', '+9%']];
 const rows = [
   ['Super Serum Skin Tint', 'ILIA', 'Combination', 'Rising', 'up'],
   ['Niacinamide 10% + Zinc', 'The Ordinary', 'Oily', 'Steady', 'flat'],
@@ -17,7 +17,7 @@ const mix = [['Oily', 38], ['Combination', 31], ['Dry', 19], ['Normal', 12]];
 <div class="skd" aria-hidden="true">
   <div class="skd-win">
     <aside class="skd-side">
-      <p class="skd-logo"><span>Skyn</span><em>Live</em></p>
+      <p class="skd-logo"><span>Skyn</span><em>Concept</em></p>
       <ul class="skd-nav">{nav.map((n) => <li class:list={{ on: n === 'Insights' }}><i></i>{n}</li>)}</ul>
       <p class="skd-k">Datasets</p>
       <ul class="skd-sets">{sets.map(([n, c]) => <li><i style={`background:${c}`}></i>{n}</li>)}</ul>
@@ -45,7 +45,7 @@ const mix = [['Oily', 38], ['Combination', 31], ['Dry', 19], ['Normal', 12]];
         </div>
         <div class="skd-grid">
           <div class="skd-card skd-table">
-            <p class="skd-ch"><b>Top products this month</b><span>Last 30 days</span></p>
+            <p class="skd-ch"><b>Top rated this month</b><span>Last 30 days</span></p>
             <div class="tr th"><span>Product</span><span>Brand</span><span>Top skin type</span><span>Trend</span></div>
             {rows.map(([p, b, t, s, k]) => <div class="tr"><b>{p}</b><span>{b}</span><span>{t}</span><span><em class={k}>{s}</em></span></div>)}
           </div>

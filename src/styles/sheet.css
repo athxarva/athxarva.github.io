@@ -671,3 +671,10 @@ body.sheet.case .sr-day {
 .sheet .sx-split.solo {
   grid-template-columns: minmax(0, 46em);
 }
+
+/* The 60-second version now tells the story up front, so the pinned opening is a shorter scroll. */
+@media (prefers-reduced-motion: no-preference) {
+  body.sheet:is(.asu, .sorcea, .water) .ab-story {
+    height: 210vh;
+  }
+}

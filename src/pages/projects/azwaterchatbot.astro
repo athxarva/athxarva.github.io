@@ -5,6 +5,8 @@
 import { Picture } from 'astro:assets';
 import CaseStudy from '../../layouts/CaseStudy.astro';
 import Glance from '../../components/case/Glance.astro';
+import Brief from '../../components/case/Brief.astro';
+import MetricTag from '../../components/case/MetricTag.astro';
 import CaseSidebar from '../../components/case/CaseSidebar.astro';
 import SectionPill from '../../components/case/SectionPill.astro';
 import '../../styles/aibi.css';
@@ -36,13 +38,12 @@ const sections = [
 ];
 const num = (id: string) => String(sections.findIndex((s) => s.id === id)).padStart(2, '0');
 
-const glance = [['7M+', 'Arizona residents it could serve'], ['70%', 'less time to an answer'], ['80%', 'usability rating']];
-const fit = ['UX designer and researcher', 'Public service, AI chatbot', 'Review → tested redesign'];
+const glance = [['~50,000', 'people have used it', 'Production outcome'], ['7M+', 'Arizona residents it could serve', 'Potential reach'], ['2', 'rounds of testing, with the same people']];
 const meta = [
   ['Role', 'UX designer, researcher'],
   ['Timeline', '5 months'],
   ['Team', 'Professors, engineering'],
-  ['Status', 'Redesign tested'],
+  ['Status', 'Launched'],
 ];
 
 // Story: the sources a resident juggles, what's wrong with them, then one answer from Blue.
@@ -57,7 +58,7 @@ const tabs = [
 // Severity: 3 high, 2 medium, 1 low.
 const issues = [
   [3, 'You can’t stop a reply, even after a typo.', 'A pause button, plus edit, delete and copy.'],
-  [3, 'Newcomers face a blank box.', 'An optional guided mode and a short tour.'],
+  [3, 'Blue says hello, but not what you can ask.', 'Example questions in the greeting, plus an optional guided mode.'],
   [3, 'Replies can’t be copied or shared.', 'Copy and share on every reply.'],
   [2, 'Typing is the only way in.', 'A microphone in the chat bar.'],
   [2, 'The lab’s nav sits above the bot. Which page is this?', 'Chatbot pages, like FAQs, in the top nav.'],
@@ -90,7 +91,7 @@ const personas = [
 const scenarios = ['Water use in your area', 'Arizona’s water future', 'Water quality', 'Anything you like'];
 const findings = [
   ['Missed “Action items” in the sidebar', 'A tooltip on hover'],
-  ['Didn’t know what “Action items” meant', 'Removed; replies use bullets by default'],
+  ['Didn’t know what “Action items” meant', 'Removed. Replies use bullets by default'],
   ['Got distracted waiting for a reply', 'Stream the answer as it’s written'],
   ['The bot repeated an old answer in a new chat', 'New chat clears the history'],
   ['Typed before clicking the box', 'The chat box is focused by default'],
@@ -107,26 +108,39 @@ const changes = [
   { x: 35.5, y: 9, h: 'Chatbot first', t: '“Arizona Water Chatbot” is the heading; the lab’s name gets smaller.' },
   { x: 55, y: 47, h: 'View source', t: 'Jumps to the part of the source behind that reply.' },
   { x: 30.5, y: 47, h: 'Descriptive or short', t: 'Two clear modes with hover hints. “Action items” is gone.' },
-  { x: 8, y: 53, h: 'One-tap feedback', t: 'Thumbs up or down; “Write a review?” if you want more.' },
+  { x: 8, y: 53, h: 'One-tap feedback', t: 'The thumbs were already there. “Write a review?” is new.' },
   { x: 65, y: 56.5, h: 'Familiar layout', t: 'You on the right, Blue on the left, like any chat.' },
   { x: 74, y: 54, h: 'History and resources', t: 'Past chats and the sources Blue draws on, always in view.' },
 ];
 
+// Round two also produced a time saving and a usability rating, but there's no record here of how
+// many people took part or how either was measured, so the percentages are out until there is.
 const impact = [
-  ['7M+', 'Arizona residents it could serve'],
-  ['70%', 'less time to an answer'],
-  ['80%', 'usability rating'],
+  ['~50,000', 'people have used it', 'Production outcome', 'Since the redesign launched.'],
+  ['7M+', 'Arizona residents it could serve', 'Potential reach', 'People who live in the state, not people who used it.'],
+  ['Faster', 'to an answer in round two', 'Usability test', 'Same people as round one. They had seen the bot before, so part of this may be familiarity.'],
 ];
+const brief = {
+  problem: 'Arizona has faced drought for 19 years. Water information is scattered, and people couldn’t tell what to trust.',
+  role: 'UX designer and researcher, with professors and engineering. Heuristic review, interviews, two rounds of testing and the redesign.',
+  outcome: 'The redesign launched, and about 50,000 people have used it. In testing, people reached an answer faster in round two, though they had used the bot before.',
+  tradeoff: 'Removing “Action items” took away one way to shape a reply. It also took away a term people didn’t understand.',
+  decisions: [
+    ['Put the source under the reply', 'Residents named trust first. “View source” opens the part of the source behind that answer.'],
+    ['Remove “Action items”', 'Some people missed it. Some didn’t know what it meant. Replies now use bullets by default.'],
+    ['Look like a chat', 'You on the right, Blue on the left, history at the side. People already know how that works.'],
+  ] as [string, string][],
+};
 const learnings = [
-  ['Trust is a feature', 'Residents asked for reliability first, so every answer shows its source.'],
-  ['Critique before you draw', 'The heuristic review picked what to fix first.'],
+  ['Trust is a feature', 'Residents asked for reliability first, so every answer can open its source.'],
+  ['Critique before you draw', 'The heuristic review gave me a list of problems before I drew anything.'],
   ['Fit the genre', 'People expect a chatbot to behave like the ones they already use.'],
 ];
 
 const next = [
-  { title: 'AiBi', kind: 'B2B SaaS', href: '/projects/aibi' },
+  { title: 'Tesla Usability Study', kind: 'Coursework', href: '/projects/tesla' },
   { title: 'ASU Navigator', kind: 'AI, B2C', href: '/projects/careercatalyst' },
-  { title: 'Finsync', kind: 'Concept', href: '/projects/finsync' },
+  { title: 'Sorcea Labs', kind: 'B2B, Dashboards', href: '/projects/sorcea' },
 ];
 const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif', 'webp'] as const, fallbackFormat: 'webp' as const, widths: [...new Set([500, 900, 1400, 2000, img.width].filter((w) => w <= img.width))], sizes, alt: '' });
 ---
@@ -144,7 +158,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
       <div class="wt-hero-text">
         <p class="wt-eyebrow">ASU Global Futures Laboratory · AI chatbot · 2024</p>
         <h1 class="wt-h1">One clear, sourced answer about Arizona’s water, instead of five tabs that disagree.</h1>
-        <Glance stats={glance} fit={fit} />
+        <Glance stats={glance} />
         <div class="wt-hero-row">
           <p class="wt-hero-lead">Blue, the Arizona Water Chatbot, answers residents’ questions about drought, supply and quality. I reviewed it, ran the research with the team, and redesigned it.</p>
           <dl class="wt-hero-meta">{meta.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
@@ -158,14 +172,15 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
       </figure>
     </section>
 
-    <!-- Opening story: the tabs a resident juggles → why none of them work → one answer from Blue. -->
+    <Brief {...brief} />
+
+    <!-- Opening story: why a resident's open tabs don't work → one answer from Blue. -->
     <section class="ab-story wt-story" data-story aria-label="The story in brief">
       <div class="ab-pin">
-        <div class="ab-frame" data-beat="1" data-frame>
-          <h2 class="sr-only">Arizona has faced drought for 19 years, and water information is scattered across the internet. Residents couldn't tell which source to trust. The chatbot gives one answer with its source underneath.</h2>
+        <div class="ab-frame" data-beat="2" data-frame>
+          <h2 class="sr-only">Residents couldn't tell which source to trust. The chatbot gives one answer with its source underneath.</h2>
           <div class="ab-heads" aria-hidden="true">
-            <div class="ab-step s1"><p class="ab-label">The problem</p><p class="ab-state">19 years of drought,<br /><span>answers everywhere.</span></p></div>
-            <div class="ab-step s2"><p class="ab-label">The cost</p><p class="ab-state">Which one do I <span>trust?</span></p></div>
+            <div class="ab-step s2"><p class="ab-label">The question</p><p class="ab-state">Which one do I <span>trust?</span></p></div>
             <div class="ab-step s3"><p class="ab-label">The fix</p><p class="ab-state">Ask once, <span>see the source.</span></p></div>
           </div>
           <div class="wt-vis" aria-hidden="true">
@@ -215,6 +230,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
           </div>
         ))}
       </div>
+      <p class="wt-aside">A tick means the feature exists, not that it works well. Ours counts for onboarding because Blue says hello and there’s a “How it works” panel. Neither tells you what to ask, which is why the review still rated it high.</p>
     </section>
 
     <!-- 03 · Interviews and personas -->
@@ -248,6 +264,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
         <li class="h"><span>What we saw</span><span>What we changed</span></li>
         {findings.map(([a, b]) => <li><span>{a}</span><span>{b}</span></li>)}
       </ol>
+      <p class="wt-aside"><b>Why remove “Action items”?</b> A tooltip could help people find it. It couldn’t fix a name they didn’t understand. So we took it out and made bullets the default.</p>
     </section>
 
     <!-- 05 · Low fidelity -->
@@ -264,8 +281,8 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <!-- 06 · The redesign, annotated -->
     <section class="ab-card ab-sec" id="redesign">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('redesign')} · The redesign</p><h2 class="ab-h">Six changes, each from something we saw.</h2></div>
-        <div class="sx-lede"><p>Hover or tap a number to see what changed and why.</p></div>
+        <div><p class="ab-eyebrow">{num('redesign')} · The redesign</p><h2 class="ab-h">Six things to notice in the redesign.</h2></div>
+        <div class="sx-lede"><p>Hover or tap a number to see what it does.</p></div>
       </header>
       <div class="wt-anno" data-anno>
         <div class="wt-anno-shot">
@@ -287,6 +304,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
       <div class="wt-video">
         <iframe src="https://www.youtube-nocookie.com/embed/evWwGiYE8A8?rel=0&modestbranding=1&playsinline=1&mute=1&loop=1&playlist=evWwGiYE8A8" title="Eye-tracking session on the redesigned chatbot" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
       </div>
+      <p class="wt-aside">Eye tracking shows where people looked. It doesn’t show whether they understood or trusted what they read, so take it with the task findings, not as proof. And because everyone had already used the first version, they may have known where to look.</p>
       <p class="ab-eyebrow wt-sub">Before and after · drag to compare</p>
       <div class="wt-compare" data-compare style="--p:50%">
         <Picture {...pic(after, '(min-width: 1200px) 1000px, 92vw')} alt="After: the redesigned chatbot." />
@@ -300,10 +318,10 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <!-- 08 · Outcome -->
     <section class="ab-card ab-sec" id="outcome">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('outcome')} · Outcome</p><h2 class="ab-h">Faster answers people could trust.</h2></div>
-        <div class="sx-lede"><p>Potential impact, from the round-two sessions.</p></div>
+        <div><p class="ab-eyebrow">{num('outcome')} · Outcome</p><h2 class="ab-h">Faster answers, with the source one tap away.</h2></div>
+        <div class="sx-lede"><p>What happened after launch, and what round two can and can’t show.</p></div>
       </header>
-      <dl class="wt-impact">{impact.map(([n, l]) => <div><dd>{n}</dd><dt>{l}</dt></div>)}</dl>
+      <dl class="wt-impact">{impact.map(([n, l, kind, note]) => <div><dd>{n}</dd><dt>{l}<MetricTag kind={kind as any} note={note} /></dt></div>)}</dl>
       <p class="wt-learn-h">What I learned</p>
       <ol class="wt-learn">
         {learnings.map(([h, t], i) => <li><span>0{i + 1}</span><b>{h}</b><p>{t}</p></li>)}
@@ -324,7 +342,8 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     const update = () => {
       const r = story.getBoundingClientRect();
       const p = reduce ? 1 : Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
-      frame.dataset.beat = String(Math.min(3, Math.floor(p * 3) + 1));
+      // Steps 2 and 3 only. The 60-second version above covers step 1.
+      frame.dataset.beat = p < 0.5 ? '2' : '3';
     };
     update();
     addEventListener('scroll', update, { passive: true });

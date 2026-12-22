@@ -1,0 +1,198 @@
+---
+// AMA Phoenix website redesign (The GIT Creative Agency, 2025). Atharva was the design lead.
+// Facts come from the team's own slides and Behance page (names, tools). Launch data and tester counts aren't
+// in them, so the page says so instead of guessing.
+import { Picture } from 'astro:assets';
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import Glance from '../../components/case/Glance.astro';
+import Brief from '../../components/case/Brief.astro';
+import MetricTag from '../../components/case/MetricTag.astro';
+import CaseSidebar from '../../components/case/CaseSidebar.astro';
+import SectionPill from '../../components/case/SectionPill.astro';
+import '../../styles/aibi.css';
+import '../../styles/ama.css';
+
+import home from '../../assets/ama/home.jpg';
+import before from '../../assets/ama/before.jpg';
+import membership from '../../assets/ama/membership.jpg';
+import events from '../../assets/ama/events.jpg';
+import systemNav from '../../assets/ama/system-nav.jpg';
+import systemType from '../../assets/ama/system-type.jpg';
+
+const sections = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'problem', label: 'The old site' },
+  { id: 'structure', label: 'Structure' },
+  { id: 'direction', label: 'Visual direction' },
+  { id: 'pages', label: 'The new pages' },
+  { id: 'system', label: 'Design system' },
+  { id: 'outcome', label: 'Outcome' },
+];
+const num = (id: string) => String(sections.findIndex((s) => s.id === id)).padStart(2, '0');
+
+const glance = [['2', 'new menu items: Career and Resources'], ['4', 'visual directions, one picked with the client'], ['7', 'people on the team']];
+const meta = [
+  ['Role', 'Design lead'],
+  ['Agency', 'The GIT Creative Agency'],
+  ['Year', '2024 – 2025'],
+  ['Tools', 'Figma, Wix'],
+  ['Status', 'Not launched'],
+];
+
+const brief = {
+  problem: 'People couldn’t get where they wanted on the AMA Phoenix site. Volunteers had trouble finding the resources and the job board.',
+  role: 'Design lead on a team of seven at The GIT Creative Agency.',
+  outcome: 'A new structure, page designs and a design system. The test comments were positive. The site didn’t launch, so I can’t say how it would have done.',
+  tradeoff: 'Career and Resources took two menu spots. Sponsors moved under About Us, and Community is no longer a menu item.',
+  decisions: [
+    ['Put careers in the menu', 'The job board was hard to find. In the redesign, Career holds both job boards and volunteering.'],
+    ['Agree on a look first', 'We showed the client four directions. They picked one before we built the wireframes.'],
+    ['Show every plan side by side', 'The student plan sat at the bottom of the old page. In the redesign, all three plans open it, side by side.'],
+  ] as [string, string][],
+};
+
+const problems = [
+  ['Hard to navigate', 'People couldn’t easily reach the section they wanted.'],
+  ['Pages with gaps', 'Some pages were missing information, like the one for events.'],
+  ['Resources out of reach', 'Volunteers struggled to find the resources and the job board.'],
+  ['Too much text', 'Every page was full of copy, with little hierarchy to guide you.'],
+];
+// The journey map, for a marketing student thinking about joining.
+const journey = [
+  ['Explore', 'She finishes a blog post and clicks a related link. It’s a 404.'],
+  ['Consider', 'An event is free for members, but the text is small and hard to find.'],
+  ['Decide', 'The price jumps out. The student plan is at the bottom of the page.'],
+  ['Give up', 'She looks for local events, finds nothing specific and leaves.'],
+];
+
+const menu = {
+  before: ['Events', 'Membership', 'Sponsors', 'Community', 'About Us', 'Blog'],
+  after: ['Events', 'Membership', 'Career', 'Resources', 'Blog', 'About Us'],
+};
+const map = [
+  ['Events', ['Spectrum Awards', 'Upcoming events', 'Past events', 'Speakers app']],
+  ['Membership', []],
+  ['Career', ['AMA Phoenix job board', 'AMA national job board', 'Volunteer']],
+  ['Resources', ['Business directory', 'Certifications', 'Workshops']],
+  ['Blog', []],
+  ['About Us', ['Board and volunteers', 'Sponsors', 'Constitution', 'Bylaws']],
+] as [string, string[]][];
+
+const directions = ['Bento grid', 'Arizona theme', 'White space', '3D and layering'];
+
+const pages = [
+  { img: membership, h: 'Membership', t: 'Three plans side by side, each with its price, what you get and a way to join. Below them, a section called “Convince Your Boss” has a pitch deck to download.', alt: 'The membership page with three plans: undergrad collegiate, professional or academic, and group.' },
+  { img: events, h: 'Events', t: 'One place for every event, led by the Spectrum Awards with a countdown. Sponsors get a strip here too.', alt: 'The events page, with the AMA Spectrum Awards 2025, a countdown and a row of sponsors.' },
+];
+
+const quotes = ['The site feels trustworthy. I’d consider joining events.', 'Bold. Collaborative. Official.', 'Neat, informative, easy to navigate.'];
+const team = ['Lauren Dobbins', 'Lemmuel Escalona', 'Tanvi Malhotra', 'Daniel Lee', 'Ayondeep Phukan', 'Nidhi Mehta'];
+
+const next = [
+  { title: 'ASU Navigator', kind: 'AI, B2C', href: '/projects/careercatalyst' },
+  { title: 'Sorcea Labs', kind: 'B2B, Dashboards', href: '/projects/sorcea' },
+  { title: 'Tesla Usability Study', kind: 'Coursework', href: '/projects/tesla' },
+];
+const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif', 'webp'] as const, fallbackFormat: 'webp' as const, widths: [...new Set([400, 800, 1200, 1800].filter((w) => w < img.width).concat(img.width))], sizes });
+---
+
+<CaseStudy title="AMA Phoenix" description="Redesigning the website of the American Marketing Association's Phoenix chapter, as design lead." next={next} bodyClass="aibi ama sheet nav-in" showHeader={false}>
+  <Fragment slot="head">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400;500&display=swap" />
+  </Fragment>
+
+  <CaseSidebar name="AMA Phoenix" sections={sections} />
+  <SectionPill name="AMA Phoenix" sections={sections} color="#1f3150" />
+
+  <main class="ab-main">
+    <section class="ab-card ab-sec am-hero" id="overview">
+      <div class="am-hero-text">
+        <p class="am-eyebrow">American Marketing Association, Phoenix · Website redesign · 2024 – 2025</p>
+        <h1 class="am-h1">The job board was hard to find. We gave careers a place in the menu.</h1>
+        <Glance stats={glance} />
+        <div class="am-hero-row">
+          <p class="am-hero-lead">AMA Phoenix is a chapter for marketers, from students to people running teams. I was the design lead on its website redesign.</p>
+          <dl class="am-hero-meta">{meta.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        </div>
+      </div>
+      <figure class="am-band"><div><Picture {...pic(home, '(min-width: 1200px) 1040px, 90vw')} alt="The redesigned AMA Phoenix home page: “Elevate your marketing career with AMA”." loading="eager" /></div></figure>
+    </section>
+
+    <Brief {...brief} />
+
+    <section class="ab-card ab-sec" id="problem">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">{num('problem')} · The old site</p><h2 class="ab-h">Four problems, and a journey that ended in giving up.</h2></div>
+        <div class="sx-lede"><p>We built personas and a journey map from an earlier team’s research and the client’s analytics.</p></div>
+      </header>
+      <div class="am-two">
+        <figure class="am-shot"><Picture {...pic(before, '(min-width: 900px) 560px, 90vw')} alt="The old home page: a webinar banner, a video beside a block of text, and a menu with Sponsors and Community." /><figcaption>The home page before</figcaption></figure>
+        <dl class="am-list">{problems.map(([h, t]) => <div><dt>{h}</dt><dd>{t}</dd></div>)}</dl>
+      </div>
+      <h3 class="am-sub">The journey map, for a student persona</h3>
+      <ol class="am-journey">{journey.map(([h, t]) => <li><b>{h}</b><p>{t}</p></li>)}</ol>
+    </section>
+
+    <section class="ab-card ab-sec" id="structure">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">{num('structure')} · Structure</p><h2 class="ab-h">Six menu items before, six after. Two of them changed.</h2></div>
+        <div class="sx-lede"><p>The menu stayed the same length. What changed is where it takes you.</p></div>
+      </header>
+      <div class="am-menus">
+        <div><p>Before</p><ul>{menu.before.map((m) => <li class:list={{ out: !menu.after.includes(m) }}>{m}{!menu.after.includes(m) && <span class="sr-only"> (removed)</span>}</li>)}</ul></div>
+        <div><p>After</p><ul>{menu.after.map((m) => <li class:list={{ in: !menu.before.includes(m) }}>{m}{!menu.before.includes(m) && <span class="sr-only"> (new)</span>}</li>)}</ul></div>
+      </div>
+      <ul class="am-map" aria-label="The new site map">
+        {map.map(([h, kids]) => <li><b>{h}</b>{kids.length > 0 && <ul>{kids.map((k) => <li>{k}</li>)}</ul>}</li>)}
+      </ul>
+      <p class="am-note"><b>What it cost.</b> Sponsors had their own spot in the menu. In the redesign they sit under About Us, with a strip on the Events page. Community is no longer in the menu.</p>
+    </section>
+
+    <section class="ab-card ab-sec" id="direction">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">{num('direction')} · Visual direction</p><h2 class="ab-h">Four directions. The client picked one.</h2></div>
+        <div class="sx-lede"><p>We followed AMA’s style guide for colour and type.</p></div>
+      </header>
+      <ul class="am-dirs">{directions.map((d, i) => <li class:list={{ on: i === 3 }}>{d}{i === 3 && <span>Picked</span>}</li>)}</ul>
+    </section>
+
+    <section class="ab-card ab-sec" id="pages">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">{num('pages')} · The new pages</p><h2 class="ab-h">Each page answers the question you came with.</h2></div>
+        <div class="sx-lede"><p>How much is it? What’s on? Two pages that had to work harder.</p></div>
+      </header>
+      <div class="am-pages">
+        {pages.map((p) => <figure><div><Picture {...pic(p.img, '(min-width: 900px) 540px, 90vw')} alt={p.alt} /></div><figcaption><b>{p.h}</b>{p.t}</figcaption></figure>)}
+      </div>
+    </section>
+
+    <section class="ab-card ab-sec" id="system">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">{num('system')} · Design system</p><h2 class="ab-h">One set of parts for every page.</h2></div>
+        <div class="sx-lede"><p>Type, icons, menus, buttons and form fields, with their hover, disabled and error states.</p></div>
+      </header>
+      <figure class="am-shot am-wide" tabindex="0" role="group" aria-label="Icons and menus. Scrolls sideways on small screens."><Picture {...pic(systemNav, '(min-width: 900px) 1100px, 960px')} alt="Icons, the menu on desktop and mobile, breadcrumbs, dropdowns and page numbers." /></figure>
+      <figure class="am-shot am-wide" tabindex="0" role="group" aria-label="Type and buttons. Scrolls sideways on small screens."><Picture {...pic(systemType, '(min-width: 900px) 1100px, 720px')} alt="The type scale from 56px titles to 16px text, and buttons in default, hover and disabled states." /></figure>
+    </section>
+
+    <section class="ab-card ab-sec" id="outcome">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">{num('outcome')} · Outcome</p><h2 class="ab-h">Good comments. That isn’t the same as proof.</h2></div>
+        <div class="sx-lede"><p>These are comments from usability testing. The redesign didn’t launch, so there is no live result to show.</p></div>
+      </header>
+      <ul class="am-quotes">{quotes.map((q) => <li>“{q}”</li>)}</ul>
+      <MetricTag kind="Usability test" note="Comments only. I don’t have the number of testers or task results to show, so read these as reactions." />
+      <div class="am-team">
+        <h3>Who made it</h3>
+        <p>I was the design lead. The team was {team.slice(0, -1).join(', ')} and {team.at(-1)}, at The GIT Creative Agency.</p>
+        <p><a href="https://www.behance.net/gallery/224792875/AMA-Phoenix-UX-Development" target="_blank" rel="noopener">See the full project on Behance ↗<span class="sr-only"> (opens in a new tab)</span></a></p>
+      </div>
+    </section>
+  </main>
+</CaseStudy>
+
+<script>
+  import Lenis from 'lenis';
+  import 'lenis/dist/lenis.css';
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) (window as any).__lenis = new Lenis({ autoRaf: true, lerp: 0.1 });
+</script>

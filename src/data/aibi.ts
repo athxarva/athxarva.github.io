@@ -35,9 +35,9 @@ export const aibiOverview = {
 };
 
 export const aibiNext = [
-  { title: 'Sorcea Labs', kind: 'B2B SaaS', href: '/projects/sorcea' },
+  { title: 'Sorcea Labs', kind: 'B2B, Dashboards', href: '/projects/sorcea' },
   { title: 'ASU Navigator', kind: 'AI, B2C', href: '/projects/careercatalyst' },
-  { title: 'AZ Water Chatbot', kind: 'UX research, Redesign', href: '/projects/azwaterchatbot' },
+  { title: 'Arizona Water Chatbot', kind: 'Research, redesign', href: '/projects/azwaterchatbot' },
 ];
 
 // 01 · The problem. The loop and roster are an illustration, not real data.

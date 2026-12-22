@@ -5,6 +5,8 @@
 import { Picture } from 'astro:assets';
 import CaseStudy from '../../layouts/CaseStudy.astro';
 import Glance from '../../components/case/Glance.astro';
+import Brief from '../../components/case/Brief.astro';
+import MetricTag from '../../components/case/MetricTag.astro';
 import CaseSidebar from '../../components/case/CaseSidebar.astro';
 import SectionPill from '../../components/case/SectionPill.astro';
 import '../../styles/aibi.css';
@@ -40,7 +42,7 @@ const sections = [
 ];
 const num = (id: string) => String(sections.findIndex((s) => s.id === id)).padStart(2, '0');
 
-const glance = [['7', 'people tested in person'], ['77%', 'task success on tesla.com'], ['25+', 'usability issues found']];
+const glance = [['7', 'people tested in person'], ['77%', 'task success on tesla.com', 'Usability test', '7 people'], ['25+', 'usability issues found', 'Usability test', '7 people']];
 const fit = ['UX research and redesign', 'Automotive e-commerce', 'Audit → redesign'];
 const meta = [
   ['Role', 'UX research, redesign'],
@@ -48,6 +50,19 @@ const meta = [
   ['Context', 'Coursework'],
   ['Tools', 'Figma, Google Docs, Zoom'],
 ];
+
+const brief = {
+  problem: 'Tesla.com showed a price with estimated gas savings already taken off. It also forgot the car you built unless you signed up.',
+  role: 'UX research and redesign. I audited the site, surveyed buyers, tested it and redesigned the build and checkout pages.',
+  outcome: 'Testing the live site found 25+ issues, with 77% task success. The redesign is a prototype. I have no after number for it.',
+  limitLabel: 'Constraint',
+  tradeoff: 'A small coursework study: 7 testers and 11 survey answers. Enough to find problems, not to speak for every buyer.',
+  decisions: [
+    ['Show the real price first', 'Starting price and total price now come before any savings.'],
+    ['Save without signing up', 'Finding a build again meant remembering it or giving an email. Now you can save it or share it.'],
+    ['Show people where they are', 'Everyone flagged navigation. I added breadcrumbs, search and recently viewed cars.'],
+  ] as [string, string][],
+};
 
 const methods = ['Heuristic audit', 'WCAG audit', 'Survey', 'Personas and stories', 'Usability testing'];
 const tasks = ['Customise a chosen Tesla model', 'Check inventory, availability and pricing', 'Manage an owner account and updates', 'Find detailed specs in the Learn section'];
@@ -111,13 +126,13 @@ const proto =
 const learnings = [
   ['Great UI can hide UX debt', 'The site looks excellent. The heuristics found where it still gets in the way.'],
   ['Accessibility is a standard', 'WCAG turned “feels fine” into a level: A, with work to do for AA.'],
-  ['Watch, don’t ask', 'Every fix came from seeing someone hesitate, not from the survey.'],
+  ['Watch, don’t ask', 'The audit found the price and saving problems. Watching people showed me where they got lost.'],
 ];
 
 const next = [
-  { title: 'AiBi', kind: 'B2B SaaS', href: '/projects/aibi' },
   { title: 'ASU Navigator', kind: 'AI, B2C', href: '/projects/careercatalyst' },
-  { title: 'Arizona Water Chatbot', kind: 'Research, redesign', href: '/projects/azwaterchatbot' },
+  { title: 'Sorcea Labs', kind: 'B2B, Dashboards', href: '/projects/sorcea' },
+  { title: 'AMA Phoenix', kind: 'Website redesign', href: '/projects/ama' },
 ];
 const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif', 'webp'] as const, fallbackFormat: 'webp' as const, widths: [...new Set([400, 800, 1200, 1800].filter((w) => w < img.width).concat(Math.min(img.width, 2000)))], sizes, alt: '' });
 ---
@@ -145,6 +160,8 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
         <Picture {...pic(mockup, '(min-width: 1200px) 1200px, 100vw')} alt="The redesigned Model S page on a laptop." loading="eager" />
       </figure>
     </section>
+
+    <Brief {...brief} />
 
     <!-- Story: the price you see → the build you lose → the redesign. -->
     <section class="ab-story tx-story" data-story aria-label="The story in brief">
@@ -259,6 +276,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
           <p class="key"><span><i class="k1"></i>Strong interest</span><span><i class="k2"></i>Other answers</span></p>
         </figure>
       </div>
+      <MetricTag kind="Research finding" n="11 responses" note="An online survey. Small, so it shows leanings, not what car buyers think in general." />
     </section>
 
     <!-- 05 · Personas -->
@@ -285,6 +303,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
         <div class="sx-lede"><p>In-person sessions with real tasks, a facilitator and a note-taker.</p></div>
       </header>
       <dl class="tx-stats">{stats.map(([n, l]) => <div><dd>{n}</dd><dt>{l}</dt></div>)}</dl>
+      <MetricTag kind="Usability test" n="7 people" note="In-person sessions on tesla.com, before the redesign." />
       <ul class="tx-quotes">{quotes.map((q, i) => <li><p>“{q}”</p><span>Participant {i + 1}</span></li>)}</ul>
     </section>
 

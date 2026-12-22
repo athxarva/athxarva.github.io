@@ -72,7 +72,7 @@ export const stops: Stop[] = [
     code: 'SORCEA',
     company: 'Sorcea Labs',
     role: 'UX Design Intern',
-    dates: 'May – Aug 2026',
+    dates: 'Aug – Sep 2025, May – Aug 2026',
     place: 'New York', // TODO: confirm remote or on-site
     quirk: '',
     result: 'Shipped the skin scanner app, 3,000+ monthly users',

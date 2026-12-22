@@ -265,6 +265,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
   :global(body.side-dragging) .cs-resize::after {
     opacity: 0.45;
   }
+  .cs-resize:focus-visible::after {
+    opacity: 1;
+  }
   .cs-resize:focus-visible {
     outline: none;
   }

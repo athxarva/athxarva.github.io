@@ -1,0 +1,121 @@
+---
+// Retrospective exploration for ASU Navigator: what happens when a goal is too vague to match.
+// It says so, asks one question, keeps what was typed, and always leaves a way out.
+// Programs come from the case study's own catalog list.
+type Pick = [string, string];
+const routes: { id: string; label: string; goal: string; sure: string; picks: Pick[] }[] = [
+  { id: 'lead', label: 'Lead people or projects', goal: 'Lead people or projects', sure: 'A good match for this goal', picks: [
+    ['Agile Project Management', 'Most project roles expect you to know it.'],
+    ['Team Leadership', 'Your background shows analysis, not managing people.'],
+    ['Negotiation', 'Leading a project means agreeing scope and deadlines.'],
+  ] },
+  { id: 'data', label: 'Go deeper into data', goal: 'Go deeper into data', sure: 'A good match for this goal', picks: [
+    ['Data Analytics', 'The closest step up from business analysis.'],
+    ['Data Visualization', 'Helps other people act on what you find.'],
+    ['Python for Everyone', 'Lets you work past what a spreadsheet can do.'],
+  ] },
+  { id: 'field', label: 'Move to a new field', goal: 'Move to a new field', sure: 'A loose match. I don’t know which field, so these are three directions to compare', picks: [
+    ['UX Fundamentals', 'Uses the interviewing side of your work.'],
+    ['Digital Marketing', 'Builds on your marketing degree.'],
+    ['Healthcare Management', 'A new industry, with work you already know.'],
+  ] },
+];
+const notes = [
+  ['It says what it doesn’t know', 'Three confident picks from a vague goal would look right and be wrong.'],
+  ['It keeps what you typed', 'Your background and your own words stay on top. Nothing gets retyped.'],
+  ['It asks one question', 'Not a longer form. Each answer changes the picks.'],
+  ['There is always a way out', '“I’m not sure” is a real answer. It gives you the catalog, not a guess.'],
+];
+---
+
+<div class="vg" data-vague>
+  <p class="tag"><b>Retrospective exploration</b> I designed this after the project. It isn’t part of what launched, and the programs are examples.</p>
+  <div class="grid">
+    <div class="app">
+      <dl class="ctx">
+        <div><dt>My background</dt><dd>Marketing degree, junior business analyst</dd></div>
+        <div><dt>My goal</dt><dd>“I want something better”<span data-more></span></dd></div>
+      </dl>
+      <div class="stage">
+        <div data-state="ask">
+          <h3 tabindex="-1">I can’t pick programs from this goal yet.</h3>
+          <p>I know where you’re starting. I don’t know where you want to go, and I’d rather ask than guess. What sounds closest?</p>
+          <div class="opts">
+            {routes.map((r) => <button type="button" data-go={r.id} data-goal={r.goal}>{r.label}</button>)}
+            <button type="button" class="quiet" data-go="none">I’m not sure</button>
+          </div>
+        </div>
+        {routes.map((r) => (
+          <div data-state={r.id} hidden>
+            <h3 tabindex="-1">Three programs to start with</h3>
+            <p>{r.sure}.</p>
+            <ol>{r.picks.map(([t, why]) => <li><b>{t}</b><span>Why this: {why}</span></li>)}</ol>
+            <button type="button" class="quiet" data-go="ask">← Change my answer</button>
+          </div>
+        ))}
+        <div data-state="none" hidden>
+          <h3 tabindex="-1">Then I won’t guess.</h3>
+          <p>Browse the catalog by the jobs people do. I’ll keep your background, so you can come back with a goal whenever you have one.</p>
+          <ul class="jobs">{['Project manager', 'Data analyst', 'Marketing lead', 'UX designer'].map((j) => <li>{j}</li>)}</ul>
+          <button type="button" class="quiet" data-go="ask">← Back to the question</button>
+        </div>
+      </div>
+    </div>
+    <ol class="notes">{notes.map(([h, t]) => <li><b>{h}</b><p>{t}</p></li>)}</ol>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-vague]').forEach((box) => {
+    const states = [...box.querySelectorAll<HTMLElement>('[data-state]')];
+    const more = box.querySelector<HTMLElement>('[data-more]')!;
+    box.querySelectorAll<HTMLButtonElement>('[data-go]').forEach((b) =>
+      b.addEventListener('click', () => {
+        states.forEach((s) => (s.hidden = s.dataset.state !== b.dataset.go));
+        more.textContent = b.dataset.goal ? ` → ${b.dataset.goal}` : '';
+        // The button just pressed is gone, so focus moves to the new heading.
+        const h = box.querySelector<HTMLElement>('[data-state]:not([hidden]) h3')!;
+        h.focus({ preventScroll: true });
+        // On a phone the pressed button can sit well below the heading it leads to.
+        h.scrollIntoView({ block: 'nearest' });
+      }),
+    );
+  });
+</script>
+
+<style>
+  .vg { max-width: none; }
+  .tag { margin: 0 0 20px; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+  .tag b { margin-right: 8px; padding: 4px 9px; border: 1px dashed currentColor; border-radius: 6px; font-weight: 500; font-size: 13px; color: var(--brand); white-space: nowrap; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 12px; }
+  .app, .notes { margin: 0; padding: var(--sx-pad); border-radius: var(--sx-r); background: var(--sx-card); }
+  .ctx { margin: 0 0 28px; border: 1px solid var(--line); border-radius: 6px; }
+  .ctx div { padding: 14px 16px; }
+  .ctx div + div { border-top: 1px solid var(--line); }
+  dt { font-size: 13px; font-weight: 500; }
+  dd { margin: 2px 0 0; font-size: 15px; color: var(--ink-2); }
+  dd span { color: var(--brand); font-weight: 500; }
+  .stage { min-height: 350px; }
+  h3 { margin: 0; font: 500 24px/1.2 var(--font-display); letter-spacing: -0.02em; outline: none; scroll-margin: 96px 0; }
+  h3:focus-visible { border-radius: 3px; outline: 2px solid var(--brand); outline-offset: 4px; }
+  .stage p { max-width: 34em; margin: 10px 0 20px; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  button { min-height: 44px; padding: 10px 16px; border: 1px solid var(--brand); border-radius: 99px; background: none; color: var(--brand); font: 500 15px/1.3 var(--font-display); cursor: pointer; }
+  button:hover { background: var(--brand); color: #fff; }
+  button:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+  .quiet { border-color: var(--line); color: var(--ink); }
+  .quiet:hover { border-color: var(--ink); background: none; color: var(--ink); }
+  .stage ol { display: grid; gap: 8px; margin: 0 0 20px; padding: 0; list-style: none; }
+  .stage ol li { padding: 14px 16px; border: 1px solid var(--line); border-radius: 6px; }
+  .stage ol b { display: block; font-size: 16px; font-weight: 500; }
+  .stage ol span { font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
+  .jobs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; padding: 0; list-style: none; }
+  .jobs li { padding: 7px 12px; border-radius: 6px; background: var(--brand-soft); color: var(--brand); font-size: 14px; }
+  .notes { list-style: none; }
+  .notes li { padding: 18px 0; }
+  .notes li:first-child { padding-top: 0; }
+  .notes li + li { border-top: 1px solid var(--line); }
+  .notes b { font-size: 17px; font-weight: 500; }
+  .notes p { margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
+</style>

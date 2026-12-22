@@ -1,0 +1,47 @@
+---
+// Says what kind of number a figure is, so a target never reads like a result.
+// Optional sample size and a short note on how it was measured.
+export type MetricKind = 'Production outcome' | 'Usability test' | 'Design target' | 'Potential reach' | 'Research finding';
+interface Props {
+  kind: MetricKind;
+  /** Sample size, e.g. "7 people". Leave out if it isn't known. Never guess one. */
+  n?: string;
+  note?: string;
+}
+const { kind, n, note } = Astro.props;
+---
+
+<span class:list={['mtag', { open: kind === 'Design target' || kind === 'Potential reach' }]}>
+  <span class="kind">{kind}{n && <span class="n"> · {n}</span>}</span>
+  {note && <span class="note">{note}</span>}
+</span>
+
+<style>
+  .mtag {
+    display: block;
+    margin-top: 10px;
+    opacity: 1;
+  }
+  .kind {
+    display: inline-block;
+    padding: 3px 8px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: var(--brand-soft, #eef0f4);
+    color: var(--brand, #333);
+    font: 500 11px/1.4 var(--font-display);
+    letter-spacing: 0;
+  }
+  /* Not measured yet: a dashed outline instead of a fill. */
+  .open .kind {
+    border: 1px dashed currentColor;
+    background: none;
+  }
+  .note {
+    display: block;
+    margin-top: 6px;
+    font: 400 13px/1.4 var(--font-display);
+    letter-spacing: 0;
+    color: var(--ink-2, #555);
+  }
+</style>

@@ -16,7 +16,7 @@ body.asu {
 .asu ol,
 .asu ul { margin: 0; padding: 0; list-style: none; }
 .asu li::before { content: none; }
-body.asu .ab-card > :is(.as-hero-text, .as-band, .as-pains, .as-strip, .as-tests, .as-rename, .as-mobile, .as-learn, .as-who, .as-scale, .as-craft, .as-impact, .as-owned) { max-width: none; }
+body.asu .ab-card > :is(.as-hero-text, .as-band, .as-pains, .as-strip, .as-tests, .as-rename, .as-mobile, .as-learn, .as-who, .as-scale, .as-craft, .as-impact, .as-owned, .as-trade) { max-width: none; }
 .asu picture,
 .asu picture img { display: block; width: 100%; height: auto; }
 
@@ -372,3 +372,14 @@ body.asu .sx-lede a.as-live { color: #fff; text-decoration: none; }
   .as-tests .pair { gap: 8px; }
   .as-tests .arrow { font-size: 16px; }
 }
+
+/* ── The trade-off between Version 3 and what launched ── */
+.as-trade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(20px, 3vw, 48px); margin-top: 12px; padding: clamp(24px, 3vw, 36px); border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.as-trade h3 { margin: 0; font-size: clamp(22px, 2.2vw, 30px); font-weight: 500; line-height: 1.15; letter-spacing: -0.03em; }
+.as-trade .t p { margin: 12px 0 0; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+.as-trade dl { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2vw, 32px); margin: 0; }
+.as-trade dt { font-size: 14px; font-weight: 500; color: var(--brand); }
+.as-trade dd { margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+@media (max-width: 1000px) { .as-trade { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .as-trade dl { grid-template-columns: 1fr; } }
+.as-limit { max-width: 46em; margin: 18px 0 0; font-size: 16px; line-height: 1.55; color: var(--ink-2); }

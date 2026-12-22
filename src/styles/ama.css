@@ -1,0 +1,93 @@
+/* AMA Phoenix. Builds on aibi.css and sheet.css in AMA's navy, with its red as the accent. */
+body.ama {
+  --brand: #b42a26;
+  --brand-soft: #fbeceb;
+  --night: #0a1a3a;
+  --cs-accent: var(--brand);
+}
+.ama :is(ol, ul) { margin: 0; padding: 0; list-style: none; }
+.ama li::before { content: none; }
+:where(.ama) figure { margin: 0; }
+.ama :is(picture, picture img) { display: block; width: 100%; height: auto; }
+body.ama .ab-card > :not(.sx-head) { max-width: none; }
+
+/* ── Hero ── */
+body.ama #overview { display: block; min-height: 0; padding-top: clamp(96px, 12vh, 140px); padding-bottom: 0; }
+@media (min-width: 900px) { body.ama #overview { margin-left: var(--stage-l); padding-left: var(--gut); } }
+.am-hero-text { max-width: 1180px; padding-right: var(--gut); }
+.am-eyebrow { font: var(--label); letter-spacing: var(--label-track); color: var(--brand); }
+.am-h1 { max-width: 16em; margin-top: 18px; text-wrap: balance; font: var(--h1); letter-spacing: var(--h-track); }
+.am-hero-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; margin-top: 28px; }
+.am-hero-lead { max-width: 32em; font-size: clamp(16px, 1.25vw, 18px); line-height: 1.55; color: var(--ink-2); }
+.am-hero-meta { display: grid; grid-template-columns: repeat(2, auto); gap: 20px 32px; margin: 0; }
+.am-hero-meta dt { font: 500 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.am-hero-meta dd { margin: 8px 0 0; font-size: 14px; }
+@media (max-width: 1100px) { .am-hero-row { flex-direction: column; align-items: flex-start; } }
+.am-band { margin: clamp(48px, 7vh, 80px) calc(-1 * var(--gut) - var(--stage-r)) 0 calc(-1 * var(--gut)); padding: clamp(28px, 5vw, 72px) clamp(20px, 5vw, 72px) 0; overflow: hidden; background: linear-gradient(#31476f, #1f3150); }
+.am-band > div { max-width: 1040px; margin: 0 auto; overflow: hidden; border-radius: 6px 6px 0 0; box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.8); }
+
+/* ── Shared cards ── */
+.ama :is(.am-shot picture, .am-list, .am-journey li, .am-menus, .am-map, .am-dirs li, .am-pages figure, .am-quotes li) { overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.am-shot + .am-shot { margin-top: 12px; }
+.am-shot figcaption { margin-top: 10px; font-size: 14px; color: var(--ink-2); }
+.am-two { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.am-list { margin: 0; }
+.am-list > div { padding: 18px 22px; }
+.am-list > div + div { border-top: 1px solid var(--line); }
+.am-list dt, .am-journey b { font-size: 17px; font-weight: 500; }
+.am-list dd, .am-journey p { margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+.ama .am-sub { margin: 40px 0 14px; font: var(--h4); letter-spacing: -0.02em; }
+.am-journey { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.am-journey li { padding: 20px 22px; }
+
+/* ── Structure ── */
+.am-menus > div { display: grid; grid-template-columns: 80px 1fr; align-items: center; gap: 16px; padding: 18px 22px; }
+.am-menus > div + div { border-top: 1px solid var(--line); }
+.am-menus p { margin: 0; font-size: 14px; color: var(--ink-2); }
+.am-menus ul { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.am-menus li { padding: 8px 10px; border-radius: 6px; font-size: 15px; text-align: center; }
+.am-menus .out { color: var(--ink-2); text-decoration: line-through; }
+.am-menus .in { background: var(--brand-soft); color: var(--brand); font-weight: 500; }
+.am-map { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; margin-top: 12px !important; padding: 22px !important; }
+.am-map b { display: block; padding-bottom: 8px; border-bottom: 2px solid #1f3150; font-size: 15px; font-weight: 500; }
+.am-map ul li { margin-top: 10px; font-size: 14px; line-height: 1.35; color: var(--ink-2); }
+.am-note { max-width: 46em !important; margin: 18px 0 0; font-size: 16px; line-height: 1.55; color: var(--ink-2); }
+.am-note b { font-weight: 500; color: var(--ink); }
+
+/* ── Direction, pages, outcome ── */
+.am-dirs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.am-dirs li { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; min-height: 104px; padding: 18px 20px; font-size: 18px; font-weight: 500; letter-spacing: -0.02em; color: var(--ink-2); }
+.ama .am-dirs .on { border-color: #1f3150; background: #1f3150; color: #fff; }
+.am-dirs span { font-size: 13px; font-weight: 400; letter-spacing: 0; }
+/* Column widths follow the two images' own shapes, so nothing is cropped and heights match. */
+.am-pages { display: grid; grid-template-columns: 1.24fr 1fr; gap: 12px; }
+.am-pages figure > div { border-bottom: 1px solid var(--line); }
+.am-pages figcaption { padding: 20px 22px 24px; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+.am-pages figcaption b { display: block; margin-bottom: 4px; font-size: 18px; font-weight: 500; color: var(--ink); }
+.am-quotes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.am-quotes li { padding: 22px; font-size: 19px; font-weight: 500; line-height: 1.35; letter-spacing: -0.02em; }
+body.ama .ab-card > .mtag { margin-top: 14px; }
+.am-team { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); }
+.am-team h3 { margin: 0; font: var(--h4); letter-spacing: -0.02em; }
+.am-team p { max-width: 46em; margin: 10px 0 0; font-size: 16px; line-height: 1.55; color: var(--ink-2); }
+.am-team a { color: var(--brand); text-underline-offset: 3px; text-decoration: underline; }
+
+@media (max-width: 1100px) { .am-map, .am-menus ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+  .am-two, .am-pages, .am-quotes { grid-template-columns: 1fr; }
+  .am-journey, .am-dirs { grid-template-columns: 1fr 1fr; }
+  .am-map { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .am-menus > div { grid-template-columns: 1fr; gap: 10px; }
+  .am-menus ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .am-journey { grid-template-columns: 1fr; }
+  .am-map, .am-menus ul { grid-template-columns: 1fr 1fr; }
+}
+/* The design system stays readable on small screens: scroll it sideways instead of shrinking it. */
+@media (max-width: 700px) {
+  .am-wide { overflow-x: auto; }
+  .ama .am-wide picture { width: 960px; }
+  .ama .am-wide + .am-wide picture { width: 720px; }
+}
+.am-wide:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }

@@ -62,6 +62,16 @@ export const play: PlayItem[] = [
     live: 'https://athxarva.github.io/relay/',
   },
   {
+    id: 'finsync',
+    title: 'Finsync',
+    note: 'A finance app concept from my product design course',
+    alt: 'Finsync’s dark dashboard: income and expense totals, a spending chart and a bank card',
+    w: 1600,
+    h: 1039,
+    src: '/images/play/finsync.webp',
+    link: { href: '/projects/finsync', label: 'Read the case study' },
+  },
+  {
     id: 'athgpt',
     title: 'AthGPT',
     note: 'A chat on the Work page that answers questions about me',

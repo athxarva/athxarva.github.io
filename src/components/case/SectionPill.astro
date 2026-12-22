@@ -85,15 +85,19 @@ const { name, sections, color = '#18171c' } = Astro.props;
     font: 500 12px/1 var(--sx-font, var(--font-display));
     color: var(--sx-ink, #18171c);
     opacity: 0;
+    /* Hidden from the keyboard too, not only from sight. */
+    visibility: hidden;
     transform: translate(-50%, 12px);
     pointer-events: none;
     transition:
+      visibility 0.4s,
       opacity 0.4s var(--ease),
       transform 0.5s var(--ease);
   }
   /* Only when the sidebar is folded shut: open, it already names the section. */
   :global(body.side-mini) .sx-pill:global(.show) {
     opacity: 1;
+    visibility: visible;
     transform: translate(-50%, 0);
     pointer-events: auto;
   }

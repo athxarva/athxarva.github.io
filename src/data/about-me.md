@@ -37,7 +37,8 @@ or data-heavy workflows and making them clear, trustworthy and useful.
 
 ## Experience (from my resume)
 
-### Sorcea Labs, UX Design Intern (New York, May 2026 – Aug 2026)
+### Sorcea Labs, UX Design Intern (New York, two stints: Aug – Sep 2025 and May – Aug 2026)
+- The Skyn case study is from the first stint, in 2025.
 - Led end-to-end UX for a B2B analytics platform: user flows, information
   architecture, interaction models and AI features.
 - Redesigned the company website (content hierarchy, navigation, community
@@ -66,13 +67,13 @@ or data-heavy workflows and making them clear, trustworthy and useful.
   Uber, Adidas and Starbucks, contributing to 12% quarterly revenue growth.
 - Designed the MVP and launch of the Arizona state water chatbot, from
   prototype to public launch. Nearly 50,000 people have used it so far.
-- Led the full redesign of the American Marketing Association (AMA) Phoenix
-  chapter website.
+- Design lead on the redesign of the American Marketing Association (AMA)
+  Phoenix chapter website, with a team at The GIT Creative Agency.
 - Mapped 30+ user flows and restructured the information architecture of major
   ASU landing pages based on moderated testing, which cut bounce rates by 44%.
 - Case studies: /projects/careercatalyst (ASU Navigator) and
-  /projects/azwaterchatbot (Arizona Water Chatbot). The AMA Phoenix redesign is
-  on Behance, linked from the home page.
+  /projects/azwaterchatbot (Arizona Water Chatbot). The AMA Phoenix case
+  study is /projects/ama.
 
 ### eBizzbuddy Infotech, UI/UX Designer (Pune, May 2022 – Jul 2023)
 - Designed 10+ responsive web and mobile apps for B2B and B2C clients, with a
@@ -126,10 +127,11 @@ they stay in control, not to take over the workflow. (TODO: confirm whether
 the assistant's internal name can be said publicly.)
 
 ### Sorcea Labs: Skyn, a data platform for beauty brands (/projects/sorcea)
-Sorcea's skin-scanning app collected data (skin type, tone, goals, product
+Atharva also shipped Sorcea's skin-scanning app; its 3,000+ monthly users are the
+app's, not Skyn's. The app collected data (skin type, tone, goals, product
 ratings and reviews) that investors and customers cared about. The founders
 asked me to prototype a way to give beauty brands that data. Research showed
-analysts juggling about a dozen tools and tabs, tools built for data people
+analysts juggling 5 to 7 tools for one analysis, tools built for data people
 rather than for decisions. Version 1 was a structured five-step filter flow;
 testing showed analysts didn't work in a straight line. Version 2 dropped the
 steps and put people straight onto the data. Deeper testing showed filters
@@ -137,25 +139,27 @@ were buried in a dropdown, views and filters were confusing, and products were
 numbered instead of named. The lesson: more control didn't mean better
 insights; the structure had to change, not the feature count. The final design
 has an always-open filter sidebar, one set of controls, named products and an
-insights view. The case study reports going from 12 tabs to 1 tool, a 50% gain
-in efficiency and a 21% increase in funnel trust.
+insights view. It is a prototype, not a launched product. The first two versions were
+tested; there are no results for the final one. The goal was to
+go from 5 to 7 tools to one. There are no usage or time-saved numbers to share.
 
 One engineering pushback I learned from here: I had designed rich chart
 interactions and animations for the dashboard, and engineering flagged they
 would slow it down on lower-end machines. We reframed the question to "which
 interactions actually help decisions?", kept light ones (tooltips, highlight
-states) on the dashboard, and moved richer exploration into a detail view. The
-result was faster and better.
+states) on the dashboard, and moved richer exploration into a detail view.
 
 ### ASU Navigator (/projects/careercatalyst)
 CareerCatalyst gives employees of partners like Uber, Starbucks and Adidas
 access to ASU Online's catalog. Learners didn't know where to start, which
 courses mattered for their goal, or in what order. Navigator (first called
-Pathway Builder) turns a learner's background and goal into an AI-generated,
-editable pathway of courses, tests, videos and projects. I did research,
+Pathway Builder) takes a learner's background and goal and picks three
+programs, each with a reason. An earlier version had an ordered, editable
+pathway, but that was too much to build, so the launched one is simpler. I did research,
 wireframes, prioritised user stories and usability testing. Testing renamed it:
 people read "Pathway Builder" as a tool that would generate brand-new courses.
-It shipped after rounds of research and testing.
+It launched in July 2025, free for anyone. There are no post-launch numbers to
+share.
 
 ### Arizona Water Chatbot (/projects/azwaterchatbot)
 An AI chatbot that answers Arizona residents' questions about water, with ASU's
@@ -163,8 +167,9 @@ Global Futures Laboratory. Water information is scattered and hard to trust,
 so the design puts the source under every reply, offers short or descriptive
 answers, and helps first-time users who don't know what to ask. This was my
 first real conversational UX work: how people phrase questions, how to handle
-unclear input, and how to be informative without overwhelming. The case study
-reports 70% time saved and an 80% usability rating.
+unclear input, and how to be informative without overwhelming. In the second
+round of testing people reached an answer faster, but they were the same people
+as in round one, so some of that may be familiarity.
 
 ### Other work
 - Finsync (/projects/finsync): a finance app concept from a product design
@@ -173,7 +178,9 @@ reports 70% time saved and an 80% usability rating.
 - Tesla usability study (/projects/tesla): coursework (2023). Seven
   participants surfaced 25+ usability issues on tesla.com's vehicle pages; the
   redesign puts real price, availability and saved designs up front.
-- AMA Phoenix website redesign (on Behance).
+- AMA Phoenix website redesign (/projects/ama): design lead on a team of seven.
+  Career and Resources got places in the menu because people couldn't find the
+  job board. The redesign was tested but didn't launch.
 
 ### Earlier AI work (TODO: confirm)
 - TODO: confirm. I published a research paper in NLP during my computer
@@ -360,6 +367,6 @@ From the About page sketchbook (/about): sneakers (a white Air Force 1 with a
 red swoosh that I clean more than I'd like to admit), sketchbooks and marker
 drawings (I filled sketchbooks before I designed screens, and every product
 starts as a pencil sketch), street food (vada pav with a fried chilli: small,
-cheap, does one job perfectly), a meal-prep bowl I make on repeat, a Jawa 42
-Bobber I keep visiting in the showroom, Mandai market in Pune, and a money tree
+cheap, does one job perfectly), a meal-prep bowl I make on repeat, my own
+custom Jawa 42 Bobber motorcycle, Mandai market in Pune, and a money tree
 that's still alive.
