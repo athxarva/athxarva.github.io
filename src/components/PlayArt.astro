@@ -58,7 +58,7 @@ const art = item.art;
         <span class="you">How do you work with engineers?</span>
         <span class="wait"><i /><i /><i /></span>
         <span class="say">{answer.map((l, i) => <span style={`--i:${i}`}>{l}</span>)}</span>
-        <span class="box">Ask about Atharva…<svg viewBox="0 0 16 16"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" /></svg></span>
+        <span class="more"><i>↳</i>Where are you based?</span>
       </span>
     )}
 
@@ -374,28 +374,15 @@ const art = item.art;
     width: max-content;
     animation: gpt-type 11s calc(var(--i) * 0.75s) infinite backwards;
   }
-  .chat > .box {
-    right: 0;
+  .chat > .more {
     bottom: 0;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 2.4cqw 2.4cqw 2.4cqw 4.4cqw;
-    border: 1px solid var(--line);
-    border-radius: 4.6cqw;
+    gap: 2.2cqw;
     color: var(--muted);
   }
-  .box svg {
-    width: 9cqw;
-    height: 9cqw;
-    padding: 2.3cqw;
-    border-radius: 50%;
-    background: var(--ink);
-    fill: none;
-    stroke: var(--bg);
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+  .more i {
+    color: var(--ink-soft);
+    font-style: normal;
   }
   @keyframes beat {
     50% { opacity: 0.35; }

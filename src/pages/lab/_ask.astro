@@ -1,7 +1,9 @@
 ---
 // Lab: "Ask about me". A chat panel docked on the right that answers questions about
 // Atharva from src/data/about-me.md, through the Cloudflare Worker in /worker.
-// Local only, noindex. With WORKER_URL empty, a built-in mock streams a canned answer.
+// Not published: the leading underscore keeps this page out of the build, because it has no
+// backend yet. The home page uses prewritten questions instead (components/AthGPT.astro).
+// With WORKER_URL empty, a built-in mock streams a canned answer.
 import Base from '../../layouts/Base.astro';
 import { site } from '../../data/site';
 
@@ -313,7 +315,7 @@ const MAX_QUESTIONS = 6;
 
   // Local stand-in for the worker: streams a canned answer word by word.
   const CANNED: [RegExp, string][] = [
-    [/aibi|audit/i, 'At AiBi, a stealth audit startup, I owned the design of an audit platform. One piece I’m proud of: audit leads spent days chasing their team for independence declarations across email, calls and spreadsheets. I mapped a real engagement, tested a rough AI-built prototype with leads, and turned it into a 3-click workflow.\n\n- The tracker sorts by what needs action\n- Reminders go out on their own\n- Conflicts and the final letter always wait for a person\n\nMore in [the AiBi case study](/projects/aibi).'],
+    [/aibi|audit/i, 'Auditors chased independence declarations over dozens of emails. I designed a workflow that takes them from request to letter in three clicks.\n\n[The full case study](/projects/aibi) is under NDA.'],
     [/engineer|developer|handoff/i, 'I bring engineers in early. Before I polish anything, we talk through feasibility, edge cases and what’s expensive to build. At Sorcea, engineering pushed back on chart animations that would slow the dashboard down, and the fix we found together was better: light interactions up front, richer ones in a detail view.\n\nI also treat handoff as product behaviour, not screens: states, breakpoints, empty states and long content, not just the happy path.'],
     [/ai|autonomy|trust/i, 'My first question is how much autonomy the AI should have: suggest, prepare, act after approval, or act alone. That depends on the risk, how reversible it is and the cost of being wrong.\n\n- **Clarity** about what the AI is doing\n- **Transparency** into its decisions, with sources over abstract confidence scores\n- **Control**, so a person makes the last call on anything that matters\n- **Feedback**, so it gets better\n\nYou can see this in [the AiBi case study](/projects/aibi).'],
   ];

@@ -61,7 +61,7 @@ const sections = [
 ];
 const num = (id: string) => String(sections.findIndex((s) => s.id === id)).padStart(2, '0');
 
-const glance = [['2', 'things to enter: a goal and a background'], ['3 picks', 'per learner, each with a reason'], ['Jul 2025', 'launched, free for anyone']];
+const glance = [['2', 'things to enter: a goal and a background'], ['3 picks', 'per learner, each with a reason'], ['Jul 2025', 'launched, free to use']];
 const meta = [
   ['Role', 'Product designer'],
   ['Timeline', '4 months'],
@@ -79,8 +79,8 @@ const catalog = [
 ];
 const picks: Record<string, [number, string]> = {
   'Agile Project Management': [1, 'The core skill of the role you want'],
-  'Emotional Intelligence': [2, 'Leading people is the gap in your background'],
-  'Leadership Strategies': [3, 'Ends in a certificate employers know'],
+  'Team Leadership': [2, 'Your background shows analysis, not leading people'],
+  'Negotiation': [3, 'You’ll agree scope, budget and dates with other teams'],
 };
 
 const pains = [
@@ -144,7 +144,7 @@ const flow = [
     title: 'Add a background', text: 'One text box. No résumé, no LinkedIn, nothing to sign in to.', img: liveBackground, icon: 'pen', zoom: 1.5,
     alt: 'Background information: a single text box and a “Get my path” button.',
     fx: [{ key: 'bg', kind: 'type' as const, style: typeBox(0.093, 0.468, 0.385, 0.05) }],
-    play: [['move', 0.2, 0.5, 900], ['click'], ['type', 'bg', 'Marketing degree, junior business analyst'], ['wait', 300], ['move', 0.129, 0.678, 800], ['click'], ['wait', 600]],
+    play: [['move', 0.2, 0.5, 900], ['click'], ['type', 'bg', 'I am a junior business analyst at a bank'], ['wait', 300], ['move', 0.129, 0.678, 800], ['click'], ['wait', 600]],
   },
   {
     title: 'See the picks', text: 'Your goal and background stay on top. Each program says why it was picked.', img: resultsTop, icon: 'eye', zoom: 1.6,
@@ -164,7 +164,7 @@ const flow = [
 ];
 
 const impact = [
-  ['Jul 2025', 'launched on CareerCatalyst, free for anyone'],
+  ['Jul 2025', 'launched on CareerCatalyst, free to use'],
   ['2', 'things to enter: a goal and a background'],
   ['3 picks', 'per learner, each with a reason'],
   ['< 60 s', 'from landing to three picks', 'Design target'],
@@ -179,7 +179,7 @@ const learnings = [
 const brief = {
   problem: 'Employees at partner companies got hundreds of ASU programs and no way to tell which ones led to their goal.',
   role: 'Product designer, working with product and engineering. Research synthesis, three rounds of concepts, usability testing, the final UI and the illustrations.',
-  outcome: 'It launched on CareerCatalyst in July 2025, free for anyone. I don’t have post-launch numbers to show here.',
+  outcome: 'It launched on CareerCatalyst in July 2025, free to use. I don’t have post-launch numbers to show here.',
   tradeoff: 'The editable path in Version 3 was too much to build, so we launched three picks. They’re quick to compare and add, but learners lost the order and the control.',
   decisions: [
     ['Ask for less', 'People went back to browsing rather than upload a résumé or link LinkedIn. I took both out and kept the text box.'],
@@ -223,6 +223,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
         </div>
         <div class="as-mock hero"><Picture {...pic(mkHome, '240px')} loading="eager" /></div>
       </figure>
+      <p class="as-note">The programs shown are illustrative examples.</p>
     </section>
 
     <Brief {...brief} />
@@ -388,7 +389,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
         </div>
       </header>
       <FlowPlayer steps={flow as any} app="Safari" time="Tue Jul 1&nbsp;&nbsp;9:41 AM" label="Navigator, step by step" />
-      <p class="as-note">Steps 1–2 are recorded on the live site. Steps 3–4 use the final design files, where the sample reasons are placeholder text.</p>
+      <p class="as-note">Steps 1–2 are recorded on the live site. Steps 3–4 use the final design files. The three programs and their reasons are illustrative examples I updated for this page. They aren’t live results.</p>
       <div class="as-mobile">
         <div class="copy">
           <p class="ab-eyebrow">Mobile</p>
@@ -404,6 +405,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
           <div class="as-mock"><Picture {...pic(mkResults, '300px')} /></div>
         </div>
       </div>
+      <p class="as-note">The programs on the phone are the same illustrative examples.</p>
     </section>
 
     <!-- 07 · Retrospective exploration: a goal too vague to match -->
@@ -418,7 +420,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <!-- 08 · Outcome -->
     <section class="ab-card ab-sec" id="outcome">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('outcome')} · Outcome</p><h2 class="ab-h">Launched in July 2025, free for anyone.</h2></div>
+        <div><p class="ab-eyebrow">{num('outcome')} · Outcome</p><h2 class="ab-h">Launched in July 2025, free to use.</h2></div>
         <div class="sx-lede"><p>ASU launched it as CareerCatalyst Navigator: no transcripts, no prerequisites, a reason behind every pick.</p></div>
       </header>
       <dl class="as-impact">{impact.map(([n, t, tag]) => <div class:list={{ target: !!tag }}><dt>{n}</dt><dd>{t}{tag && <MetricTag kind={tag as any} />}</dd></div>)}</dl>

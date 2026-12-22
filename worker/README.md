@@ -1,6 +1,6 @@
 # Ask-about-me worker
 
-A Cloudflare Worker that sits between the portfolio's chat page (`/lab/ask`) and the
+A Cloudflare Worker that sits between the portfolio's chat page (`/lab/ask`, currently unpublished) and the
 Claude API. It keeps the API key off the site, only answers requests from
 `https://athxarva.github.io` and localhost, limits each IP to 8 questions a minute,
 caps questions at 600 characters and conversations at 6 questions, and streams the
@@ -44,7 +44,8 @@ fallback model it picks (`fallbacks: "default"`).
    Wrangler prints the Worker's URL, like `https://atharva-ask.<your-subdomain>.workers.dev`.
 
 6. **Point the site at it.** Paste that URL into `WORKER_URL` in
-   `src/pages/lab/ask.astro`, then rebuild and publish the site as usual.
+   `src/pages/lab/_ask.astro`, remove the underscore from its name so Astro builds it, then
+   rebuild and publish the site as usual.
 
 Until `WORKER_URL` is set, the page uses a built-in mock that streams a canned answer.
 

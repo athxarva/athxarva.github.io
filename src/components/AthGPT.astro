@@ -1,28 +1,42 @@
 ---
-// AthGPT: a small "ask about me" chat that sits in the home page's sticky intro column, after
-// rachelchen.tech's RacheLLM (welcome line, ↳ suggestions, slim input). It answers from
-// about-me.md through the Cloudflare Worker (see worker/README.md in the main checkout).
-// With WORKER_URL empty, a built-in mock streams a few canned answers so it works locally.
+// AthGPT: a few questions about me in the home page's sticky intro column, after rachelchen.tech's
+// RacheLLM (welcome line, ↳ suggestions). There is no AI and no backend: each question has one
+// answer, written by hand below. Answers can use "- " bullets, **bold** and links to this site.
 
-// Paste the deployed worker URL here. Empty = mock answers.
-const WORKER_URL = '';
-const MAX_QUESTIONS = 6;
-
-const suggestions = [
-  'How do you design AI products?',
-  'What did you work on at AiBi?',
-  'How do you work with engineers?',
+// Keep the facts in step with src/data/about-me.md and the case studies. AiBi is under NDA: its
+// answer is approved public text only. PlayArt.astro shows the start of the engineers answer.
+const qa = [
+  {
+    q: 'How do you design AI products?',
+    a: 'My first question is how much autonomy the AI should have: suggest, prepare, act after approval, or act alone.\n\n- **Clarity** about what the AI is doing\n- **Transparency** into its decisions\n- **Control**, so a person makes the last call\n- **Feedback**, so it gets better\n\nFor transparency, see [the Arizona Water Chatbot](/projects/azwaterchatbot). Every answer can open its source.',
+  },
+  {
+    q: 'What did you work on at AiBi?',
+    a: 'Auditors chased independence declarations over dozens of emails. I designed a workflow that takes them from request to letter in three clicks.\n\n[The full case study](/projects/aibi) is under NDA.',
+  },
+  {
+    q: 'Which of your AI products have launched?',
+    a: 'Two I designed at Arizona State University:\n\n- [ASU Navigator](/projects/careercatalyst): say your goal and background, and it picks three programs, each with a reason. It launched in July 2025.\n- [Arizona Water Chatbot](/projects/azwaterchatbot): it answers residents’ questions about water. The redesign launched, and about 50,000 people have used it.',
+  },
+  {
+    q: 'How do you work with engineers?',
+    a: 'I bring engineers in early. Before I polish anything, we talk through feasibility, edge cases and what’s expensive to build. I also treat handoff as product behaviour, not screens: states, breakpoints, empty states and long content, not just the happy path.',
+  },
+  {
+    q: 'Where are you based?',
+    a: 'I’m a product designer based in Pune, open to roles in India. There’s more [about me here](/about).',
+  },
 ];
 ---
 
-<section class="gpt" aria-labelledby="gpt-title" data-gpt data-url={WORKER_URL} data-max={MAX_QUESTIONS}>
+<section class="gpt" aria-labelledby="gpt-title" data-gpt>
   <header class="gpt-head">
     <button type="button" class="gpt-handle" data-gpt-handle aria-expanded="false" aria-controls="gpt-drawer">
       <h3 id="gpt-title"><span class="gpt-dot" aria-hidden="true"></span>AthGPT</h3>
-      <span class="gpt-hint" aria-hidden="true">Ask me anything</span>
+      <span class="gpt-hint">Prewritten answers</span>
       <svg class="gpt-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10l4-4 4 4" /></svg>
     </button>
-    <button type="button" class="gpt-reset" data-gpt-reset aria-label="Start a new chat" title="New chat" hidden>
+    <button type="button" class="gpt-reset" data-gpt-reset aria-label="Start over" title="Start over" hidden>
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10a6 6 0 1 0 1.8-4.3" /><path d="M4 3.5v3.2h3.2" /></svg>
     </button>
   </header>
@@ -30,48 +44,34 @@ const suggestions = [
   <!-- Closed by default. Drag the handle up (or click it) to open, down to close. -->
   <div class="gpt-drawer" id="gpt-drawer" data-gpt-drawer inert>
   <div class="gpt-scroll" data-gpt-scroll>
-    <div class="gpt-welcome" data-gpt-welcome>
-      <p class="gpt-sub">Ask me about my work, how I design AI products or how I like to work.</p>
-      <ul class="gpt-suggest">
-        {suggestions.map((q) => (
-          <li><button type="button" data-gpt-q={q}><span aria-hidden="true">↳</span>{q}</button></li>
-        ))}
-      </ul>
-    </div>
+    <p class="gpt-sub" data-gpt-intro>I wrote short answers to a few common questions. Pick one.</p>
     <ol class="gpt-log" data-gpt-log aria-live="polite"></ol>
+    <!-- Stays under the conversation; each question drops out once it's asked. -->
+    <ul class="gpt-suggest" data-gpt-questions aria-label="Questions">
+      {qa.map(({ q, a }) => (
+        <li><button type="button" data-q={q} data-a={a}><span aria-hidden="true">↳</span>{q}</button></li>
+      ))}
+    </ul>
   </div>
-
-  <form class="gpt-form" data-gpt-form>
-    <label class="sr-only" for="gpt-input">Ask about Atharva</label>
-    <textarea id="gpt-input" rows="1" maxlength="600" placeholder="Ask about Atharva…"></textarea>
-    <button type="submit" class="gpt-send" aria-label="Send" disabled>
-      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" /></svg>
-    </button>
-  </form>
-  <p class="gpt-note" data-gpt-note>Answers come from my notes and can be wrong.</p>
+  <p class="gpt-note">I wrote these answers myself. No AI is replying.</p>
   </div>
 </section>
 
-<script>
-  type Msg = { role: 'user' | 'assistant'; content: string };
+<noscript><style>[data-gpt] { display: none !important; }</style></noscript>
 
+<script>
   const box = document.querySelector<HTMLElement>('[data-gpt]');
   if (box) {
-    const url = box.dataset.url || '';
-    const maxQuestions = Number(box.dataset.max) || 6;
     const scroller = box.querySelector<HTMLElement>('[data-gpt-scroll]')!;
-    const welcome = box.querySelector<HTMLElement>('[data-gpt-welcome]')!;
+    const intro = box.querySelector<HTMLElement>('[data-gpt-intro]')!;
     const log = box.querySelector<HTMLOListElement>('[data-gpt-log]')!;
-    const form = box.querySelector<HTMLFormElement>('[data-gpt-form]')!;
-    const input = form.querySelector<HTMLTextAreaElement>('textarea')!;
-    const send = form.querySelector<HTMLButtonElement>('.gpt-send')!;
-    const note = box.querySelector<HTMLElement>('[data-gpt-note]')!;
+    const list = box.querySelector<HTMLUListElement>('[data-gpt-questions]')!;
+    const questions = [...list.querySelectorAll<HTMLButtonElement>('button')];
     const resetBtn = box.querySelector<HTMLButtonElement>('[data-gpt-reset]')!;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
-    let messages: Msg[] = [];
-    let busy = false;
-    let controller: AbortController | null = null;
+    // Set while an answer is being revealed: shows the rest of it at once.
+    let finish: (() => void) | null = null;
 
     // ── Rendering: paragraphs, "- " bullets, **bold**, and links to this site's own pages.
     // Built as DOM nodes, never HTML strings.
@@ -117,7 +117,7 @@ const suggestions = [
         }
       }
     }
-    function addMsg(role: Msg['role'], text = '') {
+    function addMsg(role: 'user' | 'assistant', text = '') {
       const li = document.createElement('li');
       li.className = `gpt-msg ${role}`;
       const who = document.createElement('span');
@@ -128,9 +128,6 @@ const suggestions = [
       li.append(who, body);
       if (role === 'user') body.textContent = text;
       log.append(li);
-      welcome.hidden = true;
-      resetBtn.hidden = false;
-      scrollDown(true);
       return { li, body };
     }
     function scrollDown(force = false) {
@@ -138,127 +135,87 @@ const suggestions = [
       if (force || near) scroller.scrollTo({ top: scroller.scrollHeight, behavior: reduce.matches ? 'auto' : 'smooth' });
     }
 
-    // ── Sending
-    const asked = () => messages.filter((m) => m.role === 'user').length;
-    function syncForm() {
-      const full = asked() >= maxQuestions;
-      input.disabled = busy || full;
-      send.disabled = busy || full || !input.value.trim();
-      note.textContent = full
-        ? 'That’s the limit for one chat. Start a new one to keep asking.'
-        : 'Answers come from my notes and can be wrong.';
-    }
-    async function ask(question: string) {
-      question = question.trim().slice(0, 600);
-      if (!question || busy || asked() >= maxQuestions) return;
-      busy = true;
-      messages.push({ role: 'user', content: question });
-      addMsg('user', question);
-      input.value = '';
-      autosize();
-      syncForm();
-
+    // ── Asking
+    function ask(button: HTMLButtonElement) {
+      finish?.();
+      intro.hidden = true;
+      resetBtn.hidden = false;
+      button.parentElement!.hidden = true;
+      list.hidden = questions.every((b) => b.parentElement!.hidden);
+      // The clicked button is gone, so hand focus to the next question.
+      focusNext(questions.indexOf(button));
+      // Busy until the whole answer is in, so screen readers get it once, not word by word.
+      log.setAttribute('aria-busy', 'true');
+      addMsg('user', button.dataset.q!);
       const { li, body } = addMsg('assistant');
-      li.setAttribute('aria-busy', 'true');
-      li.classList.add('thinking');
-      controller = new AbortController();
-      let text = '';
-      try {
-        for await (const chunk of stream(messages, controller.signal)) {
-          text += chunk;
-          li.classList.remove('thinking');
-          render(text, body);
-          scrollDown();
-        }
-        if (!text.trim()) throw new Error('empty');
-        messages.push({ role: 'assistant', content: text });
-      } catch (err) {
-        if ((err as Error).name === 'AbortError') { li.remove(); return; }
-        const m = (err as Error).message;
-        text = m && m !== 'empty' ? m : 'Sorry, I couldn’t answer just now. Try again in a moment.';
-        li.classList.add('error');
-        render(text, body);
-        messages.pop();
-      } finally {
+      reveal(button.dataset.a!, li, body);
+      scrollDown(true);
+    }
+    // The next question still unasked after `from` (wrapping round), or the reset button.
+    function focusNext(from = -1) {
+      const order = [...questions.slice(from + 1), ...questions.slice(0, from + 1)];
+      const next = order.find((b) => !b.parentElement!.hidden) ?? resetBtn;
+      next.focus({ preventScroll: true });
+    }
+    // Word by word after a short pause; all at once with reduced motion. The answer is built once
+    // and its text filled in, so a link keeps its focus and its click while the rest appears.
+    function reveal(text: string, li: HTMLElement, body: HTMLElement) {
+      render(text, body);
+      const parts: [Text, string][] = [];
+      const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const node = walker.currentNode as Text;
+        for (const word of node.data.match(/\s*\S+\s*/g) ?? []) parts.push([node, word]);
+      }
+      let timer = 0;
+      const show = () => {
+        const [node, word] = parts.shift()!;
+        node.data += word;
+        for (let el = node.parentElement; el && el !== body; el = el.parentElement) el.hidden = false;
+      };
+      const done = () => {
+        clearTimeout(timer);
+        finish = null;
         li.classList.remove('thinking');
-        li.removeAttribute('aria-busy');
-        busy = false;
-        controller = null;
-        syncForm();
+        while (parts.length) show();
+        log.removeAttribute('aria-busy');
+        scrollDown();
+      };
+      if (reduce.matches) {
+        parts.length = 0;
+        return done();
       }
+      parts.forEach(([node]) => (node.data = ''));
+      body.querySelectorAll<HTMLElement>('*').forEach((el) => (el.hidden = true));
+      const step = () => {
+        li.classList.remove('thinking');
+        show();
+        if (!parts.length) return done();
+        scrollDown();
+        timer = window.setTimeout(step, 26);
+      };
+      finish = done;
+      li.classList.add('thinking');
+      timer = window.setTimeout(step, 450);
     }
-    async function* stream(history: Msg[], signal: AbortSignal): AsyncGenerator<string> {
-      if (!url) {
-        yield* mock(history[history.length - 1].content, signal);
-        return;
-      }
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: history }),
-        signal,
-      });
-      if (!res.ok || !res.body) {
-        let msg = 'Sorry, I couldn’t answer just now. Try again in a moment.';
-        try { msg = (await res.json()).error || msg; } catch {}
-        throw new Error(msg);
-      }
-      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) return;
-        if (value) yield value;
-      }
-    }
+    questions.forEach((b) => b.addEventListener('click', (e) => {
+      // The list moves up after each pick, so the second half of a double click would land on another question.
+      if (e.detail < 2) ask(b);
+    }));
+    // Focus moves on after each click, so a held Enter key would run through every question.
+    list.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.repeat) e.preventDefault(); });
 
-    // Local stand-in for the worker: streams a canned answer word by word.
-    const CANNED: [RegExp, string][] = [
-      [/aibi|audit/i, 'At AiBi, a stealth audit startup, I owned the design of an audit platform. One piece I’m proud of: audit leads spent days chasing their team for independence declarations across email, calls and spreadsheets. I mapped a real engagement, tested a rough AI-built prototype with leads, and turned it into a 3-click workflow.\n\nMore in [the AiBi case study](/projects/aibi).'],
-      [/engineer|developer|handoff/i, 'I bring engineers in early. Before I polish anything, we talk through feasibility, edge cases and what’s expensive to build. I also treat handoff as product behaviour, not screens: states, breakpoints, empty states and long content, not just the happy path.'],
-      [/ai|autonomy|trust/i, 'My first question is how much autonomy the AI should have: suggest, prepare, act after approval, or act alone.\n\n- **Clarity** about what the AI is doing\n- **Transparency** into its decisions\n- **Control**, so a person makes the last call\n- **Feedback**, so it gets better\n\nYou can see this in [the AiBi case study](/projects/aibi).'],
-    ];
-    async function* mock(q: string, signal: AbortSignal): AsyncGenerator<string> {
-      const answer =
-        CANNED.find(([re]) => re.test(q))?.[1] ??
-        'This is a local preview, so I only know a few canned answers for now. I’m a product designer based in Pune, open to roles in India. There’s more [about me here](/about).';
-      await wait(450, signal);
-      for (const word of answer.split(/(?<=\s)/)) {
-        await wait(reduce.matches ? 5 : 26, signal);
-        yield word;
-      }
-    }
-    function wait(ms: number, signal: AbortSignal) {
-      return new Promise<void>((resolve, reject) => {
-        const t = setTimeout(resolve, ms);
-        signal.addEventListener('abort', () => { clearTimeout(t); reject(new DOMException('Aborted', 'AbortError')); }, { once: true });
-      });
-    }
-
-    // ── Wiring
-    function autosize() {
-      input.style.height = 'auto';
-      input.style.height = `${Math.min(input.scrollHeight, 120)}px`;
-    }
-    input.addEventListener('input', () => { autosize(); syncForm(); });
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
-        e.preventDefault();
-        form.requestSubmit();
-      }
-    });
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      ask(input.value);
-    });
-    box.querySelectorAll<HTMLButtonElement>('[data-gpt-q]').forEach((b) => b.addEventListener('click', () => ask(b.dataset.gptQ!)));
     // ── Drawer: closed by default. Drag the handle up to pull it open, down to push it shut;
-    // a click toggles. While open, its height is auto so it keeps growing as answers stream in.
+    // a click toggles. While open, its height is auto so it keeps growing as answers appear.
     const handle = box.querySelector<HTMLButtonElement>('[data-gpt-handle]')!;
     const drawer = box.querySelector<HTMLElement>('[data-gpt-drawer]')!;
     let open = false;
     let drag: { y: number; h: number; full: number; moved: boolean; id: number } | null = null;
 
-    function settle(to: boolean) {
+    const settle = (to: boolean) => {
+      stopPeek();
+      // Closing makes the drawer inert, so don't leave focus inside it (or on the reset button).
+      if (!to && box.contains(document.activeElement)) handle.focus({ preventScroll: true });
       open = to;
       box.classList.toggle('is-open', to);
       handle.setAttribute('aria-expanded', String(to));
@@ -280,12 +237,13 @@ const suggestions = [
           if (open) drawer.style.height = '';
         });
       }
-      if (to) setTimeout(() => input.focus({ preventScroll: true }), reduce.matches ? 0 : 200);
-    }
+      if (to) setTimeout(() => { if (open && [handle, document.body].includes(document.activeElement as HTMLElement)) focusNext(); }, reduce.matches ? 0 : 200);
+    };
     drawer.style.height = '0px';
 
     handle.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
+      delete handle.dataset.dragged; // a touch drag never sends the click that clears it
       const h = drawer.getBoundingClientRect().height;
       drawer.style.height = 'auto';
       const full = drawer.getBoundingClientRect().height;
@@ -321,7 +279,7 @@ const suggestions = [
       settle(!open);
     });
     box.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && open) { e.preventDefault(); settle(false); handle.focus(); }
+      if (e.key === 'Escape' && open) { e.preventDefault(); settle(false); }
     });
 
     // ── Peek: the first time the bar comes into view, the drawer pulls itself about two-thirds
@@ -336,7 +294,7 @@ const suggestions = [
       if (!open) drawer.style.height = '0px';
     };
     handle.addEventListener('pointerdown', stopPeek, { capture: true });
-    handle.addEventListener('keydown', stopPeek);
+    handle.addEventListener('keydown', () => { delete handle.dataset.dragged; stopPeek(); });
     const peek = () => {
       if (open || drag) return;
       drawer.style.height = 'auto';
@@ -369,16 +327,14 @@ const suggestions = [
     }
 
     resetBtn.addEventListener('click', () => {
-      controller?.abort();
-      messages = [];
-      busy = false;
+      finish?.();
       log.replaceChildren();
-      welcome.hidden = false;
+      questions.forEach((b) => { b.parentElement!.hidden = false; });
+      list.hidden = false;
+      intro.hidden = false;
       resetBtn.hidden = true;
-      input.value = '';
-      autosize();
-      syncForm();
-      input.focus();
+      scroller.scrollTop = 0;
+      focusNext();
     });
   }
 </script>
@@ -386,7 +342,7 @@ const suggestions = [
 <style>
   /* Quiet, like RacheLLM: a hairline above, small sans for chrome, the welcome in the serif. */
   /* Sits at the bottom of the sticky column (margin-top: auto) and grows upward as an
-     answer streams in; once it reaches the intro above, the conversation scrolls. */
+     answer appears; once it reaches the intro above, the conversation scrolls. */
   .gpt {
     display: flex;
     flex-direction: column;
@@ -397,7 +353,6 @@ const suggestions = [
     border-top: 0.5px solid var(--hair);
   }
   .gpt-head,
-  .gpt-drawer > .gpt-form,
   .gpt-note {
     flex: none;
   }
@@ -559,9 +514,6 @@ const suggestions = [
     overscroll-behavior: contain;
     scrollbar-width: thin;
   }
-  .gpt-welcome[hidden] {
-    display: none;
-  }
   .gpt-sub {
     margin: 0;
     max-width: 34ch;
@@ -576,6 +528,9 @@ const suggestions = [
     margin: 12px 0 0;
     padding: 0;
     list-style: none;
+  }
+  .gpt-suggest[hidden] {
+    display: none;
   }
   .gpt-suggest button {
     display: flex;
@@ -609,9 +564,6 @@ const suggestions = [
   .gpt-log :global(.gpt-msg) {
     display: flex;
     flex-direction: column;
-  }
-  .gpt-log:empty {
-    display: none;
   }
   .gpt-log :global(.gpt-msg.user .gpt-text) {
     align-self: flex-end;
@@ -656,10 +608,7 @@ const suggestions = [
   .gpt-log :global(.gpt-text a:hover) {
     text-decoration-color: currentColor;
   }
-  .gpt-log :global(.gpt-msg.error .gpt-text) {
-    color: var(--muted);
-  }
-  /* Three dots while waiting for the first words. */
+  /* Three dots in the pause before the first words. */
   .gpt-log :global(.gpt-msg.thinking .gpt-text)::before {
     content: '';
     display: block;
@@ -675,62 +624,6 @@ const suggestions = [
     }
   }
 
-  .gpt-form {
-    display: flex;
-    align-items: flex-end;
-    gap: 8px;
-    margin-top: 14px;
-    padding: 6px 6px 6px 12px;
-    border: 0.5px solid var(--line);
-    border-radius: 12px;
-    background: var(--surface, transparent);
-    transition: border-color 0.15s;
-  }
-  .gpt-form:focus-within {
-    border-color: var(--muted);
-  }
-  .gpt-form textarea {
-    flex: 1;
-    min-width: 0;
-    padding: 5px 0;
-    border: 0;
-    background: none;
-    color: var(--strong);
-    font: 400 13px/1.35 var(--font-display);
-    letter-spacing: -0.01em;
-    resize: none;
-    outline: none;
-  }
-  .gpt-form textarea::placeholder {
-    color: var(--muted);
-  }
-  .gpt-send {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: var(--ink);
-    color: var(--bg);
-    cursor: pointer;
-    transition: opacity 0.15s;
-  }
-  .gpt-send:disabled {
-    opacity: 0.3;
-    cursor: default;
-  }
-  .gpt-send svg {
-    width: 13px;
-    height: 13px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
   .gpt-note {
     margin: 8px 0 0;
     font: 400 11px/1.3 var(--font-display);
@@ -740,9 +633,13 @@ const suggestions = [
     outline: 1px solid var(--ink);
     outline-offset: 2px;
   }
+  /* The list sits in a scroll area that would clip an outer ring. */
+  .gpt .gpt-suggest button:focus-visible {
+    border-radius: 4px;
+    outline-offset: -1px;
+  }
 
-  .gpt-log :global(.sr-only),
-  .sr-only {
+  .gpt-log :global(.sr-only) {
     position: absolute;
     width: 1px;
     height: 1px;

@@ -12,6 +12,7 @@ const sizes = '(max-width: 1023px) 42vw, 21vw';
 <div class="stage" aria-hidden="true">
   <!-- Topographic lines over the maroon: a map for finding your path. -->
   <Image src={topo} alt="" widths={[600, 1176]} sizes="(max-width: 1023px) 92vw, 46vw" class="topo" loading="eager" />
+  <span class="eg">Example<br />results</span>
 
   <div class="phone">
     <i class="key k1"></i><i class="key k2"></i><i class="key k3"></i><i class="key k4"></i>
@@ -46,6 +47,15 @@ const sizes = '(max-width: 1023px) 42vw, 21vw';
     filter: invert(1) grayscale(1) brightness(7);
     mix-blend-mode: screen;
     opacity: 0.34;
+  }
+  /* The programs on the phone are made up for the demo, so the cover says so. */
+  .eg {
+    position: absolute;
+    left: 4cqw;
+    bottom: 4cqw;
+    color: rgba(255, 255, 255, 0.85);
+    font: 400 max(12px, 1.9cqw) / 1.25 var(--font-display);
+    letter-spacing: -0.01em;
   }
   .phone {
     position: absolute;

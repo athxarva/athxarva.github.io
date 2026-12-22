@@ -69,7 +69,7 @@ const tasks = ['Customise a chosen Tesla model', 'Check inventory, availability 
 
 const sev = ['None', 'Cosmetic', 'Minor', 'Major', 'Catastrophic'];
 const issues = [
-  { s: 4, h: 'Recognition rather than recall', t: 'No history of cars you looked at. To find a build you liked, you have to remember it or sign up to save it.', imgs: [[recog, 'The “Save your design” dialog asks for an email.']] },
+  { s: 3, h: 'Recognition rather than recall', t: 'No history of cars you looked at. To find a build you liked, you have to remember it or sign up to save it. I rated it major, not catastrophic. People can still finish, but it hits anyone comparing cars over several visits, and it comes back each time.', imgs: [[recog, 'The “Save your design” dialog asks for an email.']] },
   { s: 3, h: 'Visibility of system status', t: 'Availability is never shown, and the headline price already subtracts estimated gas savings.', imgs: [[vis1, 'Model S “from $71,090” after estimated gas savings.'], [vis2, 'An estimated delivery window, but no stock.']] },
   { s: 0, h: 'Aesthetic and minimalist design', t: 'Clean, confident and well shot. Car landing pages could balance their white space better.', imgs: [[min1, 'Model S landing page.'], [min2, 'Model X landing page.']] },
 ] as const;
@@ -79,13 +79,22 @@ const considerations = [
   ['Price', 10], ['Mileage', 7], ['Size and specs', 7], ['Reliability', 6], ['Maintenance', 4], ['Top speed', 3], ['Resale value', 0], ['Insurance and running costs', 0],
 ] as const;
 const satisfaction = [0, 2, 2, 1, 1, 1, 1, 1, 1, 1];
-const wcagRows = [
-  ['A', 'Low colour contrast fails the required ratio', 'Visual', 'Perceivable'],
-  ['AA', 'Buttons have no labels for screen readers', 'Clickable', 'Operable'],
-  ['A', 'No H1 title on the page', 'Visual', 'Robust'],
-  ['A', 'Forms lack labels and validation states', 'Cognitive', 'Robust'],
-  ['A', 'Carousels and their buttons have no landmarks', 'Cognitive', 'Operable'],
-  ['AA', 'Off-screen content isn’t hidden from screen readers', 'Visual, cognitive', 'Perceivable'],
+// Findings from the 2023 home page audit (src/assets/tesla/wcag-audit.jpg), with levels and
+// criteria corrected against the WCAG 2.0 Recommendation: https://www.w3.org/TR/2008/REC-WCAG20-20081211/
+const wcagFails = [
+  ['A', 'Buttons, including the carousel’s, have no names for screen readers. Forms don’t expose their validation states.', '4.1.2 Name, Role, Value', 'Robust'],
+  ['A', 'Form fields aren’t tagged properly for screen readers', '1.3.1 Info and Relationships', 'Perceivable'],
+  ['AA', 'Low colour contrast', '1.4.3 Contrast (Minimum)', 'Perceivable'],
+];
+// Not failures: no level, just the reason.
+const wcagOther: [string, [string, string][]][] = [
+  ['Best practice, not a failure', [
+    ['No H1 on the page', 'No criterion requires an H1.'],
+    ['Carousels have no landmarks', 'No criterion requires landmarks.'],
+  ]],
+  ['Needs a recheck', [
+    ['Off-screen content may not be tagged correctly for screen readers', 'My note is too unclear to tie to a criterion.'],
+  ]],
 ];
 
 const personas = [
@@ -125,7 +134,7 @@ const proto =
 
 const learnings = [
   ['Great UI can hide UX debt', 'The site looks excellent. The heuristics found where it still gets in the way.'],
-  ['Accessibility is a standard', 'WCAG turned “feels fine” into a level: A, with work to do for AA.'],
+  ['Accessibility is a standard', 'WCAG turned “feels fine” into a list: two Level A failures and one AA, on the home page alone.'],
   ['Watch, don’t ask', 'The audit found the price and saving problems. Watching people showed me where they got lost.'],
 ];
 
@@ -208,7 +217,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <section class="ab-card ab-sec" id="heuristics">
       <header class="sx-head">
         <div><p class="ab-eyebrow">{num('heuristics')} · Heuristic audit</p><h2 class="ab-h">Beautiful, but it forgets you.</h2></div>
-        <div class="sx-lede"><p>Nielsen’s 10 heuristics, each finding rated 0 to 4. The worst two were about memory and honesty, not looks.</p></div>
+        <div class="sx-lede"><p>Nielsen’s 10 heuristics, each finding rated 0 to 4. The worst two, both rated 3, were about memory and honesty, not looks.</p></div>
       </header>
       <ol class="tx-scale" aria-label="Severity scale">{sev.map((s, i) => <li class={`s${i}`}><b>{i}</b>{s}</li>)}</ol>
       <div class="tx-issues">
@@ -228,19 +237,28 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <!-- 03 · Accessibility -->
     <section class="ab-card ab-sec" id="accessibility">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('accessibility')} · Accessibility</p><h2 class="ab-h">Level A. Not yet AA.</h2></div>
-        <div class="sx-lede"><p>A WCAG 2.0 audit found low contrast, unlabelled buttons and missing landmarks. Testing added more: no search, no back button and no visible scrollbar.</p></div>
+        <div><p class="ab-eyebrow">{num('accessibility')} · Accessibility</p><h2 class="ab-h">The home page didn’t meet Level A.</h2></div>
+        <div class="sx-lede"><p>I audited the home page against WCAG 2.0. It failed two Level A criteria and one AA. My 2023 audit had some levels wrong, and I’ve corrected them here. Testing added more: no search, no back button and no visible scrollbar.</p></div>
       </header>
       <div class="tx-a11y">
         <ol class="tx-levels">
-          <li class="met"><b>A</b><span>Met</span></li>
-          <li><b>AA</b><span>Not met</span></li>
-          <li><b>AAA</b><span>Not met</span></li>
+          <li class="first"><b>A</b><span>Not met</span><p>2 criteria failed</p></li>
+          <li><b>AA</b><span>Not met</span><p>1 more failed</p></li>
+          <li><b>AAA</b><span>Not met</span><p>Needs A and AA first</p></li>
         </ol>
         <table class="tx-wcag">
-          <caption class="sr-only">WCAG 2.0 issues on the tesla.com home page</caption>
-          <thead><tr><th>Level</th><th>Issue</th><th>Type</th><th>Principle</th></tr></thead>
-          <tbody>{wcagRows.map(([l, i, t, p]) => <tr><td><span class:list={['lv', { aa: l === 'AA' }]}>{l}</span></td><td>{i}</td><td>{t}</td><td>{p}</td></tr>)}</tbody>
+          <caption class="sr-only">WCAG 2.0 findings on the tesla.com home page: failures first, then best practice and one to recheck</caption>
+          <thead><tr><th scope="col">Level</th><th scope="col">Issue</th><th scope="col">Criterion and principle</th></tr></thead>
+          <tbody>
+            <tr class="grp"><th colspan="3" scope="rowgroup">Fails WCAG 2.0</th></tr>
+            {wcagFails.map(([l, i, c, p]) => <tr><td><span class:list={['lv', { aa: l === 'AA' }]}>{l}</span></td><td>{i}</td><td>{c}<small>{p}</small></td></tr>)}
+          </tbody>
+          {wcagOther.map(([group, rows]) => (
+            <tbody>
+              <tr class="grp"><th colspan="3" scope="rowgroup">{group}</th></tr>
+              {rows.map(([i, why]) => <tr><td><span aria-hidden="true">–</span><span class="sr-only">No level</span></td><td>{i}</td><td>{why}</td></tr>)}
+            </tbody>
+          ))}
         </table>
       </div>
       <p class="tx-also"><span>Testing added</span><em>No search</em><em>No back button</em><em>No visible scrollbar</em></p>
@@ -254,7 +272,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
       </header>
       <div class="tx-charts" data-charts>
         <figure class="c-pie">
-          <figcaption><b>81%</b> would rather buy at a showroom than online</figcaption>
+          <figcaption><b>82%</b> would rather buy at a showroom than online</figcaption>
           <div class="tx-donut" style="--a:81.8" role="img" aria-label="81.8% showroom, 18.2% online"><span><b>9</b> of 11</span></div>
           <p class="key"><span><i class="k1"></i>Showroom 81.8%</span><span><i class="k2"></i>Online 18.2%</span></p>
         </figure>

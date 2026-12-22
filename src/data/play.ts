@@ -74,8 +74,8 @@ export const play: PlayItem[] = [
   {
     id: 'athgpt',
     title: 'AthGPT',
-    note: 'A chat on the Work page that answers questions about me',
-    alt: 'AthGPT, a small chat: someone asks “How do you work with engineers?” and the answer types itself out',
+    note: 'Prewritten answers about me, on the Work page',
+    alt: 'AthGPT, a small set of prewritten answers: the question “How do you work with engineers?” is picked and its answer types itself out',
     col: 1,
     w: 1000,
     h: 962,

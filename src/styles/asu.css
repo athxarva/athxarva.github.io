@@ -57,7 +57,7 @@ body.asu #overview { display: block; min-height: 0; padding-top: clamp(96px, 12v
     linear-gradient(#8c1d40, #6e1532);
 }
 .as-mock.hero { position: absolute; right: max(3%, calc(50% - 580px)); top: clamp(40px, 7vw, 100px); width: clamp(150px, 16vw, 240px); }
-@media (max-width: 700px) { .as-mock.hero { display: none; } }
+@media (max-width: 700px) { .as-mock.hero { display: none; } .as-band { height: auto; min-height: 0; padding-bottom: 28px; } }
 .as-browser {
   max-width: 980px;
   margin: 0 auto;
@@ -309,7 +309,8 @@ body.asu { --maroon-lines: linear-gradient(rgba(140, 29, 64, 0.12) 1px, transpar
 .as-mobile .as-mock:first-child { z-index: 1; margin-right: -18px; transform: translateY(-28px) rotate(-4deg); }
 .as-mobile .as-mock:last-child { transform: rotate(3deg); }
 @media (max-width: 760px) {
-  .as-mobile { grid-template-columns: 1fr; }
+  .as-mobile { grid-template-columns: minmax(0, 1fr); }
+  .as-mobile .as-mock { width: min(54%, 250px); }
   .as-mobile .copy { padding-bottom: 0; }
 }
 

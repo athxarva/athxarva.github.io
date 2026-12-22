@@ -24,7 +24,7 @@ const colors = [
   { n: 'Pearl White', c: '#eeeeee', p: 1500, f: 'saturate(0) brightness(3.6) contrast(0.7)' },
 ];
 const wheels = [
-  { n: '19" Vallhala', img: w1, p: 0, r: '405 mi' },
+  { n: '19" Ten-spoke', img: w1, p: 0, r: '405 mi' },
   { n: '19" Tempest', img: w2, p: 0, r: '405 mi' },
   { n: '21" Arachnid', img: w3, p: 4500, r: '375 mi' },
 ];
@@ -72,7 +72,7 @@ const fmt = (n: number) => '$' + n.toLocaleString('en-US');
             <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-color={i} data-f={c.f} data-p={c.p} data-name={c.n} style={`--c:${c.c}`}><i></i>{c.n}</button>
           ))}
         </div>
-        <p class="lbl">Wheels <span data-wheel-name>19" Vallhala</span></p>
+        <p class="lbl">Wheels <span data-wheel-name>19" Ten-spoke</span></p>
         <div class="wh" role="radiogroup" aria-label="Wheels">
           {wheels.map((w, i) => (
             <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-wheel={i} data-p={w.p} data-name={w.n}>

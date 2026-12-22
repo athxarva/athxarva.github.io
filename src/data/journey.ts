@@ -51,7 +51,7 @@ export const stops: Stop[] = [
     dates: 'Jan 2024 – May 2025',
     place: 'Arizona',
     quirk: '',
-    result: 'Took the state water chatbot from prototype to launch, ~50,000 users',
+    result: 'Redesigned the state water chatbot. It launched, and ~50,000 people used it',
     href: '/projects/azwaterchatbot',
   },
   {
@@ -63,7 +63,7 @@ export const stops: Stop[] = [
     dates: 'Nov 2025 – May 2026',
     place: 'California', // TODO: confirm remote or on-site
     quirk: '',
-    result: '20+ manual audit workflows → AI dashboards, 22% faster',
+    result: 'Designed a workflow that takes independence declarations from request to letter in three clicks',
     href: '/projects/aibi',
   },
   {
