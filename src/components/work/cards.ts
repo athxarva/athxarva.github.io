@@ -9,16 +9,15 @@ import AmaCard from './AmaCard.astro';
 import TeslaCard from './TeslaCard.astro';
 import { featured, others } from '../../data/site';
 
-const [asu, sorcea, aibi, water] = featured;
-const [tesla, ama] = others;
+const [sorcea, aibi, asu, water] = featured;
+const [tesla, ama, finsync] = others;
 
 export const cards = new Map<string, { Card: any; ratio: string }>([
   [sorcea.href, { Card: SorceaCard, ratio: '4 / 3' }],
   [aibi.href, { Card: AibiCard, ratio: '5 / 4' }],
   [asu.href, { Card: AsuCard, ratio: '6 / 5' }],
-  [water.href, { Card: WaterCard, ratio: '1 / 1' }],
-  // On the Play page, not the Work grid.
-  ['/projects/finsync', { Card: FinsyncCard, ratio: '4 / 3' }],
+  [water.href, { Card: WaterCard, ratio: '9 / 7' }],
+  [finsync.href, { Card: FinsyncCard, ratio: '4 / 3' }],
   [tesla.href, { Card: TeslaCard, ratio: '1 / 1' }],
   [ama.href, { Card: AmaCard, ratio: '4 / 3' }],
 ]);

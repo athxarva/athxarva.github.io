@@ -4,6 +4,7 @@
 // images from ~/Downloads/Portfolio (Finsync folder, fslf*, fsmf*) in src/assets/finsync/.
 import { Picture } from 'astro:assets';
 import CaseStudy from '../../layouts/CaseStudy.astro';
+import Brief from '../../components/case/Brief.astro';
 import Glance from '../../components/case/Glance.astro';
 import MetricTag from '../../components/case/MetricTag.astro';
 import CaseSidebar from '../../components/case/CaseSidebar.astro';
@@ -56,6 +57,19 @@ const meta = [
   ['Context', 'Coursework, concept'],
   ['Focus', 'FinTech, data viz'],
 ];
+
+const brief = {
+  problem: 'People kept their money across a bank, a budgeting app, a splitting app and a stock app. Most of the people I interviewed had no clear view of their monthly spending.',
+  role: 'Product designer on a course project. Interviews, a competitor review, wireframes, usability tests and the final desktop and mobile design.',
+  outcome: 'A tested concept for desktop and mobile. It isn’t a live product, so there are no usage numbers.',
+  limitLabel: 'Small test size',
+  tradeoff: 'This was coursework, so the numbers are small: 12 interviews and a small round of usability tests. They show a pattern. They don’t speak for everyone who manages money.',
+  decisions: [
+    ['Put it all in one app', 'None of the five apps I compared covered splits, budgets and investments together.'],
+    ['Move from a website to an app', 'My professor and peers pushed for something people could use on the go.'],
+    ['Pin the stocks you watch', 'In testing, people kept searching for the same stocks. A pinned row keeps them one tap away.'],
+  ] as [string, string][],
+};
 
 // Story: the four apps a paycheck is spread across.
 const apps = [
@@ -133,7 +147,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400;500&family=Lato:wght@400;600;700&family=Roboto:wght@400;600&display=swap" />
   </Fragment>
 
-  <CaseSidebar name="Finsync" sections={sections} back={{ href: '/play', label: 'Play' }} />
+  <CaseSidebar name="Finsync" sections={sections} />
   <SectionPill name="Finsync" sections={sections} color="#19499C" />
 
   <main class="ab-main">
@@ -141,6 +155,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
       <div class="fs-hero-text">
         <p class="fs-eyebrow">Concept · FinTech · 2024</p>
         <h1 class="fs-h1">Spending, cards, splits and stocks in one app, instead of four.</h1>
+        <Brief slug="finsync" {...brief} />
         <Glance stats={glance} fit={fit} />
         <div class="fs-hero-row">
           <p class="fs-hero-lead">Finsync is a finance app concept from my product design course. I researched it, designed it for desktop and mobile, and tested it with real users.</p>
@@ -193,7 +208,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
         <div>
         <ol class="fs-quant">{quant.map(([n, t]) => <li><b>{n}</b><span>{t}</span></li>)}
         </ol>
-        <div class="fs-src"><MetricTag kind="Research finding" n="12 people" note="In-person interviews. A small group, so read these as a pattern, not a market figure." /></div>
+        <div class="fs-src"><MetricTag kind="Research finding" n="12 people" note="In-person interviews for a course project. A small group, so read these as a pattern, not a market figure." /></div>
         </div>
       </div>
       <div class="fs-qual">
@@ -261,7 +276,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <section class="ab-card ab-sec" id="testing">
       <header class="sx-head">
         <div><p class="ab-eyebrow">{num('testing')} · Testing</p><h2 class="ab-h">Two fixes from watching people use it.</h2></div>
-        <div class="sx-lede"><p>I ran usability tests on the mid-fi app before the final design.</p></div>
+        <div class="sx-lede"><p>I ran usability tests on the mid-fi app before the final design. This was coursework, so the group was small. It was enough to find problems, not to prove the design works for everyone.</p></div>
       </header>
       <article class="fs-test">
         <div class="t"><p class="ab-eyebrow">Insight 1</p><h3>Dates weren’t enough</h3><p>People wanted to dig into spending by more than date. The final filters cover category, transaction type and amount too.</p></div>

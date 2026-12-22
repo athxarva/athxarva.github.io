@@ -2,13 +2,16 @@
 // Tesla as a small widget: the Model S under the showroom light, its paint cycling through the
 // configurator's colours while the matching swatch is picked below.
 import { Image } from 'astro:assets';
-import car from '../../../assets/tesla/car.png';
+import blue from '../../../assets/tesla/car-blue.png';
+import red from '../../../assets/tesla/car-red.png';
+import grey from '../../../assets/tesla/car-grey.png';
+import white from '../../../assets/tesla/car-white.png';
 
 const colors = [
-  { n: 'Deep Blue', c: '#1f4fb5', f: 'none' },
-  { n: 'Ultra Red', c: '#c4141c', f: 'hue-rotate(131deg) saturate(1.6)' },
-  { n: 'Stealth Grey', c: '#4b5360', f: 'saturate(0.08) brightness(1.05)' },
-  { n: 'Pearl White', c: '#eeeeee', f: 'saturate(0) brightness(3.6) contrast(0.7)' },
+  { n: 'Deep Blue', c: '#1f4fb5', img: blue },
+  { n: 'Ultra Red', c: '#c4141c', img: red },
+  { n: 'Stealth Grey', c: '#4b5360', img: grey },
+  { n: 'Pearl White', c: '#eeeeee', img: white },
 ];
 ---
 
@@ -17,7 +20,7 @@ const colors = [
   <span class="names">{colors.map((c, i) => <b style={`--i:${i}`}>{c.n}</b>)}</span>
   <div class="car">
     {colors.map((c, i) => (
-      <Image src={car} alt="" widths={[400, 700]} sizes="(max-width: 1023px) 60vw, 300px" class="shot" style={`--i:${i};filter:${c.f}`} />
+      <Image src={c.img} alt="" widths={[400, 700]} sizes="(max-width: 1023px) 60vw, 300px" class="shot" style={`--i:${i}`} />
     ))}
   </div>
   <span class="sw">{colors.map((c, i) => <i style={`--c:${c.c};--i:${i}`}></i>)}</span>
@@ -61,13 +64,15 @@ const colors = [
     left: 6cqw;
     right: 6cqw;
     top: 32cqw;
-    aspect-ratio: 1010 / 400;
+    aspect-ratio: 1140 / 450;
   }
   .car :global(.shot) {
     position: absolute;
     inset: 0;
     width: 100%;
     height: auto;
+    /* The pictures sit on white: multiplied, only the car and its shadow show. */
+    mix-blend-mode: multiply;
   }
   .sw {
     position: absolute;

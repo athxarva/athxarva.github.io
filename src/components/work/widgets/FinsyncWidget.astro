@@ -1,0 +1,105 @@
+---
+// Finsync as a small widget: spending this year against last, the bars re-flowing between them,
+// with the card tucked behind. ’22 heights from the Figma file, ’23 illustrative.
+const a = [100, 65, 20, 32, 82, 39, 59];
+const b = [62, 90, 44, 71, 52, 84, 95];
+---
+
+<div class="stage" aria-hidden="true">
+  <span class="card"><b>VISA</b><i>•••• 9982</i></span>
+  <div class="w">
+    <span class="k">Spending <span class="yr"><b class="ya">’22</b><b class="yb">’23</b></span></span>
+    <span class="v">$2,747<small>.00</small></span>
+    <span class="bars">
+      {a.map((h, i) => <i style={`--a:${h};--b:${b[i]};--i:${i}`}></i>)}
+    </span>
+    <span class="m"><em>Expense</em><span>Jan – Jul</span></span>
+  </div>
+</div>
+
+<style>
+  /* Background: a cool cobalt wash with a soft light from the top left. */
+  .stage {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background:
+      radial-gradient(90% 70% at 15% 0%, rgba(255, 255, 255, 0.55), transparent 60%),
+      linear-gradient(160deg, #c9d5f7 0%, #a9bcf2 55%, #8ea6ec 100%);
+    font-family: var(--font-display);
+    --T: 9s;
+  }
+  .card {
+    position: absolute;
+    right: 8cqw;
+    top: 9cqw;
+    width: 56cqw;
+    height: 34cqw;
+    padding: 4cqw 5cqw;
+    border-radius: 4cqw;
+    background:
+      radial-gradient(120% 90% at 85% 0%, #3a6fe6 0%, transparent 60%),
+      linear-gradient(135deg, #0d1f4d 0%, #10275f 50%, #050b1c 100%);
+    color: #fff;
+    rotate: 8deg;
+    box-shadow: 0 3cqw 6cqw -2cqw rgba(13, 31, 77, 0.5);
+  }
+  .card b { float: right; font: italic 800 6cqw/1 var(--font-display); }
+  .card i { position: absolute; left: 5cqw; bottom: 4cqw; font: 500 3.6cqw/1 var(--font-display); font-style: normal; letter-spacing: 0.08em; opacity: 0.8; }
+
+  .w {
+    position: absolute;
+    left: 8cqw;
+    right: 8cqw;
+    bottom: 8cqw;
+    display: flex;
+    flex-direction: column;
+    gap: 2cqw;
+    padding: 6cqw;
+    border-radius: 6cqw;
+    background: #0b0b0c;
+    color: #f2f2f2;
+    box-shadow: 0 3cqw 8cqw -3cqw rgba(11, 20, 60, 0.6);
+  }
+  .k { font: 400 4.2cqw/1 var(--font-display); color: rgba(255, 255, 255, 0.6); }
+  .yr { display: inline-grid; color: #fff; }
+  .yr b { grid-area: 1 / 1; font-weight: 400; }
+  .ya { animation: fw-a var(--T) var(--ease) infinite; }
+  .yb { opacity: 0; animation: fw-b var(--T) var(--ease) infinite; }
+  .v { font: 500 9cqw/1 var(--font-display); letter-spacing: -0.02em; }
+  .v small { font-size: 0.5em; color: rgba(255, 255, 255, 0.5); }
+  .bars {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    height: 20cqw;
+    margin-top: 1cqw;
+  }
+  .bars i {
+    width: 6cqw;
+    height: calc(var(--a) * 1%);
+    border-radius: 1.2cqw 1.2cqw 0.4cqw 0.4cqw;
+    background: #2453d6;
+    animation: fw-morph var(--T) cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    animation-delay: calc(var(--i) * 50ms);
+  }
+  .m { display: flex; justify-content: space-between; font: 400 3.2cqw/1 var(--font-display); color: rgba(255, 255, 255, 0.5); }
+  .m em { font-style: normal; }
+  .m em::before { content: ''; display: inline-block; width: 2.4cqw; height: 2.4cqw; margin-right: 1.4cqw; border-radius: 50%; background: #2453d6; }
+
+  @keyframes fw-morph {
+    0%, 34% { height: calc(var(--a) * 1%); }
+    46%, 84% { height: calc(var(--b) * 1%); }
+    96%, 100% { height: calc(var(--a) * 1%); }
+  }
+  @keyframes fw-a {
+    0%, 36% { opacity: 1; transform: none; }
+    42%, 86% { opacity: 0; transform: translateY(-1.5cqw); }
+    92%, 100% { opacity: 1; transform: none; }
+  }
+  @keyframes fw-b {
+    0%, 36% { opacity: 0; transform: translateY(1.5cqw); }
+    42%, 86% { opacity: 1; transform: none; }
+    92%, 100% { opacity: 0; transform: translateY(1.5cqw); }
+  }
+</style>

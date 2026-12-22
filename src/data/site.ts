@@ -40,17 +40,6 @@ export type Featured = {
 
 export const featured: Featured[] = [
   {
-    slug: 'careercatalyst',
-    name: 'ASU Navigator',
-    href: '/projects/careercatalyst',
-    company: 'ASU NAVIGATOR',
-    title: 'From choice overload to personalized recommendations',
-    year: '2025',
-    tags: ['B2C', 'AI workflow', 'Shipped'],
-    cover: '/images/projects/careercatalyst.png',
-    coverBg: 'linear-gradient(180deg,#e0607e 0%,#b8324f 100%)',
-  },
-  {
     slug: 'sorcea',
     name: 'Sorcea Labs',
     href: '/projects/sorcea',
@@ -71,6 +60,17 @@ export const featured: Featured[] = [
     tags: ['Shipped', 'B2B', 'SaaS'],
     cover: '/images/projects/aibi.png',
     coverBg: 'linear-gradient(180deg,#b9a2f2 0%,#9b6ee6 100%)',
+  },
+  {
+    slug: 'careercatalyst',
+    name: 'ASU Navigator',
+    href: '/projects/careercatalyst',
+    company: 'ASU NAVIGATOR',
+    title: 'From choice overload to personalized recommendations',
+    year: '2025',
+    tags: ['B2C', 'AI workflow', 'Shipped'],
+    cover: '/images/projects/careercatalyst.png',
+    coverBg: 'linear-gradient(180deg,#e0607e 0%,#b8324f 100%)',
   },
   {
     slug: 'azwaterchatbot',
@@ -108,6 +108,13 @@ export const others: Other[] = [
     subtitle: 'Giving careers a place in the menu',
     tag: 'B2C',
     cover: '/images/projects/ama.png',
+  },
+  {
+    href: '/projects/finsync',
+    title: 'Finsync',
+    subtitle: 'Four money apps in one place',
+    tag: 'Coursework',
+    cover: '/images/projects/finsync.png',
   },
 ];
 

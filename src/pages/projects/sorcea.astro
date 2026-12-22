@@ -98,6 +98,7 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
       <div class="sr-hero-text">
         <p class="sr-eyebrow">{ov.eyebrow}</p>
         <h1 class="sr-h1">{ov.h1}</h1>
+        <Brief slug="sorcea" {...sorceaBrief} />
         <Glance stats={ov.glance} />
         <div class="sr-hero-row">
           <p class="sr-hero-lead">{ov.lead}</p>
@@ -108,8 +109,6 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
         <div class="sr-band-shot"><SkynDashboard /></div>
       </figure>
     </section>
-
-    <Brief {...sorceaBrief} />
 
     <!-- Opening story: one pinned stage, two steps. The real app and the data it
          collects, then that data as a dataset brands could use. -->
@@ -351,7 +350,6 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
     document.fonts?.ready.then(fit);
   });
 </script>
-
 
 <script>
   import Lenis from 'lenis';

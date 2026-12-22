@@ -158,6 +158,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
       <div class="wt-hero-text">
         <p class="wt-eyebrow">ASU Global Futures Laboratory · AI chatbot · 2024</p>
         <h1 class="wt-h1">One clear, sourced answer about Arizona’s water, instead of five tabs that disagree.</h1>
+        <Brief slug="azwaterchatbot" {...brief} />
         <Glance stats={glance} />
         <div class="wt-hero-row">
           <p class="wt-hero-lead">Blue, the Arizona Water Chatbot, answers residents’ questions about drought, supply and quality. I reviewed it, ran the research with the team, and redesigned it.</p>
@@ -171,8 +172,6 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
         </div>
       </figure>
     </section>
-
-    <Brief {...brief} />
 
     <!-- Opening story: why a resident's open tabs don't work → one answer from Blue. -->
     <section class="ab-story wt-story" data-story aria-label="The story in brief">

@@ -159,6 +159,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
       <div class="tx-hero-text">
         <p class="tx-eyebrow">Coursework · Usability · 2023</p>
         <h1 class="tx-h1">Making a great website better: clear prices, and a way back to the car you liked.</h1>
+        <Brief slug="tesla" {...brief} />
         <Glance stats={glance} fit={fit} />
         <div class="tx-hero-row">
           <p class="tx-hero-lead">A usability, accessibility and redesign study of tesla.com’s car pages. I audited the site, surveyed buyers, tested it with 7 people and redesigned the build and checkout pages.</p>
@@ -169,8 +170,6 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
         <Picture {...pic(mockup, '(min-width: 1200px) 1200px, 100vw')} alt="The redesigned Model S page on a laptop." loading="eager" />
       </figure>
     </section>
-
-    <Brief {...brief} />
 
     <!-- Story: the price you see → the build you lose → the redesign. -->
     <section class="ab-story tx-story" data-story aria-label="The story in brief">

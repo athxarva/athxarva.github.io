@@ -59,7 +59,8 @@ import blue from '../../assets/cards/water-blue.png';
     top: 50%;
     display: grid;
     gap: 3.6cqw;
-    transform: translateY(-50%);
+    /* The tile is wider than tall, so the whole conversation sits a size smaller on the sky. */
+    transform: translateY(-50%) scale(0.8);
   }
 
   /* Blue's bubble: pale aqua with a tail at the bottom left. */

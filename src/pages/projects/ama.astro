@@ -109,6 +109,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
       <div class="am-hero-text">
         <p class="am-eyebrow">American Marketing Association, Phoenix · Website redesign · 2024 – 2025</p>
         <h1 class="am-h1">The job board was hard to find. We gave careers a place in the menu.</h1>
+        <Brief slug="ama" {...brief} />
         <Glance stats={glance} />
         <div class="am-hero-row">
           <p class="am-hero-lead">AMA Phoenix is a chapter for marketers, from students to people running teams. I was the design lead on its website redesign.</p>
@@ -117,8 +118,6 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
       </div>
       <figure class="am-band"><div><Picture {...pic(home, '(min-width: 1200px) 1040px, 90vw')} alt="The redesigned AMA Phoenix home page: “Elevate your marketing career with AMA”." loading="eager" /></div></figure>
     </section>
-
-    <Brief {...brief} />
 
     <section class="ab-card ab-sec" id="problem">
       <header class="sx-head">

@@ -210,6 +210,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
       <div class="as-hero-text">
         <p class="as-eyebrow">ASU Learning Enterprise · CareerCatalyst · AI · 2025</p>
         <h1 class="as-h1">Learners now start from a goal, not a catalog of hundreds of programs.</h1>
+        <Brief slug="careercatalyst" {...brief} />
         <Glance stats={glance} />
         <div class="as-hero-row">
           <p class="as-hero-lead">CareerCatalyst sells ASU’s professional programs to working adults, many through employers like Uber. I designed Navigator: say your goal and background, and it picks three programs, each with a reason.</p>
@@ -225,8 +226,6 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
       </figure>
       <p class="as-note">The programs shown are illustrative examples.</p>
     </section>
-
-    <Brief {...brief} />
 
     <!-- Opening story: a learner's question → the pathway. -->
     <section class="ab-story as-story" data-story aria-label="The story in brief">
