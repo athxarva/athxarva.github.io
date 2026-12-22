@@ -28,8 +28,8 @@ body.water #overview { display: block; min-height: 0; padding-top: clamp(96px, 1
   body.water #overview { margin-left: var(--stage-l); padding-left: var(--gut); }
 }
 .wt-hero-text { max-width: 1180px; padding-right: var(--gut); }
-.wt-eyebrow { font: 500 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--brand); }
-.wt-h1 { max-width: 15em; margin-top: 18px; text-wrap: balance; font-size: clamp(36px, 4.4vw, 64px); font-weight: 500; line-height: 1.04; letter-spacing: -0.045em; }
+.wt-eyebrow { font: var(--label); letter-spacing: var(--label-track); color: var(--brand); }
+.wt-h1 { max-width: 15em; margin-top: 18px; text-wrap: balance; font: var(--h1); letter-spacing: var(--h-track); }
 .wt-hero-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; margin-top: 28px; }
 .wt-hero-lead { max-width: 34em; font-size: clamp(16px, 1.25vw, 18px); line-height: 1.55; color: var(--ink-2); }
 .wt-hero-meta { display: grid; grid-template-columns: repeat(4, auto); gap: 28px; margin: 0; }

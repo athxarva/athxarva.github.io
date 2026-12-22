@@ -10,6 +10,13 @@ Object.assign(process.env, { ...loadEnv('production', process.cwd(), ''), ...pro
 export default defineConfig({
   // Published on GitHub Pages at the account's root site.
   site: 'https://athxarva.github.io',
-  // AiBi is under NDA: its built page is encrypted behind a password screen.
-  integrations: [lock({ pages: [{ path: '/projects/aibi', name: 'AiBi', env: 'AIBI_PASSWORD' }] })],
+  // The old portfolio's address for the Play page.
+  redirects: { '/creative': '/play' },
+  // AiBi is under NDA: its built page is encrypted behind a password screen, and so are the early
+  // drafts of it that are still under /lab.
+  integrations: [
+    lock({
+      pages: ['/projects/aibi', '/lab/aibi-a', '/lab/aibi-b', '/lab/aibi-c'].map((path) => ({ path, name: 'AiBi', env: 'AIBI_PASSWORD' })),
+    }),
+  ],
 });

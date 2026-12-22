@@ -1,0 +1,464 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+import { play } from '../data/play';
+import { quotes } from '../data/quotes';
+import PlayArt from '../components/PlayArt.astro';
+
+// After kaachow.xyz/play: a full-width wall of tiles with no copy around it. Titles show on hover;
+// a click opens a blurred, scrollable viewer that starts at that tile and carries on through the rest.
+// The top row holds the websites with a smaller piece between them; the rest share five small columns.
+const items = play.map((p, order) => ({ ...p, order }));
+const rows = [
+  [{ cls: 'top', items: items.filter((p) => !p.col) }],
+  [1, 2, 3, 4, 5].map((c) => ({ cls: 'wall-col', items: items.filter((p) => p.col === c) })),
+];
+---
+
+<Base title={`Play · ${site.fullName}`} description="Side projects and illustrations by Atharva Wagh.">
+  <h1 class="sr">Play: side projects and illustrations</h1>
+
+  <figure class="quote" id="quote">
+    <blockquote>{quotes[0].text}</blockquote>
+    <figcaption>{quotes[0].by}</figcaption>
+  </figure>
+  {/* Runs before the first paint, then swaps the quote if the page stays open past a change. */}
+  <script is:inline define:vars={{ quotes }}>
+    (() => {
+      const box = document.getElementById('quote');
+      let shown = 0;
+      const pick = () => {
+        const now = new Date();
+        const i = Math.floor(((now.getHours() * 60 + now.getMinutes()) / 1440) * quotes.length);
+        if (i === shown) return;
+        shown = i;
+        box.firstElementChild.textContent = quotes[i].text;
+        box.lastElementChild.textContent = quotes[i].by;
+      };
+      pick();
+      setInterval(pick, 60000);
+    })();
+  </script>
+
+  <div class="wall">
+    {rows.map((groups, i) => <div class={i ? 'cols' : 'lead'}>{groups.map((g) => (
+      <div class={g.cls}>
+        {g.items.map((p) => (
+          <button class="tile" type="button" data-open={p.id} aria-haspopup="dialog" style={`--d:${Math.min(p.order, 6) * 80}ms;--w:${p.tile ? p.tile.split(' / ').reduce((a, b) => String(+a / +b)) : p.w / p.h}`}>
+            <span class:list={['media', { pad: p.bg }]} style={`aspect-ratio:${p.tile ?? `${p.w} / ${p.h}`};${p.bg ? `background:${p.bg}` : ''}`}>
+              <span class="fit" style={`--r:${p.w / p.h}`}><PlayArt item={p} /></span>
+              <span class="veil" aria-hidden="true">{p.title}</span>
+            </span>
+            <span class="cap">
+              <span class="cap-t">{p.title}</span>
+              <span class="cap-n">{p.note}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+    ))}</div>)}
+  </div>
+
+  <dialog class="viewer" aria-label="Play viewer">
+    <button class="close" type="button" data-close aria-label="Close viewer">
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
+    </button>
+    <div class="feed" tabindex="-1">
+      {play.map((p) => (
+        <figure id={`view-${p.id}`} style={`--r:${p.w / p.h}`}>
+          <div class:list={['shot', { pad: p.bg }]} style={`aspect-ratio:${p.w} / ${p.h};${p.bg ? `background:${p.bg}` : ''}`}>
+            <span class="fit" style={`--r:${p.w / p.h}`}><PlayArt item={p} /></span>
+            {p.live && <button class="run" type="button" data-run={p.live} data-title={p.title}>Play prototype</button>}
+          </div>
+          <figcaption>
+            <span class="cap-t">{p.title}</span>
+            <span class="cap-n">{p.note}</span>
+            {p.live && <a href={p.live} target="_blank" rel="noopener">Open {p.title} ↗<span class="sr"> (opens in a new tab)</span></a>}
+            {p.link && <a href={p.link.href}>{p.link.label} →</a>}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </dialog>
+</Base>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('.viewer')!;
+  const feed = dialog.querySelector<HTMLElement>('.feed')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const root = document.documentElement;
+
+  document.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((tile) => {
+    tile.addEventListener('click', () => {
+      const from = tile.querySelector('.media')!.getBoundingClientRect();
+      dialog.showModal();
+      root.classList.add('viewing');
+      const fig = document.getElementById(`view-${tile.dataset.open}`)!;
+      const shot = fig.querySelector<HTMLElement>('.shot')!;
+      // Centre the chosen piece; the rest of the feed carries on above and below it.
+      feed.scrollTop = fig.offsetTop - Math.max(56, (feed.clientHeight - fig.offsetHeight) / 2);
+      feed.focus({ preventScroll: true });
+      if (calm.matches) return;
+      // Grow from the tile to its place in the viewer.
+      const to = shot.getBoundingClientRect();
+      const dx = from.left + from.width / 2 - (to.left + to.width / 2);
+      const dy = from.top + from.height / 2 - (to.top + to.height / 2);
+      shot.animate(
+        [{ transform: `translate(${dx}px, ${dy}px) scale(${from.width / to.width})` }, { transform: 'none' }],
+        { duration: 450, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+      );
+    });
+  });
+
+  // Anywhere outside a piece closes the viewer, as do the button and Escape.
+  dialog.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (t.closest('[data-close]') || !t.closest('.shot, figcaption')) dialog.close();
+  });
+  // Closing also unloads a running prototype.
+  dialog.addEventListener('close', () => {
+    root.classList.remove('viewing');
+    dialog.querySelectorAll('iframe').forEach((f) => f.remove());
+  });
+
+  // Pieces move only while they are on screen.
+  const seen = new IntersectionObserver((entries) => {
+    entries.forEach(({ target, isIntersecting }) => {
+      target.classList.toggle('idle', !isIntersecting);
+    });
+  });
+  document.querySelectorAll('.media, .shot').forEach((el) => seen.observe(el));
+
+  // The live project only loads when asked for.
+  dialog.querySelectorAll<HTMLButtonElement>('[data-run]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const frame = document.createElement('iframe');
+      frame.src = btn.dataset.run!;
+      frame.title = `${btn.dataset.title}, live prototype`;
+      btn.parentElement!.append(frame);
+      frame.focus();
+    });
+  });
+</script>
+
+<style>
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* ───── Quote ───── */
+  .quote {
+    width: auto;
+    max-width: 1540px;
+    margin: 0 auto;
+    padding: calc(44px + 56px) 24px 48px;
+  }
+  .quote blockquote {
+    max-width: 30em;
+    margin: 0;
+    color: var(--strong);
+    font: var(--h2);
+    letter-spacing: var(--h-track);
+    text-wrap: balance;
+  }
+  .quote figcaption {
+    margin-top: 12px;
+    color: var(--muted);
+    font: 400 14px/1.45 var(--font-display);
+  }
+
+  /* ───── Wall ───── */
+  .wall {
+    --gap: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    max-width: 1540px;
+    margin: 0 auto;
+    padding: 0 24px 96px;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  /* Widths follow each picture's shape, so the row lines up at one height. */
+  .top {
+    display: flex;
+    gap: var(--gap);
+  }
+  .top .tile {
+    flex: var(--w) 1 0;
+    min-width: 0;
+  }
+  .wall-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+  }
+  .tile {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: left;
+    cursor: zoom-in;
+    animation: rise 0.8s var(--ease) var(--d) both;
+  }
+  .tile:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  .media,
+  .shot {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: 4px;
+    background: var(--tile);
+  }
+  .media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--hair);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  /* The art keeps its own shape; padded pieces sit centred on their backdrop. */
+  .fit {
+    position: absolute;
+    inset: 0;
+  }
+  .pad {
+    container-type: size;
+  }
+  .pad .fit {
+    inset: 0;
+    margin: auto;
+    width: min(84cqw, 84cqh * var(--r));
+    aspect-ratio: var(--r);
+  }
+
+  .veil {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 48px 14px 12px;
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.2) 55%, transparent);
+    color: #fff;
+    font: 400 14px/1.4 var(--font-display);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .tile:hover .veil,
+  .tile:focus-visible .veil {
+    opacity: 1;
+  }
+  .cap {
+    display: none;
+  }
+  .cap-t,
+  .cap-n {
+    display: block;
+    font: 400 14px/1.45 var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  .cap-t {
+    color: var(--strong);
+  }
+  .cap-n {
+    color: var(--muted);
+  }
+
+  /* ───── Viewer ───── */
+  :global(html.viewing) {
+    overflow: hidden;
+  }
+  .viewer {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    color: var(--ink);
+  }
+  .viewer[open] {
+    animation: fade 0.3s ease both;
+  }
+  .viewer::backdrop {
+    background: none;
+  }
+  .feed {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 96px;
+    height: 100%;
+    padding: 12vh 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    outline: none;
+    cursor: zoom-out;
+  }
+  /* As wide as fits: 880px at most, and never taller than the screen. */
+  .feed figure {
+    flex: none;
+    width: min(880px, 100%, calc(76dvh * var(--r)));
+    margin: 0;
+    cursor: auto;
+  }
+  figcaption {
+    margin-top: 12px;
+  }
+  figcaption a {
+    display: inline-block;
+    margin-top: 8px;
+    font: 400 14px/1.45 var(--font-display);
+    color: var(--strong);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .run {
+    position: absolute;
+    left: 50%;
+    bottom: 11px;
+    height: 40px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 99px;
+    background: #111;
+    color: #fff;
+    font: 500 14px/1 var(--font-display);
+    transform: translateX(-50%);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .run:hover {
+    background: #333;
+  }
+  .shot :global(iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #fff;
+  }
+  .close {
+    position: absolute;
+    top: 16px;
+    right: 24px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 99px;
+    background: var(--fill-2);
+    color: var(--strong);
+    cursor: pointer;
+  }
+  .close:focus-visible,
+  .run:focus-visible,
+  figcaption a:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  /* No hover on touch: titles sit under the tiles instead. */
+  @media (hover: none), (max-width: 767px) {
+    .veil {
+      display: none;
+    }
+    .cap {
+      display: block;
+      margin-top: 8px;
+    }
+    .wall-col,
+    .wall {
+      gap: 28px;
+    }
+  }
+  /* Narrower: the same pieces flow into three columns, then two on phones. */
+  @media (max-width: 1023px) {
+    .cols {
+      display: block;
+      columns: 3;
+      column-gap: var(--gap);
+    }
+    .wall-col {
+      display: contents;
+    }
+    .cols .tile {
+      margin-bottom: var(--gap);
+      break-inside: avoid;
+    }
+  }
+  /* Phones: the websites full width, the rest two across. */
+  @media (max-width: 767px) {
+    .quote {
+      padding: calc(44px + 36px) 16px 32px;
+    }
+    .wall {
+      padding-inline: 16px;
+      padding-bottom: 72px;
+    }
+    .top {
+      flex-direction: column;
+      gap: 24px;
+    }
+    .top .tile {
+      flex: none;
+    }
+    .cols {
+      columns: 2;
+      column-gap: 12px;
+    }
+    .cols .tile {
+      margin-bottom: 24px;
+    }
+    .feed {
+      gap: 64px;
+      padding-inline: 16px;
+    }
+    .close {
+      right: 16px;
+    }
+    /* Too small to use inside the page: the link opens it full screen. */
+    .run {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tile,
+    .viewer[open] {
+      animation: none;
+    }
+  }
+</style>

@@ -26,10 +26,27 @@ const TRACK =
   data-places={JSON.stringify(stops.map((s) => s.place))}
   style={`--jr-stops:${n}`}
 >
+  {/* Keeps the plain vector map out of sight until the script has drawn it in characters, and
+      gives the runway its final height straight away. Shows the map anyway if that never comes. */}
+  <script is:inline>
+    (() => {
+      const jr = document.currentScript.parentElement;
+      jr.classList.add('boot');
+      if (!matchMedia('(prefers-reduced-motion: reduce), (max-width: 767px)').matches) {
+        jr.classList.add('pinned');
+        try {
+          if (sessionStorage.getItem('jr-done') === '1') jr.classList.add('done');
+        } catch {}
+      }
+      setTimeout(() => jr.classList.remove('boot'), 4000);
+    })();
+  </script>
   <header class="jr-head">
-    <p class="eyebrow">The journey</p>
-    <h2 id="jr-title">One lap, <span class="serif">six pit stops.</span></h2>
-    <p class="jr-lede">From a computer science degree in Pune to AI products in the US, and back.</p>
+    <div class="jr-title">
+      <p class="eyebrow">The journey</p>
+      <h2 id="jr-title">One lap, <span class="serif">six pit stops.</span></h2>
+    </div>
+    <p class="jr-lede"><span>From a computer science degree in Pune to AI products in the US, and back.</span></p>
     <a class="jr-skip" href="#jr-end">Skip the track</a>
   </header>
 
@@ -151,37 +168,39 @@ const TRACK =
   .jr {
     --track: color-mix(in srgb, var(--ink) 16%, var(--bg));
     --kerb: color-mix(in srgb, var(--ink) 7%, var(--bg));
-    padding: 64px 24px 80px;
-    border-top: 0.5px solid var(--hair);
+    padding: 0 0 80px;
   }
   .jr-head {
     display: grid;
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    gap: 12px 48px;
-    align-items: end;
-    max-width: 1200px;
-    margin: 0 auto 24px;
+    border-bottom: 0.5px solid var(--hair);
+  }
+  .jr-title {
+    padding: 40px 32px;
   }
   .jr-head .eyebrow {
-    grid-column: 1 / -1;
-    margin: 0;
-    font: 500 12px var(--font-display);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    margin: 0 0 14px;
+    font: var(--label);
+    letter-spacing: var(--label-track);
     color: var(--muted);
   }
   .jr h2 {
     margin: 0;
-    font: 500 clamp(30px, 3.6vw, 48px)/1.02 var(--font-tight);
-    letter-spacing: -0.035em;
+    font: var(--h2);
+    letter-spacing: var(--h-track);
     color: var(--strong);
   }
   .jr-lede {
-    justify-self: end;
-    max-width: 40ch;
+    display: flex;
+    align-items: flex-end;
     margin: 0;
+    padding: 40px 32px;
+    border-left: 0.5px solid var(--hair);
     font: 400 16px/1.5 var(--font-display);
     color: var(--muted);
+  }
+  .jr-lede span {
+    max-width: 40ch;
   }
   .jr-skip {
     position: absolute;
@@ -198,18 +217,26 @@ const TRACK =
      section is the static list, so it reads fine before the script runs, or if it never does. */
   .jr-run {
     position: relative;
-    max-width: 1200px;
-    margin: 0 auto;
+    margin: 32px 32px 0;
+    transition: opacity 0.4s;
   }
-  /* Full bleed: the runway breaks out of the page column to the full window width. */
+  .jr.boot .jr-run {
+    opacity: 0;
+  }
+  .jr.pinned .jr-run {
+    margin-top: 0;
+  }
+  /* The runway is as wide as the window, but the stage is clipped to the page column until you are
+     driving: it opens to full width as the lap starts and closes again at the finish.
+     --in / --iy are the side and top insets, set by the script. */
   .jr.pinned .jr-run {
     width: 100vw;
     max-width: none;
     margin-left: calc(50% - 50vw);
     height: calc((var(--jr-stops) * 1.5 + 1) * 100vh);
   }
-  /* After one full lap the runway folds down to a single screen: scrolling back up passes the
-     finished lap instead of driving it again. "Back to start" unfolds it. */
+  /* The lap plays once. After it the runway folds down to one screen and stays in the column:
+     scrolling past it again does nothing, and the buttons drive between stops in place. */
   .jr.pinned.done .jr-run {
     height: calc(100vh - 44px);
   }
@@ -218,6 +245,7 @@ const TRACK =
     top: 44px;
     height: calc(100vh - 44px);
     overflow: hidden;
+    clip-path: inset(var(--iy, 0px) var(--in, 0px));
     background: var(--w-ground);
   }
   .jr-map {
@@ -356,7 +384,8 @@ const TRACK =
   .jr-place.swap {
     opacity: 0;
   }
-  .jr:not(.pinned) .jr-place {
+  .jr:not(.pinned) .jr-place,
+  .jr.done .jr-place {
     display: none;
   }
 
@@ -481,7 +510,7 @@ const TRACK =
     position: absolute;
     top: 0;
     bottom: 0;
-    left: 32px;
+    left: calc(32px + var(--in, 0px));
     display: grid;
     align-content: center;
     width: min(420px, calc(100% - 64px));
@@ -489,7 +518,7 @@ const TRACK =
   }
   .jr.pinned.card-right .jr-cards {
     left: auto;
-    right: 32px;
+    right: calc(32px + var(--in, 0px));
   }
   .jr.pinned .jr-card {
     grid-area: 1 / 1;
@@ -611,7 +640,7 @@ const TRACK =
   .jr-ctrl {
     position: absolute;
     left: 50%;
-    bottom: 28px;
+    bottom: calc(28px + var(--iy, 0px));
     transform: translateX(-50%);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
@@ -703,13 +732,20 @@ const TRACK =
 
   @media (max-width: 767px) {
     .jr {
-      padding: 48px 16px 64px;
+      padding: 0 0 48px;
     }
     .jr-head {
       grid-template-columns: 1fr;
     }
+    .jr-title {
+      padding: 32px 16px 16px;
+    }
     .jr-lede {
-      justify-self: start;
+      padding: 0 16px 32px;
+      border-left: 0;
+    }
+    .jr-run {
+      margin: 16px 16px 0;
     }
   }
 </style>
@@ -1046,7 +1082,15 @@ const TRACK =
     const mq = matchMedia('(prefers-reduced-motion: reduce), (max-width: 767px)');
     // `shown`: the stop the car is parked at (its card is up), or -1 while driving.
     // `last`: the last stop passed. The buttons and counter follow it, so they don't reset mid-drive.
-    let shown = -2, last = -2, skipping = false, done = false;
+    let shown = -2, last = -2, skipping = false;
+    // `done`: the lap has been driven, so the runway is folded and scrolling no longer drives.
+    // `parkedAt`: the stop the buttons picked since. Remembered for the visit, not across visits.
+    const KEY = 'jr-done';
+    let done = false, parkedAt = n - 1;
+    let finished = false;
+    try {
+      finished = sessionStorage.getItem(KEY) === '1';
+    } catch {}
 
     const setShown = (i: number) => {
       if (i === shown) return;
@@ -1084,8 +1128,11 @@ const TRACK =
     const ease = (x: number) => x * x * (3 - 2 * x);
     const clamp = (x: number) => Math.min(1, Math.max(0, x));
 
+    // The runway position in the middle of a stop's hold zone.
+    const stopAt = (i: number) => INTRO + ((i + 0.75) / n) * (1 - INTRO - OUTRO);
+
     const runProgress = () => {
-      if (done) return 1; // folded: hold the finished lap
+      if (done) return parkedAt >= n - 1 ? 1 : stopAt(parkedAt);
       const r = run.getBoundingClientRect();
       const span = r.height - (innerHeight - 44);
       return span > 0 ? clamp((44 - r.top) / span) : 0;
@@ -1095,6 +1142,8 @@ const TRACK =
     // wheel turns into a drive rather than a jump. `ct`/`cq` are the eased values.
     const FOLLOW = 0.06;
     let ct = -1, cq = -1;
+    let open = 0; // how far the stage has opened: 0 = page column, 1 = full width
+    const head = root.querySelector<HTMLElement>('.jr-head')!;
 
     const draw = () => {
       const q = runProgress();
@@ -1102,7 +1151,7 @@ const TRACK =
       const s = trackState(p, n);
       if (ct < 0 || skipping) (ct = s.t), (cq = q);
       else (ct += (s.t - ct) * FOLLOW), (cq += (q - cq) * FOLLOW);
-      const settled = Math.abs(s.t - ct) < 0.0005 && Math.abs(q - cq) < 0.0005;
+      const settled = Math.abs(s.t - ct) < 0.0005 && Math.abs(q - cq) < 0.0005 && (!done || open < 0.002);
       if (settled) (ct = s.t), (cq = q);
 
       const pos = ct * len;
@@ -1119,12 +1168,22 @@ const TRACK =
 
       // Camera: overview → follow the car → overview. z = 0 is the whole map, 1 is fully zoomed.
       const z = cq < INTRO ? ease(cq / INTRO) : cq > 1 - OUTRO ? ease((1 - cq) / OUTRO) : 1;
-      const scale = 1 + (ZOOM - 1) * z;
+      open = done ? (open < 0.002 ? 0 : open * 0.9) : z;
+      const edge = head.getBoundingClientRect().left + 32;
+      root.style.setProperty('--in', `${((1 - open) * edge).toFixed(1)}px`);
+      root.style.setProperty('--iy', `${((1 - open) * 32).toFixed(1)}px`);
+      // Closed, the whole circuit fits inside the clipped area, clear of the control bar.
+      const Vw = svg.clientWidth, Vh = svg.clientHeight, BAR = 72;
+      const fill = Math.max(Vw / W, Vh / H);
+      const fit = Math.min((Vw - 2 * edge) / W, (Vh - 64 - BAR) / H) / fill;
+      const scale = (fit + (1 - fit) * open) * (1 + (ZOOM - 1) * z);
       const w = W / scale, h = H / scale;
       // Keep the car a little right of centre so the card on the left doesn't cover it.
-      const cx = pt.x - w * 0.16, cy = pt.y;
-      const x = Math.min(W - w, Math.max(0, cx - w / 2) * z);
-      const y = Math.min(H - h, Math.max(0, cy - h / 2) * z);
+      const midX = (W - w) / 2, midY = (H - h) / 2 + ((BAR / 2) * (1 - open)) / (fill * scale);
+      const camX = Math.min(W - w, Math.max(0, pt.x - w * 0.16 - w / 2));
+      const camY = Math.min(H - h, Math.max(0, pt.y - h / 2));
+      const x = midX + (camX - midX) * z;
+      const y = midY + (camY - midY) * z;
       svg.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
       // Fill the whole screen in pinned mode (cropping the long side) rather than letterboxing.
       svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
@@ -1139,41 +1198,44 @@ const TRACK =
       return settled;
     };
 
+    // Moves the page without stopping a scroll that is still gliding.
     const jump = (top: number) => {
       const lenis = (window as any).__lenis;
-      if (lenis) lenis.scrollTo(top, { immediate: true, force: true });
-      else scrollTo({ top, behavior: 'instant' });
+      if (!lenis) return scrollTo({ top, behavior: 'instant' });
+      const rest = lenis.targetScroll - lenis.animatedScroll;
+      lenis.resize();
+      lenis.scrollTo(top, { immediate: true, force: true });
+      if (Math.abs(rest) > 1) lenis.scrollTo(top + rest);
     };
 
-    // Fold the runway once the lap is over: the scroll has reached the end of the runway (or gone
-    // past it) and the car has settled on the finish line. The folded stage shows exactly the same
-    // frame, and the removed height comes off the scroll position, so nothing on screen moves.
+    // The lap is over once the car reaches the finish, or once you have scrolled past the runway,
+    // however fast. The scroll position moves with the stage, so nothing on screen jumps.
     const fold = () => {
-      if (done || !root.classList.contains('pinned') || runProgress() < 1) return;
-      if (Math.abs(ct - 1) > 0.0005) return;
-      // Read the scroll position first: shrinking the page clamps it straight away.
-      const before = run.offsetHeight, y = scrollY;
-      done = true;
+      if (done || !root.classList.contains('pinned')) return;
+      const stage = run.firstElementChild!;
+      const before = stage.getBoundingClientRect().top;
+      done = finished = true;
+      parkedAt = n - 1;
+      try {
+        sessionStorage.setItem(KEY, '1');
+      } catch {}
       root.classList.add('done');
-      jump(y - (before - run.offsetHeight));
+      const after = stage.getBoundingClientRect().top + scrollY;
+      jump(after - before);
+      if (!visible) (ct = cq = 1), (open = 0);
       request();
     };
-    const unfold = () => {
-      if (!done) return;
-      done = false;
-      root.classList.remove('done');
-      ct = cq = -1; // start the car fresh rather than easing back round
-    };
 
-    // Scroll to the middle of a stop's hold zone.
+    // Scroll to the middle of a stop's hold zone; after the lap, just drive there.
     const goTo = (i: number) => {
       if (done) {
-        // Unfold, put the window at the start of the runway, then drive to the stop from there.
-        unfold();
-        jump(scrollY + run.getBoundingClientRect().top - 44);
+        // From the finish line to the first stop is the start of a new lap, not a lap in reverse.
+        if (parkedAt === n - 1 && i === 0) ct = cq = 0;
+        parkedAt = i;
+        request();
+        return;
       }
-      const p = (i + 0.75) / n;
-      const q = INTRO + p * (1 - INTRO - OUTRO);
+      const q = stopAt(i);
       const r = run.getBoundingClientRect();
       const span = r.height - (innerHeight - 44);
       const top = scrollY + r.top - 44 + q * span;
@@ -1184,7 +1246,10 @@ const TRACK =
     prev.addEventListener('click', () => {
       if (last > 0) goTo(stepTarget(last, -1, n));
     });
-    next.addEventListener('click', () => goTo(stepTarget(last, 1, n)));
+    next.addEventListener('click', () => {
+      if (last >= n - 1) fold();
+      goTo(stepTarget(last, 1, n));
+    });
 
     // Skip jumps past the runway in one go: no lap at speed, no stop announcements on the way.
     const end = root.querySelector<HTMLElement>('#jr-end')!;
@@ -1206,13 +1271,15 @@ const TRACK =
       raf = 0;
       if (!visible || !root.classList.contains('pinned')) return;
       if (!draw()) request();
-      else fold();
+      if (!done && shown === n - 1) fold();
     };
     const request = () => {
       if (!raf) raf = requestAnimationFrame(tick);
     };
     new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
+      // Gone past it, even too fast for the car to finish: that still counts as the lap.
+      if (!visible && e.boundingClientRect.bottom <= 44) fold();
       request();
     }).observe(run);
     addEventListener('scroll', request, { passive: true });
@@ -1224,6 +1291,8 @@ const TRACK =
       if (!pinned) {
         done = false;
         root.classList.remove('card-right', 'done');
+        root.style.removeProperty('--in');
+        root.style.removeProperty('--iy');
         svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
         svg.removeAttribute('preserveAspectRatio');
         paintAscii();
@@ -1231,9 +1300,19 @@ const TRACK =
         pits.forEach((g) => g.classList.remove('on'));
         shown = last = -2;
         ct = cq = -1;
-      } else request();
+      } else {
+        if (finished) {
+          done = true;
+          parkedAt = n - 1;
+          ct = cq = 1;
+          open = 0;
+          root.classList.add('done');
+        }
+        request();
+      }
     };
     mq.addEventListener('change', mode);
     mode();
+    requestAnimationFrame(() => root.classList.remove('boot'));
   }
 </script>

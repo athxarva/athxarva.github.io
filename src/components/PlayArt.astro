@@ -1,0 +1,616 @@
+---
+import type { PlayItem } from '../data/play';
+import LoungeArt from './LoungeArt.astro';
+
+// The picture inside a Play tile, with its own small loop. Used on the wall and in the viewer.
+// Most pieces are the original art cut into full-size layers (public/images/play/<name>-<layer>.webp),
+// stacked so that, with no animation, they add up to the original picture.
+interface Props {
+  item: PlayItem;
+  /** Hidden from screen readers when the tile already names it. */
+  alt?: string;
+}
+const { item, alt = item.alt } = Astro.props;
+
+const layers: Record<string, string[]> = {
+  goku: ['face', 'eyes'],
+  ana: ['body', 'arm'],
+  fin: ['body', 'left', 'right', 'card', 'coins'],
+  sort: ['body', '0', '1', '2', '3', 'dots'],
+};
+const askBack = ['shadow', 'cap', 'book', 'cube', 'star', 'arrow', 'film', 'x'];
+// Websites play on a laptop: Relay on a whole one, Ascend zoomed in on the corner of the screen.
+const screens: Record<string, string[]> = {
+  ascend: ['day', 'landing'],
+  relay: ['landing', 'empty', 'typed', 'layouts'],
+};
+// Relay's backdrop: one loop drawn 40 times, turning as it goes.
+const loops = Array.from({ length: 40 }, (_, i) => i * 4.5);
+// The start of AthGPT's own answer (src/components/AthGPT.astro), broken by hand to fit the tile.
+const answer = ['I bring engineers in early. Before', 'I polish anything, we talk through', 'feasibility, edge cases and what’s', 'expensive to build.'];
+const dir = '/images/play/';
+const art = item.art;
+---
+
+{art ? (
+  <span class:list={['art', art]} role="img" aria-label={alt}>
+    {layers[art]?.map((l) => <img class={`l-${l}`} src={`${dir}${art}-${l}.webp`} alt="" loading="lazy" decoding="async" />)}
+    {screens[art] && (
+      <>
+        {art === 'relay' && <svg class="loops" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-width="1.5">
+          {loops.map((r) => <ellipse cx="800" cy="500" rx="900" ry="300" transform={`rotate(${r} 800 500)`} />)}
+        </svg>}
+        <span class="laptop">
+          <span class="lid">
+            <span class="screen">
+              {screens[art].map((l) => <img class={`l-${l}`} src={`${dir}${art}-${l}.webp`} alt="" decoding="async" />)}
+              {art === 'relay' && <svg class="cursor" viewBox="0 0 24 24"><path d="M5 2.5v17l4.6-4.3 2.9 6.6 3-1.3-2.9-6.5h6.400Z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" /></svg>}
+            </span>
+          </span>
+          {art === 'relay' && <span class="base" />}
+        </span>
+      </>
+    )}
+    {art === 'lounge' && <LoungeArt />}
+    {art === 'gpt' && (
+      <span class="chat">
+        <span class="who"><i />AthGPT</span>
+        <span class="you">How do you work with engineers?</span>
+        <span class="wait"><i /><i /><i /></span>
+        <span class="say">{answer.map((l, i) => <span style={`--i:${i}`}>{l}</span>)}</span>
+        <span class="box">Ask about Atharva…<svg viewBox="0 0 16 16"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" /></svg></span>
+      </span>
+    )}
+
+    {art === 'ask' && (
+      <>
+        {askBack.map((l) => <img class={`l-${l}`} src={`${dir}ask-${l}.webp`} alt="" loading="lazy" decoding="async" />)}
+        <svg viewBox="0 0 478 438" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round">
+          <path fill="#e6e6e6" d="M111.5 105a36 36 0 0 1 36-36.5H279L337.5 124V334a36 36 0 0 1-36 36L149 371a36 36 0 0 1-36-36Z" />
+          <path d="M279 68.5V117q0 6 6 6h52.5" />
+          <g fill="#e6e6e6" stroke-width="1.1" class="ticks">
+            <rect x="119" y="163.5" width="23" height="5.5" rx="2.7" transform="rotate(22 130 166)" />
+            <rect x="131" y="149.5" width="23" height="5.5" rx="2.7" transform="rotate(46 142.5 152)" />
+            <rect x="151" y="139.5" width="23" height="5.5" rx="2.7" transform="rotate(72 162.5 142)" />
+          </g>
+        </svg>
+        <img class="l-glass" src={`${dir}ask-glass.webp`} alt="" loading="lazy" decoding="async" />
+      </>
+    )}
+
+    {art === 'drop' && (
+      <svg viewBox="0 0 372 268" stroke-linecap="round" stroke-linejoin="round">
+        <ellipse class="ground" cx="199" cy="227" rx="42" ry="4" fill="#e3c9b0" />
+        <g fill="none" stroke="#22222b" stroke-width="2.6">
+          <path d="M186 206l2 16M213 206l-2 16" />
+          <g fill="#22222b" stroke="none"><ellipse cx="183.5" cy="224" rx="5.5" ry="3" /><ellipse cx="214.5" cy="224" rx="5.5" ry="3" /></g>
+        </g>
+        <g class="body">
+          <g class="arm-r"><path d="M262 167q9 8 6 22" fill="none" stroke="#22222b" stroke-width="2.6" /><circle cx="268" cy="192" r="4.8" fill="#22222b" /></g>
+          <path fill="#90d9f4" d="M209 41C222 74 265 106 265 154c0 34-29 57-65 57s-65-24-65-61c0-44 46-74 74-109Z" />
+          <path fill="#a1dffa" d="M209 41c9 38 38 64 38 107 0 34-26 53-57 53-25 0-46-11-53-31-2-6-2-13-2-20 0-44 46-74 74-109Z" />
+          <g fill="#f3f3fb"><ellipse cx="183.5" cy="85" rx="7.6" ry="11.8" transform="rotate(36 183.5 85)" /><ellipse cx="169.5" cy="105.5" rx="5.2" ry="7.7" transform="rotate(32 169.5 105.5)" /></g>
+          <g class="eyes"><g fill="#22222b"><circle cx="176" cy="149" r="7.8" /><circle cx="223" cy="149" r="7.8" /></g><g fill="#fff"><circle cx="178.5" cy="145.5" r="2.2" /><circle cx="225.5" cy="145.5" r="2.2" /></g></g>
+          <g fill="#f28b95"><ellipse cx="175" cy="163.5" rx="6.6" ry="4.6" /><ellipse cx="224.5" cy="163.5" rx="6.6" ry="4.6" /></g>
+          <path fill="#22222b" d="M190 153.5q0-2.5 2.5-2.5 7.5 2.5 15 0 2.5 0 2.5 2.5 0 13-10 13t-10-13Z" /><path fill="#f26d78" d="M193.5 161q6.5-6 13 0-2 4-6.5 4t-6.5-4Z" />
+          <g class="arm-l">
+            <path d="M142 168.5q-15-6-17-25" fill="none" stroke="#22222b" stroke-width="2.6" /><circle cx="125.5" cy="141" r="5" fill="#22222b" />
+            <circle cx="121.5" cy="119" r="22" fill="#82c8a1" /><path class="tick" pathLength="1" d="M112.5 120l6.5 6.5 13-13" fill="none" stroke="#f6f6fb" stroke-width="5.2" />
+          </g>
+        </g>
+      </svg>
+    )}
+
+    {art === 'card' && (
+      <span class="plastic">
+        <span class="glow" />
+        <span class="grain" />
+        <svg viewBox="0 0 652 443" fill="#d9d8e2">
+          <text x="47" y="76" font-size="28">PETER PARKER</text>
+          <text x="47" y="207" font-size="23" opacity=".8">Card Number</text>
+          <text x="47" y="263" font-size="31" letter-spacing="1.2">**** **** ****</text>
+          <text x="268" y="262" font-size="38">9982</text>
+          <text x="47" y="365" font-size="23" opacity=".8">Expiry Date</text>
+          <text x="47" y="401" font-size="23">10/25</text>
+          <g fill="#4e5f80" stroke="#c9cdd8" stroke-width="2"><rect x="535" y="130" width="72" height="55" rx="9" /><path fill="none" d="M535 144h24M535 157h24M535 171h24M559 130v55M589 130q-1 14-7 27t-7 28M586 144h21M582 157h25M577 171h30" /></g>
+          <image href={`${dir}card-visa.webp`} x="512.5" y="355" width="100" height="40" />
+        </svg>
+        <span class="sheen" />
+      </span>
+    )}
+  </span>
+) : (
+  <picture>
+    {item.still && <source srcset={item.still} media="(prefers-reduced-motion: reduce)" />}
+    <img src={item.src} alt={alt} width={item.w} height={item.h} loading="lazy" decoding="async" />
+  </picture>
+)}
+
+<style>
+  .art,
+  picture {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  picture img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .art > img,
+  .screen > img,
+  .art > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .art > img,
+  .screen > img {
+    max-width: none;
+  }
+  svg g,
+  svg path,
+  svg ellipse {
+    transform-box: view-box;
+  }
+
+  /* The laptop. */
+  .ascend,
+  .relay {
+    container-type: inline-size;
+    overflow: hidden;
+  }
+  .laptop {
+    position: absolute;
+    inset: 9.5cqw 0 auto;
+    display: grid;
+    justify-items: center;
+    filter: drop-shadow(0 2.4cqw 2.6cqw var(--shade));
+  }
+  .lid {
+    width: 70cqw;
+    padding: 1.1cqw 1.1cqw 1.3cqw;
+    border-radius: 2cqw 2cqw 0 0;
+    background: #0c0c0e;
+    box-shadow: inset 0 0 0 0.2cqw #55565c;
+  }
+  .screen {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    border-radius: 1cqw 1cqw 0.3cqw 0.3cqw;
+    background: #fafaf9;
+  }
+  .base {
+    position: relative;
+    width: 83cqw;
+    height: 1.9cqw;
+    border-radius: 0.3cqw 0.3cqw 1.6cqw 1.6cqw;
+    background: linear-gradient(#e6e7eb, #b9bbc3 55%, #85878f);
+  }
+  .base::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 11cqw;
+    height: 0.7cqw;
+    border-radius: 0 0 0.7cqw 0.7cqw;
+    background: #9b9da6;
+    transform: translateX(-50%);
+  }
+  /* Ascend: the landing page lifts like a calendar sheet to show the day underneath. */
+  .ascend {
+    background: linear-gradient(160deg, #ffb067, #f0692f 75%);
+    --shade: rgba(110, 34, 0, 0.45);
+  }
+  .ascend .screen {
+    border-radius: 2cqw;
+    perspective: 195cqw;
+  }
+  /* Bigger than the tile: the screen runs off the right and bottom edges. */
+  .ascend .laptop {
+    inset: 9cqw auto auto 10cqw;
+  }
+  .ascend .lid {
+    width: 122cqw;
+    padding: 1.7cqw;
+    border-radius: 3.6cqw;
+  }
+  .ascend .l-landing {
+    transform-origin: 50% 0;
+    backface-visibility: hidden;
+    animation: sheet 11s infinite;
+  }
+  @keyframes sheet {
+    0%, 34% { transform: none; animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
+    47%, 86% { transform: rotateX(100deg); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
+    97%, 100% { transform: none; }
+  }
+
+  /* Relay: feedback gets typed in, a cursor presses Decode, and the layouts slide in. */
+  .relay {
+    background: linear-gradient(160deg, #5b6cff, #2f3fd6 70%);
+    --shade: rgba(10, 16, 90, 0.45);
+  }
+  .relay .loops {
+    opacity: 0.2;
+  }
+  .relay .l-empty {
+    opacity: 0;
+    animation: box 13s step-end infinite;
+  }
+  .relay .l-typed {
+    /* Only the typed words show: they sit between 22% and 33% of the way across. */
+    clip-path: inset(46% 78% 48% 22%);
+    animation: type 13s infinite;
+  }
+  .relay .l-layouts {
+    transform: translateX(101%);
+    animation: next 13s infinite;
+  }
+  .screen .cursor {
+    position: absolute;
+    left: 70%;
+    top: 63%;
+    width: 3.6%;
+    height: auto;
+    opacity: 0;
+    transform-origin: 20% 10%;
+    animation: point 13s infinite;
+  }
+  @keyframes box {
+    0% { opacity: 0; }
+    9%, 90% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  @keyframes type {
+    0%, 10% { clip-path: inset(46% 78% 48% 22%); animation-timing-function: steps(14); }
+    23%, 92% { clip-path: inset(46% 67% 48% 22%); animation-timing-function: step-end; }
+    100% { clip-path: inset(46% 78% 48% 22%); }
+  }
+  @keyframes point {
+    0%, 22% { opacity: 0; transform: translate(-420%, 260%); }
+    25% { opacity: 1; transform: translate(-420%, 260%); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+    34%, 36% { opacity: 1; transform: none; }
+    37.5% { opacity: 1; transform: scale(0.8); }
+    39%, 41% { opacity: 1; transform: none; }
+    44%, 100% { opacity: 0; transform: none; }
+  }
+  @keyframes next {
+    0%, 41% { transform: translateX(101%); opacity: 1; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+    49%, 94% { transform: none; opacity: 1; }
+    99% { transform: none; opacity: 0; }
+    100% { transform: translateX(101%); opacity: 0; }
+  }
+
+  .grain {
+    position: absolute;
+    inset: -20%;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 -.35'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.16;
+    animation: grain 0.9s steps(1) infinite;
+  }
+  @keyframes grain {
+    0% { transform: none; }
+    20% { transform: translate(-6%, 4%); }
+    40% { transform: translate(5%, -7%); }
+    60% { transform: translate(-3%, -5%); }
+    80% { transform: translate(7%, 6%); }
+  }
+
+  /* AthGPT: a question goes up, three dots think, the answer types itself out. */
+  .gpt {
+    container-type: inline-size;
+    background: var(--surface);
+  }
+  .chat {
+    position: absolute;
+    inset: 7cqw 7cqw 6.4cqw;
+    display: block;
+    color: var(--ink);
+    font: 400 5cqw/1.42 var(--font-display);
+    letter-spacing: -0.015em;
+  }
+  .chat > span {
+    position: absolute;
+    left: 0;
+  }
+  .who {
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 2.2cqw;
+    color: var(--strong);
+    font-weight: 500;
+  }
+  .who i {
+    width: 2.4cqw;
+    height: 2.4cqw;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: beat 2s ease-in-out infinite;
+  }
+  .chat > .you {
+    left: auto;
+    right: 0;
+    top: 15cqw;
+    padding: 2.6cqw 4cqw;
+    border-radius: 4cqw 4cqw 0.8cqw 4cqw;
+    background: var(--fill-2);
+    color: var(--strong);
+    white-space: nowrap;
+    transform-origin: 100% 100%;
+    animation: gpt-you 11s infinite;
+  }
+  .wait {
+    top: 37cqw;
+    display: flex;
+    gap: 1.4cqw;
+    opacity: 0;
+    animation: gpt-wait 11s step-end infinite;
+  }
+  .wait i {
+    width: 2cqw;
+    height: 2cqw;
+    border-radius: 50%;
+    background: var(--muted);
+    animation: beat 0.9s ease-in-out infinite;
+  }
+  .wait i:nth-child(2) { animation-delay: 0.15s; }
+  .wait i:nth-child(3) { animation-delay: 0.3s; }
+  .say {
+    top: 34cqw;
+    animation: gpt-fade 11s infinite;
+  }
+  .say span {
+    display: block;
+    width: max-content;
+    animation: gpt-type 11s calc(var(--i) * 0.75s) infinite backwards;
+  }
+  .chat > .box {
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2.4cqw 2.4cqw 2.4cqw 4.4cqw;
+    border: 1px solid var(--line);
+    border-radius: 4.6cqw;
+    color: var(--muted);
+  }
+  .box svg {
+    width: 9cqw;
+    height: 9cqw;
+    padding: 2.3cqw;
+    border-radius: 50%;
+    background: var(--ink);
+    fill: none;
+    stroke: var(--bg);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @keyframes beat {
+    50% { opacity: 0.35; }
+  }
+  @keyframes gpt-you {
+    0%, 5% { opacity: 0; transform: translateY(5cqw) scale(0.94); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+    11%, 94% { opacity: 1; transform: none; }
+    98%, 100% { opacity: 0; transform: none; }
+  }
+  @keyframes gpt-wait {
+    0% { opacity: 0; }
+    14% { opacity: 1; }
+    26%, 100% { opacity: 0; }
+  }
+  @keyframes gpt-type {
+    0%, 26% { clip-path: inset(0 100% 0 0); animation-timing-function: steps(20); }
+    32.8%, 99.9% { clip-path: inset(0); }
+    100% { clip-path: inset(0 100% 0 0); }
+  }
+  /* Hides the lines while they rewind, each a little after the last. */
+  @keyframes gpt-fade {
+    0%, 25% { opacity: 0; animation-timing-function: step-end; }
+    26%, 94% { opacity: 1; }
+    98%, 100% { opacity: 0; }
+  }
+
+  /* Goku: trembles in bursts while his pupils dart about. */
+  .goku > img {
+    animation: tremble 5s linear infinite;
+  }
+  .goku .l-eyes {
+    animation: tremble 5s linear infinite, dart 5s step-end infinite;
+    animation-composition: replace, add;
+  }
+  @keyframes tremble {
+    0%, 38%, 62%, 100% { transform: scale(1.02); }
+    40%, 44%, 48%, 52%, 56%, 60% { transform: scale(1.02) translate(0.5%, -0.15%); }
+    42%, 46%, 50%, 54%, 58% { transform: scale(1.02) translate(-0.5%, 0.15%); }
+  }
+  @keyframes dart {
+    0% { transform: none; }
+    12% { transform: translate(-7%, 0.6%); }
+    22% { transform: translate(5%, -1.5%); }
+    30% { transform: none; }
+    66% { transform: translate(2%, 1.6%); }
+    76% { transform: translate(-6%, -1%); }
+    88% { transform: none; }
+  }
+
+  /* Analyst: holds the chart up. */
+  .ana .l-arm {
+    transform-origin: 63% 72%;
+    animation: show 5s ease-in-out infinite alternate;
+  }
+  @keyframes show {
+    0%, 15% { transform: none; }
+    85%, 100% { transform: rotate(-5deg); }
+  }
+
+  /* Finance: both hands and everything around them. */
+  .fin .l-left {
+    transform-origin: 34% 85%;
+    animation: tilt 3.6s ease-in-out infinite alternate;
+    --a: 4deg;
+  }
+  .fin .l-right {
+    transform-origin: 75% 77%;
+    animation: tilt 4.4s ease-in-out -1s infinite alternate;
+    --a: -4deg;
+  }
+  .fin .l-card,
+  .ask .l-cube,
+  .ask .l-arrow,
+  .ask .l-film,
+  .ask .l-x {
+    animation: float 3.4s ease-in-out infinite alternate;
+  }
+  .fin .l-coins {
+    animation: float 2.8s ease-in-out -1s infinite alternate;
+  }
+  @keyframes tilt {
+    from { transform: none; }
+    to { transform: rotate(var(--a)); }
+  }
+  @keyframes float {
+    from { transform: none; }
+    to { transform: translateY(-2.4%); }
+  }
+
+  /* Question: the glass searches the page. */
+  .ask .l-glass {
+    animation: search 8s ease-in-out infinite;
+  }
+  @keyframes search {
+    0%, 100% { transform: none; }
+    22% { transform: translate(4%, -9%); }
+    45% { transform: translate(-5%, -6%); }
+    70% { transform: translate(-3%, 5%); }
+  }
+  .ask .l-arrow { animation-duration: 2.6s; }
+  .ask .l-film { animation-delay: -1.2s; }
+  .ask .l-x { animation: spin 5s ease-in-out infinite alternate; transform-origin: 93.5% 78%; }
+  .ask .l-star { transform-origin: 12% 39.7%; animation: twinkle 2.4s ease-in-out infinite alternate; }
+  .ask .l-cap { animation: tuck 4s ease-in-out infinite alternate; --x: 1.6%; }
+  .ask .l-book { animation: tuck 4.6s ease-in-out infinite alternate; --x: -1.6%; }
+  @keyframes spin { to { transform: rotate(24deg); } }
+  @keyframes twinkle { to { transform: scale(0.6) rotate(45deg); } }
+  @keyframes tuck { to { transform: translateX(var(--x)); } }
+
+  /* Sorting: the lower cards slide out and back, one after another. */
+  .sort img[class^='l-']:not(.l-body, .l-dots) {
+    animation: slot 5s var(--ease) infinite;
+  }
+  .sort .l-1 { animation-delay: 0.22s !important; }
+  .sort .l-2 { animation-delay: 0.44s !important; }
+  .sort .l-3 { animation-delay: 0.66s !important; }
+  @keyframes slot {
+    0%, 12% { transform: none; }
+    28%, 46% { transform: translateX(3.6%); }
+    64%, 100% { transform: none; }
+  }
+
+  /* Drop: bounces, blinks and waves its tick. */
+  .drop {
+    background: #f3dfcb;
+  }
+  .drop .body {
+    transform-origin: 200px 212px;
+    animation: bounce 1.5s ease-in-out infinite alternate;
+  }
+  .drop .arm-l {
+    transform-origin: 142px 168px;
+    animation: wave 1.5s ease-in-out infinite alternate;
+  }
+  .drop .arm-r {
+    transform-origin: 262px 167px;
+    animation: wave 1.5s ease-in-out -0.7s infinite alternate-reverse;
+  }
+  .drop .eyes {
+    transform-origin: 200px 149px;
+    animation: blink 4.2s infinite;
+  }
+  .drop .tick {
+    stroke-dasharray: 1;
+    animation: draw 4.2s ease-out infinite;
+  }
+  @keyframes bounce {
+    from { transform: scale(1.025, 0.965); }
+    to { transform: scale(0.985, 1.02); }
+  }
+  @keyframes wave {
+    from { transform: rotate(-9deg); }
+    to { transform: rotate(5deg); }
+  }
+  @keyframes blink {
+    0%, 91%, 97%, 100% { transform: none; }
+    94% { transform: scaleY(0.08); }
+  }
+  @keyframes draw {
+    0% { stroke-dashoffset: 1; }
+    12%, 100% { stroke-dashoffset: 0; }
+  }
+
+  /* Card: turns in the light. */
+  .card {
+    container-type: inline-size;
+    perspective: 220cqw;
+  }
+  .plastic {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 6cqw;
+    background: #101012;
+    box-shadow: 0 4cqw 8cqw -3cqw rgba(16, 24, 48, 0.55);
+    animation: turn 7s ease-in-out infinite alternate;
+  }
+  .plastic svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    font-family: var(--font-display);
+  }
+  .plastic .grain { opacity: 0.1; animation: none; }
+  .glow {
+    position: absolute;
+    inset: -40%;
+    background: radial-gradient(28% 26% at 80% 34%, #123a72, transparent), radial-gradient(30% 24% at 54% 52%, #0f2b57, transparent);
+    animation: glow 9s ease-in-out infinite alternate;
+  }
+  .sheen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 38%, rgba(255, 255, 255, 0.13) 50%, transparent 62%);
+    transform: translateX(-100%);
+    animation: sheen 7s ease-in-out infinite;
+  }
+  @keyframes turn {
+    from { transform: rotateY(-13deg) rotateX(5deg); }
+    to { transform: rotateY(13deg) rotateX(-4deg); }
+  }
+  @keyframes glow { to { transform: translate(-14%, 8%); } }
+  @keyframes sheen { 60%, 100% { transform: translateX(100%); } }
+
+  /* Off screen, or behind the open viewer: hold still. */
+  :global(.idle *),
+  :global(html.viewing .wall *) {
+    animation-play-state: paused !important;
+  }
+  /* The layers at rest add up to the original pictures. */
+  @media (prefers-reduced-motion: reduce) {
+    .art,
+    .art :global(*) {
+      animation: none !important;
+    }
+  }
+</style>

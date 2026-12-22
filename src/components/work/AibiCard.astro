@@ -1,19 +1,17 @@
 ---
 // AiBi: "from a dozen emails to a 3-click workflow". The cursor sends the requests,
-// a member declares, and the tracker lands on 100%.
+// a member declares, and the tracker lands on 100%. Framed like Ascend on the Play page: a laptop
+// screen zoomed in on its top left corner, running off the right and bottom edges.
 import { Image } from 'astro:assets';
-import BrowserBar from './BrowserBar.astro';
 import tracker from '../../assets/aibi/tracker-full.png';
 import declare from '../../assets/aibi/declare-screen.png';
 import done from '../../assets/aibi/completed.png';
 
-const sizes = '(max-width: 1023px) 92vw, 46vw';
+const sizes = '(max-width: 1023px) 105vw, 52vw';
 ---
 
 <div class="stage" aria-hidden="true">
-  <Image src={tracker} alt="" widths={[480]} sizes="480px" class="haze" />
-  <div class="win">
-    <BrowserBar url="aibi.com" />
+  <div class="lid">
     <div class="screen">
       <Image src={tracker} alt="" widths={[640, 1100, 1600]} sizes={sizes} class="s s1" loading="eager" />
       <Image src={declare} alt="" widths={[640, 1100, 1600]} sizes={sizes} class="s s2" loading="eager" />
@@ -29,33 +27,26 @@ const sizes = '(max-width: 1023px) 92vw, 46vw';
     inset: 0;
     overflow: hidden;
     background:
-      radial-gradient(80% 72% at 50% 108%, #3d17c4 0%, #7d3ef0 30%, rgba(186, 120, 240, 0.75) 58%, rgba(214, 170, 244, 0) 88%),
-      linear-gradient(180deg, #f8eefb 0%, #efd3f7 100%);
+      radial-gradient(75% 60% at 0% 104%, rgba(125, 62, 240, 0.6), rgba(186, 120, 240, 0.28) 50%, transparent),
+      radial-gradient(50% 34% at 100% 0%, rgba(186, 120, 240, 0.34), transparent),
+      #fff;
   }
-
-  /* Background: the card's own screen, blown up and blurred into a soft haze. */
-  .stage :global(.haze) {
+  .lid {
     position: absolute;
-    inset: -20%;
-    width: 140%;
-    height: 140%;
-    object-fit: cover;
-    filter: blur(36px) saturate(1.4);
-    pointer-events: none;
-  }
-  .win {
-    position: absolute;
-    left: 7cqw;
-    top: 8cqw;
-    width: 86cqw;
-    border-radius: 1.2cqw;
-    overflow: hidden;
-    background: #fff;
-    box-shadow: 0 2cqw 5cqw -1.5cqw rgba(48, 6, 92, 0.45);
+    left: 10cqw;
+    top: 9cqw;
+    width: 112cqw;
+    padding: 1.7cqw;
+    border-radius: 3.6cqw;
+    background: #0c0c0e;
+    box-shadow: inset 0 0 0 0.2cqw #55565c, 0 2.4cqw 5cqw rgba(60, 20, 130, 0.35);
+    animation: ai-pan 12s cubic-bezier(0.45, 0, 0.2, 1) infinite;
   }
   .screen {
     position: relative;
     aspect-ratio: 1.406;
+    border-radius: 2cqw;
+    background: #fff;
     overflow: hidden;
   }
   .s {
@@ -85,6 +76,12 @@ const sizes = '(max-width: 1023px) 92vw, 46vw';
     animation: ai-cur 12s cubic-bezier(0.45, 0, 0.2, 1) infinite;
   }
 
+  /* Slides over at the end so the result is in view. */
+  @keyframes ai-pan {
+    0%, 60% { transform: none; }
+    72%, 94% { transform: translateX(-8cqw); }
+    100% { transform: none; }
+  }
   /* 1 send requests · 2 member declares · 3 tracker at 100% */
   @keyframes ai-s2 {
     0%, 23% { opacity: 0; transform: translateY(1.5%); }
@@ -107,7 +104,7 @@ const sizes = '(max-width: 1023px) 92vw, 46vw';
     53% { left: 74%; top: 58.5%; scale: 1; }
     55% { scale: 0.8; }
     57%, 64% { left: 74%; top: 58.5%; scale: 1; }
-    80%, 92% { left: 89%; top: 48.5%; }
+    80%, 92% { left: 84%; top: 48.5%; }
     100% { left: 50%; top: 78%; }
   }
 </style>

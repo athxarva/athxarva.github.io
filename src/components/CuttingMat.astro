@@ -1,42 +1,76 @@
 ---
-// Sketchbook spread: die-cut stickers of Atharva's own things stuck across an
-// open sketchbook. Hover (or focus) a sticker for a fact about it; drag to move it.
+// Cutting mat: die-cut stickers of Atharva's own things laid out on a self-healing
+// mat (black in the dark theme, white in the light one) with rulers, a grid and angle guides. Hover (or focus) a sticker for a fact about it; drag to move it.
 // Stickers live in src/data/stickers.ts. Used on the About page (and a lab page).
 import { stickers } from '../data/stickers';
 
 interface Props {
   title?: string;
+  /** The last words of the heading, set in the serif italic. */
+  accent?: string;
   intro?: string;
 }
 const {
-  title = 'Fit check: a product designer, laid out.',
-  intro = 'I design AI products and complex SaaS workflows from 0 to 1. Off the clock it’s fits, films, food and the gym. This is the sketchbook.',
+  title = 'Fit check: a product designer,',
+  accent = 'laid out.',
+  intro = 'I design AI products and complex SaaS workflows from 0 to 1. Off the clock it’s fits, films, food and the gym. This is the cutting mat.',
 } = Astro.props;
-const pages = ['left', 'right'] as const;
----
+const halves = ['left', 'right'] as const;
 
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap" />
+// The mat's printing, drawn for the wide mat and again for the tall one on phones.
+// 50 units = 1 "inch", with eighth-ish ticks every 10 along the border.
+const IN = 50;
+function mat(w: number, h: number) {
+  const m = 25; // border to the printed frame
+  const x1 = w - m, y1 = h - m;
+  const cols = (x1 - m) / IN, rows = (y1 - m) / IN;
+  let grid = '', fine = '', ticks = '';
+  for (let i = 1; i < cols; i++) grid += `M${m + i * IN} ${m}V${y1}`;
+  for (let i = 1; i < rows; i++) grid += `M${m} ${m + i * IN}H${x1}`;
+  for (let x = m + 10; x < x1; x += 10) if ((x - m) % IN) fine += `M${x} ${m}V${y1}`;
+  for (let y = m + 10; y < y1; y += 10) if ((y - m) % IN) fine += `M${m} ${y}H${x1}`;
+  for (let x = m; x <= x1; x += 10) {
+    const l = (x - m) % IN ? 5 : 9;
+    ticks += `M${x} ${m}v${-l}M${x} ${y1}v${l}`;
+  }
+  for (let y = m; y <= y1; y += 10) {
+    const l = (y - m) % IN ? 5 : 9;
+    ticks += `M${m} ${y}h${-l}M${x1} ${y}h${l}`;
+  }
+  const nums: [number, number, number][] = [];
+  for (let i = 1; i < cols; i++) nums.push([m + i * IN + 4, m - 8, i], [m + i * IN + 4, y1 + 15, i]);
+  for (let i = 1; i < rows; i++) nums.push([m - 16, m + i * IN - 4, i], [x1 + 5, m + i * IN - 4, i]);
+  // Angle guides from the bottom-left corner: 45 and 60 degrees.
+  const reach = Math.min(h - 2 * m, w - 2 * m);
+  const run60 = reach / Math.tan(Math.PI / 3);
+  return { w, h, m, x1, y1, grid, fine, ticks, nums, a45: `M${m} ${y1}L${m + reach} ${y1 - reach}`, a60: `M${m} ${y1}L${m + run60} ${y1 - reach}` };
+}
+const mats = [{ cls: 'wide', ...mat(1200, 700) }, { cls: 'tall', ...mat(600, 1400) }];
+---
 
 <section class="sb" data-sb>
   <div class="sb-copy">
-    <h1>{title}</h1>
-    <p>{intro}</p>
+    <h1>{title}{accent && <> <span class="serif">{accent}</span></>}</h1>
+    <p><span>{intro}</span></p>
   </div>
 
   <div class="sb-fit" data-fit>
     <div class="book" data-book>
-      {pages.map((side) => (
+      {mats.map((g) => (
+        <svg class={`print ${g.cls}`} viewBox={`0 0 ${g.w} ${g.h}`} aria-hidden="true">
+          <path class="fine" d={g.fine} />
+          <path class="grid" d={g.grid} />
+          <path class="angle" d={g.a45 + g.a60} />
+          <rect class="frame" x={g.m} y={g.m} width={g.x1 - g.m} height={g.y1 - g.m} />
+          <path class="ticks" d={g.ticks} />
+          {g.nums.map(([x, y, n]) => <text x={x} y={y}>{n}</text>)}
+          <text class="deg" x={g.m + 96} y={g.y1 - 84}>45°</text>
+          <text class="deg" x={g.m + 42} y={g.y1 - 100}>60°</text>
+        </svg>
+      ))}
+      {halves.map((side) => (
         <div class:list={['page', side]}>
-          <svg class="doodles" viewBox="0 0 600 700" aria-hidden="true">
-            {side === 'right' && (
-              <>
-                <path d="M540 668 C 566 646, 566 612, 540 596" />
-                <path d="M540 596 l 14 -1 M540 596 l 5 13" />
-              </>
-            )}
-          </svg>
-
-          {side === 'right' && <p class="hand hint" style="left:214px;top:640px">hover a sticker. or peel one off ↗</p>}
+          {side === 'right' && <p class="hint">Hover a sticker, or peel one off</p>}
 
           {stickers.filter((it) => it.page === side).map((it, i) => (
             <figure
@@ -56,27 +90,27 @@ const pages = ['left', 'right'] as const;
   </div>
 </section>
 
+{/* Sizes the 1200 × 700 mat (600 × 1400 on phones) to its column. Inline, so it is right on the
+    first paint: a deferred script would leave the page to draw once with the mat unscaled. */}
+<script is:inline>
+  (() => {
+    const fit = document.querySelector('[data-fit]');
+    const size = () => {
+      const w = fit.clientWidth;
+      const stacked = w < 720;
+      fit.style.setProperty('--s', String(w / (stacked ? 600 : 1200)));
+      fit.classList.toggle('stacked', stacked);
+    };
+    size();
+    new ResizeObserver(size).observe(fit);
+  })();
+</script>
+
 <script>
   const root = document.querySelector<HTMLElement>('[data-sb]')!;
   const fit = root.querySelector<HTMLElement>('[data-fit]')!;
 
-  // Scale the 1200 × 700 spread (or the stacked 600 × 1400 pages on phones) to fit.
-  function resize() {
-    const w = fit.clientWidth;
-    const stacked = w < 720;
-    // The spread fills the column (up to its full 1200px design size), and the
-    // heading above lines up with its edges.
-    const s = stacked ? w / 600 : Math.min(w / 1200, 1);
-    fit.style.setProperty('--s', String(s));
-    fit.style.height = `${(stacked ? 1400 : 700) * s}px`;
-    root.style.setProperty('--book-w', `${(stacked ? 600 : 1200) * s}px`);
-    fit.classList.toggle('stacked', stacked);
-  }
-  new ResizeObserver(resize).observe(fit);
-  addEventListener('resize', resize);
-  resize();
-
-  // Stickers can be peeled off and moved around the book with a mouse or pen.
+  // Stickers can be peeled off and moved around the mat with a mouse or pen.
   // Touch is left to scrolling; a tap focuses the sticker and shows its fact.
   let top = 10;
   root.querySelectorAll<HTMLElement>('[data-sticker]').forEach((el) => {
@@ -121,43 +155,49 @@ const pages = ['left', 'right'] as const;
 
 <style>
   .sb {
-    --pen: #2f45a8;
-    padding: 92px 24px 40px;
+    padding-top: 44px; /* the fixed header */
   }
 
   .sb-copy {
     display: grid;
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    gap: 20px 48px;
-    align-items: end;
-    max-width: var(--book-w, 1200px);
-    margin: 0 auto 28px;
+    border-bottom: 0.5px solid var(--hair);
   }
   .sb h1 {
     margin: 0;
-    max-width: 16ch;
-    font: 500 clamp(32px, 4vw, 56px)/1.02 var(--font-tight);
-    letter-spacing: -0.035em;
+    padding: 56px 32px 40px;
+    font: var(--h1);
+    letter-spacing: var(--h-track);
+    text-wrap: balance;
     color: var(--strong);
   }
   .sb-copy p {
+    display: flex;
+    align-items: flex-end;
     margin: 0;
-    max-width: 44ch;
-    justify-self: end;
+    padding: 40px 32px;
+    border-left: 0.5px solid var(--hair);
     font: 400 16px/1.5 var(--font-display);
     color: var(--muted);
   }
+  .sb-copy p span {
+    max-width: 44ch;
+  }
 
-  /* ───── The book ───── */
+  /* ───── The mat ───── */
   .sb-fit {
     --s: 1;
     position: relative;
-    max-width: 1200px;
-    margin: 0 auto;
+    aspect-ratio: 1200 / 700;
+    margin: 32px;
   }
-  /* The spread is drawn in the site's own language: a hairline frame, a
-     hairline spine and a faint 100px grid, in the theme's colours. */
+  .sb-fit.stacked {
+    aspect-ratio: 600 / 1400;
+  }
+  /* Black with pale printing in the dark theme, white with dark printing in the light one. */
   .book {
+    --mat: #0a0a0a;
+    --print: #d8d8d8;
     position: absolute;
     left: 50%;
     top: 0;
@@ -166,68 +206,78 @@ const pages = ['left', 'right'] as const;
     display: flex;
     transform: translateX(-50%) scale(var(--s));
     transform-origin: top center;
-    border: 1px solid var(--line);
-    background: var(--surface);
+    border-radius: 14px;
+    background: var(--mat);
+    box-shadow:
+      0 0 0 1px var(--hair),
+      0 2px 3px rgba(0, 0, 0, 0.2),
+      0 18px 40px -20px rgba(0, 0, 0, 0.5);
   }
-  .page {
-    --grid: color-mix(in srgb, var(--hair) 55%, transparent);
-    position: relative;
-    width: 600px;
-    height: 700px;
-    background:
-      linear-gradient(90deg, var(--grid) 1px, transparent 1px) -1px 0 / 100px 100px,
-      linear-gradient(0deg, var(--grid) 1px, transparent 1px) 0 1px / 100px 100px;
+  :global([data-theme='light']) .book {
+    --mat: #fff;
+    --print: #2a2a2a;
   }
-  /* Spine: one hairline, with a soft fold falling away on either side. */
-  .page.right {
-    border-left: 1px solid var(--line);
-  }
-  .page::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 56px;
-    pointer-events: none;
-  }
-  .page.left::after {
-    right: 0;
-    background: linear-gradient(90deg, transparent, var(--fill));
-  }
-  .page.right::after {
-    left: 0;
-    background: linear-gradient(270deg, transparent, var(--fill));
-  }
-
-  /* ───── Handwriting ───── */
-  .hand {
-    position: absolute;
-    margin: 0;
-    font-family: 'Kalam', cursive;
-    color: var(--muted);
-    white-space: pre-line;
-    pointer-events: none;
-  }
-
-  .doodles {
+  .print {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     pointer-events: none;
   }
-  .doodles path {
-    fill: none;
-    stroke: var(--muted);
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    opacity: 0.8;
+  .print.tall,
+  .sb-fit.stacked .print.wide {
+    display: none;
   }
-
+  .sb-fit.stacked .print.tall {
+    display: block;
+  }
+  .print path,
+  .print rect {
+    fill: none;
+    stroke: var(--print);
+  }
+  .fine {
+    stroke-width: 0.5;
+    opacity: 0.09;
+  }
+  .grid {
+    stroke-width: 0.75;
+    opacity: 0.3;
+  }
+  .angle {
+    stroke-width: 1;
+    stroke-dasharray: 7 4;
+    opacity: 0.4;
+  }
+  .frame {
+    stroke-width: 1.5;
+    opacity: 0.7;
+  }
+  .ticks {
+    stroke-width: 0.75;
+    opacity: 0.6;
+  }
+  .print text {
+    fill: var(--print);
+    font: 500 9px var(--font-display);
+    opacity: 0.75;
+  }
+  .print .deg {
+    font-size: 11px;
+  }
+  .page {
+    position: relative;
+    width: 600px;
+    height: 700px;
+  }
   .hint {
-    font-size: 17px;
-    color: var(--muted);
+    position: absolute;
+    right: 44px;
+    bottom: 38px;
+    margin: 0;
+    font: 500 13px/1 var(--font-display);
+    color: var(--print);
+    pointer-events: none;
   }
 
   /* ───── Stickers ───── */
@@ -261,8 +311,8 @@ const pages = ['left', 'right'] as const;
     filter: drop-shadow(0 4px 4px rgba(30, 28, 24, 0.18)) drop-shadow(0 26px 30px rgba(30, 28, 24, 0.24));
   }
   .sticker:focus-visible img {
-    outline: 2px dashed var(--pen);
-    outline-offset: 6px;
+    outline: 2px dashed var(--print);
+    outline-offset: 4px;
   }
 
   /* The fact: a small label that pops out above the sticker, kept level. */
@@ -302,7 +352,7 @@ const pages = ['left', 'right'] as const;
     opacity: 0;
   }
 
-  /* Entrance: stickers are pressed onto the pages one by one. */
+  /* Entrance: stickers are pressed onto the mat one by one. */
   .sb:not(.ready) .sticker {
     opacity: 0;
     transform: rotate(calc(var(--r) * 2)) translateY(-14px) scale(1.12);
@@ -318,37 +368,25 @@ const pages = ['left', 'right'] as const;
     transition: filter 0.2s;
   }
 
-  /* ───── Phones: pages stacked ───── */
+  /* ───── Phones: the mat turned upright ───── */
   .sb-fit.stacked .book {
     flex-direction: column;
     width: 600px;
     height: 1400px;
   }
-  .sb-fit.stacked .page::after {
-    display: none;
-  }
-  .sb-fit.stacked .page.right {
-    border-left: 0;
-    border-top: 1px solid var(--line);
-  }
-
-  .sb-after {
-    min-height: 60vh;
-    display: grid;
-    place-items: center;
-    color: #8a8a84;
-    font: 400 15px var(--font-display);
-  }
-
   @media (max-width: 760px) {
-    .sb {
-      padding: 80px 16px 32px;
-    }
     .sb-copy {
       grid-template-columns: minmax(0, 1fr);
     }
+    .sb h1 {
+      padding: 40px 16px 16px;
+    }
     .sb-copy p {
-      justify-self: start;
+      padding: 0 16px 32px;
+      border-left: 0;
+    }
+    .sb-fit {
+      margin: 16px;
     }
   }
   @media (prefers-reduced-motion: reduce) {

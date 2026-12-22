@@ -24,7 +24,7 @@ body.finsync {
 body.finsync .ab-card > :not(.sx-head) { max-width: none; }
 .fs-sub { margin: 40px 0 14px; color: var(--ink); }
 .finsync figcaption { padding: 10px 14px; font: 500 11px/1 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
-.finsync h3 { margin: 6px 0 0; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; }
+.finsync h3 { margin: 6px 0 0; font: var(--h4); letter-spacing: -0.02em; }
 .finsync article p:not(.ab-eyebrow) { margin: 8px 0 0; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
 
 /* ── Hero ── */
@@ -34,8 +34,8 @@ body.finsync #overview { display: block; min-height: 0; padding-top: clamp(96px,
   body.finsync #overview { margin-left: var(--stage-l); padding-left: var(--gut); }
 }
 .fs-hero-text { max-width: 1180px; padding-right: var(--gut); }
-.fs-eyebrow { font: 500 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--brand); }
-.fs-h1 { max-width: 15em; margin-top: 18px; text-wrap: balance; font-size: clamp(36px, 4.4vw, 64px); font-weight: 500; line-height: 1.04; letter-spacing: -0.045em; }
+.fs-eyebrow { font: var(--label); letter-spacing: var(--label-track); color: var(--brand); }
+.fs-h1 { max-width: 15em; margin-top: 18px; text-wrap: balance; font: var(--h1); letter-spacing: var(--h-track); }
 .fs-hero-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; margin-top: 28px; }
 .fs-hero-lead { max-width: 34em; font-size: clamp(16px, 1.25vw, 18px); line-height: 1.55; color: var(--ink-2); }
 .fs-hero-meta { display: grid; grid-template-columns: repeat(4, auto); gap: 28px; margin: 0; }

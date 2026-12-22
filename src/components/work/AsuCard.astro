@@ -1,38 +1,40 @@
 ---
-// ASU Navigator (CareerCatalyst): the desktop page and the mobile page scroll on their own
-// rhythms, as in the Figma card (MacBook Air + iPhone on ASU maroon).
+// ASU Navigator (CareerCatalyst): one large phone on a contour map, running off the bottom.
+// A goal gets typed, Get started is tapped, and the recommendations slide up the screen.
 import { Image } from 'astro:assets';
-import macbook from '../../assets/cards/macbook-air.png';
-import desktop from '../../assets/cards/asu-desktop.png';
 import mobile from '../../assets/cards/asu-mobile.png';
+import results from '../../assets/asu/final-mobile-results.png';
 import topo from '../../assets/cards/topography.png';
+
+const sizes = '(max-width: 1023px) 42vw, 21vw';
 ---
 
 <div class="stage" aria-hidden="true">
   <!-- Topographic lines over the maroon: a map for finding your path. -->
   <Image src={topo} alt="" widths={[600, 1176]} sizes="(max-width: 1023px) 92vw, 46vw" class="topo" loading="eager" />
-  <div class="laptop">
-    <div class="lscreen">
-      <Image src={desktop} alt="" widths={[640, 1000, 1440]} sizes="(max-width: 1023px) 70vw, 36vw" class="page" loading="eager" />
-    </div>
-    <Image src={macbook} alt="" widths={[700, 1200, 1700]} sizes="(max-width: 1023px) 90vw, 44vw" class="frame" loading="eager" />
-  </div>
 
   <div class="phone">
+    <i class="key k1"></i><i class="key k2"></i><i class="key k3"></i><i class="key k4"></i>
     <span class="island"></span>
-    <div class="pscreen">
-      <Image src={mobile} alt="" widths={[300, 500, 839]} sizes="(max-width: 1023px) 22vw, 12vw" class="mpage" loading="eager" />
+    <div class="screen">
+      <Image src={mobile} alt="" widths={[300, 500, 839]} sizes={sizes} class="home" loading="eager" />
+      <div class="goal"><span class="t1">I want to become a senior</span><span class="t2">project manager</span></div>
+      <span class="tap"></span>
+      <div class="results">
+        <Image src={results} alt="" widths={[300, 500, 839]} sizes={sizes} class="list" loading="eager" />
+      </div>
     </div>
   </div>
 </div>
 
 <style>
-  /* A single flat colour (ASU maroon); the paper grain does the rest. */
   .stage {
     position: absolute;
     inset: 0;
     overflow: hidden;
-    background: #8c1d40;
+    background:
+      radial-gradient(90cqw 70cqw at 100% 0%, #d4476f 0%, transparent 70%),
+      linear-gradient(200deg, #a52a52 0%, #8c1d40 45%, #57102a 100%);
   }
   /* The lines are light grey on white; inverted and screened they glow faintly on maroon. */
   .stage :global(.topo) {
@@ -43,86 +45,132 @@ import topo from '../../assets/cards/topography.png';
     object-fit: cover;
     filter: invert(1) grayscale(1) brightness(7);
     mix-blend-mode: screen;
-    opacity: 0.28;
-  }
-  .laptop {
-    position: absolute;
-    left: 2cqw;
-    top: 17cqw;
-    width: 90cqw;
-  }
-  .laptop :global(.frame) {
-    position: relative;
-    z-index: 1;
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  /* The frame's screen is transparent; the page sits behind it. */
-  .lscreen {
-    position: absolute;
-    left: 10.16%;
-    top: 3.4%;
-    width: 79.8%;
-    height: 85.6%;
-    overflow: hidden;
-    background: #fff;
-  }
-  .page {
-    display: block;
-    width: 100%;
-    height: auto;
-    animation: asu-desk 14s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    opacity: 0.34;
   }
   .phone {
     position: absolute;
-    z-index: 2;
-    left: 70cqw;
-    top: 31cqw;
-    width: 23cqw;
-    padding: 0.7cqw;
-    border-radius: 3.6cqw;
-    background: #161617;
+    left: 25cqw;
+    top: 12cqw;
+    width: 50cqw;
+    padding: 1.7cqw;
+    border-radius: 8cqw;
+    background: #0c0b0d;
     box-shadow:
-      inset 0 0 0 0.22cqw #3b3b3e,
-      -1.5cqw 2.5cqw 5cqw -1cqw rgba(60, 0, 20, 0.5);
+      inset 0 0 0 0.35cqw #4b474f,
+      0 3cqw 8cqw -1cqw rgba(40, 0, 14, 0.6);
   }
+  .key {
+    position: absolute;
+    z-index: -1;
+    width: 1cqw;
+    border-radius: 0.3cqw;
+    background: #4b474f;
+  }
+  .k1, .k2, .k3 { left: -0.5cqw; }
+  .k1 { top: 19cqw; height: 3.6cqw; }
+  .k2 { top: 26cqw; height: 7cqw; }
+  .k3 { top: 35.4cqw; height: 7cqw; }
+  .k4 { right: -0.5cqw; top: 30cqw; height: 11.5cqw; }
   .island {
     position: absolute;
     z-index: 1;
     left: 50%;
-    top: 1.4cqw;
-    width: 6.2cqw;
-    height: 1.7cqw;
+    top: 3.2cqw;
+    width: 13.6cqw;
+    height: 3.8cqw;
     translate: -50% 0;
-    border-radius: 1cqw;
+    border-radius: 2cqw;
     background: #000;
   }
-  .pscreen {
+
+  /* From here on, cqw is a share of the phone screen's width. */
+  .screen {
+    container-type: inline-size;
+    position: relative;
     aspect-ratio: 9 / 19.5;
-    border-radius: 2.95cqw;
+    border-radius: 6.4cqw;
     overflow: hidden;
     background: #fff;
   }
-  .mpage {
+  .results {
+    position: absolute;
+    inset: 0;
+    padding-top: 12cqw;
+    background: #ebebeb;
+    transform: translateY(101%);
+    animation: asu-results 13s infinite;
+  }
+  .list {
     display: block;
     width: 100%;
     height: auto;
-    animation: asu-mob 14s cubic-bezier(0.3, 0.7, 0.2, 1) infinite;
+  }
+  /* Scrolled down to the Navigator box. */
+  .home {
+    position: absolute;
+    left: 0;
+    top: -167cqw;
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .goal {
+    position: absolute;
+    left: 12cqw;
+    top: 77.4cqw;
+    width: 76cqw;
+    height: 14cqw;
+    padding: 1.7cqw 0 0 2cqw;
+    background: #fff;
+    color: #222;
+    font: 400 3.95cqw/5.8cqw Arial, Helvetica, sans-serif;
+    animation: asu-goal 13s step-end infinite;
+  }
+  .goal span {
+    display: block;
+    width: max-content;
+  }
+  .t1 {
+    animation: asu-t1 13s infinite;
+  }
+  .t2 {
+    animation: asu-t2 13s infinite;
+  }
+  .tap {
+    position: absolute;
+    left: 29cqw;
+    top: 121cqw;
+    width: 13cqw;
+    height: 13cqw;
+    margin: -6.5cqw;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.55);
+    opacity: 0;
+    animation: asu-tap 13s infinite;
   }
 
-  @keyframes asu-desk {
-    0%, 10% { transform: none; }
-    38%, 50% { transform: translateY(-30%); }
-    74%, 86% { transform: translateY(-60.8%); }
-    100% { transform: none; }
+  @keyframes asu-goal {
+    0% { opacity: 0; }
+    8%, 99% { opacity: 1; }
+    100% { opacity: 0; }
   }
-  /* The phone moves in flicks, like a thumb. */
-  @keyframes asu-mob {
-    0%, 16% { transform: none; }
-    22%, 38% { transform: translateY(-18%); }
-    44%, 60% { transform: translateY(-37%); }
-    66%, 84% { transform: translateY(-55.5%); }
-    94%, 100% { transform: none; }
+  @keyframes asu-t1 {
+    0%, 10% { clip-path: inset(0 100% 0 0); animation-timing-function: steps(25); }
+    21%, 100% { clip-path: inset(0); }
+  }
+  @keyframes asu-t2 {
+    0%, 21% { clip-path: inset(0 100% 0 0); animation-timing-function: steps(15); }
+    28%, 100% { clip-path: inset(0); }
+  }
+  @keyframes asu-tap {
+    0%, 31% { opacity: 0; transform: scale(1.5); }
+    34% { opacity: 1; transform: scale(0.8); }
+    37%, 100% { opacity: 0; transform: scale(1.6); }
+  }
+  @keyframes asu-results {
+    0%, 38% { transform: translateY(101%); opacity: 1; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+    47%, 93% { transform: none; opacity: 1; }
+    98% { transform: none; opacity: 0; }
+    100% { transform: translateY(101%); opacity: 0; }
   }
 </style>

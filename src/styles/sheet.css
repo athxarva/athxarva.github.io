@@ -15,7 +15,7 @@ body.sheet {
   --sx-gap: 12px;
   --sx-pad: clamp(20px, 2.6vw, 36px);
   --sx-sec: clamp(88px, 10vw, 136px);
-  --sx-font: 'Geist', var(--font-display);
+  --sx-font: var(--font-display);
 
   background: var(--sx-canvas);
   color: var(--sx-ink);
@@ -35,8 +35,8 @@ body.sheet {
 .sheet .sx-eyebrow {
   display: block;
   margin: 0 0 14px;
-  font: 500 12px/1 var(--sx-font);
-  letter-spacing: 0;
+  font: var(--label);
+  letter-spacing: var(--label-track);
   text-transform: none;
   color: var(--sx-muted);
 }
@@ -45,8 +45,8 @@ body.sheet {
 .sheet .sx-h {
   max-width: 16em;
   margin: 0;
-  font: 500 clamp(30px, 3.2vw, 44px) / 1.06 var(--sx-font);
-  letter-spacing: -0.035em;
+  font: var(--h2);
+  letter-spacing: var(--h-track);
   color: var(--sx-ink);
 }
 .sheet .sx-lede {
@@ -528,8 +528,8 @@ body.sheet.case .sr-day {
 }
 .sheet .sx-hero h1 {
   margin: 0;
-  font: 500 clamp(44px, 5.4vw, 80px) / 0.98 var(--sx-font);
-  letter-spacing: -0.045em;
+  font: var(--h1);
+  letter-spacing: var(--h-track);
 }
 .sheet .sx-kicker {
   margin: 0 0 14px;

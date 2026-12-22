@@ -19,7 +19,7 @@ body.tesla {
 .tesla picture,
 .tesla picture img { display: block; width: 100%; height: auto; }
 body.tesla .ab-card > :not(.sx-head) { max-width: none; }
-.tesla h3 { margin: 6px 0 0; font-size: 19px; font-weight: 500; letter-spacing: -0.02em; }
+.tesla h3 { margin: 6px 0 0; font: var(--h4); letter-spacing: -0.02em; }
 .tx-sub { margin: 40px 0 14px; color: var(--ink); }
 .tx-card, .tx-plan > div, .tx-issues article, .tx-levels li, .tx-insights li, .tx-personas li, .tx-stats div, .tx-quotes li, .tx-steps li, .tx-lofi li, .tx-fixes li, .tx-learn li, .tx-methods li {
   border: 1px solid var(--line);
@@ -34,8 +34,8 @@ body.tesla #overview { display: block; min-height: 0; padding-top: clamp(96px, 1
   body.tesla #overview { margin-left: var(--stage-l); padding-left: var(--gut); }
 }
 .tx-hero-text { max-width: 1180px; padding-right: var(--gut); }
-.tx-eyebrow { font: 500 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--brand); }
-.tx-h1 { max-width: 15em; margin-top: 18px; text-wrap: balance; font-size: clamp(34px, 4.2vw, 60px); font-weight: 500; line-height: 1.05; letter-spacing: -0.045em; }
+.tx-eyebrow { font: var(--label); letter-spacing: var(--label-track); color: var(--brand); }
+.tx-h1 { max-width: 15em; margin-top: 18px; text-wrap: balance; font: var(--h1); letter-spacing: var(--h-track); }
 .tx-hero-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; margin-top: 28px; }
 .tx-hero-lead { max-width: 34em; font-size: clamp(16px, 1.25vw, 18px); line-height: 1.55; color: var(--ink-2); }
 .tx-hero-meta { display: grid; grid-template-columns: repeat(2, auto); gap: 20px 32px; margin: 0; }
@@ -122,7 +122,7 @@ body.tesla #overview { display: block; min-height: 0; padding-top: clamp(96px, 1
 .tx-issues .s4 .tx-sev b { color: var(--brand); }
 .tx-issues .s3 .tx-sev { background: #ffeede; color: #b4541a; }
 .tx-issues .s0 .tx-sev { background: #eef6f1; color: #2f7d4f; }
-.tx-issues h3 { margin: 4px 0 0; font-size: 17px; }
+.tx-issues h3 { margin: 4px 0 0; }
 .tx-issues p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
 .tx-scale li { padding: 8px 12px; }
 @media (max-width: 900px) { .tx-scale { grid-template-columns: repeat(2, 1fr); } .tx-issues { grid-template-columns: 1fr; } }

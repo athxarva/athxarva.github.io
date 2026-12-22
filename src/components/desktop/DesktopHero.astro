@@ -1015,13 +1015,9 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
   .head h1 {
     max-width: 13ch;
     margin: 0;
-    font: 700 clamp(38px, 5vw, 76px)/0.96 var(--font-display);
-    letter-spacing: -0.045em;
+    font: var(--h1);
+    letter-spacing: var(--h-track);
     text-wrap: balance;
-  }
-  .head h1 .serif {
-    font: italic 400 1.08em/0.9 var(--font-serif);
-    letter-spacing: -0.02em;
   }
   .sub {
     max-width: 44ch;
