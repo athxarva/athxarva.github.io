@@ -169,7 +169,10 @@ answers, and helps first-time users who don't know what to ask. This was my
 first real conversational UX work: how people phrase questions, how to handle
 unclear input, and how to be informative without overwhelming. In the second
 round of testing people reached an answer faster, but they were the same people
-as in round one, so some of that may be familiarity.
+as in round one, so some of that may be familiarity. ASU has since rebuilt the
+chatbot (azwaterbot.org); I didn't work on that version. The case study says what
+I'd change in the 2024 design and ends with an untested 2026 concept that puts a
+source on every claim.
 
 ### Other work
 - Finsync (/projects/finsync): a finance app concept from a product design

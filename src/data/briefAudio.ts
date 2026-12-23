@@ -23,10 +23,10 @@ export const briefAudio: Record<string, string[]> = {
     'This is the Arizona Water Chatbot, in about a minute.',
     'Arizona has faced drought for nineteen years. Water information is scattered, and people couldn’t tell what to trust.',
     'I was a UX designer and researcher, working with professors and engineering. I reviewed the chatbot, interviewed residents, ran two rounds of testing and redesigned it.',
-    'Residents named trust first. So every reply can now open the part of the source behind it.',
+    'Trust came up first in our research. So we gave replies a button that opens the source behind them.',
     'I removed a feature called Action items. Some people missed it, and some didn’t know what it meant.',
     'I also made it look like a normal chat, because people already know how that works.',
-    'The redesign launched, and about fifty thousand people have used it.',
+    'The redesign launched, and about fifty thousand people have used the chatbot. A S U has rebuilt it since. At the end, I show what I’d design next: a source on every claim.',
   ],
   finsync: [
     'This is Finsync, in about a minute.',

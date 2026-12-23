@@ -1,0 +1,196 @@
+---
+// 2026 concept for the Arizona Water Chatbot: every claim carries its own source.
+// Not part of the 2024 project and not ASU's design. The facts are real and were read on the
+// linked pages on 23 Dec 2026; the conversation around them is written for this concept.
+import { Image } from 'astro:assets';
+import blue from '../../assets/cards/water-blue.png';
+
+type Src = { title: string; org: string; date: string; area: string; kind: string; says: string; href?: string };
+const sources: Record<string, Src> = {
+  phx: { title: 'Supply and Availability', org: 'City of Phoenix Water Services', date: 'No date on the page. Checked 23 Dec 2026', area: 'City of Phoenix', kind: 'Official source', says: 'Surface water meets nearly 98% of deliveries: 58% from the Salt and Verde Rivers, 40% from the Colorado River. Groundwater is about 2%, and an important backup.', href: 'https://www.phoenix.gov/administration/departments/waterservices/supply-conservation/supply-availability.html' },
+  phx21: { title: '2021 Water Quality Report', org: 'City of Phoenix Water Services', date: 'Covers 2021', area: 'City of Phoenix', kind: 'Official source', says: 'In 2021, about 97 to 99% of the city’s water came from surface water.', href: 'https://www.phoenix.gov/waterservicessite/Documents/wsdprimarywqr2021.pdf' },
+  tuc: { title: 'Water Quality', org: 'City of Tucson, Tucson Water', date: 'No date on the page. Checked 23 Dec 2026', area: 'Tucson Water’s service area', kind: 'Official source', says: 'Drinking water comes from local aquifers and the Colorado River. The blend can vary across the service area.', href: 'https://www.tucsonaz.gov/Departments/Water/Water-Quality' },
+  none: { title: 'No source for this line', org: 'Written by the chatbot', date: 'Not applicable', area: 'Arizona in general', kind: 'General explanation', says: 'This line joins the facts together. No document says it in these words, so it’s marked instead of borrowing a citation.' },
+};
+type Line = [text: string, src: string, mark: string];
+const answers: { id: string; ask: string; reply?: string; head: string; lines: Line[]; foot?: string }[] = [
+  { id: 'phoenix', ask: 'Where does my water come from?', reply: 'Phoenix', head: 'In Phoenix, almost all of it comes from rivers.', lines: [
+    ['Nearly 98% is surface water: 58% from the Salt and Verde Rivers, 40% from the Colorado River.', 'phx', '1'],
+    ['About 2% is groundwater, which the city keeps as a backup.', 'phx', '1'],
+    ['So a dry year on those rivers matters more here than in a city that relies on wells.', 'none', 'General'],
+  ] },
+  { id: 'tucson', ask: 'Where does my water come from?', reply: 'Tucson', head: 'In Tucson, it’s a blend.', lines: [
+    ['Tucson Water uses local aquifers and Colorado River water.', 'tuc', '1'],
+    ['The mix at your tap can vary across the service area.', 'tuc', '1'],
+  ], foot: 'The page gives no percentages, so I won’t either.' },
+  { id: 'skip', ask: 'Where does my water come from?', reply: 'I’d rather not say', head: 'It depends on the city. Here are two.', lines: [
+    ['Phoenix gets nearly 98% from rivers.', 'phx', '1'],
+    ['Tucson blends local aquifers with Colorado River water.', 'tuc', '2'],
+  ], foot: 'Name a city whenever you like and I’ll narrow this down.' },
+  { id: 'differ', ask: 'How much of Phoenix’s water comes from rivers?', head: 'Two city sources word this differently.', lines: [
+    ['The city’s supply page says nearly 98%. It has no date.', 'phx', '1'],
+    ['The 2021 report says about 97 to 99%, for that year.', 'phx21', '2'],
+  ], foot: 'They agree closely. I’m showing both because only one says which year it covers.' },
+  { id: 'gap', ask: 'Is the water in my house safe to drink?', head: 'I can’t tell you that about one house.', lines: [
+    ['Phoenix’s 2021 report covers water across the city, not your own taps.', 'phx21', '1'],
+  ], foot: 'I have no source for your home, so I won’t guess. Your water provider can tell you about testing.' },
+];
+const starters = [
+  ['place', 'Where does my water come from?', 'Asks for your city first'],
+  ['differ', 'How much of Phoenix’s water comes from rivers?', 'Sources differ'],
+  ['gap', 'Is the water in my house safe to drink?', 'No source to answer it'],
+];
+---
+
+<div class="wc" data-concept>
+  <p class="tag"><b>2026 concept</b> I designed this for this case study. It isn’t the 2024 redesign or ASU’s live product, and it hasn’t been tested.</p>
+  <div class="scene">
+    <div class="win">
+      <header>
+        <p><b>Arizona Water Chatbot</b><span>Arizona State University</span></p>
+        <button type="button" data-go="home" data-new hidden>New question</button>
+      </header>
+      <div class="body" data-body>
+        <div class="talk">
+          <div class="state home" data-state="home">
+            <Image src={blue} alt="" widths={[156]} class="blue" loading="eager" />
+            <h3 tabindex="-1">How can I help you with Arizona’s water?</h3>
+            <ul>{starters.map(([go, q, why]) => <li><button type="button" data-go={go}><span>{q}</span><small>{why}</small></button></li>)}</ul>
+          </div>
+          <div class="state" data-state="place" hidden>
+            <p class="me">Where does my water come from?</p>
+            <h3 tabindex="-1">Which city are you in?</h3>
+            <p class="foot">Water sources change from city to city. I only ask when the answer depends on it.</p>
+            <div class="picks">
+              <button type="button" data-go="phoenix">Phoenix</button>
+              <button type="button" data-go="tucson">Tucson</button>
+              <button type="button" data-go="skip">I’d rather not say</button>
+            </div>
+          </div>
+          {answers.map((a) => (
+            <div class="state" data-state={a.id} hidden>
+              <p class="me">{a.ask}</p>
+              {a.reply && <p class="me">{a.reply}</p>}
+              <h3 tabindex="-1">{a.head}</h3>
+              <ul class="claims">
+                {a.lines.map(([t, s, m]) => (
+                  <li><button type="button" data-src={s} aria-pressed="false" aria-controls="wc-source"><span class="t">{t}</span><span class:list={['c', { gen: s === 'none' }]}><span class="sr-only">{s === 'none' ? '' : 'Source '}</span>{m}</span></button></li>
+                ))}
+              </ul>
+              {a.foot && <p class="foot">{a.foot}</p>}
+            </div>
+          ))}
+        </div>
+        <aside id="wc-source" aria-label="Source for the selected line" aria-live="polite" data-panel-src hidden>
+          {Object.entries(sources).map(([id, s]) => (
+            <article data-source={id} hidden>
+              <p class:list={['kind', { gen: id === 'none' }]}>{s.kind}</p>
+              <h4>{s.title}</h4>
+              <p class="says">{s.says}</p>
+              <dl>
+                <div><dt>From</dt><dd>{s.org}</dd></div>
+                <div><dt>Date</dt><dd>{s.date}</dd></div>
+                <div><dt>Covers</dt><dd>{s.area}</dd></div>
+              </dl>
+              {s.href && <a href={s.href} target="_blank" rel="noopener">Open the original ↗</a>}
+            </article>
+          ))}
+        </aside>
+      </div>
+      <p class="legal">Check original sources before making important decisions.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-concept]').forEach((box) => {
+    const states = [...box.querySelectorAll<HTMLElement>('[data-state]')];
+    const panel = box.querySelector<HTMLElement>('[data-panel-src]')!;
+    const body = box.querySelector<HTMLElement>('[data-body]')!;
+    const again = box.querySelector<HTMLElement>('[data-new]')!;
+    const claims = [...box.querySelectorAll<HTMLButtonElement>('[data-src]')];
+    const open = (b?: HTMLButtonElement) => {
+      claims.forEach((c) => c.setAttribute('aria-pressed', String(c === b)));
+      panel.hidden = !b;
+      body.classList.toggle('split', !!b);
+      panel.querySelectorAll<HTMLElement>('[data-source]').forEach((a) => (a.hidden = a.dataset.source !== b?.dataset.src));
+    };
+    claims.forEach((c) => c.addEventListener('click', () => {
+      open(c);
+      // On a phone the source sits under the answer.
+      panel.scrollIntoView({ block: 'nearest' });
+    }));
+    box.querySelectorAll<HTMLButtonElement>('[data-go]').forEach((b) => b.addEventListener('click', () => {
+      const next = states.find((s) => s.dataset.state === b.dataset.go)!;
+      states.forEach((s) => (s.hidden = s !== next));
+      again.hidden = b.dataset.go === 'home';
+      open(next.querySelector<HTMLButtonElement>('[data-src]') ?? undefined);
+      // The pressed button is gone, so focus moves to the new heading. Never to a text field.
+      const h = next.querySelector<HTMLElement>('h3')!;
+      h.focus({ preventScroll: true });
+      h.scrollIntoView({ block: 'nearest' });
+    }));
+  });
+</script>
+
+<style>
+  .wc { max-width: none; }
+  .wc [hidden] { display: none !important; }
+  .wc p, .wc h3, .wc h4, .wc dl, .wc dd { margin: 0; }
+  .wc button { font: inherit; color: inherit; cursor: pointer; }
+  .wc button:focus-visible, .wc a:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .wc h3:focus { outline: none; }
+  .wc .tag { margin-bottom: 20px; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+  .tag b { margin-right: 8px; padding: 4px 9px; border: 1px dashed currentColor; border-radius: 6px; font-weight: 500; font-size: 13px; color: var(--brand); white-space: nowrap; }
+  .scene {
+    padding: clamp(12px, 4vw, 56px);
+    border-radius: 6px;
+    background: radial-gradient(70% 70% at 50% 0%, #d9f2f6 0%, transparent 70%), linear-gradient(#a9dde6, #6fbccb);
+  }
+  .win { max-width: 920px; margin: 0 auto; overflow: hidden; border-radius: 10px; background: #fff; box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.35), 0 40px 80px -30px rgba(10, 50, 60, 0.5); font-size: 14px; line-height: 1.5; }
+  .win header { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 10px 18px; border-bottom: 1px solid var(--line); }
+  .win header b { font-weight: 600; }
+  .win header p span { margin-left: 10px; color: #6b6972; font-size: 13px; }
+  .win header button { padding: 7px 12px; border: 1px solid #d5d5db; border-radius: 6px; background: #fff; font-size: 13px; white-space: nowrap; }
+  .body { display: grid; min-height: 400px; }
+  .body.split { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+  .talk { display: grid; padding: 24px; }
+  .state { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; width: 100%; max-width: 560px; margin: 0 auto; }
+  .state h3 { margin-top: 8px; font-size: 19px; font-weight: 600; line-height: 1.3; letter-spacing: -0.015em; }
+  .home { align-items: center; justify-content: center; text-align: center; }
+  .home h3 { font-size: 24px; }
+  .home :global(.blue) { box-sizing: border-box; width: 76px; height: 76px; padding: 8px; border-radius: 50%; background: #c3ebf2; object-fit: contain; }
+  .home ul { display: grid; gap: 8px; width: 100%; margin-top: 10px; }
+  .home li button { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; padding: 13px 16px; border: 1px solid #d5d5db; border-radius: 8px; background: #fff; text-align: left; }
+  .home li button:hover, .picks button:hover, .win header button:hover { border-color: var(--ink); }
+  .home small { flex: none; font-size: 12px; color: #6b6972; }
+  .me { align-self: flex-end; padding: 8px 12px; border-radius: 10px 10px 2px 10px; background: #eef0f2; }
+  .picks { display: flex; flex-wrap: wrap; gap: 8px; }
+  .picks button { padding: 9px 14px; border: 1px solid #d5d5db; border-radius: 6px; background: #fff; }
+  .foot { color: var(--ink-2); }
+  .claims { display: grid; gap: 4px; width: calc(100% + 24px); margin: 0 -12px !important; }
+  .claims button { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; width: 100%; padding: 10px 12px; border: 0; border-radius: 8px; background: transparent; text-align: left; font-size: 15px; }
+  .claims button:hover { background: #f5f6f7; }
+  .claims button[aria-pressed='true'] { background: var(--brand-soft); }
+  .c { flex: none; min-width: 22px; padding: 2px 7px; border: 1px solid #b9d5dd; border-radius: 6px; background: #fff; color: var(--brand); font-size: 12px; font-weight: 600; text-align: center; }
+  .c.gen { border: 1px dashed #a5a3ac; color: var(--ink-2); font-weight: 500; }
+  [aria-pressed='true'] .c:not(.gen) { border-color: var(--brand); background: var(--brand); color: #fff; }
+  aside { padding: 24px; border-left: 1px solid var(--line); background: #fafbfb; }
+  .kind { color: var(--brand); font-size: 13px; font-weight: 500; }
+  .kind.gen { color: var(--ink-2); }
+  .wc h4 { margin-top: 6px; font-size: 16px; font-weight: 600; line-height: 1.35; }
+  .wc .says { margin-top: 8px; color: var(--ink-2); }
+  dl { display: grid; gap: 8px; }
+  .wc article dl { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+  dl div { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 8px; font-size: 13px; }
+  dt { color: #6b6972; }
+  aside a { display: inline-block; margin-top: 16px; color: var(--ink); font-size: 13px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+  .legal { padding: 12px 18px; border-top: 1px solid var(--line); color: #6b6972; font-size: 12.5px; }
+  @media (max-width: 760px) {
+    .body.split { grid-template-columns: minmax(0, 1fr); }
+    aside { border-left: 0; border-top: 1px solid var(--line); }
+    .talk, aside { padding: 18px; }
+    .win header p span { display: block; margin: 0; }
+    .home li button { flex-direction: column; align-items: flex-start; gap: 2px; }
+  }
+</style>

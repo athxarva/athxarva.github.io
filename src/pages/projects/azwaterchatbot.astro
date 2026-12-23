@@ -2,6 +2,7 @@
 // Arizona Water Chatbot (ASU Julie Ann Wrigley Global Futures Laboratory).
 // Built on the AiBi/Sorcea system (aibi.css + water.css). Content from the live atharvawagh.com page;
 // low-fi frames captured from it, the eye-tracking video is its YouTube embed.
+// The live Waterbot (azwaterbot.org) is later work by ASU, not Atharva's. Screens captured 23 Dec 2026.
 import { Picture } from 'astro:assets';
 import CaseStudy from '../../layouts/CaseStudy.astro';
 import Glance from '../../components/case/Glance.astro';
@@ -9,6 +10,9 @@ import Brief from '../../components/case/Brief.astro';
 import MetricTag from '../../components/case/MetricTag.astro';
 import CaseSidebar from '../../components/case/CaseSidebar.astro';
 import SectionPill from '../../components/case/SectionPill.astro';
+import WaterTests from '../../components/case/WaterTests.astro';
+import WaterNow from '../../components/case/WaterNow.astro';
+import WaterConcept from '../../components/case/WaterConcept.astro';
 import '../../styles/aibi.css';
 import '../../styles/water.css';
 
@@ -24,26 +28,27 @@ import sarah from '../../assets/water/persona-sarah.png';
 import lofi1 from '../../assets/water/lofi-1.png';
 import lofi2 from '../../assets/water/lofi-2.png';
 import lofi3 from '../../assets/water/lofi-3.png';
+import eyeStill from '../../assets/water/eye-tracking-still.jpg';
 
 const sections = [
   { id: 'overview', label: 'Overview' },
   { id: 'review', label: 'Heuristic review' },
-  { id: 'competitors', label: 'Competitors' },
   { id: 'research', label: 'Interviews' },
   { id: 'round1', label: 'Testing, round 1' },
-  { id: 'lofi', label: 'Low fidelity' },
-  { id: 'redesign', label: 'The redesign' },
+  { id: 'redesign', label: 'The 2024 redesign' },
   { id: 'round2', label: 'Testing, round 2' },
+  { id: 'today', label: 'Then and today' },
+  { id: 'concept', label: '2026 concept' },
   { id: 'outcome', label: 'Outcome' },
 ];
 const num = (id: string) => String(sections.findIndex((s) => s.id === id)).padStart(2, '0');
 
-const glance = [['~50,000', 'people have used it', 'Production outcome'], ['7M+', 'Arizona residents it could serve', 'Potential reach'], ['2', 'rounds of testing, with the same people']];
+const glance = [['~50,000', 'people have used the chatbot', 'Production outcome'], ['7M+', 'Arizona residents it could serve', 'Potential reach'], ['2', 'rounds of testing, with the same people']];
 const meta = [
   ['Role', 'UX designer, researcher'],
   ['Timeline', '5 months'],
-  ['Team', 'Professors, engineering'],
-  ['Status', 'Launched'],
+  ['Team', '3 UX students, professors, engineering'],
+  ['Status', 'Launched, since rebuilt by ASU'],
 ];
 
 // Story: the sources a resident juggles, what's wrong with them, then one answer from Blue.
@@ -56,13 +61,14 @@ const tabs = [
 ];
 
 // Severity: 3 high, 2 medium, 1 low.
+// Last value: where it shows on the "before" screen, % of the image. The last one isn't in this screen.
 const issues = [
-  [3, 'You can’t stop a reply, even after a typo.', 'A pause button, plus edit, delete and copy.'],
-  [3, 'Blue says hello, but not what you can ask.', 'Example questions in the greeting, plus an optional guided mode.'],
-  [3, 'Replies can’t be copied or shared.', 'Copy and share on every reply.'],
-  [2, 'Typing is the only way in.', 'A microphone in the chat bar.'],
-  [2, 'The lab’s nav sits above the bot. Which page is this?', 'Chatbot pages, like FAQs, in the top nav.'],
-  [1, '“Would you like to know more?” looks clickable, but isn’t.', 'Yes and No buttons.'],
+  [3, 'You can’t stop a reply', 'Add pause, edit, delete and copy.', [58, 50]],
+  [3, 'Blue says hello, not what to ask', 'Put example questions in the greeting.', [57, 24]],
+  [3, 'Replies can’t be copied or shared', 'Add copy and share to every reply.', [17.5, 55]],
+  [2, 'Typing is the only way in', 'Add a microphone to the chat bar.', [50, 93]],
+  [2, 'The lab’s menu sits above the bot', 'Swap it for chatbot pages, like FAQs.', [47, 14.4]],
+  [1, '“Would you like to know more?” looks clickable, but isn’t', 'Add Yes and No buttons.', null],
 ] as const;
 const sev = ['', 'Low', 'Medium', 'High'];
 
@@ -88,15 +94,6 @@ const personas = [
   [sarah, 'Sarah'],
 ] as const;
 
-const scenarios = ['Water use in your area', 'Arizona’s water future', 'Water quality', 'Anything you like'];
-const findings = [
-  ['Missed “Action items” in the sidebar', 'A tooltip on hover'],
-  ['Didn’t know what “Action items” meant', 'Removed. Replies use bullets by default'],
-  ['Got distracted waiting for a reply', 'Stream the answer as it’s written'],
-  ['The bot repeated an old answer in a new chat', 'New chat clears the history'],
-  ['Typed before clicking the box', 'The chat box is focused by default'],
-];
-
 const lofi = [
   [lofi1, 'Sources and “New chat” in a side panel'],
   [lofi2, 'Short, detailed or action items under each reply'],
@@ -106,7 +103,7 @@ const lofi = [
 // Hotspots on the final screen: % of the image.
 const changes = [
   { x: 35.5, y: 9, h: 'Chatbot first', t: '“Arizona Water Chatbot” is the heading; the lab’s name gets smaller.' },
-  { x: 55, y: 47, h: 'View source', t: 'Jumps to the part of the source behind that reply.' },
+  { x: 55, y: 47, h: 'View source', t: 'Opens the source behind a reply. This mock-up puts it under the greeting, but it belongs on answers.' },
   { x: 30.5, y: 47, h: 'Descriptive or short', t: 'Two clear modes with hover hints. “Action items” is gone.' },
   { x: 8, y: 53, h: 'One-tap feedback', t: 'The thumbs were already there. “Write a review?” is new.' },
   { x: 65, y: 56.5, h: 'Familiar layout', t: 'You on the right, Blue on the left, like any chat.' },
@@ -116,26 +113,20 @@ const changes = [
 // Round two also produced a time saving and a usability rating, but there's no record here of how
 // many people took part or how either was measured, so the percentages are out until there is.
 const impact = [
-  ['~50,000', 'people have used it', 'Production outcome', 'Since the redesign launched.'],
+  ['~50,000', 'people have used the chatbot', 'Production outcome', 'The chatbot as a whole. This isn’t split by version.'],
   ['7M+', 'Arizona residents it could serve', 'Potential reach', 'People who live in the state, not people who used it.'],
-  ['Faster', 'to an answer in round two', 'Usability test', 'Same people as round one. They had seen the bot before, so part of this may be familiarity.'],
 ];
 const brief = {
   problem: 'Arizona has faced drought for 19 years. Water information is scattered, and people couldn’t tell what to trust.',
   role: 'UX designer and researcher, with professors and engineering. Heuristic review, interviews, two rounds of testing and the redesign.',
-  outcome: 'The redesign launched, and about 50,000 people have used it. In testing, people reached an answer faster in round two, though they had used the bot before.',
+  outcome: 'The redesign launched, and about 50,000 people have used the chatbot. ASU has since rebuilt it. In round two people reached an answer faster, though they had used the bot before.',
   tradeoff: 'Removing “Action items” took away one way to shape a reply. It also took away a term people didn’t understand.',
   decisions: [
-    ['Put the source under the reply', 'Residents named trust first. “View source” opens the part of the source behind that answer.'],
+    ['Put the source under the reply', 'Trust came up first in our research. “View source” opens the part of the source behind that answer.'],
     ['Remove “Action items”', 'Some people missed it. Some didn’t know what it meant. Replies now use bullets by default.'],
     ['Look like a chat', 'You on the right, Blue on the left, history at the side. People already know how that works.'],
   ] as [string, string][],
 };
-const learnings = [
-  ['Trust is a feature', 'Residents asked for reliability first, so every answer can open its source.'],
-  ['Critique before you draw', 'The heuristic review gave me a list of problems before I drew anything.'],
-  ['Fit the genre', 'People expect a chatbot to behave like the ones they already use.'],
-];
 
 const next = [
   { title: 'Tesla Usability Study', kind: 'Coursework', href: '/projects/tesla' },
@@ -161,13 +152,13 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
         <Brief slug="azwaterchatbot" {...brief} />
         <Glance stats={glance} />
         <div class="wt-hero-row">
-          <p class="wt-hero-lead">Blue, the Arizona Water Chatbot, answers residents’ questions about drought, supply and quality. I reviewed it, ran the research with the team, and redesigned it.</p>
+          <p class="wt-hero-lead">Blue answers residents’ questions about Arizona’s water. I redesigned it with fellow students Kulachi Thapar and Dhvani Shah.</p>
           <dl class="wt-hero-meta">{meta.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         </div>
       </div>
       <figure class="wt-band" role="img" aria-label="The redesigned Arizona Water Chatbot in a browser.">
         <div class="wt-browser">
-          <p class="bar" aria-hidden="true"><i></i><i></i><i></i><span>azwaterbot.asu.edu</span></p>
+          <p class="bar" aria-hidden="true"><i></i><i></i><i></i><span>The 2024 redesign</span></p>
           <Picture {...pic(final, '(min-width: 1200px) 1000px, 90vw')} loading="eager" />
         </div>
       </figure>
@@ -198,28 +189,26 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
       </div>
     </section>
 
-    <!-- 01 · Heuristic review -->
+    <!-- Heuristic review -->
     <section class="ab-card ab-sec" id="review">
       <header class="sx-head">
         <div><p class="ab-eyebrow">{num('review')} · Heuristic review</p><h2 class="ab-h">First, what was broken in the bot we had.</h2></div>
-        <div class="sx-lede"><p>I rated each issue against usability heuristics, high to low, and paired it with a fix.</p></div>
+        <div class="sx-lede"><p>Six issues, rated by severity. Pick one to see where it is and what I’d try.</p></div>
       </header>
-      <div class="wt-review">
-        <figure class="wt-shot"><Picture {...pic(before, '(min-width: 1100px) 560px, 90vw')} /><figcaption>The chatbot before</figcaption></figure>
+      <div class="wt-review" data-anno>
+        <figure class="wt-shot">
+          <div class="wt-pins">
+            <Picture {...pic(before, '(min-width: 1100px) 700px, 90vw')} alt="The chatbot before the redesign." />
+            {issues.map(([s, issue, , at], i) => at && <button type="button" class={`dot p${s}`} style={`left:${at[0]}%;top:${at[1]}%`} data-dot={i} aria-label={issue}>{i + 1}</button>)}
+          </div>
+        </figure>
         <ol class="wt-issues">
-          {issues.map(([s, issue, fix]) => (
-            <li><span class={`sev s${s}`}>{sev[s]}</span><p class="i">{issue}</p><p class="f">{fix}</p></li>
+          {issues.map(([s, issue, fix], i) => (
+            <li data-item={i}><button type="button"><span class={`lvl s${s}`}>{sev[s]}</span><b>{i + 1}. {issue}</b><span class="f">{fix}</span></button></li>
           ))}
         </ol>
       </div>
-    </section>
-
-    <!-- 02 · Competitors -->
-    <section class="ab-card ab-sec" id="competitors">
-      <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('competitors')} · Competitors</p><h2 class="ab-h">Behind on basics other chatbots have.</h2></div>
-        <div class="sx-lede"><p>Five chatbots, six basics. Ours missed three of them.</p></div>
-      </header>
+      <h3 class="wt-h3">Next to five other chatbots, ours missed three of six basics</h3>
       <div class="wt-matrix" role="table" aria-label="Feature comparison">
         <div class="r h" role="row"><span role="columnheader"></span>{bots.map((b, i) => <span role="columnheader" class:list={{ us: i === 0 }}>{b}</span>)}</div>
         {matrix.map(([f, v]) => (
@@ -229,14 +218,14 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
           </div>
         ))}
       </div>
-      <p class="wt-aside">A tick means the feature exists, not that it works well. Ours counts for onboarding because Blue says hello and there’s a “How it works” panel. Neither tells you what to ask, which is why the review still rated it high.</p>
+      <p class="wt-aside">A tick means the feature exists, not that it works well.</p>
     </section>
 
-    <!-- 03 · Interviews and personas -->
+    <!-- Interviews and personas -->
     <section class="ab-card ab-sec" id="research">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('research')} · Interviews</p><h2 class="ab-h">Residents named trust first.</h2></div>
-        <div class="sx-lede"><p>We asked where people get water news, how they save water and what they know of state plans. Four needs came up again and again.</p></div>
+        <div><p class="ab-eyebrow">{num('research')} · Interviews</p><h2 class="ab-h">The first question was trust.</h2></div>
+        <div class="sx-lede"><p>Four needs came out of it. Our team’s guide planned one interview, so these are leads, not patterns.</p></div>
       </header>
       <ol class="wt-needs">
         {needs.map(([h, q], i) => <li><span>0{i + 1}</span><b>{h}</b><em>{q}</em></li>)}
@@ -246,38 +235,24 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
         <figure><Picture {...pic(brainstorm, '(min-width: 1100px) 760px, 90vw')} /><figcaption>Brainstorming who we were designing for</figcaption></figure>
         <figure><Picture {...pic(teamFeedback, '(min-width: 1100px) 760px, 90vw')} /><figcaption>The team’s notes on our draft personas</figcaption></figure>
       </div>
-      <p class="ab-eyebrow wt-sub">Three personas: a property owner, a housing-reliant resident and a tenant</p>
+      <details class="wt-more">
+        <summary>Meet our three personas</summary>
       <ol class="wt-personas">
         {personas.map(([img, name]) => <li><Picture {...pic(img, '(min-width: 1100px) 380px, 90vw')} alt={`Persona: ${name}`} /></li>)}
       </ol>
+      </details>
     </section>
 
-    <!-- 04 · Testing, round 1 -->
+    <!-- Testing, round 1 -->
     <section class="ab-card ab-sec" id="round1">
       <header class="sx-head">
         <div><p class="ab-eyebrow">{num('round1')} · Testing, round 1</p><h2 class="ab-h">Five snags in four scenarios.</h2></div>
-        <div class="sx-lede"><p>Residents asked Blue about their own water, with short surveys before and after.</p></div>
+        <div class="sx-lede"><p>People asked Blue about their area, Arizona’s future, water quality, and anything they liked.</p></div>
       </header>
-      <p class="wt-scen"><span>Scenarios</span>{scenarios.map((s, i) => <em><b>{i + 1}</b>{s}</em>)}</p>
-      <ol class="wt-find">
-        <li class="h"><span>What we saw</span><span>What we changed</span></li>
-        {findings.map(([a, b]) => <li><span>{a}</span><span>{b}</span></li>)}
-      </ol>
-      <p class="wt-aside"><b>Why remove “Action items”?</b> A tooltip could help people find it. It couldn’t fix a name they didn’t understand. So we took it out and made bullets the default.</p>
+      <WaterTests />
     </section>
 
-    <!-- 05 · Low fidelity -->
-    <section class="ab-card ab-sec" id="lofi">
-      <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('lofi')} · Low fidelity</p><h2 class="ab-h">Fewer inputs, faster answers.</h2></div>
-        <div class="sx-lede"><p>Wireframes we tested to cut the steps between a question and a useful answer.</p></div>
-      </header>
-      <ol class="wt-lofi">
-        {lofi.map(([img, cap], i) => <li><div class="shot"><Picture {...pic(img, '(min-width: 1100px) 420px, 90vw')} /></div><p><span>0{i + 1}</span>{cap}</p></li>)}
-      </ol>
-    </section>
-
-    <!-- 06 · The redesign, annotated -->
+    <!-- The redesign, annotated -->
     <section class="ab-card ab-sec" id="redesign">
       <header class="sx-head">
         <div><p class="ab-eyebrow">{num('redesign')} · The redesign</p><h2 class="ab-h">Six things to notice in the redesign.</h2></div>
@@ -292,18 +267,6 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
           {changes.map((c, i) => <li data-item={i}><span>{i + 1}</span><b>{c.h}</b><p>{c.t}</p></li>)}
         </ol>
       </div>
-    </section>
-
-    <!-- 07 · Testing, round 2 -->
-    <section class="ab-card ab-sec" id="round2">
-      <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('round2')} · Testing, round 2</p><h2 class="ab-h">Same people, now with eye tracking.</h2></div>
-        <div class="sx-lede"><p>We retested the redesign with the same participants and watched where their eyes went.</p></div>
-      </header>
-      <div class="wt-video">
-        <iframe src="https://www.youtube-nocookie.com/embed/evWwGiYE8A8?rel=0&modestbranding=1&playsinline=1&mute=1&loop=1&playlist=evWwGiYE8A8" title="Eye-tracking session on the redesigned chatbot" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
-      </div>
-      <p class="wt-aside">Eye tracking shows where people looked. It doesn’t show whether they understood or trusted what they read, so take it with the task findings, not as proof. And because everyone had already used the first version, they may have known where to look.</p>
       <p class="ab-eyebrow wt-sub">Before and after · drag to compare</p>
       <div class="wt-compare" data-compare style="--p:50%">
         <Picture {...pic(after, '(min-width: 1200px) 1000px, 92vw')} alt="After: the redesigned chatbot." />
@@ -312,19 +275,63 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
         <input type="range" min="0" max="100" value="50" aria-label="Compare before and after" />
         <i class="handle" aria-hidden="true"></i>
       </div>
+      <details class="wt-more">
+        <summary>See the wireframes we tested first</summary>
+        <ol class="wt-lofi">
+          {lofi.map(([img, cap], i) => <li><div class="shot"><Picture {...pic(img, '(min-width: 1100px) 420px, 90vw')} /></div><p><span>0{i + 1}</span>{cap}</p></li>)}
+        </ol>
+      </details>
     </section>
 
-    <!-- 08 · Outcome -->
+    <!-- Testing, round 2 -->
+    <section class="ab-card ab-sec" id="round2">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">{num('round2')} · Testing, round 2</p><h2 class="ab-h">Same people, now with eye tracking.</h2></div>
+        <div class="sx-lede"><p>We tested a working build, before the final design. People reached answers faster, but they had used the bot before.</p></div>
+      </header>
+      <div class="wt-eye">
+        <div class="wt-video">
+          <a class="wt-play" href="https://www.youtube.com/watch?v=evWwGiYE8A8" target="_blank" rel="noopener" aria-label="Play the eye-tracking recording" data-play="evWwGiYE8A8">
+            <Picture {...pic(eyeStill, '(min-width: 600px) 520px, 90vw')} />
+            <span aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M5 3l8 5-8 5z" /></svg></span>
+          </a>
+        </div>
+        <div class="wt-key">
+          <h3>How to read it</h3>
+          <ul>
+            <li><svg viewBox="0 0 64 32" aria-hidden="true"><circle cx="32" cy="16" r="12" class="f" /></svg>Where someone looked</li>
+            <li><svg viewBox="0 0 64 32" aria-hidden="true"><path d="M20 16h24" /><circle cx="11" cy="16" r="9" /><circle cx="53" cy="16" r="9" class="f" /></svg>Where they looked next</li>
+          </ul>
+          <p>It can’t tell us if they understood or trusted the answer. I don’t have the task or timings to share.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2024 choices beside the live product, which is ASU's -->
+    <section class="ab-card ab-sec" id="today">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">{num('today')} · Then and today</p><h2 class="ab-h">Five 2024 choices I’d revisit now.</h2></div>
+        <div class="sx-lede"><p>ASU has since rebuilt <a href="https://azwaterbot.org/" target="_blank" rel="noopener">Waterbot</a>. I didn’t work on that version. I tried it on 23 December 2026 to see which problems are solved.</p></div>
+      </header>
+      <WaterNow />
+    </section>
+
+    <!-- 2026 concept: a source on every claim -->
+    <section class="ab-card ab-sec" id="concept">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">{num('concept')} · 2026 concept</p><h2 class="ab-h">What if every claim had its own source?</h2></div>
+        <div class="sx-lede"><p>The problem still open, so the one I’d design next. Pick a question, then tap a line.</p></div>
+      </header>
+      <WaterConcept />
+    </section>
+
+    <!-- Outcome -->
     <section class="ab-card ab-sec" id="outcome">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('outcome')} · Outcome</p><h2 class="ab-h">Faster answers, with the source one tap away.</h2></div>
-        <div class="sx-lede"><p>What happened after launch, and what round two can and can’t show.</p></div>
+        <div><p class="ab-eyebrow">{num('outcome')} · Outcome</p><h2 class="ab-h">It launched, and it kept changing.</h2></div>
+        <div class="sx-lede"><p>About 50,000 people have used the chatbot. I can’t say how many of them used the 2024 version.</p></div>
       </header>
       <dl class="wt-impact">{impact.map(([n, l, kind, note]) => <div><dd>{n}</dd><dt>{l}<MetricTag kind={kind as any} note={note} /></dt></div>)}</dl>
-      <p class="wt-learn-h">What I learned</p>
-      <ol class="wt-learn">
-        {learnings.map(([h, t], i) => <li><span>0{i + 1}</span><b>{h}</b><p>{t}</p></li>)}
-      </ol>
     </section>
   </main>
 </CaseStudy>
@@ -349,20 +356,30 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     addEventListener('resize', update);
   }
 
-  // Annotated redesign: a dot and its list item light up together.
-  const anno = document.querySelector<HTMLElement>('[data-anno]');
-  if (anno) {
-    const dots = [...anno.querySelectorAll<HTMLElement>('[data-dot]')];
-    const items = [...anno.querySelectorAll<HTMLElement>('[data-item]')];
-    const set = (i: number) => { dots.forEach((d, k) => d.classList.toggle('on', k === i)); items.forEach((d, k) => d.classList.toggle('on', k === i)); };
-    [...dots, ...items].forEach((el) => {
-      const i = Number(el.dataset.dot ?? el.dataset.item);
-      el.addEventListener('mouseenter', () => set(i));
-      el.addEventListener('focus', () => set(i));
-      el.addEventListener('click', () => set(i));
-    });
-    set(0);
-  }
+  // Annotated screens: a dot and its list item light up together.
+  document.querySelectorAll<HTMLElement>('[data-anno]').forEach((anno) => {
+    const all = [...anno.querySelectorAll<HTMLElement>('[data-dot], [data-item]')];
+    const at = (el: HTMLElement) => el.dataset.dot ?? el.dataset.item;
+    const set = (i?: string) => all.forEach((el) => el.classList.toggle('on', at(el) === i));
+    all.forEach((el) => ['mouseenter', 'focusin', 'click'].forEach((ev) => el.addEventListener(ev, () => set(at(el)))));
+    set('0');
+  });
+
+  // The recording: a still until it's pressed, then the YouTube player in the same cropped frame.
+  document.querySelectorAll<HTMLAnchorElement>('[data-play]').forEach((a) =>
+    a.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      const id = a.dataset.play;
+      const f = document.createElement('iframe');
+      f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&controls=0&rel=0&playsinline=1&loop=1&playlist=${id}`;
+      f.title = 'Eye-tracking recording';
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen = true;
+      a.replaceWith(f);
+      f.focus();
+    }),
+  );
 
   // Before/after slider.
   document.querySelectorAll<HTMLElement>('[data-compare]').forEach((c) => {
