@@ -45,7 +45,7 @@ function mat(w: number, h: number) {
   const run60 = reach / Math.tan(Math.PI / 3);
   return { w, h, m, x1, y1, grid, fine, ticks, nums, a45: `M${m} ${y1}L${m + reach} ${y1 - reach}`, a60: `M${m} ${y1}L${m + run60} ${y1 - reach}` };
 }
-const mats = [{ cls: 'wide', ...mat(1200, 850) }, { cls: 'tall', ...mat(600, 1700) }];
+const mats = [{ cls: 'wide', ...mat(1200, 1050) }, { cls: 'tall', ...mat(600, 2100) }];
 ---
 
 <section class="sb" data-sb>
@@ -90,7 +90,7 @@ const mats = [{ cls: 'wide', ...mat(1200, 850) }, { cls: 'tall', ...mat(600, 170
   </div>
 </section>
 
-{/* Sizes the 1200 × 850 mat (600 × 1700 on phones) to its column. Inline, so it is right on the
+{/* Sizes the 1200 × 1050 mat (600 × 2100 on phones) to its column. Inline, so it is right on the
     first paint: a deferred script would leave the page to draw once with the mat unscaled. */}
 <script is:inline>
   (() => {
@@ -199,11 +199,11 @@ const mats = [{ cls: 'wide', ...mat(1200, 850) }, { cls: 'tall', ...mat(600, 170
   .sb-fit {
     --s: 1;
     position: relative;
-    aspect-ratio: 1200 / 850;
+    aspect-ratio: 1200 / 1050;
     margin: 32px;
   }
   .sb-fit.stacked {
-    aspect-ratio: 600 / 1700;
+    aspect-ratio: 600 / 2100;
   }
   /* Black with pale printing in the dark theme, white with dark printing in the light one. */
   .book {
@@ -213,7 +213,7 @@ const mats = [{ cls: 'wide', ...mat(1200, 850) }, { cls: 'tall', ...mat(600, 170
     left: 50%;
     top: 0;
     width: 1200px;
-    height: 850px;
+    height: 1050px;
     display: flex;
     transform: translateX(-50%) scale(var(--s));
     transform-origin: top center;
@@ -279,7 +279,7 @@ const mats = [{ cls: 'wide', ...mat(1200, 850) }, { cls: 'tall', ...mat(600, 170
   .page {
     position: relative;
     width: 600px;
-    height: 850px;
+    height: 1050px;
   }
   .hint {
     position: absolute;
@@ -390,7 +390,7 @@ const mats = [{ cls: 'wide', ...mat(1200, 850) }, { cls: 'tall', ...mat(600, 170
   .sb-fit.stacked .book {
     flex-direction: column;
     width: 600px;
-    height: 1700px;
+    height: 2100px;
   }
   @media (max-width: 760px) {
     .sb-copy {

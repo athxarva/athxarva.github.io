@@ -5,7 +5,6 @@
 // until his own are added in src/data/desktop.ts.
 import { site } from '../../data/site';
 import { tracks, photos, todos, tools } from '../../data/desktop';
-import HelmetReveal from './HelmetReveal.astro';
 import Photo from './Photo.astro';
 import Flock from '../Flock.astro';
 
@@ -118,10 +117,9 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
     </div>
 
     <!-- Tall photo, doubles as the contact card: the whole tile is the email link.
-         Hovering it plays a one-second sound clip and paints a helmet on. -->
+         Hovering it plays a one-second sound clip. -->
     <div class="w tall" style="--i:7" data-hover-sound="/audio/jeff.mp3">
       <Photo class="fill" photo={photos.tall} />
-      <HelmetReveal position={photos.tall.position} />
       <a class="tall-link" href={`mailto:${site.email}`} aria-label="Email me"></a>
       <span class="say" aria-hidden="true">Come,<br />say<br />hi.</span>
       <button class="note-btn" type="button" data-pin="me" aria-controls="pop-me" aria-expanded="false" aria-label="Play a sound"></button>

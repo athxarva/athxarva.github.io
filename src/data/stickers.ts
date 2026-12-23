@@ -2,7 +2,7 @@
 // photos, cut out with macOS subject lifting and given an 8px white sticker border
 // (files in public/images/stickers). Hovering or focusing a sticker shows its one-liner.
 //
-// Each half of the mat is 600 × 850 design px. x / y / w are relative to that half; the
+// Each half of the mat is 600 × 1050 design px. x / y / w are relative to that half; the
 // height follows the image. r = tilt in degrees.
 
 export type Sticker = {
@@ -46,19 +46,29 @@ export const stickers: Sticker[] = [
     fact: 'The coolest use of AI, in my opinion.',
   },
   {
-    id: 'drawing', page: 'left', x: 20, y: 488, w: 286, r: -3, src: img('drawing'),
+    id: 'drawing', page: 'left', x: 20, y: 716, w: 286, r: -3, src: img('drawing'),
     alt: 'Marker drawing of an anime character glowing orange',
     fact: 'Drawn with markers. No undo.',
   },
   {
-    id: 'first-light', page: 'left', x: 298, y: 456, w: 284, r: -3, src: img('first-light'),
+    id: 'first-light', page: 'left', x: 298, y: 466, w: 284, r: -3, src: img('first-light'),
     alt: 'Title screen of the game 007 First Light',
     fact: 'Last game I played. Licence to procrastinate.',
   },
   {
-    id: 'vada-pav', page: 'left', x: 274, y: 652, w: 312, r: 4, src: img('vada-pav'),
+    id: 'vada-pav', page: 'left', x: 274, y: 858, w: 312, r: 4, src: img('vada-pav'),
     alt: 'Vada pav with green chutney and a fried chilli on a steel plate',
     fact: 'Does one job perfectly. Great product.',
+  },
+  {
+    id: 'boston', page: 'left', x: 66, y: 478, w: 164, r: -5, src: img('boston-stamp'),
+    alt: 'Stamp of the Prudential Tower in Boston, its top edged in green light',
+    fact: 'Lived in Boston. The opposite of Arizona.',
+  },
+  {
+    id: 'arizona', page: 'left', x: 312, y: 650, w: 250, r: 3, src: img('arizona-stamp'),
+    alt: 'Stamp of red rock cliffs and spires above green desert scrub in Arizona',
+    fact: 'Lived in Arizona. It’s a dry heat.',
   },
   {
     id: 'new-york', page: 'right', x: 208, y: 272, w: 138, r: -3, src: img('new-york'),
@@ -71,12 +81,12 @@ export const stickers: Sticker[] = [
     fact: 'My Bobber 42. Zero notifications.',
   },
   {
-    id: 'mandai', page: 'right', x: 412, y: 40, w: 155, r: 7, src: img('mandai-stamp'),
+    id: 'mandai', page: 'right', x: 412, y: 56, w: 155, r: 7, src: img('mandai-stamp'),
     alt: 'Stamp of an old market tower under a tangle of wires',
     fact: 'Pune’s finest cable management.',
   },
   {
-    id: 'boston-bird', page: 'right', x: 352, y: 238, w: 224, r: -4, src: img('boston-bird'),
+    id: 'boston-bird', page: 'right', x: 352, y: 284, w: 224, r: -4, src: img('boston-bird'),
     alt: 'Framed picture of a blue bird in flight on a bright orange background',
     fact: 'Random bird at the Boston Public Library. Matches my wrist tattoo.',
   },
@@ -86,13 +96,18 @@ export const stickers: Sticker[] = [
     fact: 'How I manage my task load. Effortlessly.',
   },
   {
-    id: 'pencil-roll', page: 'right', x: 30, y: 632, w: 300, r: -3, src: img('pencil-roll-flat'),
+    id: 'pencil-roll', page: 'right', x: 30, y: 850, w: 300, r: -3, src: img('pencil-roll-flat'),
     alt: 'Leather roll of sketching pencils from 2H to 6B',
     fact: 'My first design tool. Never needs an update.',
   },
   {
-    id: 'money-tree', page: 'right', x: 332, y: 450, w: 244, r: 4, src: img('money-tree'),
+    id: 'money-tree', page: 'right', x: 332, y: 560, w: 244, r: 4, src: img('money-tree'),
     alt: 'Money tree with a braided trunk in a beige clay pot',
     fact: 'Still alive. A personal record.',
+  },
+  {
+    id: 'san-francisco', page: 'right', x: 96, y: 624, w: 164, r: 5, src: img('san-francisco-stamp'),
+    alt: 'Stamp of the Golden Gate Bridge in low sun, with a sailboat on the water',
+    fact: 'Lived in San Francisco. Fog not pictured.',
   },
 ];
