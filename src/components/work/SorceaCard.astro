@@ -1,11 +1,12 @@
 ---
 // Sorcea: "from raw data mess to insights". A cursor clicks from the home screen
 // into the dataset, then into Insights, on the Studio Display from the Figma card.
+// The screens are captures of components/case/SkynFinalRedraw.astro; retake them if it changes.
 import { Image } from 'astro:assets';
 import display from '../../assets/cards/studio-display.png';
-import dataset from '../../assets/cards/sorcea-dataset.png';
-import home from '../../assets/sorcea/final-home.png';
-import insights from '../../assets/sorcea/final-insights.png';
+import dataset from '../../assets/sorcea/skyn-table.webp';
+import home from '../../assets/sorcea/skyn-home.webp';
+import insights from '../../assets/sorcea/skyn-insights.webp';
 
 const sizes = '(max-width: 1023px) 92vw, 46vw';
 ---
@@ -16,8 +17,8 @@ const sizes = '(max-width: 1023px) 92vw, 46vw';
   <svg class="wave" viewBox="0 0 400 300">
     <defs>
       <linearGradient id="so-area" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#2f4a54" stop-opacity="0.5" />
-        <stop offset="1" stop-color="#2f4a54" stop-opacity="0.12" />
+        <stop offset="0" stop-color="#2d4750" stop-opacity="0.2" />
+        <stop offset="1" stop-color="#2d4750" stop-opacity="0.03" />
       </linearGradient>
       <clipPath id="so-reveal">
         <rect x="-10" y="0" width="0" height="300">
@@ -38,9 +39,9 @@ const sizes = '(max-width: 1023px) 92vw, 46vw';
   <div class="display">
     <Image src={display} alt="" widths={[640, 1100, 1500]} sizes={sizes} class="frame" loading="eager" />
     <div class="screen">
-      <Image src={home} alt="" widths={[640, 1100, 1512]} sizes={sizes} class="s s1" loading="eager" />
-      <Image src={dataset} alt="" widths={[640, 1100, 1600]} sizes={sizes} class="s s2" loading="eager" />
-      <Image src={insights} alt="" widths={[640, 1100, 1512]} sizes={sizes} class="s s3" loading="eager" />
+      <Image src={home} alt="" widths={[640, 1100, 1800]} sizes={sizes} class="s s1" loading="eager" />
+      <Image src={dataset} alt="" widths={[640, 1100, 1800]} sizes={sizes} class="s s2" loading="eager" />
+      <Image src={insights} alt="" widths={[640, 1100, 1800]} sizes={sizes} class="s s3" loading="eager" />
       <svg class="cursor" viewBox="0 0 16 20"><path d="M1 1v15.5l4.2-4 2.8 6.3 2.6-1.1-2.8-6.2H14z" fill="#111" stroke="#fff" stroke-width="1.2" stroke-linejoin="round" /></svg>
     </div>
   </div>
@@ -51,7 +52,7 @@ const sizes = '(max-width: 1023px) 92vw, 46vw';
     position: absolute;
     inset: 0;
     overflow: hidden;
-    background: linear-gradient(180deg, #a9b5b4 0%, #a2afae 55%, #98a6a5 100%);
+    background: linear-gradient(180deg, #a2aeac 0%, #9ba8a6 55%, #92a09f 100%);
   }
   .wave {
     position: absolute;
@@ -61,7 +62,7 @@ const sizes = '(max-width: 1023px) 92vw, 46vw';
   }
   .wave .line {
     fill: none;
-    stroke: #2f4a54;
+    stroke: #2d4750;
     stroke-width: 13;
     stroke-linecap: round;
   }
@@ -70,7 +71,7 @@ const sizes = '(max-width: 1023px) 92vw, 46vw';
   }
   .wave .pt {
     fill: #fff;
-    stroke: #2f4a54;
+    stroke: #2d4750;
     stroke-width: 4.5;
   }
   .display {
@@ -78,7 +79,7 @@ const sizes = '(max-width: 1023px) 92vw, 46vw';
     left: 9cqw;
     top: 11cqw;
     width: 82cqw;
-    filter: drop-shadow(0 2cqw 3cqw rgba(30, 50, 55, 0.25));
+    filter: drop-shadow(0 2cqw 3cqw rgba(26, 42, 47, 0.32));
   }
   .display :global(.frame) {
     display: block;
@@ -135,12 +136,12 @@ const sizes = '(max-width: 1023px) 92vw, 46vw';
   }
   @keyframes so-cur {
     0%, 6% { left: 62%; top: 84%; scale: 1; }
-    22% { left: 26%; top: 67%; scale: 1; }
+    22% { left: 25.8%; top: 34.3%; scale: 1; }
     24% { scale: 0.82; }
-    26%, 34% { left: 26%; top: 67%; scale: 1; }
-    52% { left: 6%; top: 17.5%; scale: 1; }
+    26%, 34% { left: 25.8%; top: 34.3%; scale: 1; }
+    52% { left: 7.5%; top: 18.1%; scale: 1; }
     55% { scale: 0.82; }
-    57%, 70% { left: 6%; top: 17.5%; scale: 1; }
+    57%, 70% { left: 7.5%; top: 18.1%; scale: 1; }
     88% { left: 70%; top: 60%; }
     100% { left: 62%; top: 84%; }
   }
