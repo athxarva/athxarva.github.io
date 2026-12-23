@@ -274,7 +274,7 @@ body.sorcea .ab-card > .sr-map {
 
 
 
-/* ── Hero band: Skyn's dashboard on lime that fades into the page. ── */
+/* ── Hero band: Skyn's Insights screen on lime that fades into the page. ── */
 .sr-band {
   position: relative;
   margin: clamp(40px, 6vh, 64px) calc(-1 * var(--gut) - var(--stage-r)) 0 calc(-1 * var(--gut));
@@ -291,6 +291,12 @@ body.sorcea .ab-card > .sr-map {
   overflow: hidden;
   -webkit-mask: linear-gradient(#000 78%, transparent);
   mask: linear-gradient(#000 78%, transparent);
+}
+.sr-band-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: clamp(8px, 1.2vw, 16px) clamp(8px, 1.2vw, 16px) 0 0;
 }
 
 /* ── Story visuals: the real app in hand, the data it collects, then the dataset. ── */
@@ -626,3 +632,16 @@ body.sorcea .ab-card > .sr-map {
 .sr-rename span { color: var(--brand); }
 
 body.sorcea .ab-card > .ab-note { font-size: 14px; color: var(--ink-2); }
+
+/* ── Deep dive: what the data couldn't answer. Final design: the engineering pushback.
+   Results: how the final design would be measured. ── */
+.sr-map .k.cant { margin-top: 14px; }
+.sorcea .sr-map .sr-cant { display: flex; flex-wrap: wrap; gap: 8px; }
+.sr-cant li { padding: 8px 14px; border: 1px dashed #b4bcc0; border-radius: 4px; color: var(--ink-2); font-size: 14px; }
+body.sorcea .ab-card > .sr-plan { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: none; margin: 16px 0 0; }
+.sr-plan div { padding: 24px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.sr-plan dt { font-size: 18px; font-weight: 500; color: var(--ink); }
+.sr-plan dd { margin: 8px 0 0; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
+.sr-plan .goal { margin-top: 18px; color: var(--ink); font-weight: 500; }
+.sr-plan .goal span { margin-right: 10px; color: var(--ink-2); font-weight: 400; }
+@media (max-width: 720px) { body.sorcea .ab-card > .sr-plan { grid-template-columns: 1fr; } }

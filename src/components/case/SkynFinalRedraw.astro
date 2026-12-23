@@ -1,0 +1,630 @@
+---
+// Skyn's final design, redrawn. The real sorcealabs.com homepage (a screenshot, 23 Dec 2026), sign in, home and
+// preview, then one question taken to a decision: should we change the skin tint for dry skin?
+// The live site has no sign-in page, so that one is redrawn from the original design (assets/sorcea/final/signin.svg).
+// Each screen has one thing to look at first, the only place lime appears. The headline numbers keep the original's
+// four cards. The skin type comparison and the evidence window are new, and the case study says so.
+// Sample numbers, one set everywhere: the skin tint's four skin types add up to its 537 reviews and average 4.4.
+// Sized in --u and played by scripts/skyn-walk.ts, like SkynRedraw.
+import { Image } from 'astro:assets';
+import labs from '../../assets/sorcea/labs-home.webp';
+import world from '../../assets/sorcea/world-dots.json';
+
+import SkynControls from './SkynControls.astro';
+
+// ── The walkthrough
+const flow: { title: string; text: string; alt: string; play: unknown[] }[] = [
+  { title: 'Try Sorcea', text: 'It starts on Sorcea’s own site.',
+    alt: 'The Sorcea Labs homepage: “Specialist market researchers focusing exclusively on beauty”, with a Try Sorcea button.',
+    play: [['wait', 1100], ['to', 'try', 1100], ['wait', 150], ['click'], ['wait', 100]] },
+  { title: 'Sign in', text: 'One clean sign-in, with the promise beside it.',
+    alt: 'Skyn sign in: what Skyn does on the left, email and password on the right.',
+    play: [['wait', 400], ['to', 'email'], ['click'], ['type', 'email', 'priya@brand.com'], ['to', 'pass', 500], ['click'], ['type', 'pass', '••••••••••'], ['to', 'signin', 600], ['click'], ['wait', 100]] },
+  { title: 'Home', text: 'Data sources and dashboards sit together, ready to open.',
+    alt: 'Skyn home: data sources and dashboards side by side, with recent files below.',
+    play: [['wait', 1300], ['to', 'ilia', 1000], ['on', 'over'], ['wait', 450], ['click'], ['wait', 50]] },
+  { title: 'Preview', text: 'See what’s inside a dataset before you open it.',
+    alt: 'A window over the home screen: datasets on the left, a preview of the ILIA global dataset on the right.',
+    play: [['on', 'dlg'], ['wait', 700], ['to', 'peek', 1100], ['wait', 1700], ['to', 'open', 800], ['click'], ['wait', 50]] },
+  { title: 'Data table', text: 'The skin tint has the most reviews. Tick Dry and its rating drops from 4.4 to 3.6.',
+    alt: 'The data table: products on the left, the skin tint’s reviews on the right. Dry is ticked, and its rating falls from 4.4 to 3.6.',
+    play: [['wait', 1100], ['to', 'dry'], ['click'], ['on', 'dry'], ['wait', 1700], ['to', 'more', 1100], ['click'], ['on', 'wide'], ['wait', 2000], ['to', 'insights', 1000], ['click'], ['wait', 50]] },
+  { title: 'Insights', text: 'Is it only dry skin? The line shows how far each rating could be off.',
+    alt: 'Insights: the skin tint’s rating by skin type. Dry skin rates it 3.6 from 41 reviews. Oily, combination and normal rate it 4.3 to 4.5.',
+    play: [['on', 'draw'], ['wait', 600], ['to', 'low', 1100], ['wait', 1900], ['to', 'why', 1000], ['click'], ['wait', 50]] },
+  { title: 'Decision', text: 'The reviews, how sure you can be, and what to do next, saved together.',
+    alt: 'A window over Insights. Left: reviews that mention flaking. Right: what the data shows, how sure it is, what it can’t tell, and the decision to test first.',
+    play: [['on', 'dlg'], ['wait', 900], ['to', 'sure', 1100], ['wait', 1900], ['to', 'test', 900], ['click'], ['on', 'held'], ['wait', 700], ['to', 'keep', 900], ['click'], ['on', 'ok'], ['wait', 2200]] },
+];
+const pane = (k: number) => ({ 'data-flow-panel': k, 'data-play': JSON.stringify(flow[k].play), 'data-alt': flow[k].alt, 'aria-hidden': 'true' as const });
+
+// ── Home and the preview window
+const sources = ['Global Skyn master', 'ILIA global dataset', 'The Ordinary USA dataset', 'Revlon EU dataset', 'Cetaphil USA dataset'];
+const boards = ['Skin tint ratings', 'Consumer demographic', 'Global trends', 'Master KPI dashboard', 'Market segment analysis'];
+const recent: ['data' | 'board', string, string][] = [
+  ['board', 'Consumer demographic', '2 hours ago'], ['data', 'Global Skyn master', '1 week ago'], ['data', 'ILIA global dataset', '2 weeks ago'],
+  ['board', 'Market segment analysis', '1 month ago'], ['board', 'Industry insights hub', '1 month ago'], ['board', 'Brand comparison', '6 months ago'], ['data', 'USA beauty master', '8 months ago'],
+];
+const library: [string, string[]][] = [
+  ['Raw data', ['Global Skyn master']],
+  ['By company', ['ILIA global dataset', 'The Ordinary global dataset', 'Revlon global dataset', 'Rhode global dataset']],
+  ['By region', ['ILIA USA dataset', 'ILIA EU dataset']],
+];
+const peek: [string, number, string, string][] = [
+  ['Super Serum Skin Tint', 5, 'Skin feels soft', 'Lightweight, and it doesn’t clog my pores.'],
+  ['Multi-Stick', 4, 'Will repurchase', 'One stick for cheeks and lips.'],
+  ['True Skin Serum Concealer', 5, 'Great value', 'A little goes a long way.'],
+  ['True Skin Serum Foundation', 2, 'Not for me', 'Too heavy for my dry skin.'],
+  ['Balmy Tint', 4, 'Nice texture', 'Soft on the lips, with just enough colour.'],
+  ['Super Serum Skin Tint', 3, 'Just okay', 'Nice finish, but it fades by evening.'],
+];
+
+const TONE: Record<string, string> = {
+  Ivory: '#f4e2cf', Fair: '#f0d3bc', Honey: '#d9a066', Medium: '#c99a72', Amber: '#b9773f', Copper: '#a9623a', Chestnut: '#7b4b32', Walnut: '#6a4630', Sable: '#4a2e22', Ebony: '#2f211c',
+};
+const folded = ['Gender', 'Age range', 'City', 'Skin goals'];
+// Every number has two values: before and after Dry is ticked.
+const kpis = (table: boolean): [string, [string, number], [string, number]][] => [
+  table ? ['Reviewers', ['2,480', 12], ['246', 8]] : ['Products reviewed', ['48', 12], ['44', 10]],
+  ['Total reviews', ['2,935', -4], ['287', -6]],
+  ['Total ratings', ['4,005', 9], ['391', 5]],
+  ['Skin profile matches', ['1,870', -3], ['183', -2]],
+];
+// The table: products on the left, most reviewed first; the chosen one's reviews sit beside it under its name.
+// Ticking Dry swaps the .pre values and rows for the .post ones. "Show more" folds the product list away and gives the reviews the full width, more rows and skin goals.
+type Row = [string, number, string, string, string, string, string, number];
+const FIRST = 7;
+const mixed: Row[] = [
+  ['Female', 21, 'Boston', 'Honey', 'Oily', 'Clear, even tone', 'Lightweight, and it doesn’t clog my pores.', 5],
+  ['Male', 28, 'San Francisco', 'Medium', 'Combination', 'Even tone', 'Sheer enough to wear to work.', 4],
+  ['Female', 34, 'Chicago', 'Fair', 'Dry', 'Lasting moisture', 'Flaked around my nose by noon.', 2],
+  ['Female', 31, 'Seattle', 'Ivory', 'Oily', 'Matte finish', 'Doesn’t pill under sunscreen.', 5],
+  ['Non-binary', 25, 'Nashville', 'Amber', 'Normal', 'Healthy glow', 'Gentle, and there’s no scent.', 5],
+  ['Female', 36, 'Houston', 'Walnut', 'Combination', 'Even tone', 'My shade, for once.', 5],
+  ['Male', 46, 'Dallas', 'Copper', 'Oily', 'Smooth texture', 'Good colour, a bit dewy for me.', 4],
+];
+const dry: Row[] = [
+  ['Female', 34, 'Chicago', 'Fair', 'Dry', 'Lasting moisture', 'Flaked around my nose by noon.', 2],
+  ['Female', 52, 'Denver', 'Chestnut', 'Dry', 'Firmer look', 'Good match, but it catches on dry patches.', 3],
+  ['Female', 44, 'Phoenix', 'Amber', 'Dry', 'Healthy glow', 'Looks like skin, not makeup.', 5],
+  ['Male', 38, 'Portland', 'Medium', 'Dry', 'Less redness', 'Patchy on my cheeks after an hour.', 3],
+  ['Female', 41, 'Orlando', 'Copper', 'Dry', 'Lasting moisture', 'Fine over a heavy moisturiser.', 4],
+  ['Female', 29, 'Boston', 'Ivory', 'Dry', 'Smooth texture', 'Clings to every flake.', 2],
+  ['Non-binary', 33, 'Austin', 'Honey', 'Dry', 'Even tone', 'My shade, and it feels light.', 5],
+  ['Female', 58, 'Baltimore', 'Medium', 'Dry', 'Firmer look', 'Light cover that doesn’t settle in lines.', 4],
+  ['Female', 47, 'Charlotte', 'Sable', 'Dry', 'Lasting moisture', 'Lovely at first, flaky by evening.', 3],
+  ['Female', 24, 'Seattle', 'Fair', 'Dry', 'Healthy glow', 'The only base I wear now.', 5],
+  ['Male', 31, 'Houston', 'Walnut', 'Dry', 'Even tone', 'Shows up the dry spots on my chin.', 3],
+  ['Female', 39, 'San Diego', 'Honey', 'Dry', 'Smooth texture', 'I wish the bottle were bigger.', 4],
+  ['Female', 27, 'Miami', 'Amber', 'Dry', 'Lasting moisture', 'Fades unevenly on dry skin.', 3],
+  ['Female', 50, 'Dallas', 'Copper', 'Dry', 'Less redness', 'Calm on my skin, a little sheer.', 4],
+];
+// Name, rating and reviews for everyone, then for dry skin.
+const goods: [string, [string, number], [string, number]][] = [
+  ['Super Serum Skin Tint', ['4.4', 537], ['3.6', 41]],
+  ['True Skin Serum Concealer', ['4.7', 486], ['4.5', 52]],
+  ['True Skin Serum Foundation', ['4.6', 473], ['4.4', 47]],
+  ['Multi-Stick', ['4.5', 441], ['4.6', 44]],
+  ['Balmy Tint', ['4.4', 398], ['4.7', 56]],
+];
+
+// The skin tint by skin type: rating, reviews, and roughly how far the rating could be off with that many reviews.
+const types: [string, number, number, number][] = [['Oily', 4.5, 212, 0.11], ['Combination', 4.4, 188, 0.12], ['Normal', 4.3, 96, 0.17], ['Dry', 3.6, 41, 0.34]];
+const at = (v: number) => ((Math.min(5, v) - 1) / 4) * 100;
+const topics: [string, number][] = [['Flaking or patches', 18], ['Fades by evening', 7], ['Shade match', 5]];
+// Quotes for the evidence window; the part that names the problem is set in bold.
+const quotes: [string, string, string, number, string][] = [
+  ['', 'Flaked', ' around my nose by noon.', 2, '34, Chicago, February'],
+  ['Clings to every ', 'flake', '.', 2, '29, Boston, April'],
+  ['', 'Patchy', ' on my cheeks after an hour.', 3, '38, Portland, June'],
+  ['Lovely at first, ', 'flaky', ' by evening.', 3, '47, Charlotte, September'],
+  ['Good match, but it catches on ', 'dry patches', '.', 3, '52, Denver, December'],
+];
+
+const I = {
+  check: '<path d="m3.8 8.4 2.8 2.8 5.6-6.2" />',
+  x: '<path d="m4.8 4.8 6.4 6.4M11.2 4.8l-6.4 6.4" />',
+  list: '<path d="M2.5 4h11M2.5 8h11M2.5 12h11" />',
+  search: '<circle cx="7" cy="7" r="4.2" /><path d="m10.2 10.2 3.3 3.3" />',
+  table: '<rect x="2.2" y="3" width="11.6" height="10" rx="1.8" /><path d="M2.2 6.4h11.6M6.4 6.4V13" />',
+  bars: '<path d="M3.5 13V8.500M8 13V3.5M12.5 13V6.5" />',
+  up: '<path d="M8 12.4V3.8M4.5 7.2 8 3.7l3.5 3.5" />',
+  down: '<path d="M8 3.6v8.6M4.5 8.8 8 12.3l3.5-3.5" />',
+  data: '<ellipse cx="8" cy="4.2" rx="5" ry="1.9" /><path d="M3 4.200v7.600c0 1 2.2 1.9 5 1.900s5-.9 5-1.900V4.200M3 8c0 1 2.2 1.9 5 1.900S13 9 13 8" />',
+  board: '<rect x="2.5" y="2.5" width="4.5" height="6" rx="1" /><rect x="9" y="2.5" width="4.5" height="3.5" rx="1" /><rect x="2.5" y="10.5" width="4.5" height="3" rx="1" /><rect x="9" y="8" width="4.5" height="5.5" rx="1" />',
+  home: '<path d="M2.8 7 8 2.8 13.2 7v6.200H9.800V9.600H6.200v3.600H2.800Z" />',
+  folder: '<path d="M2.2 12.600V3.800h4l1.4 1.600h6.200v7.200Z" />',
+  clock: '<circle cx="8" cy="8" r="5.5" /><path d="M8 5v3.200l2 1.3" />',
+  star: '<path d="m8 2.6 1.7 3.5 3.8.5-2.8 2.7.7 3.800L8 11.300l-3.4 1.8.7-3.8-2.8-2.7 3.8-.5Z" />',
+  bin: '<path d="M3 4.500h10M6.2 4.500V3h3.600v1.500M4.3 4.500l.6 8.700h6.200l.6-8.7" />',
+  bell: '<path d="M4.2 10.800V7.200a3.8 3.8 0 0 1 7.6 0v3.600l1 1.200H3.200ZM6.8 13.800h2.4" />',
+  plus: '<path d="M8 3.500v9M3.5 8h9" />',
+  eye: '<path d="M1.8 8S4.2 3.8 8 3.8 14.2 8 14.2 8 11.8 12.2 8 12.2 1.8 8 1.8 8Z" /><circle cx="8" cy="8" r="1.8" />',
+  next: '<path d="M6.5 4.5 10 8l-3.500 3.500" />',
+  chev: '<path d="M4.5 6.5 8 10l3.5-3.5" />',
+};
+---
+
+<div class="walk" data-flow data-skyn>
+  <div class="sk">
+    <div class="frame">
+      <div class="win" data-flow-screen role="img" aria-label={flow[0].alt}>
+        <div class="pane on" {...pane(0)}>
+          <Image src={labs} alt="" class="labs" loading="eager" /><i class="try" data-t="try"></i>
+          <span class="cursor" data-cursor>
+            <svg viewBox="0 0 20 24"><path d="M2 1.5v18.2l4.6-4.3 3.1 7 3-1.3-3-6.900h6.400Z" /></svg><i class="ripple"></i>
+          </span>
+        </div>
+
+        <div class="pane" {...pane(1)}>
+          <div class="page login">
+            <div class="pitch">
+              <span class="logo">Skyn</span>
+              <h3>See beyond the <mark>surface</mark> of skin care data</h3>
+              <p>Spot trends, understand consumers and decide what to make next.</p>
+              <svg class="globe" viewBox={`0 0 ${world.w} ${world.h}`}><path class="land" d={world.land} /><path class="here" d={world.on} /></svg>
+            </div>
+            <div class="form">
+              <h3>Sign in to your account</h3>
+              <label>Email</label><span class="in" data-t="email"><span class="fx type" data-fx="email"></span><span class="ph">you@company.com</span></span>
+              <label>Password</label><span class="in" data-t="pass"><span class="fx type" data-fx="pass"></span><span class="ph">Your password</span><svg viewBox="0 0 16 16" set:html={I.eye} /></span>
+              <span class="btn" data-t="signin">Sign in</span>
+              <p class="forgot">I forgot my password</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Home, then the same home with the preview window over it. */}
+        {[2, 3].map((k) => (
+          <div class="pane" {...pane(k)}>
+            <div class="page">
+              <header class="top">
+                <span class="logo">Skyn</span>
+                <span class="find"><svg viewBox="0 0 16 16" set:html={I.search} /></span>
+                <span class="find bell"><svg viewBox="0 0 16 16" set:html={I.bell} /></span>
+                <span class="me">PS</span>
+              </header>
+              <aside>
+                <span class="btn new"><svg viewBox="0 0 16 16" set:html={I.plus} />Create new</span>
+                <p class="tab on"><svg viewBox="0 0 16 16" set:html={I.home} />Home</p>
+                <p class="tab"><svg viewBox="0 0 16 16" set:html={I.folder} />My documents</p>
+                <div class="rest">{[['Recents', I.clock], ['Favorites', I.star], ['Trash', I.bin]].map(([name, icon]) => <p class="tab"><svg viewBox="0 0 16 16" set:html={icon} />{name}</p>)}</div>
+              </aside>
+              <div class="main start">
+                <div class="title"><h3>Welcome back, Priya</h3></div>
+                <div class="card list">
+                  {k === 2 && <i class="fx flag over" data-fx="over"></i>}
+                  <p class="h4"><mark>Data sources</mark></p>
+                  <ul>{sources.map((name, i) => <li class:list={{ hit: i === 1 }}><svg viewBox="0 0 16 16" set:html={I.data} /><span data-t={i === 1 ? 'ilia' : undefined}>{name}</span></li>)}</ul>
+                </div>
+                <div class="card list">
+                  <p class="h4">Dashboards</p>
+                  <ul>{boards.map((name) => <li><svg viewBox="0 0 16 16" set:html={I.board} /><span>{name}</span></li>)}</ul>
+                </div>
+                <div class="card list late">
+                  <p class="cols"><span class="h4">Recent</span><span>Last updated</span></p>
+                  <ul>{recent.map(([kind, name, when]) => <li><svg viewBox="0 0 16 16" set:html={I[kind]} /><span>{name}</span><em>{when}</em></li>)}</ul>
+                </div>
+              </div>
+            </div>
+
+            {k === 3 && (
+              <div class="fx veil" data-fx="dlg">
+                <div class="page dlg">
+                  <div class="dlg-h"><h3>Choose a dataset</h3><svg data-go="2" viewBox="0 0 16 16" set:html={I.x} /></div>
+                  <div class="lib">
+                    <span class="in"><svg viewBox="0 0 16 16" set:html={I.search} /><span class="ph">Search datasets</span></span>
+                    {library.map(([group, names]) => <><p class="heads">{group}</p><ul>{names.map((name) => <li class:list={{ on: name === 'ILIA global dataset' }}><svg viewBox="0 0 16 16" set:html={I.data} />{name}</li>)}</ul></>)}
+                  </div>
+                  <div class="peek">
+                    <div class="who"><span class="h4"><mark>ILIA global dataset</mark></span><span class="score">4,005 rows, updated 2 days ago</span></div>
+                    <p class="scope"><span><b>Can tell you</b>Who rated what, and why</span><span><b>Can’t tell you</b>What sold, or to whom</span></p>
+                    <div class="sample">
+                      <p class="strip"><svg viewBox="0 0 16 16" set:html={I.eye} /><b>Preview only</b><span>First {peek.length} rows, 4 columns</span></p>
+                      <p class="row heads"><span>Product</span><span>Rating</span><span>Summary</span><span>Review</span></p>
+                      {peek.map(([name, rating, sum, said], i) => <p class="row"><span data-t={i === 3 ? 'peek' : undefined}>{name}</span><span>{rating}</span><span>{sum}</span><span class="said">{said}</span></p>)}
+                    </div>
+                  </div>
+                  <p class="dlg-f"><span class="ctl" data-go="2">Cancel</span><span class="btn" data-t="open">Open dataset</span></p>
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+
+        {[4, 5, 6].map((k) => { const table = k === 4; return (
+          <div class="pane" {...pane(k)}>
+            <div class="page">
+            <header class="top">
+              <span class="logo">Skyn</span>
+              <span class="find"><svg viewBox="0 0 16 16" set:html={I.search} /></span>
+              <span class="to-dash">My dashboard</span>
+              <span class="btn">Save</span>
+            </header>
+
+            <aside>
+              <p class:list={["tab", { on: table }]} data-go={table ? undefined : 4}><svg viewBox="0 0 16 16" set:html={I.table} />Data table</p>
+              <p class:list={["tab", { on: !table }]} data-t="insights"><svg viewBox="0 0 16 16" set:html={I.bars} />Insights</p>
+              <p class="fh">Filters</p>
+              <div class="set"><b>Skin type<svg viewBox="0 0 16 16" set:html={I.chev} /></b><ul>{types.map(([o]) => <li>{o === 'Dry' ? <><i class="box pre" data-t="dry"></i><i class="box yes post"><svg viewBox="0 0 16 16" set:html={I.check} /></i></> : <i class="box"></i>}{o}</li>)}</ul></div>
+              <div class="set"><b>Skin tone<svg viewBox="0 0 16 16" set:html={I.chev} /></b><p class="tones">{Object.values(TONE).map((c) => <i class="sw" style={`--c:${c}`}></i>)}</p></div>
+              {folded.map((name) => <div class="set shut"><b>{name}<svg viewBox="0 0 16 16" set:html={I.chev} /></b></div>)}
+            </aside>
+
+            <div class:list={["main", { rows: table }]}>
+              {table ? <><i class="fx flag dry" data-fx="dry"></i><i class="fx flag wide" data-fx="wide"></i></> : <><i class="flag dry on"></i><i class:list={['flag draw', { fx: k === 5, on: k === 6 }]} data-fx={k === 5 ? 'draw' : undefined}></i></>}
+              <div class="title"><h3>ILIA global dataset</h3><p>January to December 2024</p></div>
+
+              <div class="kpis">
+                {kpis(table).map(([name, ...both]) => <div class="card"><p>{name}</p>{both.map(([n, d], j) => <div class={j ? 'post' : 'pre'}><b>{n}</b><p class="d"><svg viewBox="0 0 16 16" set:html={d > 0 ? I.up : I.down} /><span>{Math.abs(d)}%</span>vs 2023</p></div>)}</div>)}
+              </div>
+
+              {table && (
+                <>
+                  <div class="tools">
+                    <span class="picked post" data-off="dry">Dry skin<svg viewBox="0 0 16 16" set:html={I.x} /></span>
+                    <span><span class="post">391 of </span>4,005 rows</span>
+                    {[['Group', 'Product'], ['Sort', 'Most reviewed'], ['Columns', '7 of 35']].map(([k, v]) => <span class="ctl">{k}<b>{k === 'Columns' ? <><i class="less">7</i><i class="more">8</i> of 35</> : v}</b><svg viewBox="0 0 16 16" set:html={I.chev} /></span>)}
+                  </div>
+                  <div class="card split">
+                    <div class="goods">
+                      <p class="heads">Products</p>
+                      <ul>{goods.map(([name, all, some], g) => (
+                        <li class:list={{ on: g === 0 }}>{[all, some].map(([rating, n], j) => <><span class={j ? 'post' : 'pre'}><b>{name}</b><em>{n} reviews</em></span><strong class={j ? 'post' : 'pre'}>{rating}</strong></>)}</li>
+                      ))}</ul>
+                      <p class="foot"><span class="ctl">All 48 products</span></p>
+                    </div>
+                    <div class="detail">
+                      <div class="who"><span class="ctl back" data-off="wide"><svg viewBox="0 0 16 16" set:html={I.list} />Products</span><p class="h4"><mark>{goods[0][0]}</mark></p><p>30 ml, ID 0002</p><p class="score"><strong><i class="pre">4.4</i><i class="post">3.6</i></strong><span>from <i class="pre">537</i><i class="post">41</i> reviews</span></p></div>
+                      <p class="row heads"><span>Gender</span><span>Age</span><span>City</span><span>Skin tone</span><span>Skin type</span><span class="more">Skin goals</span><span>Review</span><span>Rating</span></p>
+                      <div class="body" data-lenis-prevent>
+                        {([...mixed.map((c) => [c, 'pre']), ...dry.map((c, i) => [c, i < FIRST ? 'post' : 'more'])] as [Row, string][]).map(([c, when]) => (
+                          <p class:list={['row', when]}><span>{c[0]}</span><span>{c[1]}</span><span>{c[2]}</span><span class="tone"><i class="sw" style={`--c:${TONE[c[3]]}`}></i>{c[3]}</span><span>{c[4]}</span><span class="more">{c[5]}</span><span class="said">{c[6]}</span><strong>{c[7]}</strong></p>
+                        ))}
+                      </div>
+                      <p class="foot"><span>Showing <i class="less">{FIRST}</i><i class="more">{dry.length}</i> of <i class="pre">537</i><i class="post">41</i></span><span class="ctl" data-t="more"><span class="less">Show more</span><span class="more">Show less</span></span></p>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {!table && (<>
+              <div class="card by">
+                <h4><mark>Dry skin</mark> rates the skin tint lower than everyone else</h4>
+                <p class="sub">Average rating out of 5. The line shows how far it could be off: fewer reviews, longer line.</p>
+                <ul>{types.map(([name, v, n, off]) => (
+                  <li class:list={{ low: name === 'Dry' }}>
+                    <span>{name}</span>
+                    <span class="track"><i class="off" style={`left:${at(v - off)}%;width:${at(v + off) - at(v - off)}%`}></i><i class="pt" data-t={name === 'Dry' && k === 5 ? 'low' : undefined} style={`left:${at(v)}%`}></i></span>
+                    <strong>{v.toFixed(1)}</strong><em>{n} reviews</em>
+                  </li>
+                ))}</ul>
+                <p class="axis"><span></span><span class="track">{[1, 2, 3, 4, 5].map((v) => <i style={`left:${at(v)}%`}>{v}</i>)}</span></p>
+              </div>
+
+              <div class="card topics">
+                <p class="cols"><span class="h4">What dry skin mentions</span><span>of 41 reviews</span></p>
+                <ul>{topics.map(([name, n]) => <li><span>{name}</span><span class="bar"><i style={`width:${(n / 41) * 100}%`}></i></span><strong>{n}</strong></li>)}</ul>
+                <span class="ctl" data-t={k === 5 ? 'why' : undefined}>Read the 18 reviews<svg viewBox="0 0 16 16" set:html={I.next} /></span>
+              </div>
+
+              <div class="card map">
+                <p class="cols"><span class="h4">Where reviewers live</span><span class="pick"><b>World</b><span>US cities</span></span></p>
+                <p class="most"><b>United States</b>29 of 41 reviews</p>
+                <svg class="world" viewBox={`0 0 ${world.w} ${world.h}`}><path class="land" d={world.land} /><path class="here" d={world.on} /></svg>
+              </div>
+              </>)}
+            </div>
+            </div>
+ {k === 6 && (
+              <div class="fx veil" data-fx="dlg">
+                <div class="page dlg case">
+                  <div class="dlg-h"><h3>Should we change the skin tint for dry skin?</h3><svg data-go="5" viewBox="0 0 16 16" set:html={I.x} /></div>
+                  <div class="said-by">
+                    <p class="h4">18 of 41 reviews mention flaking or patches</p>
+                    <ul>{quotes.map(([a, b, c, n, who]) => <li><p>{a}<b>{b}</b>{c}</p><strong>{n}</strong><em>{who}</em></li>)}</ul>
+                  </div>
+                  <div class="call">
+                    <dl>
+                      <div><dt>What we see</dt><dd>Dry skin rates it 3.6. Everyone else averages 4.4.</dd></div>
+                      <div data-t="sure"><dt>How sure are we?</dt><dd><mark>Enough to notice, not to act.</mark> The complaint repeats all year, but it’s only 41 reviews.</dd></div>
+                      <div><dt>What we can’t tell</dt><dd>Whether it affects sales. Unhappy people also write more reviews.</dd></div>
+                    </dl>
+                    <p class="ask">Decision</p>
+                    <ul class="picks">{['Change the formula', 'Test with a small dry skin group', 'Leave it'].map((o, i) => <li data-t={i === 1 ? 'test' : undefined}>{i === 1 && <i class="fx held" data-fx="held"></i>}<i class="dot"></i>{o}</li>)}</ul>
+                  </div>
+                  <p class="dlg-f"><span class="ctl" data-go="5">Cancel</span><span class="btn" data-t="keep">Save decision</span></p>
+                </div>
+              </div>
+            )}
+            {k === 6 && <span class="fx toast" data-fx="ok"><svg viewBox="0 0 16 16" set:html={I.check} />Saved to My dashboard</span>}
+          </div>
+        ); })}
+      </div>
+    </div>
+  </div>
+  <SkynControls flow={flow} />
+</div>
+
+<style>
+  /* Class names here avoid the case study's own (.chip, .dash, .hub in aibi.css). */
+  .walk { --ink: #0a0a0a; --soft: #5f5f5f; --line: #dedede; --lime: #eef37a; }
+  .sk { overflow: hidden; padding: clamp(16px, 2.8vw, 40px); border-radius: 20px; background: #fff linear-gradient(#ededed 1px, transparent 1px) 50% 50% / 32px 32px; background-image: linear-gradient(#ededed 1px, transparent 1px), linear-gradient(90deg, #ededed 1px, transparent 1px); border: 1px solid #e4e4e4; container-type: inline-size; }
+  .walk :is(h3, h4, p, ul, ol) { margin: 0; padding: 0; list-style: none; }
+  .sk :is(i, em) { font-style: normal; }
+  .sk * { box-sizing: border-box; }
+  .frame { --ring: clamp(7px, 1.1cqw, 13px); --w: max(100cqw - 2 * var(--ring), 860px); --u: calc(var(--w) / 1240); padding: var(--ring); border-radius: calc(16 * var(--u) + var(--ring)); background: rgba(10, 10, 10, 0.055); box-shadow: 0 calc(30 * var(--u)) calc(60 * var(--u)) calc(-24 * var(--u)) rgba(10, 10, 10, 0.24); }
+  .win { position: relative; height: calc(760 * var(--u)); overflow: hidden; border-radius: calc(16 * var(--u)); background: #fafafa; }
+
+  /* One page per step. On small screens the page is wider than the window and slides to keep the cursor in view. */
+  .pane { position: absolute; top: 0; left: 0; width: var(--w); height: 100%; background: #fafafa; opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0s 0.4s; }
+  .pane.on { opacity: 1; visibility: visible; transition: opacity 0.4s; }
+  @container (max-width: 880px) {
+    .pane { left: var(--ox, 0%); translate: calc(-1 * var(--ox, 0%)) 0; }
+  }
+  .fx { opacity: 0; transition: opacity 0.2s, transform 0.25s; }
+  .fx.on { opacity: 1; }
+  .flag { position: absolute; }
+  .aiming, .aiming * { transition: none !important; }
+  .labs { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .try { position: absolute; left: 90.73%; top: 1.36%; width: 7.37%; height: 4.27%; border-radius: 99px; }
+  .page {
+    --data: Roboto, 'Plus Jakarta Sans', system-ui, sans-serif;
+    display: grid;
+    grid-template: calc(62 * var(--u)) minmax(0, 1fr) / calc(188 * var(--u)) minmax(0, 1fr);
+    width: var(--w);
+    height: calc(760 * var(--u));
+    color: var(--ink);
+    font: 500 calc(12 * var(--u)) / 1.4 'Plus Jakarta Sans', system-ui, sans-serif;
+    letter-spacing: -0.01em;
+    text-align: left;
+  }
+  .page svg { flex: none; width: calc(14 * var(--u)); height: calc(14 * var(--u)); fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+
+  .top { grid-column: 1 / -1; display: flex; align-items: center; gap: calc(20 * var(--u)); padding: 0 calc(24 * var(--u)); border-bottom: 1px solid var(--line); background: #fff; }
+  .logo { padding: calc(5 * var(--u)) calc(11 * var(--u)) calc(6 * var(--u)); border: 1px solid #b9aa86; border-radius: 99px; font: 700 calc(16 * var(--u)) / 1 Georgia, serif; }
+  .find { margin-right: auto; color: var(--soft); }
+  .to-dash { font-weight: 600; }
+  .btn { display: grid; place-items: center; height: calc(32 * var(--u)); padding: 0 calc(18 * var(--u)); border-radius: 99px; background: var(--ink); color: #fff; font-weight: 600; }
+
+  aside { min-height: 0; overflow: hidden; padding: calc(16 * var(--u)) calc(14 * var(--u)); border-right: 1px solid var(--line); background: #fff; }
+  .tab { display: flex; align-items: center; gap: calc(10 * var(--u)); height: calc(32 * var(--u)); padding: 0 calc(10 * var(--u)) !important; border-radius: calc(9 * var(--u)); color: var(--soft); font-weight: 600; }
+  .tab.on { background: #f1f1f1; color: var(--ink); }
+  .fh { margin: calc(18 * var(--u)) 0 calc(4 * var(--u)) !important; padding: calc(18 * var(--u)) calc(10 * var(--u)) 0 !important; border-top: 1px solid #ececec; color: var(--soft); }
+  .set { padding: calc(10 * var(--u)); }
+  .set > b { display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+  .set svg { color: var(--soft); }
+  .set.shut { padding-block: calc(8 * var(--u)); }
+  .shut svg { rotate: -90deg; }
+  .set ul { margin-top: calc(6 * var(--u)); color: var(--soft); }
+  .set li { display: flex; align-items: center; gap: calc(8 * var(--u)); height: calc(26 * var(--u)); white-space: nowrap; }
+  .box { flex: none; width: calc(14 * var(--u)); height: calc(14 * var(--u)); border-radius: calc(4 * var(--u)); box-shadow: inset 0 0 0 1px #a8a8a8; }
+  .sw { flex: none; display: block; width: calc(18 * var(--u)); height: calc(18 * var(--u)); border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(20, 26, 27, 0.12); }
+  .tones { display: grid; grid-template-columns: repeat(5, max-content); gap: calc(8 * var(--u)) calc(12 * var(--u)); margin-top: calc(9 * var(--u)) !important; }
+
+  .main { display: grid; grid-template: auto calc(94 * var(--u)) calc(268 * var(--u)) minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); gap: calc(14 * var(--u)); padding: calc(26 * var(--u)) calc(32 * var(--u)) calc(30 * var(--u)); }
+  .title { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; color: var(--soft); }
+  h3 { color: var(--ink); font: 400 calc(22 * var(--u)) / 1.3 'Libre Baskerville', Georgia, serif; letter-spacing: -0.05em; }
+  :is(h4, .h4) { color: var(--ink); font: 400 calc(14 * var(--u)) / 1.4 'Libre Baskerville', Georgia, serif; letter-spacing: -0.035em; }
+  mark { margin-left: calc(-2 * var(--u)); padding: 0 calc(5 * var(--u)); border-radius: calc(4 * var(--u)) calc(7 * var(--u)) calc(5 * var(--u)) calc(8 * var(--u)); background: var(--lime); color: inherit; }
+
+  .card { position: relative; min-width: 0; min-height: 0; padding: calc(18 * var(--u)) calc(22 * var(--u)); border: 1px solid #e4e4e4; border-radius: calc(14 * var(--u)); background: #fff; }
+  .kpis { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(14 * var(--u)); }
+  .kpis .card { display: flex; flex-direction: column; justify-content: center; padding: 0 calc(18 * var(--u)); color: var(--soft); }
+  .kpis b { display: block; margin: calc(3 * var(--u)) 0 calc(5 * var(--u)); color: var(--ink); font: 500 calc(20 * var(--u)) / 1.2 var(--data); letter-spacing: -0.01em; }
+  .d { display: flex; align-items: center; gap: calc(6 * var(--u)); font-size: calc(11.5 * var(--u)); }
+  .d span { color: var(--ink); font-family: var(--data); }
+  .page .d svg { width: calc(16 * var(--u)); height: calc(16 * var(--u)); padding: calc(3 * var(--u)); border-radius: 50%; background: #eee; color: var(--ink); stroke-width: 2; }
+  .sub { margin-top: calc(2 * var(--u)) !important; color: var(--soft); }
+
+  /* The data table. */
+  .main.rows { grid-template: auto calc(94 * var(--u)) auto minmax(0, 1fr) / minmax(0, 1fr); }
+  .tools { display: flex; align-items: center; gap: calc(8 * var(--u)); color: var(--soft); }
+  .ctl { display: inline-flex; align-items: center; gap: calc(6 * var(--u)); height: calc(30 * var(--u)); padding: 0 calc(12 * var(--u)); border-radius: calc(8 * var(--u)); background: #fff; box-shadow: inset 0 0 0 1px #cfcfcf, 0 1px 2px rgba(0, 0, 0, 0.05); color: var(--soft); white-space: nowrap; }
+  .ctl b, .foot .ctl { color: var(--ink); font-weight: 600; }
+  .ctl svg { margin-right: calc(-3 * var(--u)); }
+  .tools .picked + span + .ctl { margin-left: auto; }
+  .picked { display: flex; align-items: center; gap: calc(6 * var(--u)); height: calc(30 * var(--u)); margin-right: calc(6 * var(--u)); padding: 0 calc(8 * var(--u)) 0 calc(12 * var(--u)); border-radius: 99px; background: #fff; box-shadow: inset 0 0 0 1px #cfcfcf; color: var(--ink); font-weight: 600; }
+  .page .picked svg { width: calc(12 * var(--u)); color: var(--soft); }
+  /* One card, two halves. The chosen product shares its white with the panel beside it, so they read as one. */
+  .split { display: grid; grid-template: minmax(0, 1fr) / calc(248 * var(--u)) minmax(0, 1fr); padding: 0; overflow: hidden; transition: grid-template-columns 0.45s cubic-bezier(0.45, 0, 0.2, 1); }
+  .rows:has(> .wide.on) .split { grid-template-columns: 0 minmax(0, 1fr); }
+  .goods { overflow: hidden; transition: opacity 0.25s; }
+  .goods > * { width: calc(248 * var(--u)); flex-shrink: 0; }
+  .rows:has(> .wide.on) .goods { opacity: 0; }
+  .rows:not(:has(> .wide.on)) .more, .rows:has(> .wide.on) .less { display: none; }
+  .rows:not(:has(> .wide.on)) .back { display: none; }
+  .back { align-self: flex-start; margin: calc(-2 * var(--u)) calc(6 * var(--u)) 0 0; margin-right: calc(6 * var(--u)); font-weight: 600; }
+  .page .back { color: var(--ink); }
+  .body { flex: 1; min-height: 0; overflow: hidden; }
+  /* Explore: the longer list scrolls. */
+  :global(.exploring) .rows:has(> .wide.on) .body { overflow-y: auto; }
+  .goods, .detail { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .goods { background: #f5f5f5; }
+  .goods .heads { padding: calc(20 * var(--u)) calc(20 * var(--u)) calc(10 * var(--u)) !important; }
+  .goods li { position: relative; display: flex; align-items: center; justify-content: space-between; height: calc(58 * var(--u)); padding: 0 calc(20 * var(--u)); border-block: 1px solid transparent; box-shadow: inset -1px 0 #e4e4e4; }
+  .goods .heads, .goods .foot { box-shadow: inset -1px 0 #e4e4e4; }
+  .goods li.on { border-color: #e4e4e4; background: #fff; box-shadow: none; }
+  .goods :is(b, em) { display: block; }
+  .goods b { font-weight: 600; }
+  .goods em { color: var(--soft); font-size: calc(11.5 * var(--u)); }
+  .goods li:not(.on) strong { color: var(--soft); font-weight: 400; }
+  .heads { color: var(--soft); }
+  .rows:has(> .wide.on) .row:not(.heads) { height: calc(38 * var(--u)); }
+  .foot { display: flex; flex: none; height: calc(56 * var(--u)); margin-top: auto !important; align-items: center; justify-content: space-between; padding: 0 calc(20 * var(--u)) !important; color: var(--soft); }
+  .foot .ctl { font-weight: 600; }
+  .detail { padding: 0 calc(4 * var(--u)); }
+  .detail .foot { border-top: 1px solid #ececec; margin-inline: calc(-4 * var(--u)) !important; padding-inline: calc(24 * var(--u)) !important; }
+  .who { display: flex; align-items: baseline; gap: calc(10 * var(--u)); flex: none; height: calc(54 * var(--u)); padding: calc(18 * var(--u)) calc(20 * var(--u)) 0; color: var(--soft); }
+  .who .h4 { font-size: calc(17 * var(--u)); }
+  .score { display: flex; align-items: baseline; gap: calc(6 * var(--u)); margin-left: auto !important; }
+  .row { flex: none; display: grid; grid-template-columns: 9.5% 6.5% 13.5% 14.5% 14.5% minmax(0, 1fr) 7%; align-items: center; height: calc(41.5 * var(--u)); padding: 0 calc(20 * var(--u)) !important; color: var(--ink); font: 400 calc(12 * var(--u)) / 1.3 var(--data); letter-spacing: 0; }
+  .rows:has(> .wide.on) .row { grid-template-columns: 8% 6% 11.5% 12% 12% 15% minmax(0, 1fr) 6%; }
+  .row > :last-child { text-align: right; }
+  .row > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row + .row { border-top: 1px solid #f0f0f0; }
+  .said { color: var(--soft); }
+  .row.heads { height: calc(32 * var(--u)); color: var(--soft); font: 500 calc(12 * var(--u)) / 1.3 'Plus Jakarta Sans', sans-serif; }
+  .tone { display: flex; align-items: center; gap: calc(7 * var(--u)); }
+  .tone .sw { width: calc(15 * var(--u)); height: calc(15 * var(--u)); }
+  .yes { display: grid; place-items: center; background: var(--ink); box-shadow: none; color: #fff; }
+  .page .yes svg { width: calc(11 * var(--u)); height: calc(11 * var(--u)); color: #fff; stroke-width: 2.2; }
+  .page:has(.dry.on) .set li:has(.yes) { color: var(--ink); }
+  .page:not(:has(.dry.on)) .post, .page:has(.dry.on) .pre { display: none; }
+
+  /* Insights: the one thing to look at first. */
+  .by { grid-column: 1 / -1; display: flex; flex-direction: column; padding: calc(20 * var(--u)) calc(26 * var(--u)) calc(14 * var(--u)); }
+  .by h4 { font-size: calc(17 * var(--u)); }
+  .by ul { margin-top: calc(10 * var(--u)); }
+  .by :is(li, .axis) { display: grid; grid-template-columns: calc(92 * var(--u)) minmax(0, 1fr) calc(40 * var(--u)) calc(76 * var(--u)); align-items: center; height: calc(38 * var(--u)); margin-inline: calc(-12 * var(--u)); padding: 0 calc(12 * var(--u)) !important; border-radius: calc(8 * var(--u)); color: var(--soft); }
+  .by em { font-family: var(--data); text-align: right; }
+  .by .axis { height: calc(20 * var(--u)); font: 400 calc(11.5 * var(--u)) / 1 var(--data); }
+  .track { position: relative; height: 100%; margin: 0 calc(14 * var(--u)); }
+  li .track::before { content: ''; position: absolute; inset: 50% 0 auto; border-top: 1px solid #e2e2e2; }
+  .track i { position: absolute; top: 50%; translate: -50% -50%; }
+  .track .off { height: calc(4 * var(--u)); border-radius: 99px; background: #c4c4c4; translate: 0 -50%; }
+  .track .pt { width: calc(13 * var(--u)); height: calc(13 * var(--u)); border: calc(2 * var(--u)) solid #fff; border-radius: 50%; background: #8a8a8a; }
+  .by .low { background: #f8fac8; color: var(--ink); font-weight: 600; }
+  .low .off, .low .pt { background: var(--ink); }
+  .low .pt { border-color: #f8fac8; }
+  .by strong { font-size: calc(14 * var(--u)); }
+  /* The ratings slide out to their places when the screen opens. */
+  .by .track > .off, .by .track > .pt { transition: left 0.9s cubic-bezier(0.3, 0, 0.1, 1), width 0.9s cubic-bezier(0.3, 0, 0.1, 1), opacity 0.3s; }
+  .main:not(:has(.draw.on)) li .track > i { left: 100% !important; opacity: 0; }
+
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; margin-bottom: calc(6 * var(--u)) !important; color: var(--soft); }
+  strong { color: var(--ink); font: 500 calc(13 * var(--u)) / 1 var(--data); text-align: right; }
+  .topics li { display: grid; grid-template-columns: calc(118 * var(--u)) minmax(0, 1fr) calc(26 * var(--u)); align-items: center; height: calc(32 * var(--u)); color: var(--soft); }
+  .topics li:first-child { color: var(--ink); font-weight: 600; }
+  .bar { height: calc(8 * var(--u)); border-radius: 99px; background: #f0f0f0; }
+  .bar i { display: block; height: 100%; border-radius: 99px; background: #b4b4b4; }
+  li:first-child .bar i { background: var(--ink); }
+  .topics .ctl { position: absolute; left: calc(22 * var(--u)); bottom: calc(16 * var(--u)); color: var(--ink); font-weight: 600; }
+
+  .map .cols { grid-template-columns: 1fr auto; }
+  .pick { display: flex; padding: calc(2 * var(--u)); border-radius: calc(8 * var(--u)); background: #efefef; }
+  .pick > * { padding: calc(3 * var(--u)) calc(9 * var(--u)); border-radius: calc(6 * var(--u)); font-weight: 600; }
+  .pick b { background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); color: var(--ink); }
+  .most { position: absolute; left: calc(22 * var(--u)); bottom: calc(18 * var(--u)); color: var(--soft); }
+  .most b { display: block; color: var(--ink); font-weight: 600; }
+  .page .world { position: absolute; right: calc(20 * var(--u)); bottom: calc(14 * var(--u)); width: calc(344 * var(--u)); height: auto; }
+  .world path { stroke-width: 3.9; }
+  .land { stroke: #e0e0e0; }
+  .here { stroke: var(--ink); }
+
+  /* Sign in. */
+  .login { grid-template: 100% / 46% 54%; background: #fff; }
+  .pitch { position: relative; overflow: hidden; padding: calc(40 * var(--u)) calc(48 * var(--u)); background: var(--ink); color: #b9b9b9; }
+  .pitch .logo { color: #fff; }
+  .pitch h3 { max-width: 13em; margin-top: calc(118 * var(--u)); color: #fff; font-size: calc(32 * var(--u)); }
+  .pitch mark { margin: 0; color: var(--ink); }
+  .pitch p { max-width: 30em; margin-top: calc(18 * var(--u)); font-size: calc(14 * var(--u)); line-height: 1.6; }
+  .page .globe { position: absolute; left: calc(48 * var(--u)); bottom: calc(48 * var(--u)); width: calc(474 * var(--u)); height: auto; }
+  .globe path { stroke-width: 3.9; }
+  .globe .land { stroke: #3d3d3d; }
+  .globe .here { stroke: var(--lime); }
+  .form { align-self: center; justify-self: center; width: calc(340 * var(--u)); }
+  .form h3 { margin-bottom: calc(28 * var(--u)); }
+  label { display: block; margin-bottom: calc(7 * var(--u)); font-weight: 600; }
+  .in { display: flex; align-items: center; gap: calc(8 * var(--u)); height: calc(40 * var(--u)); margin-bottom: calc(18 * var(--u)); padding: 0 calc(12 * var(--u)); border-radius: calc(8 * var(--u)); box-shadow: inset 0 0 0 1px #b8b8b8; color: var(--ink); }
+  .in > svg { color: var(--soft); }
+  .form .in > svg { margin-left: auto; }
+  .form .in:has(.type.on) { box-shadow: inset 0 0 0 calc(1.5 * var(--u)) var(--ink); }
+  .form:has([data-fx='pass'].on) .in:has([data-fx='email']) { box-shadow: inset 0 0 0 1px #b8b8b8; }
+  .ph { color: #6b6b6b; }
+  .type { display: none; }
+  .type.on { display: inline; }
+  .type.on + .ph { display: none; }
+  .form .btn { height: calc(40 * var(--u)); margin-top: calc(26 * var(--u)); }
+  .forgot { margin-top: calc(16 * var(--u)) !important; color: var(--soft); text-align: center; }
+
+  /* Home. */
+  .bell { margin: 0; }
+  .me { display: grid; place-items: center; width: calc(30 * var(--u)); height: calc(30 * var(--u)); border-radius: 50%; background: var(--ink); color: #fff; font-size: calc(11 * var(--u)); font-weight: 700; }
+  .new { display: flex; justify-content: center; gap: calc(8 * var(--u)); height: calc(36 * var(--u)); margin-bottom: calc(14 * var(--u)); }
+  .rest { margin-top: calc(12 * var(--u)); padding-top: calc(12 * var(--u)); border-top: 1px solid #ececec; }
+  .main.start { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); }
+  .start .title { margin-bottom: calc(6 * var(--u)); }
+  .list { padding: calc(18 * var(--u)) 0 calc(8 * var(--u)); }
+  .list > p { padding: 0 calc(22 * var(--u)) !important; }
+  .list ul { margin-top: calc(8 * var(--u)); }
+  .list li { display: flex; align-items: center; gap: calc(10 * var(--u)); height: calc(37 * var(--u)); padding: 0 calc(22 * var(--u)); font-weight: 600; transition: background 0.2s; }
+  .list li + li { border-top: 1px solid #f0f0f0; }
+  .list svg { color: var(--soft); }
+  .list em { margin-left: auto; color: var(--soft); font-weight: 500; }
+  .list:has(.over.on) .hit { background: #f1f1f1; }
+  .late { grid-column: 1 / -1; }
+  .list .cols { display: flex; justify-content: space-between; margin: 0 !important; }
+
+  /* The preview window. */
+  .veil { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(10, 10, 10, 0.42); }
+  .page.dlg { grid-template: calc(64 * var(--u)) minmax(0, 1fr) calc(64 * var(--u)) / calc(262 * var(--u)) minmax(0, 1fr); width: calc(1020 * var(--u)); height: calc(580 * var(--u)); overflow: hidden; border-radius: calc(14 * var(--u)); background: #fff; box-shadow: 0 calc(24 * var(--u)) calc(60 * var(--u)) rgba(0, 0, 0, 0.28); transform: translateY(calc(12 * var(--u))); transition: transform 0.3s; }
+  .veil.on .dlg { transform: none; }
+  .dlg-h, .dlg-f { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; padding: 0 calc(24 * var(--u)) !important; }
+  .dlg-h { border-bottom: 1px solid #e4e4e4; }
+  .dlg-h h3 { font-size: calc(18 * var(--u)); }
+  .dlg-f { justify-content: flex-end; gap: calc(8 * var(--u)); border-top: 1px solid #e4e4e4; }
+  .dlg-f .ctl { height: calc(32 * var(--u)); border-radius: 99px; color: var(--ink); font-weight: 600; }
+  .lib { padding: calc(18 * var(--u)) 0; background: #f5f5f5; box-shadow: inset -1px 0 #e4e4e4; }
+  .lib .in { height: calc(34 * var(--u)); margin: 0 calc(18 * var(--u)) calc(6 * var(--u)); background: #fff; }
+  .lib .heads { padding: calc(12 * var(--u)) calc(20 * var(--u)) calc(5 * var(--u)); }
+  .lib li { display: flex; align-items: center; gap: calc(9 * var(--u)); height: calc(36 * var(--u)); padding: 0 calc(20 * var(--u)); border-block: 1px solid transparent; font-weight: 600; }
+  .lib li svg { color: var(--soft); }
+  /* The chosen dataset joins the white of its preview, as products do in the table. */
+  .lib li.on { border-color: #e4e4e4; background: #fff; }
+  .peek { padding: 0 calc(24 * var(--u)); }
+  .peek .who { padding-inline: 0; }
+  .sample { overflow: hidden; border: 1px solid #e4e4e4; border-radius: calc(10 * var(--u)); }
+  .strip { display: flex; align-items: center; gap: calc(8 * var(--u)); height: calc(34 * var(--u)); padding: 0 calc(16 * var(--u)) !important; border-bottom: 1px solid #e4e4e4; background: #f5f5f5; }
+  .strip b { font-weight: 600; }
+  .strip span { margin-left: auto; color: var(--soft); }
+  .sample .row { grid-template-columns: 26% 9% 20% minmax(0, 1fr); height: calc(37 * var(--u)); padding: 0 calc(16 * var(--u)) !important; }
+  .sample .row > :last-child { text-align: left; }
+
+  .scope { display: flex; gap: calc(28 * var(--u)); margin: 0 0 calc(14 * var(--u)) !important; color: var(--soft); }
+  .scope b { margin-right: calc(7 * var(--u)); color: var(--ink); font-weight: 600; }
+
+  /* The evidence window: what people said on the left, what to do about it on the right. */
+  .page.dlg.case { grid-template-columns: minmax(0, 1fr) calc(500 * var(--u)); }
+  .said-by { padding: calc(22 * var(--u)) calc(24 * var(--u)); background: #f5f5f5; box-shadow: inset -1px 0 #e4e4e4; }
+  .said-by ul { margin-top: calc(10 * var(--u)); }
+  .said-by li { display: grid; grid-template-columns: minmax(0, 1fr) calc(24 * var(--u)); gap: calc(3 * var(--u)) 0; padding: calc(13 * var(--u)) 0; }
+  .said-by li + li { border-top: 1px solid #e4e4e4; }
+  .said-by :is(b) { font-weight: 700; }
+  .said-by em { color: var(--soft); font-size: calc(11.5 * var(--u)); }
+  .call { padding: calc(22 * var(--u)) calc(28 * var(--u)); }
+  .call dl { display: grid; gap: calc(14 * var(--u)); margin: 0; }
+  .call dt, .ask { color: var(--soft); }
+  .call dd { margin: calc(2 * var(--u)) 0 0; font-size: calc(13 * var(--u)); line-height: 1.5; }
+  .call dd mark { font-weight: 600; }
+  .ask { margin-top: calc(18 * var(--u)) !important; padding-top: calc(16 * var(--u)) !important; border-top: 1px solid #ececec; }
+  .picks { display: grid; gap: calc(7 * var(--u)); margin-top: calc(8 * var(--u)) !important; }
+  .picks li { position: relative; display: flex; align-items: center; gap: calc(10 * var(--u)); height: calc(36 * var(--u)); padding: 0 calc(12 * var(--u)); border-radius: calc(8 * var(--u)); box-shadow: inset 0 0 0 1px #d4d4d4; font-weight: 600; }
+  .picks .held { position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 calc(1.5 * var(--u)) var(--ink); }
+  .picks .dot { width: calc(14 * var(--u)); height: calc(14 * var(--u)); border-radius: 50%; box-shadow: inset 0 0 0 1px #a8a8a8; }
+  .picks .held.on + .dot { box-shadow: inset 0 0 0 calc(4.5 * var(--u)) var(--ink); }
+
+  /* Slides in from the right, under Save. */
+  .toast { position: absolute; z-index: 4; top: calc(70 * var(--u)); right: calc(32 * var(--u)); display: flex; align-items: center; gap: calc(9 * var(--u)); height: calc(40 * var(--u)); padding: 0 calc(16 * var(--u)) 0 calc(13 * var(--u)); border-radius: calc(10 * var(--u)); background: var(--ink); color: #fff; font-weight: 600; white-space: nowrap; transform: translateX(calc(100% + 40 * var(--u))); transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s; }
+  .toast { font: 600 calc(13 * var(--u)) / 1.4 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: -0.01em; }
+  .toast.on { transform: none; }
+  @container (max-width: 880px) {
+    .toast { right: calc((var(--w) + 2 * var(--ring) - 100cqw) * (1 - var(--x, 0.5)) + 14 * var(--u)); }
+  }
+  @container (max-width: 880px) {
+    :global(.exploring) .toast { right: calc((var(--w) + 2 * var(--ring) - 100cqw) * (1 - var(--sx, 1)) + 14 * var(--u)); }
+  }
+  .toast svg { width: calc(16 * var(--u)); height: calc(16 * var(--u)); fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; color: var(--lime); stroke-width: 2; }
+
+  .cursor { position: absolute; z-index: 9; left: 50%; top: 60%; pointer-events: none; }
+  .cursor svg { display: block; width: 20px; height: 24px; margin: -1px 0 0 -2px; fill: #111; stroke: #fff; }
+  .ripple { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 50%; background: rgba(10, 10, 10, 0.22); opacity: 0; }
+  .cursor.down .ripple { animation: rip 0.42s ease-out; }
+  .cursor.down svg { animation: press 0.3s; transform-origin: 0 0; }
+  @keyframes rip { from { opacity: 1; scale: 0.2; } to { opacity: 0; scale: 1.3; } }
+  @keyframes press { 40% { scale: 0.86; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .walk *, .walk *::after { transition-duration: 0s !important; animation: none !important; }
+  }
+</style>

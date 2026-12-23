@@ -2,58 +2,30 @@
 // Sorcea Labs · Skyn case study. A vision project, built on the AiBi page's parts
 // (sidebar, story stage, Figma-style review boards, the screen-recording player).
 // noindex until Atharva says otherwise.
-import type { ImageMetadata } from 'astro';
 import { Picture } from 'astro:assets';
 import CaseStudy from '../../layouts/CaseStudy.astro';
 import Glance from '../../components/case/Glance.astro';
 import PixelPond from '../../components/case/PixelPond.astro';
 import CaseSidebar from '../../components/case/CaseSidebar.astro';
 import SectionPill from '../../components/case/SectionPill.astro';
-import FlowPlayer from '../../components/case/FlowPlayer.astro';
-import SkynV1 from '../../components/case/SkynV1.astro';
-import SkynV2 from '../../components/case/SkynV2.astro';
-import SkynFinal from '../../components/case/SkynFinal.astro';
+import SkynRedraw from '../../components/case/SkynRedraw.astro';
+import SkynFinalRedraw from '../../components/case/SkynFinalRedraw.astro';
 import Brief from '../../components/case/Brief.astro';
 import MetricTag from '../../components/case/MetricTag.astro';
-import DataDecision from '../../components/case/DataDecision.astro';
-import SkynDashboard from '../../components/case/SkynDashboard.astro';
+import SkynStates from '../../components/case/SkynStates.astro';
 import {
   sorceaSections as sections, sorceaOverview as ov, sorceaResearch as rr, sorceaStory as story, sorceaV1 as v1, sorceaV1Feedback as f1,
-  sorceaV2 as v2, sorceaV2Feedback as f2, sorceaData as dt, sorceaFlow as fl, sorceaResults as rs, sorceaBrief, sorceaNext,
+  sorceaV2 as v2, sorceaV2Feedback as f2, sorceaData as dt, sorceaPushback as push, sorceaResults as rs, sorceaBrief, sorceaNext,
 } from '../../data/sorcea';
 import '../../styles/aibi.css';
 import '../../styles/sorcea.css';
-import v1a from '../../assets/sorcea/v1-1.png';
-import v1b from '../../assets/sorcea/v1-2.png';
-import v1c from '../../assets/sorcea/v1-3.png';
-import v1d from '../../assets/sorcea/v1-4.png';
-import v2a from '../../assets/sorcea/v2-1.png';
-import v2b from '../../assets/sorcea/v2-2.png';
-import v2c from '../../assets/sorcea/v2-3.png';
-import homeShot from '../../assets/sorcea/final-home.png';
-import datasetShot from '../../assets/sorcea/final-dataset.png';
-import tableShot from '../../assets/sorcea/final-table.png';
-import insightsShot from '../../assets/sorcea/final-insights.png';
+import reviewFilters from '../../assets/sorcea/v2-review-filters.webp';
+import reviewViews from '../../assets/sorcea/v2-review-views.webp';
+import insightsShot from '../../assets/sorcea/skyn-insights.webp';
 import phoneShot from '../../assets/sorcea/phone-hands.png';
 
-const IMG: Record<string, ImageMetadata> = {
-  'v1-1': v1a, 'v1-2': v1b, 'v1-3': v1c, 'v1-4': v1d, 'v2-1': v2a, 'v2-2': v2b, 'v2-3': v2c,
-  home: homeShot, dataset: datasetShot, table: tableShot, insights: insightsShot,
-};
-// Walkthrough screens rebuilt in HTML (SkynV1, SkynV2, and SkynFinal from the Figma SVGs), all in v1-1's shape so they share one frame.
-const HTML: Record<string, [any, number]> = {
-  'v1-1': [SkynV1, 1], 'v1-2': [SkynV1, 2], 'v1-3': [SkynV1, 3], 'v1-4': [SkynV1, 4],
-  'v2-1': [SkynV2, 1], 'v2-2': [SkynV2, 2], 'v2-3': [SkynV2, 3],
-  land: [SkynFinal, 1], signin: [SkynFinal, 2],
-  home: [SkynFinal, 3], dataset: [SkynFinal, 4], table: [SkynFinal, 5], insights: [SkynFinal, 6],
-};
-const steps = (list: { img: string; icon?: string }[]) =>
-  list.map((f) => ({
-    ...f,
-    icon: f.icon ?? f.img,
-    img: IMG[f.img],
-    ...(HTML[f.img] ? { img: v1a, Screen: HTML[f.img][0], screenProps: { n: HTML[f.img][1] } } : {}),
-  })) as any;
+// Close-ups of Version 2 (SkynRedraw) for the feedback section.
+const SHOT = { filters: reviewFilters, views: reviewViews };
 // Line icons for the pills, the pains and the question map (24px grid, stroked).
 const ICON: Record<string, string> = {
   app: '<rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M11 18.5h2" />',
@@ -85,15 +57,15 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
   <Fragment slot="head">
     <meta name="robots" content="noindex, nofollow" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400;500&display=swap" />
-    <!-- Skyn's own typeface, for the rebuilt prototype screens. -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap" />
+    <!-- Skyn's own typefaces, for the prototype screens. -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@300;400;500&family=Libre+Baskerville:wght@400;700&family=Roboto:wght@400;500&display=swap" />
   </Fragment>
 
   <CaseSidebar name="Sorcea Labs" sections={sections.map(({ id, label }) => ({ id, label }))} />
   <SectionPill name="Sorcea" sections={sections.map(({ id, label }) => ({ id, label }))} color="#34505c" />
 
   <main class="ab-main">
-    <!-- Hero, full width: headline left, details under it, Skyn's dashboard on a dotted teal band. -->
+    <!-- Hero, full width: headline left, details under it, Skyn's Insights screen on a lime band. -->
     <section class="ab-card ab-sec sr-hero" id="overview">
       <div class="sr-hero-text">
         <p class="sr-eyebrow">{ov.eyebrow}</p>
@@ -105,8 +77,8 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
           <dl class="sr-hero-meta">{ov.meta.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         </div>
       </div>
-      <figure class="sr-band" role="img" aria-label="Skyn's dashboard: sample rating and review numbers, top products by skin type, a rating trend and the skin type mix.">
-        <div class="sr-band-shot"><SkynDashboard /></div>
+      <figure class="sr-band" role="img" aria-label="Skyn’s Insights screen with sample data: four headline numbers, and a chart of the skin tint’s rating by skin type. Dry skin rates it 3.6, the others 4.3 to 4.5.">
+        <div class="sr-band-shot"><Picture src={insightsShot} formats={['avif', 'webp']} fallbackFormat="webp" widths={[900, 1400, 2000, 2480]} sizes="(min-width: 1300px) 1200px, 92vw" alt="" loading="eager" /></div>
       </figure>
     </section>
 
@@ -139,7 +111,7 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
               <li style="--x:24%;--y:86%;--i:4"><span>Review</span><b>“Loved it!”</b></li>
             </ul>
             <div class="sr-ds">
-              <p class="top"><b>Sorcea_Skincare_Data</b><span>15,000 shoppers</span></p>
+              <p class="top"><b>Sorcea_Skincare_Data</b><span>Sample rows</span></p>
               <div class="tr th"><span>Skin type</span><span>Tone</span><span>Goal</span><span>Product</span><span>Rating</span></div>
               {[
                 ['Oily', 'Honey', 'Even tone', 'Skin Tint', '4.6'],
@@ -166,7 +138,7 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
           <li style={`--i:${i}`}>
             <span class={`face f${i + 1}`} aria-hidden="true"><i></i></span>
             <p class="who">{u.who}<em>{u.tag}</em></p>
-            <p class="want">“{u.want}”</p>
+            <p class="want">{u.want}</p>
           </li>
         ))}
       </ul>
@@ -219,7 +191,7 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
         <div><p class="ab-eyebrow">02 · Version 1</p><h2 class="ab-h">{H('v1')}</h2></div>
         <div class="sx-lede"><p>{v1.lead}</p></div>
       </header>
-      <FlowPlayer steps={steps(v1.steps)} tone="light" rail={false} label="Version 1 prototype, step by step" />
+      <SkynRedraw v={1} />
     </section>
 
     <!-- 03 · What testing showed: the path we expected vs. the one analysts took, looping. -->
@@ -250,7 +222,7 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
         <div><p class="ab-eyebrow">04 · Version 2</p><h2 class="ab-h">{H('v2')}</h2></div>
         <div class="sx-lede"><p>{v2.lead}</p></div>
       </header>
-      <FlowPlayer steps={steps(v2.steps)} tone="light" rail={false} label="Version 2 prototype, view by view" />
+      <SkynRedraw v={2} />
       <p class="ab-lead">{v2.after}</p>
       <p class="ab-reframe"><span>{v2.turn}</span></p>
     </section>
@@ -261,13 +233,13 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
         <div><p class="ab-eyebrow">05 · Feedback and changes</p><h2 class="ab-h">What deeper testing showed.</h2></div>
       </header>
       <dl class="sr-fstats">{f2.stats.map(([n, l]) => <div><dt>{l}</dt><dd>{n}</dd></div>)}</dl>
-      <MetricTag kind="Usability test" note="Moderated sessions on V2." />
+      <MetricTag kind="Usability test" n={f2.testers.n} note={f2.testers.note} />
       <div class="sr-crops">
         {f2.notes.map((t, i) => (
           <figure class="sr-crop">
-            <div class="sr-crop-win" style={`aspect-ratio:${(t.crop[2] * v2a.width) / (t.crop[3] * v2a.height)}`}>
+            <div class="sr-crop-win" style={`aspect-ratio:${(t.crop[2] * reviewFilters.width) / (t.crop[3] * reviewFilters.height)}`}>
               <span class="sr-crop-img" style={`width:${10000 / t.crop[2]}%;left:${(-t.crop[0] / t.crop[2]) * 100}%;top:${(-t.crop[1] / t.crop[3]) * 100}%`}>
-                <Picture src={v2a} formats={['avif', 'webp']} fallbackFormat="webp" widths={[1512, 3024]} sizes="(min-width: 1200px) 1100px, 220vw" alt="" loading="lazy" />
+                <Picture src={SHOT[t.shot]} formats={['avif', 'webp']} fallbackFormat="webp" widths={[1240, 2480]} sizes="(min-width: 1200px) 1100px, 220vw" alt="" loading="lazy" />
               </span>
               <i class="sr-crop-box" style={`left:${((t.r[0] - t.crop[0]) / t.crop[2]) * 100}%;top:${((t.r[1] - t.crop[1]) / t.crop[3]) * 100}%;width:${(t.r[2] / t.crop[2]) * 100}%;height:${(t.r[3] / t.crop[3]) * 100}%`}></i>
             </div>
@@ -290,8 +262,10 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
       </header>
       <div class="sr-map" data-map>
         <div class="col q">
-          <p class="k">Questions it could answer, looking back</p>
+          <p class="k">Questions it could answer</p>
           {dt.questions.map((q, i) => <button type="button" data-q={i} data-uses={q.uses.join(' ')} aria-pressed={i === 0 ? 'true' : 'false'}><span class="ic" set:html={ico('search')} />{q.q}</button>)}
+          <p class="k cant">Questions it couldn’t</p>
+          <ul class="sr-cant">{dt.cant.map((x) => <li>{x}</li>)}</ul>
         </div>
         <svg class="wires" data-wires aria-hidden="true"></svg>
         <div class="col f">
@@ -305,6 +279,7 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
         </div>
       </div>
       <p class="sr-mapnote"><b>{dt.needs}</b> {dt.productNote}</p>
+      <p class="sr-mapnote"><b>Skin profile matches.</b> {dt.match}</p>
       <div class="sr-rename" data-rename aria-label="Products renamed from numbers to real names">
         {dt.rename.map(([a, b], i) => <p class:list={{ on: i === 0 }}><s>{a}</s><span aria-hidden="true">→</span><b>{b}</b></p>)}
       </div>
@@ -314,27 +289,27 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
     <section class="ab-card ab-sec" id="flow">
       <header class="sx-head">
         <div><p class="ab-eyebrow">07 · The final design</p><h2 class="ab-h">{H('flow')}</h2></div>
+        <div class="sx-lede"><p>V2 gave people access to the data. The final design had to help them decide with it. This follows one question the data can answer: should a brand change its skin tint for dry skin?</p></div>
       </header>
-      <FlowPlayer steps={steps(fl)} tone="light" label="The final design, step by step" />
-      <p class="ab-note">The screens use sample data. I relabelled some cards and charts after the project, because the originals had placeholder titles and sales figures the data couldn’t support. Brand names show what a dataset would look like. They don’t mean those brands use Skyn.</p>
-    </section>
-
-    <!-- 08 · Retrospective exploration: one question from data to a decision -->
-    <section class="ab-card ab-sec" id="decision">
-      <header class="sx-head">
-        <div><p class="ab-eyebrow">08 · From data to a decision</p><h2 class="ab-h">{H('decision')}</h2></div>
-        <div class="sx-lede"><p>A dashboard shows a number. Someone still has to decide what it means. This is how I’d take one question all the way.</p></div>
-      </header>
-      <DataDecision />
+      <SkynFinalRedraw />
+      <p class="ab-note">I redrew all three versions after the project. The home, preview, filters, table and Insights screens were in the original. The skin type comparison, the decision window and the states below are what I’d add now. They weren’t tested or shipped. The screens use sample data. Sorcea’s homepage is the current one. Brand names show what a dataset would look like. They don’t mean those brands use Skyn.</p>
+      <p class="ab-eyebrow ab-sub">What engineering pushed back on</p>
+      <p class="sr-mapnote">{push.text}</p>
+      <dl class="sr-plan">{push.split.map(([k, t]) => <div><dt>{k}</dt><dd>{t}</dd></div>)}</dl>
+      <p class="ab-eyebrow ab-sub">When the data isn’t ready to trust</p>
+      <SkynStates />
     </section>
 
     <!-- Results -->
     <section class="ab-card ab-sec" id="results">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">09 · Results</p><h2 class="ab-h">{H('results')}</h2></div>
+        <div><p class="ab-eyebrow">08 · Results</p><h2 class="ab-h">{H('results')}</h2></div>
       </header>
       <dl class="ab-stats">{rs.stats.map(([n, l, kind]) => <div><dt>{l}{kind && <MetricTag kind={kind as any} />}</dt><dd>{n}</dd></div>)}</dl>
       <p class="ab-lead">{rs.note}</p>
+      <p class="ab-eyebrow ab-sub">How I’d measure the final design</p>
+      <dl class="sr-plan">{rs.next.map(([k, how, goal]) => <div><dt>{k}</dt><dd>{how}</dd><dd class="goal"><span>Target</span>{goal}</dd></div>)}</dl>
+      <MetricTag kind="Design target" note="A plan, not a result. I haven’t run this." />
     </section>
   </main>
 </CaseStudy>
@@ -354,7 +329,6 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
 <script>
   import Lenis from 'lenis';
   import 'lenis/dist/lenis.css';
-  import { initFlow } from '../../scripts/flow-player';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!reduce) (window as any).__lenis = new Lenis({ autoRaf: true, lerp: 0.1 });
 
@@ -375,8 +349,6 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
     addEventListener('scroll', update, { passive: true });
     addEventListener('resize', update);
   }
-
-  document.querySelectorAll<HTMLElement>('[data-flow]').forEach((f) => initFlow(f, reduce));
 
   // Run `fn(dt)` every frame only while `el` is on screen.
   const whileVisible = (el: Element, fn: (dt: number) => void) => {
