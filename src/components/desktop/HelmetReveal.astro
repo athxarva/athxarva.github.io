@@ -1,0 +1,226 @@
+---
+// Paints a race helmet over the selfie wherever the cursor goes, then lets it melt away.
+// Both images share the selfie's 900 × 1200 frame, so they line up when cropped the same way.
+// Keyboard focus and reduced motion get a plain fade; touch screens never load it.
+interface Props {
+  /** The selfie's object-position, so the helmet is cropped exactly like the photo. */
+  position?: string;
+}
+const { position = '50% 50%' } = Astro.props;
+---
+
+<canvas class="helmet" data-helmet={position} data-solid="/images/desktop/helmet.webp" data-wire="/images/desktop/helmet-wire.webp" aria-hidden="true"></canvas>
+
+<style>
+  .helmet {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+</style>
+
+<script>
+  const N = 20; // points in the trail; the first is the cursor itself
+  const LIFE = 950; // ms for a painted patch to melt away
+
+  const FRAG = `precision highp float;
+    uniform sampler2D solid, wire;
+    uniform vec2 size, pos;
+    uniform vec3 pts[${N}];
+    uniform float time, full, sweep, dpr;
+    void main() {
+      vec2 p = vec2(gl_FragCoord.x, size.y * dpr - gl_FragCoord.y) / dpr;
+      // object-fit: cover
+      float s = max(size.x / 900., size.y / 1200.);
+      vec2 uv = (p - (size - vec2(900., 1200.) * s) * pos) / (vec2(900., 1200.) * s);
+      // A slow wobble keeps the edge liquid.
+      vec2 q = p / size.x * 9.;
+      vec2 w = p + vec2(sin(q.y * 1.3 + time * 1.7) + sin(q.y * 2.9 - time), cos(q.x * 1.6 - time * 1.4) + sin(q.x * 2.3 + time * .8)) * size.x * .012;
+      float f = 0.;
+      for (int i = 0; i < ${N}; i++) {
+        vec3 b = pts[i];
+        if (b.z > .5) { vec2 d = w - b.xy; f += exp(-dot(d, d) / (b.z * b.z)); }
+      }
+      float on = max(smoothstep(.47, .53, f), full);
+      float band = exp(-pow((p.y / size.y - sweep) / .12, 2.));
+      float ghost = max(smoothstep(.04, .5, f) * .9, band * .85) * (1. - on);
+      gl_FragColor = texture2D(solid, uv) * on + texture2D(wire, uv) * ghost;
+    }`;
+
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-helmet]');
+  if (canvas && matchMedia('(hover: hover) and (pointer: fine)').matches) setup(canvas);
+
+  function setup(canvas: HTMLCanvasElement) {
+    const tile = canvas.parentElement!;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const pos = canvas.dataset.helmet!.split(' ').map((v) => parseFloat(v) / 100);
+
+    const load = (src: string) => {
+      const img = new Image();
+      img.src = src;
+      return img.decode().then(() => img);
+    };
+    let images: Promise<HTMLImageElement[]> | undefined;
+    const fetchImages = () => (images ??= Promise.all([load(canvas.dataset.solid!), load(canvas.dataset.wire!)]));
+    // Fetched once the page has settled, so the helmet is ready for the first hover.
+    const later = () => setTimeout(() => fetchImages().catch(() => {}), 2500);
+    if (document.readyState === 'complete') later();
+    else addEventListener('load', later, { once: true });
+
+    let draw: ((now: number) => void) | undefined;
+    let starting = false;
+    let raf = 0;
+    let over = false;
+    let focused = false;
+    let x = 0;
+    let y = 0;
+    let r = 0; // the cursor patch, as a share of the tile's width
+    let rest = 0; // when the cursor last moved
+    let full = 0;
+    let sweep = 2;
+    let last = 0;
+    const trail: { x: number; y: number; t: number }[] = [];
+
+    async function start() {
+      if (draw || starting) return;
+      starting = true;
+      try {
+        const imgs = await fetchImages();
+        const gl = canvas.getContext('webgl', { premultipliedAlpha: true });
+        if (!gl) return;
+        const shader = (type: number, src: string) => {
+          const s = gl.createShader(type)!;
+          gl.shaderSource(s, src);
+          gl.compileShader(s);
+          return s;
+        };
+        const prog = gl.createProgram()!;
+        gl.attachShader(prog, shader(gl.VERTEX_SHADER, 'attribute vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }'));
+        gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FRAG));
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+        gl.useProgram(prog);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+        const a = gl.getAttribLocation(prog, 'a');
+        gl.enableVertexAttribArray(a);
+        gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+        const u = (name: string) => gl.getUniformLocation(prog, name);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+        imgs.forEach((img, i) => {
+          gl.activeTexture(gl.TEXTURE0 + i);
+          gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+          for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
+          for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+        });
+        gl.uniform1i(u('solid'), 0);
+        gl.uniform1i(u('wire'), 1);
+        gl.uniform2f(u('pos'), pos[0], pos[1]);
+        const at = { size: u('size'), pts: u('pts'), time: u('time'), full: u('full'), sweep: u('sweep'), dpr: u('dpr') };
+        const pts = new Float32Array(N * 3);
+
+        draw = (now) => {
+          const w = canvas.clientWidth;
+          const h = canvas.clientHeight;
+          const dpr = Math.min(devicePixelRatio || 1, 2);
+          if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(h * dpr);
+          }
+          gl.viewport(0, 0, canvas.width, canvas.height);
+          pts.fill(0);
+          pts.set([x, y, r * w]);
+          trail.forEach((p, i) => {
+            const age = (now - p.t) / LIFE;
+            pts.set([p.x, p.y, w * 0.17 * (1 - age * age)], (i + 1) * 3);
+          });
+          gl.uniform2f(at.size, w, h);
+          gl.uniform3fv(at.pts, pts);
+          gl.uniform1f(at.time, (now / 1000) % 1000);
+          gl.uniform1f(at.full, full);
+          gl.uniform1f(at.sweep, sweep);
+          gl.uniform1f(at.dpr, dpr);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+        };
+        canvas.addEventListener('webglcontextlost', () => {
+          draw = undefined;
+          starting = true; // stay off for this visit; the photo underneath is untouched
+        });
+        wake();
+      } catch {
+        // No images or no WebGL: the photo simply stays as it is.
+      } finally {
+        if (!draw) images = undefined;
+        starting = false;
+      }
+    }
+
+    function frame(now: number) {
+      raf = 0;
+      if (!draw) return;
+      const dt = Math.min(now - last, 50);
+      last = now;
+      const ease = (k: number) => 1 - Math.exp(-dt / k);
+      const painting = over && !calm.matches;
+      // Rest on the photo and the patch grows until the whole helmet is on.
+      const goal = painting ? (now - rest > 350 ? 0.5 : 0.24) : 0;
+      r += (goal - r) * ease(goal > 0.3 ? 420 : 170);
+      const fullGoal = focused || (over && calm.matches) ? 1 : 0;
+      full += (fullGoal - full) * ease(110);
+      if (Math.abs(fullGoal - full) < 0.004) full = fullGoal;
+      if (sweep < 1.4) sweep += dt / 900;
+      while (trail.length && now - trail[0].t > LIFE) trail.shift();
+      draw(now);
+      if (painting || r > 0.003 || trail.length || full !== fullGoal || sweep < 1.4) wake();
+    }
+    function wake() {
+      if (raf || !draw) return;
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    }
+
+    const point = (e: PointerEvent) => {
+      const b = tile.getBoundingClientRect();
+      x = ((e.clientX - b.left) / b.width) * canvas.clientWidth;
+      y = ((e.clientY - b.top) / b.height) * canvas.clientHeight;
+    };
+    tile.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'touch') return;
+      point(e);
+      over = true;
+      rest = performance.now();
+      if (!calm.matches) sweep = -0.3;
+      start();
+      wake();
+    });
+    tile.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      point(e);
+      const now = performance.now();
+      const tip = trail[trail.length - 1];
+      if (calm.matches) return;
+      if (!tip || Math.hypot(x - tip.x, y - tip.y) > canvas.clientWidth * 0.06) {
+        rest = now;
+        trail.push({ x, y, t: now });
+        if (trail.length > N - 1) trail.shift();
+      }
+      wake();
+    });
+    tile.addEventListener('pointerleave', () => {
+      over = false;
+      wake();
+    });
+    tile.addEventListener('focusin', (e) => {
+      focused = (e.target as HTMLElement).matches(':focus-visible');
+      if (focused) start();
+      wake();
+    });
+    tile.addEventListener('focusout', () => {
+      focused = false;
+      wake();
+    });
+  }
+</script>
