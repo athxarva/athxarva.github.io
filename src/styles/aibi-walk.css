@@ -1,0 +1,113 @@
+/* Shared by the redrawn AiBi walkthroughs (AibiFirst, AibiTries, AibiFinal): the window, top bar, buttons,
+   status pills, the request email, the declaration, notifications and cursor. Everything sits under .aibi-walk, inside :where(), so a component's own styles win
+   and no other case study is touched. Sized in --u, 1/1240 of the window's width.
+   This file is public: never put AiBi wording in it. */
+:where(.aibi-walk) .sk {
+  --purple: #8a2be2; --edge: #c0c0c0; --hair: #e0e0e0; --dark: #333; --quiet: #6b7280;
+  overflow: hidden;
+  padding: clamp(12px, 2.8vw, 40px);
+  border: 1px solid #e4e4e8;
+  border-radius: 20px;
+  background: #fff 50% 50% / 32px 32px;
+  background-image: linear-gradient(#efeef1 1px, transparent 1px), linear-gradient(90deg, #efeef1 1px, transparent 1px);
+  container-type: inline-size;
+}
+:where(.aibi-walk) .sk :is(i, em) { font-style: normal; }
+:where(.aibi-walk) .sk * { box-sizing: border-box; }
+.aibi-walk :is(h3, h4, p, ol, ul, li, dl, dd):where(.sk *) { margin: 0; padding: 0; font: inherit; color: inherit; letter-spacing: inherit; list-style: none; }
+.aibi-walk li:where(.sk *)::before { content: none; }
+.aibi-walk .cap { font-family: inherit; }
+:where(.aibi-walk) .frame {
+  --ring: clamp(6px, 1.1cqw, 13px);
+  --w: max(100cqw - 2 * var(--ring), 860px);
+  --u: calc(var(--w) / 1240);
+  padding: var(--ring);
+  border-radius: calc(14 * var(--u) + var(--ring));
+  background: rgba(23, 21, 28, 0.055);
+  box-shadow: 0 calc(30 * var(--u)) calc(60 * var(--u)) calc(-24 * var(--u)) rgba(23, 21, 28, 0.22);
+}
+:where(.aibi-walk) .win { position: relative; height: calc(744 * var(--u)); overflow: hidden; border-radius: calc(14 * var(--u)); box-shadow: 0 0 0 1px #d3d5da; background: #f3f4f6; color: #4f4f4f; font: 500 calc(14 * var(--u)) / 1.45 Inter, system-ui, sans-serif; text-align: left; }
+:where(.aibi-walk) .win img { display: block; height: auto; }
+:where(.aibi-walk) .win svg { flex: none; width: calc(16 * var(--u)); height: calc(16 * var(--u)); fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* One page per chapter. */
+:where(.aibi-walk) .pane { position: absolute; top: 0; left: 0; width: var(--w); height: 100%; background: #f3f4f6; opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0s 0.4s; }
+:where(.aibi-walk) .pane.on { opacity: 1; visibility: visible; transition: opacity 0.4s; }
+:where(.aibi-walk) .fx { opacity: 0; transition: opacity 0.2s; }
+:where(.aibi-walk) .fx.on { opacity: 1; }
+:where(.aibi-walk) .flag { position: absolute; }
+.aibi-walk.aiming * { transition: none !important; }
+
+:where(.aibi-walk) .top { position: relative; z-index: 2; display: flex; align-items: center; height: calc(48 * var(--u)); border-bottom: 1px solid var(--edge); background: #fff; }
+:where(.aibi-walk) .client { display: flex; align-items: center; gap: calc(10 * var(--u)); height: 100%; padding: 0 calc(12 * var(--u)) 0 calc(16 * var(--u)); border-right: 1px solid var(--edge); background: #f3f4f6; white-space: nowrap; }
+:where(.aibi-walk) .client img { width: calc(15 * var(--u)); }
+:where(.aibi-walk) .year { margin-left: calc(16 * var(--u)); color: #767676; font-weight: 400; white-space: nowrap; }
+:where(.aibi-walk) .icons { display: flex; align-items: center; gap: calc(12 * var(--u)); margin-left: auto; padding-right: calc(16 * var(--u)); }
+:where(.aibi-walk) .icons img { width: calc(22 * var(--u)); }
+
+:where(.aibi-walk) .btn { display: inline-flex; align-items: center; justify-content: center; gap: calc(7 * var(--u)); height: calc(38 * var(--u)); padding: 0 calc(12 * var(--u)); border: 1px solid transparent; border-radius: calc(8 * var(--u)); background: var(--purple); color: #fff; white-space: nowrap; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+:where(.aibi-walk) .btn img { width: calc(10 * var(--u)); }
+:where(.aibi-walk) .btn.soft { background: #c497ef; }
+:where(.aibi-walk) .btn.line { border-color: var(--purple); background: #fff; color: var(--purple); }
+
+:where(.aibi-walk) .card { border-radius: calc(8 * var(--u)); background: #fff; box-shadow: 0 calc(3 * var(--u)) calc(4 * var(--u)) rgba(0, 0, 0, 0.13); }
+:where(.aibi-walk) .ini { display: grid; place-items: center; flex: none; width: calc(35 * var(--u)); height: calc(35 * var(--u)); border-radius: 50%; background: #e6e6fa; color: var(--purple); font-size: calc(13 * var(--u)); font-weight: 600; }
+:where(.aibi-walk) .pill { display: inline-grid; place-items: center; min-width: calc(90 * var(--u)); height: calc(28 * var(--u)); padding: 0 calc(14 * var(--u)); border: 1px solid; border-radius: calc(8 * var(--u)); }
+:where(.aibi-walk) .pill.none { border-color: #a0a0a0; color: #767676; }
+:where(.aibi-walk) .pill.pending { border-color: #e89f51; background: #fdf7f1; color: #a9631a; }
+:where(.aibi-walk) .pill.ok { border-color: #44916f; background: #f0f6f3; color: #2f7d5b; }
+:where(.aibi-walk) .pill.conflict { border-color: #cb4e4e; background: #fbf0f0; color: #b93c3c; }
+:where(.aibi-walk) .link { color: var(--purple); }
+@keyframes aw-in { from { opacity: 0; translate: 0 4px; } }
+
+/* The request email and the declaration, used by the first design and the final. */
+.aibi-walk .where { margin-bottom: calc(12 * var(--u)); color: var(--quiet); font-size: calc(13 * var(--u)); font-weight: 400; }
+:where(.aibi-walk) .sheet { padding: calc(26 * var(--u)) calc(28 * var(--u)); font-size: calc(15 * var(--u)); font-weight: 400; line-height: 1.5; }
+.aibi-walk .sheet h3 { color: var(--dark); font-size: calc(20 * var(--u)); font-weight: 600; line-height: 1.3; }
+.aibi-walk .sheet h3.rule { margin-top: calc(16 * var(--u)); padding-bottom: calc(16 * var(--u)); border-bottom: 1px solid var(--edge); }
+:where(.aibi-walk) .sheet .text { padding: calc(20 * var(--u)) 0 calc(26 * var(--u)); }
+.aibi-walk .sheet .text p + p { margin-top: calc(16 * var(--u)); }
+.aibi-walk .sheet .foot { padding-top: calc(16 * var(--u)); border-top: 1px solid var(--edge); color: var(--quiet); font-size: calc(13 * var(--u)); }
+:where(.aibi-walk) .sheet .btn { height: calc(44 * var(--u)); padding: 0 calc(18 * var(--u)); font-weight: 500; }
+:where(.aibi-walk) .tag { display: inline-block; padding: calc(6 * var(--u)) calc(10 * var(--u)); border-radius: calc(4 * var(--u)); background: #e4f1f8; color: #005f99; font-size: calc(12 * var(--u)); font-weight: 600; line-height: 1.3; text-transform: uppercase; white-space: nowrap; }
+:where(.aibi-walk) .title { display: flex; align-items: center; justify-content: space-between; }
+.aibi-walk .sheet .label { margin-top: calc(14 * var(--u)); color: var(--quiet); font-size: calc(13 * var(--u)); text-transform: uppercase; }
+.aibi-walk .sheet .q { margin-top: calc(20 * var(--u)); color: var(--dark); font-weight: 500; }
+:where(.aibi-walk) .answers { display: grid; grid-template-columns: 1fr 1fr; gap: calc(16 * var(--u)); margin-top: calc(10 * var(--u)); }
+:where(.aibi-walk) .answers span { display: flex; align-items: center; justify-content: center; gap: calc(11 * var(--u)); height: calc(56 * var(--u)); border: 1px solid var(--edge); border-radius: calc(8 * var(--u)); font-weight: 500; }
+:where(.aibi-walk) .box { display: grid; place-items: center; flex: none; width: calc(18 * var(--u)); height: calc(18 * var(--u)); border: calc(2 * var(--u)) solid #a0a0a0; border-radius: calc(5 * var(--u)); background: #fff; color: transparent; }
+:where(.aibi-walk) .win .box svg { width: 100%; height: 100%; stroke-width: 2.4; }
+:where(.aibi-walk) .flag.on + .box, :where(.aibi-walk) .picked .box { border-color: var(--c, var(--purple)); background: var(--c, var(--purple)); color: #fff; }
+:where(.aibi-walk) .yes { --c: #2f7d5b; --bg: #f0f6f3; }
+:where(.aibi-walk) .no { --c: #b93c3c; --bg: #fbf0f0; }
+:where(.aibi-walk) .answers span:is(.picked, :has(> .flag.on)) { border-color: var(--c); background: var(--bg); color: var(--c); }
+:where(.aibi-walk) .field { display: block; border: 1px solid var(--edge); border-radius: calc(8 * var(--u)); background: #f9fafb; color: var(--dark); font-weight: 400; }
+:where(.aibi-walk) .ph { color: #737780; }
+:where(.aibi-walk) .type.on + .ph { display: none; }
+:where(.aibi-walk) .end { display: flex; align-items: center; justify-content: space-between; gap: calc(24 * var(--u)); margin-top: calc(24 * var(--u)); }
+.aibi-walk .sheet .end p { max-width: 62ch; color: var(--quiet); font-size: calc(13 * var(--u)); }
+
+/* Notifications: a white AiBi card that slides in from the left, bottom left. */
+:where(.aibi-walk) .toast { position: absolute; z-index: 4; bottom: calc(16 * var(--u)); left: calc(16 * var(--u)); display: flex; align-items: center; gap: calc(10 * var(--u)); height: calc(46 * var(--u)); padding: 0 calc(18 * var(--u)) 0 calc(10 * var(--u)); border: 1px solid var(--hair); border-radius: calc(8 * var(--u)); background: #fff; box-shadow: 0 calc(4 * var(--u)) calc(14 * var(--u)) rgba(0, 0, 0, 0.14); color: var(--dark); white-space: nowrap; transform: translateX(calc(-100% - 40 * var(--u))); transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s; }
+:where(.aibi-walk) .toast.on { transform: none; }
+:where(.aibi-walk) .toast:has(~ .toast.on) { opacity: 0; }
+:where(.aibi-walk) .toast i { display: grid; place-items: center; width: calc(28 * var(--u)); height: calc(28 * var(--u)); border-radius: 50%; background: #e6e6fa; color: var(--purple); }
+:where(.aibi-walk) .win .toast svg { stroke-width: 2; }
+
+:where(.aibi-walk) .cursor { position: absolute; z-index: 9; left: 50%; top: 60%; pointer-events: none; }
+:where(.aibi-walk) .win .cursor svg { display: block; width: 20px; height: 24px; margin: -1px 0 0 -2px; fill: #111; stroke: #fff; }
+:where(.aibi-walk) .ripple { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 50%; background: rgba(138, 43, 226, 0.3); opacity: 0; }
+:where(.aibi-walk) .cursor.down .ripple { animation: aw-rip 0.42s ease-out; }
+:where(.aibi-walk) .cursor.down svg { animation: aw-press 0.3s; transform-origin: 0 0; }
+@keyframes aw-rip { from { opacity: 1; scale: 0.3; } to { opacity: 0; scale: 1.3; } }
+@keyframes aw-press { 40% { scale: 0.85; } }
+
+.aibi-note { margin: 10px 0 0; color: #5f5c66; font-size: 15px; line-height: 1.45; }
+
+/* On small screens the page is wider than the window, so it slides to keep the cursor in view. */
+@container (max-width: 880px) {
+  :where(.aibi-walk) .pane { left: var(--ox, 0%); translate: calc(-1 * var(--ox, 0%)) 0; }
+  :where(.aibi-walk) .toast { left: calc((var(--w) + 2 * var(--ring) - 100cqw) * var(--x, 0.5) + 14 * var(--u)); }
+  .aibi-walk.exploring .toast { left: calc((var(--w) + 2 * var(--ring) - 100cqw) * var(--sx, 0) + 14 * var(--u)); }
+}
+@media (prefers-reduced-motion: reduce) { .aibi-walk .sk * { animation: none !important; transition: none !important; } }

@@ -1,0 +1,29 @@
+---
+// Lab: AiBi redrawn, one screen at a time. Under NDA: locked in astro.config.mjs, and noindex.
+// Only <body> is encrypted, so the title and description below must stay free of AiBi content.
+import Base from '../../layouts/Base.astro';
+import AibiFirst from '../../components/case/aibi/AibiFirst.astro';
+import AibiTries from '../../components/case/aibi/AibiTries.astro';
+import AibiFinal from '../../components/case/aibi/AibiFinal.astro';
+---
+
+<Base title="AiBi · lab" description="Protected draft." themeLock="light" showHeader={false}>
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+  <div class="page">
+    <h1>AiBi, redrawn</h1>
+    <h2>First design</h2>
+    <AibiFirst />
+    <h2>Version 1</h2>
+    <AibiTries v={1} />
+    <h2>Version 2</h2>
+    <AibiTries v={2} />
+    <h2>Final design</h2>
+    <AibiFinal />
+  </div>
+</Base>
+
+<style>
+  .page { max-width: 1320px; margin: 0 auto; padding: 48px 20px 96px; color: #17151c; }
+  h1 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
+  h2 { margin: 40px 0 14px; font-size: 16px; font-weight: 600; }
+</style>

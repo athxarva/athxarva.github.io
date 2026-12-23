@@ -71,8 +71,9 @@ export const aibiProblem = {
     ['Sara T.', 'Manager', 4],
     ['Ben H.', 'Partner', 5],
   ] as [string, string, number][], // name, role, day they finally answer
-  quote: 'I cannot even begin to explain how frustrating this part is.',
-  quoteBy: 'Senior auditor, during research',
+  // Paraphrased, so no quote marks (confirmed by Atharva, 23 Dec 2026).
+  quote: 'Auditors told me this part was frustrating: slow, tiring, and done by hand all over again for every new client.',
+  quoteBy: 'Paraphrased from talking to auditors',
   painsTitle: 'Three things made it worse',
   pains: [
     ['Chasing was the job.', 'Every reminder was a personal email, a ping or a call, one person at a time.'],

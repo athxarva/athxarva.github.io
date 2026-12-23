@@ -1,0 +1,440 @@
+---
+// AiBi's final design, redrawn after the project as one flow, from the first request to the letter (lab draft,
+// pages/lab/aibi-redraw.astro). Sources in assets/aibi: admin-zero-state, request-email, declare-screen,
+// tracking-zero, statuses, letter-builder, completed. What needs the lead sits at the top of the list and next
+// to the button that fixes it. Purple marks only the next step, so Materiality, Tools and Export went quiet,
+// and the letter stays folded until the team has answered.
+// New, designed after the project: the conflict review panel. The disclosure itself is from letter-builder.
+// Sorcea's player runs it; see AibiTries for how `play` works.
+// NDA: keep all wording in this markup, never in the script or styles.
+import '../../../styles/aibi-walk.css';
+import SkynControls from '../SkynControls.astro';
+import search from '../../../assets/aibi/ui/search.svg';
+import notif from '../../../assets/aibi/ui/notif.svg';
+import translate from '../../../assets/aibi/ui/translate.svg';
+import chevron from '../../../assets/aibi/ui/chevron-down.svg';
+import sendIcon from '../../../assets/aibi/ui/send.svg';
+
+type Status = 'pending' | 'ok' | 'conflict';
+const LABEL: Record<Status, string> = { pending: 'Pending', ok: 'Independent', conflict: 'Conflict' };
+// Name, role, final answer, when it came in.
+const people: Record<string, [string, string, Status, string]> = {
+  JT: ['James Turner', 'Manager', 'ok', 'Apr 14, 9:12am'],
+  JS: ['John Smith', 'Team Leader', 'ok', 'Apr 14, 10:20am'],
+  AL: ['Alice Lee', 'Project Coordinator', 'ok', 'Apr 14, 11:08am'],
+  MC: ['Michael Chen', 'Sr. Auditor', 'conflict', 'Apr 15, 4:50pm'],
+  SH: ['Stephen Hopkins', 'Partner', 'ok', 'Apr 17, 9:05am'],
+  MP: ['Maria Park', 'Jr. Auditor', 'ok', 'Apr 17, 9:40am'],
+  RT: ['Ruth Thomas', 'Sr. Auditor', 'ok', 'Apr 17, 1:15pm'],
+};
+const TEAM = Object.keys(people).length;
+const count = (done: string[]) => {
+  const conflict = done.filter((i) => people[i][2] === 'conflict').length;
+  return { answered: done.length, ok: done.length - conflict, pending: TEAM - done.length, conflict };
+};
+const disclosure = 'I worked with Acme Corp’s CFO at a previous company. No direct reporting relationship.';
+const nav = ['Declaration tracking', 'Independence declaration', 'Letter to audit committee'];
+const committee = 'Acme Audit Committee';
+
+// Tracking screens: `order` is the list from the top, `done` has answered already, `adds` answer during it.
+type Chapter = { kind: 'start' | 'email' | 'declare' | 'track' | 'letter'; title: string; text: string; alt: string; toast?: string; play: unknown[]; step?: 'track' | 'remind' | 'resolve'; order?: string[]; done?: string[]; adds?: string[] };
+const arrive = (ids: string[], ms: number) => ids.flatMap((i) => [['on', i], ['on', `c-${i}`], ['wait', ms]]);
+const flow: Chapter[] = [
+  {
+    kind: 'start', title: 'Start', text: 'One button asks the whole team.',
+    alt: 'Final design: an empty tracking page with one clear button. The lead sends declaration requests to all seven people.',
+    toast: `Requests sent to ${TEAM} people`,
+    play: [['wait', 1100], ['to', 'send', 1100], ['click'], ['on', 'ok'], ['wait', 1500]],
+  },
+  {
+    kind: 'email', title: 'Request', text: 'Each person gets an email with one link, straight to their declaration.',
+    alt: 'Final design: James gets an email asking for his declaration and opens it from the button.',
+    play: [['wait', 1300], ['to', 'open', 1000], ['click'], ['wait', 300]],
+  },
+  {
+    kind: 'declare', title: 'Answer', text: 'One question. Most people are done in under a minute.',
+    alt: 'Final design: the declaration asks one question. James picks “Yes, I am independent” and submits.',
+    toast: 'Declaration submitted',
+    play: [['wait', 700], ['to', 'yes', 1000], ['click'], ['on', 'yes'], ['wait', 300], ['to', 'submit', 1000], ['click'], ['on', 'ok'], ['wait', 1500]],
+  },
+  {
+    kind: 'track', step: 'track', title: 'Track', text: 'Answers come in live. Whatever needs the lead moves to the top, and one click reminds everyone who is late.',
+    alt: 'Final design: answers arrive in the list and the progress goes up to 4 of 7. A conflict moves to the top. The lead reminds the three people still pending with one button.',
+    order: ['SH', 'MP', 'RT', 'MC', 'JS', 'AL', 'JT'], done: ['JT'], adds: ['JS', 'AL', 'MC'], toast: 'Reminders sent to 3 people',
+    play: [['wait', 900], ...arrive(['JS', 'AL', 'MC'], 900), ['wait', 500], ['to', 'remind', 1100], ['click'], ['on', 'sent'], ['on', 'ok'], ['wait', 1600]],
+  },
+  {
+    kind: 'track', step: 'remind', title: 'Remind', text: 'After that, reminders go out on their own, and stop once someone answers.',
+    alt: 'Final design: the lead opens the reminder settings and changes weekly reminders to every 3 days. The last three people answer, and progress reaches 7 of 7.',
+    order: ['MC', 'SH', 'MP', 'RT', 'JT', 'JS', 'AL'], done: ['JT', 'JS', 'AL', 'MC'], adds: ['SH', 'MP', 'RT'], toast: 'Reminders now go out every 3 days',
+    play: [['wait', 700], ['to', 'settings', 1000], ['click'], ['on', 'open'], ['wait', 600], ['to', 'three', 800], ['click'], ['on', 'three'], ['on', 'ok'], ['wait', 1300], ...arrive(['SH', 'MP', 'RT'], 850), ['wait', 900]],
+  },
+  {
+    kind: 'track', step: 'resolve', title: 'Resolve', text: 'A conflict waits for a person. The lead reads it and decides, then the letter opens.',
+    alt: 'Final design: the lead opens Michael’s conflict, reads it and adds it to the letter. The button to the independence letter then turns on.',
+    order: ['MC', 'SH', 'MP', 'RT', 'JT', 'JS', 'AL'], done: Object.keys(people), adds: [], toast: 'Added to the letter',
+    play: [['wait', 700], ['to', 'review', 1100], ['click'], ['on', 'panel'], ['wait', 1500], ['to', 'disclose', 900], ['click'], ['on', 'solved'], ['on', 'ok'], ['wait', 1000], ['to', 'go', 1000], ['click'], ['wait', 300]],
+  },
+  {
+    kind: 'letter', title: 'Letter', text: 'The letter is already filled in from the answers. The lead adds who it’s for and publishes a draft for review.',
+    alt: 'Final design: the letter builder, with the details and the disclosure filled in. The lead types the audit committee’s name, sees it in the preview and publishes the draft.',
+    toast: 'Draft ready for review',
+    play: [['wait', 900], ['to', 'to', 1000], ['click'], ['type', 'to', committee], ['on', 'named'], ['wait', 600], ['to', 'publish', 1000], ['click'], ['on', 'published'], ['on', 'ok'], ['wait', 2600]],
+  },
+];
+---
+
+<div class="aibi-walk final" data-flow data-skyn>
+  <div class="sk">
+    <div class="frame">
+      <div class="win" data-flow-screen role="img" aria-label={flow[0].alt}>
+        {flow.map((f, k) => {
+          const here = f.kind === 'letter' ? 2 : f.kind === 'declare' ? 1 : 0;
+          const steps = [f.done ?? [], ...(f.adds ?? []).map((_, n) => [...f.done!, ...f.adds!.slice(0, n + 1)])];
+          return (
+          <div class:list={['pane', f.kind, f.step && `is-${f.step}`, { on: k === 0 }]} data-flow-panel={k} data-play={JSON.stringify(f.play)} data-alt={f.alt} aria-hidden="true">
+            {f.kind === 'email' ? (
+              <div class="inbox">
+                <p class="where">James’s inbox</p>
+                <div class="card sheet">
+                  <span class="tag">Independence request</span>
+                  <h3 class="rule">We need your declaration</h3>
+                  <div class="text">
+                    <p>Hello James,</p>
+                    <p>To proceed with the Acme Corp, Q3’25 Review, we require your independence declaration. It’s due April 30.</p>
+                    <p class="go-to"><span class="btn" data-t="open">Open independence</span></p>
+                  </div>
+                  <p class="foot">This is an automated message from your audit team. Please do not reply to this email.</p>
+                </div>
+              </div>
+            ) : (
+              <Fragment>
+                {f.step === 'resolve' && <i class="fx flag solved" data-fx="solved"></i>}
+                {f.kind === 'letter' && <Fragment><i class="fx flag named" data-fx="named"></i><i class="fx flag published" data-fx="published"></i></Fragment>}
+                <header class="top">
+                  <span class="mod"><svg viewBox="0 0 16 16"><path d="M4.500 2h7L14.500 6 8 14 1.500 6Z M8 5v4M5.500 7h5" /></svg>Audit modules</span>
+                  <span class="client">Acme Corp, Q3’25 Review <img src={chevron.src} alt="" /></span>
+                  <span class="year">As of and for the year ended December 31, 2025</span>
+                  <span class="icons"><img src={search.src} alt="" /><img src={notif.src} alt="" /><img src={translate.src} alt="" /></span>
+                </header>
+                <div class="shell">
+                  <aside class="side">
+                    <p>Acceptance / <b>Independence</b></p>
+                    <ul>{nav.map((n, i) => (f.kind !== 'declare' || i === 1) && <li class:list={{ cur: i === here }}>{n}</li>)}</ul>
+                  </aside>
+                  <div class="main">
+                    {f.kind === 'start' && (
+                      <div class="card hello">
+                        <div class="ask">
+                          <svg class="art" viewBox="0 0 200 150"><path d="M20 84C16 34 62 6 108 12s76 34 70 82-34 46-78 46-76-6-80-56Z" fill="#e6e6fa" /><rect x="50" y="46" width="100" height="68" rx="8" fill="#fff" /><path d="M52 52l48 36 48-36" stroke="#8a2be2" stroke-width="3" /><path d="M160 26l24-10-9 24-5-9Z M30 116l-18 6 6-18Z" stroke="#8a2be2" /></svg>
+                          <div>
+                            <h3>Stay in control</h3>
+                            <p>Let’s get started by sending out the requests. As an admin, you’ll be able to view, track, and manage the responses.</p>
+                            <span class="btn big" data-t="send"><img src={sendIcon.src} alt="" />Send declaration requests</span>
+                          </div>
+                        </div>
+                        <p class="next">What happens next</p>
+                        <ol>
+                          {[['Track progress', 'Manage and track team progress all in one place.'], ['Reminders', 'Auto reminders, customizable anytime.'], ['Conflicts', 'Review potential conflicts and follow up if needed.']].map(([t, d], i) => <li><i>{i + 1}</i><b>{t}</b><span>{d}</span></li>)}
+                        </ol>
+                      </div>
+                    )}
+
+                    {f.kind === 'declare' && (
+                      <div class="card sheet">
+                        <div class="title"><h3>Independence declaration</h3><span class="tag">Due April 30</span></div>
+                        <p class="label">Client details</p>
+                        <p>Acme Corp, Q3’25 Review</p>
+                        <p class="q">Are you independent of this client?</p>
+                        <div class="answers">
+                          <span class="yes" data-t="yes"><i class="fx flag" data-fx="yes"></i><i class="box"><svg viewBox="0 0 16 16"><path d="M3.500 8.500l3 3 6-6.500" /></svg></i>Yes, I am independent</span>
+                          <span class="no"><i class="box"></i>No, I have a conflict</span>
+                        </div>
+                        <div class="end">
+                          <p>This certification is required under professional auditing standards. All responses are confidential and reviewed by the compliance team.</p>
+                          <span class="btn soft submit" data-t="submit">Submit declaration</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {f.kind === 'track' && (
+                      <Fragment>
+                        <div class="head"><h3>Independence declaration tracking</h3><span class="btn quiet">Materiality</span><span class="btn quiet">Tools <img src={chevron.src} alt="" /></span><span class="btn quiet">Export</span></div>
+                        <div class="cards">
+                          <section class="card">
+                            <div class="card-head"><p><b>Team responses</b>Whatever needs you is at the top</p></div>
+                            <div class:list={['tbl', { sorts: f.step === 'track' }]}>
+                              <div class="tr th"><span>Member</span><span>Role</span><span>Status</span><span>Last updated</span><span>Actions</span></div>
+                              {f.order!.map((i) => {
+                                const [name, role, end, at] = people[i];
+                                const was: Status = f.done!.includes(i) ? end : 'pending';
+                                const adds = f.adds!.includes(i);
+                                const act = (s: Status, cls = '') => s === 'ok' ? <em class={cls}>-</em>
+                                  : s === 'pending' ? <em class={`act ${cls}`}>Remind</em>
+                                  : f.step === 'resolve' ? <Fragment><em class="btn small rev" data-t="review">Review</em><em class="read">Reviewed</em></Fragment> : <em class={`act ${cls}`}>Review</em>;
+                                return (
+                                  <div class={`tr r-${i}`}>
+                                    {adds && <i class="fx flag" data-fx={i}></i>}
+                                    <span><i class="ini">{i}</i>{name}</span>
+                                    <span>{role}</span>
+                                    <span><em class:list={['pill', was, { was: adds }]}>{LABEL[was]}</em>{adds && <em class={`pill now ${end}`}>{LABEL[end]}</em>}</span>
+                                    <span class="at"><em class:list={{ was: adds }}>{was === 'pending' ? 'Asked Apr 14' : at}</em>{adds && <em class="now">{at}</em>}</span>
+                                    <span>{act(was, adds ? 'was' : '')}{adds && act(end, 'now')}</span>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </section>
+
+                          <section class="card tracking">
+                            <div class="card-head"><b>Tracking</b></div>
+                            <div class="sum">
+                              {steps.map((d, n) => {
+                                const c = count(d);
+                                return (
+                                  <div class:list={['state', { fx: n }]} data-fx={n ? `c-${f.adds![n - 1]}` : undefined}>
+                                    <p class="pct">{Math.round((c.answered / TEAM) * 100)}%<span>{c.answered} of {TEAM} answered</span></p>
+                                    <div class="bar"><i style={`--to:${c.answered / TEAM};--from:${(n ? c.answered - 1 : c.answered) / TEAM}`}></i></div>
+                                    <dl>
+                                      <div class="ok"><dt>Independent</dt><dd>{c.ok}</dd></div>
+                                      <div class="pending"><dt>Pending</dt><dd>{c.pending}</dd></div>
+                                      <div class="conflict"><dt>Conflicts</dt><dd>{c.conflict}</dd></div>
+                                    </dl>
+                                  </div>
+                                );
+                              })}
+                              {f.step === 'track' && <div class="cta"><i class="fx flag" data-fx="sent"></i><span class="btn" data-t="remind"><em class="was">Send reminder</em><em class="now">Reminders sent</em></span></div>}
+                              {f.step === 'remind' && <div class="cta"><span class="btn quiet">Send reminder</span></div>}
+                              {f.step === 'resolve' && <div class="cta"><span class="btn soft go" data-t="go">Go to independence letter</span></div>}
+                            </div>
+                            <div class="settings">
+                              {f.step === 'remind' && <Fragment><i class="fx flag open" data-fx="open"></i><i class="fx flag three" data-fx="three"></i></Fragment>}
+                              <p class="bar-row" data-t={f.step === 'remind' ? 'settings' : undefined}>Reminder settings <img src={chevron.src} alt="" /></p>
+                              {f.step === 'remind' && (
+                                <div class="fold">
+                                  <p>Currently: <b><em class="was">Weekly</em><em class="now">Every 3 days</em></b></p>
+                                  <div class="freq"><span>Daily</span><span class="wk">Weekly</span><span class="td" data-t="three">Every 3 days</span><span>Custom</span></div>
+                                  <p class="hint">Reminders stop automatically when they have responded to the request.</p>
+                                </div>
+                              )}
+                            </div>
+                          </section>
+                        </div>
+                        <section class="card later">
+                          <b>Independence letter</b>
+                          <span>{f.step === 'resolve' ? <Fragment><em class="unsolved">One conflict to review first</em><em class="solved-t">Ready to write</em></Fragment> : 'Opens when everyone has answered'}</span>
+                        </section>
+                      </Fragment>
+                    )}
+
+                    {f.kind === 'letter' && (
+                      <Fragment>
+                        <div class="head"><h3>Letter to audit committee</h3><span class="btn quiet">Materiality</span><span class="btn quiet">Tools <img src={chevron.src} alt="" /></span><span class="btn quiet">Export</span></div>
+                        <section class="card later signoff">
+                          <b>Independence confirmation letter</b>
+                          <span>Prepared: Pending</span><span>Reviewed: Pending</span>
+                          <em class="pill none new-l">Not started</em><em class="pill pending draft-l">Draft</em>
+                        </section>
+                        <div class="build">
+                          <section class="card form">
+                            <div class="card-head"><p><b>Details</b>These appear in the preview on the right</p></div>
+                            <div class="fields">
+                              <label>CPA firm letterhead<span class="field lock">Sample CPA, Dallas, TX</span></label>
+                              <label>Today’s date<span class="field lock">April 30, 2026</span></label>
+                              <label class="wide">Members of client audit committee<span class="field focus" data-t="to"><span class="fx type" data-fx="to"></span><em class="ph">Name here...</em></span></label>
+                              <label>Relationship as-of date<span class="field">April 30, 2026</span></label>
+                              <label>Year ending date<span class="field">December 31, 2025</span></label>
+                              <label class="wide">Potential independence issues<span class="field area">One of our team members previously worked with Acme Corp’s CFO at their prior company. No direct reporting relationship.</span><small>From Michael Chen’s declaration</small></label>
+                            </div>
+                            <div class="foot-row"><span class="btn quiet">Cancel</span><span class="btn soft pub" data-t="publish">Publish draft</span></div>
+                          </section>
+                          <section class="card preview">
+                            <div class="card-head"><b>Preview</b></div>
+                            <div class="paper">
+                              <p>Sample CPA<br />1234 Main Street, Suite 500<br />Dallas, TX 75201</p>
+                              <p>April 30, 2026<br /><mark class="unnamed">[Members of Client Audit Committee]</mark><mark class="is-named">{committee}</mark></p>
+                              <p>PCAOB Rule 3526, Communication with Audit Committees Concerning Independence, requires that we disclose to you in writing, at least annually, all relationships between our firm and any affiliates and your company and its related entities or persons in financial reporting oversight roles at your company that may reasonably be thought to bear on independence.</p>
+                              <p>The following is a description of such relationships as of April 30, 2026 of which we are aware that are relevant to our audits for the year ending December 31, 2025:</p>
+                              <p>One of our team members previously worked with Acme Corp’s CFO at their prior company. No direct reporting relationship.</p>
+                              <p>Very truly yours,<br />Sample CPA</p>
+                            </div>
+                          </section>
+                        </div>
+                      </Fragment>
+                    )}
+                  </div>
+                </div>
+                {f.step === 'resolve' && (
+                  <div class="fx over" data-fx="panel">
+                    <section class="panel">
+                      <h3>Review conflict</h3>
+                      <div class="person"><i class="ini">MC</i><p><b>Michael Chen</b>Sr. Auditor</p><em class="pill conflict">Conflict</em></div>
+                      <p class="cap-l">What Michael wrote</p>
+                      <p class="field quote">{disclosure}</p>
+                      <p class="cap-l">Submitted {people.MC[3]}</p>
+                      <div class="foot-row"><span class="btn quiet">Ask for details</span><span class="btn" data-t="disclose">Add to the letter</span></div>
+                    </section>
+                  </div>
+                )}
+              </Fragment>
+            )}
+            {f.toast && <span class="fx toast" data-fx="ok"><i><svg viewBox="0 0 16 16"><path d="M3.500 8.500l3 3 6-6.500" /></svg></i>{f.toast}</span>}
+            {k === 0 && (
+              <span class="cursor" data-cursor>
+                <svg viewBox="0 0 20 24"><path d="M2 1.500v18.200l4.600-4.300 3.100 7 3-1.300-3-6.900h6.400Z" /></svg><i class="ripple"></i>
+              </span>
+            )}
+          </div>
+          );
+        })}
+      </div>
+    </div>
+  </div>
+  <SkynControls flow={flow.map(({ title, text }) => ({ title, text }))} />
+</div>
+<p class="aibi-note">The final design, redrawn after the project from the shipped screens. I added the conflict review panel afterwards. Sample data.</p>
+
+<style>
+  b { color: var(--dark); font-weight: 600; }
+  .was + .now, .now { display: none; }
+  .flag.on ~ * .was { display: none; }
+  .flag.on ~ * .now { display: inline-grid; animation: aw-in 0.3s ease-out; }
+
+  .mod { display: flex; align-items: center; gap: calc(8 * var(--u)); width: calc(196 * var(--u)); height: 100%; padding-left: calc(16 * var(--u)); border-right: 1px solid var(--edge); color: var(--dark); }
+  .mod svg { color: var(--purple); }
+  .shell { display: grid; grid-template-columns: calc(196 * var(--u)) minmax(0, 1fr); height: calc(100% - 48 * var(--u)); }
+  .side { padding: calc(18 * var(--u)) calc(12 * var(--u)); border-right: 1px solid var(--edge); background: #fff; font-size: calc(13 * var(--u)); }
+  .aibi-walk .side p { padding: 0 calc(4 * var(--u)) calc(16 * var(--u)); color: var(--quiet); font-weight: 400; }
+  .side ul { display: grid; gap: calc(8 * var(--u)); }
+  .aibi-walk .side li { padding: calc(10 * var(--u)); border: 1px solid var(--hair); border-radius: calc(8 * var(--u)); }
+  .aibi-walk .side .cur { border-color: #c9a2ef; background: #f6eefd; color: #6f1fbb; }
+  .main { position: relative; min-width: 0; padding: 0 calc(16 * var(--u)); }
+
+  /* Purple is for the next step. Everything else you can press is white with a grey border. */
+  .quiet, .act { border: 1px solid var(--edge); background: #fff; color: #4f4f4f; }
+  .act { display: inline-grid; place-items: center; height: calc(28 * var(--u)); padding: 0 calc(10 * var(--u)); border-radius: calc(7 * var(--u)); font-size: calc(13 * var(--u)); }
+  .small { height: calc(28 * var(--u)); padding: 0 calc(10 * var(--u)); border-radius: calc(7 * var(--u)); font-size: calc(13 * var(--u)); }
+  .head { display: flex; align-items: center; gap: calc(8 * var(--u)); height: calc(66 * var(--u)); }
+  .aibi-walk .head h3 { margin-right: auto; color: var(--dark); font-size: calc(18 * var(--u)); font-weight: 700; }
+  .card-head { display: flex; align-items: center; min-height: calc(60 * var(--u)); padding: 0 calc(16 * var(--u)); border-bottom: 1px solid var(--hair); font-weight: 400; }
+  .card-head b { display: block; font-size: calc(16 * var(--u)); }
+
+  /* Start */
+  .pane.start .main { display: grid; place-items: center; }
+  .hello { width: calc(760 * var(--u)); border: 1px solid var(--hair); }
+  .hello .ask { display: grid; grid-template-columns: calc(260 * var(--u)) 1fr; align-items: center; gap: calc(36 * var(--u)); padding: calc(44 * var(--u)) calc(48 * var(--u)); }
+  .win .art { width: 100%; height: auto; stroke-width: 2; }
+  .win .art path[fill], .win .art rect { stroke: none; }
+  .aibi-walk .hello h3 { color: var(--dark); font-size: calc(24 * var(--u)); font-weight: 700; }
+  .aibi-walk .ask p { margin: calc(8 * var(--u)) 0 calc(20 * var(--u)); font-size: calc(15 * var(--u)); font-weight: 400; line-height: 1.55; }
+  .big { height: calc(44 * var(--u)); padding: 0 calc(18 * var(--u)); }
+  .big img { width: calc(16 * var(--u)); }
+  .aibi-walk .next { padding-top: calc(24 * var(--u)); border-top: 1px solid var(--hair); color: var(--quiet); font-size: calc(13 * var(--u)); text-align: center; }
+  .hello ol { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .aibi-walk .hello ol { padding: calc(16 * var(--u)) calc(36 * var(--u)) calc(32 * var(--u)); }
+  .hello li { display: grid; justify-items: center; gap: calc(5 * var(--u)); text-align: center; }
+  .aibi-walk .hello li { padding: 0 calc(18 * var(--u)); }
+  .hello li i { display: grid; place-items: center; width: calc(26 * var(--u)); height: calc(26 * var(--u)); border-radius: calc(7 * var(--u)); background: #f3f4f6; color: var(--dark); font-size: calc(13 * var(--u)); }
+  .hello li span { font-weight: 400; }
+
+  /* Request and answer */
+  .aibi-walk .inbox .go-to { margin-top: calc(22 * var(--u)); }
+  .inbox { width: calc(660 * var(--u)); margin: 0 auto; padding-top: calc(110 * var(--u)); }
+  .pane.declare .main { display: grid; place-items: center; }
+  .declare .sheet { width: calc(760 * var(--u)); }
+  .sheet:has(.flag.on) .submit { background: var(--purple); }
+
+  /* Track, remind, resolve */
+  .cards { display: grid; grid-template-columns: minmax(0, 1fr) calc(262 * var(--u)); gap: calc(14 * var(--u)); align-items: start; }
+  .tbl { margin: calc(14 * var(--u)); border: 1px solid var(--hair); border-radius: calc(8 * var(--u)); overflow: hidden; }
+  .tr { position: relative; display: grid; grid-template-columns: 1.300fr 1fr calc(116 * var(--u)) calc(124 * var(--u)) calc(94 * var(--u)); align-items: center; height: calc(47 * var(--u)); border-bottom: 1px solid var(--hair); background: #fff; font-size: calc(13.500 * var(--u)); transition: transform 0.55s cubic-bezier(0.45, 0, 0.2, 1); }
+  .tr:last-child { border-bottom: 0; }
+  .tr > span { display: flex; align-items: center; gap: calc(7 * var(--u)); padding-left: calc(12 * var(--u)); white-space: nowrap; }
+  .th { z-index: 1; height: calc(38 * var(--u)); background: #f9fafb; font-weight: 600; }
+  .tbl .ini { width: calc(30 * var(--u)); height: calc(30 * var(--u)); font-size: calc(12 * var(--u)); }
+  .tbl .pill { min-width: calc(92 * var(--u)); padding: 0 calc(8 * var(--u)); font-size: calc(13 * var(--u)); }
+  .at { color: var(--quiet); font-weight: 400; }
+  .read { display: none; color: #2f7d5b; }
+  /* The conflict moves to the top; the three people above it make room. */
+  .sorts:has(.r-MC > .flag.on) :global(.r-MC) { z-index: 1; transform: translateY(calc(-141 * var(--u))); }
+  .sorts:has(.r-MC > .flag.on) :global(:is(.r-SH, .r-MP, .r-RT)) { transform: translateY(calc(47 * var(--u))); }
+
+  .sum { padding: calc(16 * var(--u)); }
+  .state.fx:not(.on), .state:has(~ .state.on) { display: none; }
+  .pct { display: flex; align-items: baseline; justify-content: space-between; }
+  .aibi-walk .pct { color: var(--dark); font-size: calc(26 * var(--u)); font-weight: 500; line-height: 1.2; }
+  .pct span { color: var(--quiet); font-size: calc(13 * var(--u)); font-weight: 400; }
+  .bar { height: calc(7 * var(--u)); margin-top: calc(10 * var(--u)); overflow: hidden; border-radius: 99px; background: #e5e7eb; }
+  .bar i { display: block; height: 100%; border-radius: 99px; background: var(--purple); transform-origin: 0 0; transform: scaleX(var(--to)); }
+  .state.on .bar i { animation: grow 0.5s ease-out; }
+  @keyframes grow { from { transform: scaleX(var(--from)); } }
+  .aibi-walk .sum dl { margin: calc(16 * var(--u)) 0 calc(14 * var(--u)); padding: 0 calc(12 * var(--u)); border: 1px solid var(--hair); border-radius: calc(8 * var(--u)); }
+  .sum dl div { display: flex; align-items: center; height: calc(35 * var(--u)); font-size: calc(13.500 * var(--u)); }
+  .sum dl div + div { border-top: 1px solid var(--hair); }
+  .sum dl div::before { content: ''; width: calc(10 * var(--u)); height: calc(10 * var(--u)); margin-right: calc(8 * var(--u)); border: calc(2 * var(--u)) solid var(--c); border-radius: 50%; }
+  .sum .ok { --c: #2f9d6b; } .sum .pending { --c: #e89f51; } .sum .conflict { --c: #cb4e4e; }
+  .sum dd { margin-left: auto !important; color: var(--dark); font-variant-numeric: tabular-nums; }
+  .cta .btn { width: 100%; }
+  .cta .flag.on + .btn { border-color: var(--edge); background: #fff; color: var(--quiet); }
+
+  .settings { position: relative; border-top: 1px solid var(--hair); }
+  .bar-row { display: flex; align-items: center; justify-content: space-between; height: calc(44 * var(--u)); }
+  .aibi-walk .bar-row { padding: 0 calc(16 * var(--u)); }
+  .bar-row img { width: calc(14 * var(--u)); transition: rotate 0.2s; }
+  .open.on ~ .bar-row img { rotate: 180deg; }
+  .fold { display: none; padding: 0 calc(16 * var(--u)) calc(16 * var(--u)); font-size: calc(13 * var(--u)); font-weight: 400; }
+  .open.on ~ .fold, .aiming .fold { display: block; animation: aw-in 0.25s ease-out; }
+  /* Only the choice switches the wording, not opening the panel. */
+  .settings .open.on:not(:has(~ .three.on)) ~ .fold .was { display: inline; }
+  .settings .open.on:not(:has(~ .three.on)) ~ .fold .now { display: none; }
+  .three.on ~ .fold .now { display: inline; }
+  .freq { display: flex; flex-wrap: wrap; gap: calc(6 * var(--u)); margin: calc(9 * var(--u)) 0; }
+  .freq span { padding: calc(4 * var(--u)) calc(9 * var(--u)); border: 1px solid var(--edge); border-radius: calc(7 * var(--u)); font-weight: 500; }
+  .settings:not(:has(.three.on)) .wk, .three.on ~ .fold .td { border-color: var(--purple); background: #f6eefd; color: #6f1fbb; }
+  .aibi-walk .hint { color: var(--quiet); font-size: calc(12 * var(--u)); }
+
+  .later { display: flex; align-items: center; justify-content: space-between; gap: calc(16 * var(--u)); height: calc(54 * var(--u)); margin-top: calc(14 * var(--u)); padding: 0 calc(16 * var(--u)); }
+  .later span { color: var(--quiet); font-weight: 400; }
+  .solved-t { display: none; }
+  .solved.on ~ .shell :is(.unsolved, .rev) { display: none; }
+  .solved.on ~ .shell :is(.solved-t, .read) { display: inline; }
+  .solved.on ~ .shell .go { background: var(--purple); }
+
+  .over { position: absolute; z-index: 3; inset: calc(48 * var(--u)) 0 0; background: rgba(30, 28, 36, 0.18); visibility: hidden; transition: opacity 0.3s, visibility 0s 0.3s; }
+  .over.on { visibility: visible; transition: opacity 0.3s; }
+  .solved.on ~ .over { opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0s 0.3s; }
+  .panel { position: absolute; inset: 0 0 0 auto; display: flex; flex-direction: column; width: calc(400 * var(--u)); padding: calc(24 * var(--u)); background: #fff; transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .over.on .panel, .aiming .panel { transform: none; }
+  .solved.on ~ .over .panel { transform: translateX(100%); }
+  .aibi-walk .panel h3 { color: var(--dark); font-size: calc(18 * var(--u)); font-weight: 700; }
+  .person { display: flex; align-items: center; gap: calc(10 * var(--u)); margin: calc(20 * var(--u)) 0 calc(4 * var(--u)); font-weight: 400; }
+  .person b { display: block; }
+  .person .pill { margin-left: auto; }
+  .aibi-walk .cap-l { margin: calc(18 * var(--u)) 0 calc(8 * var(--u)); color: var(--quiet); font-size: calc(13 * var(--u)); font-weight: 400; }
+  .aibi-walk .quote { font-weight: 400; padding: calc(14 * var(--u)); font-size: calc(15 * var(--u)); line-height: 1.55; }
+  .foot-row { display: grid; grid-template-columns: 1fr 1fr; gap: calc(10 * var(--u)); margin-top: auto; }
+
+  /* Letter */
+  .signoff { justify-content: flex-start; margin: 0 0 calc(14 * var(--u)); }
+  .signoff b { margin-right: auto; }
+  .draft-l, .is-named { display: none; }
+  .published.on ~ .shell .new-l, .named.on ~ .shell .unnamed { display: none; }
+  .published.on ~ .shell .draft-l { display: inline-grid; }
+  .named.on ~ .shell .is-named { display: inline; }
+  .named.on ~ .shell .pub { background: var(--purple); }
+  .published.on ~ .shell .pub { border-color: var(--edge); background: #fff; color: var(--quiet); }
+  .build { display: grid; grid-template-columns: 1fr 1fr; gap: calc(14 * var(--u)); height: calc(546 * var(--u)); }
+  .build .card { display: flex; flex-direction: column; min-height: 0; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: calc(13 * var(--u)) calc(12 * var(--u)); padding: calc(16 * var(--u)); font-size: calc(13 * var(--u)); }
+  .fields label { min-width: 0; color: var(--dark); }
+  .wide { grid-column: 1 / -1; }
+  .fields .field { margin-top: calc(6 * var(--u)); padding: calc(9 * var(--u)) calc(12 * var(--u)); line-height: 1.45; }
+  .fields .lock { background: #ececee; color: #63666d; }
+  .fields .focus { border-color: var(--purple); }
+  .named.on ~ .shell .focus { border-color: var(--edge); }
+  .fields small { display: block; margin-top: calc(6 * var(--u)); color: var(--quiet); font-size: calc(12 * var(--u)); font-weight: 400; }
+  .form .foot-row { padding: calc(14 * var(--u)) calc(16 * var(--u)); border-top: 1px solid var(--hair); }
+  .paper { margin: calc(14 * var(--u)); padding: calc(16 * var(--u)); border: 1px dashed var(--edge); border-radius: calc(8 * var(--u)); color: var(--dark); font-size: calc(12.500 * var(--u)); font-weight: 400; line-height: 1.55; }
+  .aibi-walk .paper p + p { margin-top: calc(12 * var(--u)); }
+  mark { background: #fff7a8; color: inherit; }
+</style>

@@ -22,6 +22,10 @@ const jobs = [
     out: 'src/assets/aibi/completed.png',
     patch: { x: 476, y: 22, w: 372, h: 64, fill: 'rgb(243,244,246)' },
     text: { str: 'Acme Corp, Q3’25 Review', x: 484, baseline: 59, size: 27.6, fill: '#3b3b3b' },
+    // The audit firm on the letter is swapped too.
+    more: [
+      { patch: { x: 540, y: 1640, w: 170, h: 31, fill: '#ffffff' }, text: { str: 'Sample CPA', x: 544, baseline: 1666, size: 28.8, fill: '#333333', weight: 400 } },
+    ],
   },
   {
     src: 'src/assets/aibi/declare-independent-original.png',
@@ -59,6 +63,12 @@ const jobs = [
     out: 'src/assets/aibi/letter-builder.png',
     patch: { x: 476, y: 22, w: 372, h: 64, fill: 'rgb(243,244,246)' },
     text: { str: 'Acme Corp, Q3’25 Review', x: 484, baseline: 59, size: 27.6, fill: '#3b3b3b' },
+    // The audit firm on the letter is swapped too.
+    more: [
+      { patch: { x: 540, y: 1176, w: 170, h: 31, fill: 'rgb(237,237,238)' }, text: { str: 'Sample CPA', x: 544, baseline: 1202, size: 28.8, fill: 'rgb(160,160,160)', weight: 400 } },
+      { patch: { x: 1934, y: 988, w: 170, h: 31, fill: '#ffffff' }, text: { str: 'Sample CPA', x: 1938, baseline: 1014, size: 28.8, fill: '#333333', weight: 400 } },
+      { patch: { x: 1934, y: 2326, w: 170, h: 31, fill: '#ffffff' }, text: { str: 'Sample CPA', x: 1938, baseline: 2352, size: 28.8, fill: '#4f4f4f', weight: 400 } },
+    ],
   },
   {
     src: 'src/assets/aibi/tracker-full-original.png',
@@ -109,13 +119,15 @@ const jobs = [
   },
 ];
 
-for (const j of jobs) {
+const outline = (t) => `<path d="${fonts[t.weight ?? 500].getPath(t.str, t.x, t.baseline, t.size).toPathData(2)}" fill="${t.fill}"/>`;
+// Pass part of a file name to redo only those images: node scripts/swap-client-name.mjs letter-builder
+for (const j of jobs.filter((x) => !process.argv[2] || x.out.includes(process.argv[2]))) {
   const meta = await sharp(j.src).metadata();
-  const d = fonts[j.text.weight ?? 500].getPath(j.text.str, j.text.x, j.text.baseline, j.text.size).toPathData(2);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${meta.width}" height="${meta.height}">
     <rect x="${j.patch.x}" y="${j.patch.y}" width="${j.patch.w}" height="${j.patch.h}" fill="${j.patch.fill}"/>
     ${(j.extra ?? []).map((r) => `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="${r.fill}"/>`).join('')}
-    <path d="${d}" fill="${j.text.fill}"/></svg>`;
+    ${outline(j.text)}
+    ${(j.more ?? []).map(({ patch: r, text }) => `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="${r.fill}"/>${outline(text)}`).join('')}</svg>`;
   const layers = [{ input: Buffer.from(svg) }];
   if (j.copy) layers.push({ input: await sharp(j.src).extract(j.copy.from).toBuffer(), ...j.copy.to });
   let img = sharp(await sharp(j.src).composite(layers).png().toBuffer());

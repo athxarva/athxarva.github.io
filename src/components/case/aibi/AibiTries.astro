@@ -1,0 +1,247 @@
+---
+// AiBi Versions 1 and 2, redrawn after the project as walkthroughs (lab draft, pages/lab/aibi-redraw.astro).
+// They follow the original screens (ScreenV1, ScreenV2 and assets/aibi/v1-tracker.png), with the Figma values
+// noted in aibi.css. The team is the same seven people as in the first design and the final.
+// The flaws testing found stay in on purpose. V1: late people sit among everyone else, reminders go out one by
+// one, and the progress card says "waiting" without saying for whom. V2: the table, the log and the whole letter
+// share one page with the same weight, so the next step gets lost.
+// Sized in --u, 1/1240 of the window's width. Sorcea's player runs it (SkynControls, scripts/skyn-walk.ts):
+// `play` switches `.fx` elements on by data-fx, and ['to', key] moves the cursor to [data-t=key].
+// NDA: keep all wording in this markup, never in the script or styles.
+import '../../../styles/aibi-walk.css';
+import SkynControls from '../SkynControls.astro';
+import search from '../../../assets/aibi/ui/search.svg';
+import notif from '../../../assets/aibi/ui/notif.svg';
+import translate from '../../../assets/aibi/ui/translate.svg';
+import chevron from '../../../assets/aibi/ui/chevron-down.svg';
+import toolsChevron from '../../../assets/aibi/ui/tools-chevron.svg';
+import sendIcon from '../../../assets/aibi/ui/send.svg';
+import sort from '../../../assets/aibi/ui/sort.svg';
+
+interface Props { v: 1 | 2 }
+const { v } = Astro.props;
+
+type Status = 'none' | 'pending' | 'ok' | 'conflict';
+const LABEL: Record<Status, string> = { none: 'Not requested', pending: 'Pending', ok: 'Independent', conflict: 'Conflict' };
+const ACTION: Record<Status, string> = { none: 'Send Request', pending: 'Send Reminder', ok: '-', conflict: 'Review' };
+const team: [string, string, string, Status][] = [
+  ['RT', 'Ruth Thomas', 'Sr. Auditor', 'none'],
+  ['SH', 'Stephen Hopkins', 'Partner', 'pending'],
+  ['MP', 'Maria Park', 'Jr. Auditor', 'pending'],
+  ['JT', 'James Turner', 'Manager', 'ok'],
+  ['JS', 'John Smith', 'Team Leader', 'ok'],
+  ['AL', 'Alice Lee', 'Project Coordinator', 'ok'],
+  ['MC', 'Michael Chen', 'Sr. Auditor', 'conflict'],
+];
+// Each chapter: where every row starts, and where the rows that change end up.
+type Chapter = { title: string; text: string; alt: string; from: (s: Status) => Status; to: Record<string, Status>; toasts: string[]; play: unknown[]; log?: string[]; adds?: string[]; reminded?: string };
+const send = (k: string, toast: string): unknown[] => [['to', k], ['click'], ['on', k], ['on', toast], ['wait', 1100]];
+const v1: Chapter[] = [
+  {
+    title: 'Ask', text: 'Everyone on the team in one list. Requests went out one person at a time.',
+    alt: 'Version 1: a list of seven team members, none asked yet. The lead sends a request from one row, then the next.',
+    from: () => 'none', to: { SH: 'pending', MP: 'pending' },
+    toasts: ['Request sent to Stephen Hopkins', 'Request sent to Maria Park'],
+    play: [['wait', 900], ...send('SH', 'ok'), ...send('MP', 'ok2')],
+  },
+  {
+    title: 'Track', text: 'Each answer became a status. The progress card only said “waiting”, not for whom.',
+    alt: 'Version 1: answers arrive as statuses in the list, while the progress card beside it still says waiting for confirmation.',
+    from: (s) => (s === 'none' ? 'none' : 'pending'), to: { JT: 'ok', JS: 'ok', AL: 'ok', MC: 'conflict' },
+    toasts: [],
+    play: [['wait', 700], ['on', 'JS'], ['wait', 600], ['on', 'AL'], ['wait', 600], ['on', 'JT'], ['wait', 600], ['on', 'MC'], ['wait', 700], ['to', 'progress', 1200], ['wait', 2200]],
+  },
+  {
+    title: 'Chase', text: 'The lead still read every row to find who was late, then sent each reminder by hand.',
+    alt: 'Version 1: the cursor reads down the whole list, then sends a reminder to each late person, one at a time.',
+    from: (s) => s, to: { SH: 'pending', MP: 'pending' },
+    toasts: ['Reminder sent to Stephen Hopkins', 'Reminder sent to Maria Park'],
+    play: [['wait', 400], ['to', 's-RT', 700], ['wait', 200], ['to', 's-MC', 2400], ['wait', 300], ...send('SH', 'ok'), ...send('MP', 'ok2'), ['wait', 700]],
+  },
+];
+
+// Version 2's activity log, newest first. A chapter lists what is already there (log) and what arrives (adds).
+const events: [string, string, string][] = [
+  ['remind', 'Reminder sent to Maria Park', 'Apr 16, 9:30am'],
+  ['MC', 'Michael Chen submitted a disclosure for review', 'Apr 15, 4:50pm'],
+  ['JT', 'James Turner confirmed independence', 'Apr 15, 2:15pm'],
+  ['AL', 'Alice Lee confirmed independence', 'Apr 14, 11:08am'],
+  ['JS', 'John Smith confirmed independence', 'Apr 14, 10:20am'],
+  ['ask', 'Independence requests sent to 7 team members', 'Apr 14, 8:00am'],
+];
+const answers = ['JS', 'AL', 'JT', 'MC'];
+const v2: Chapter[] = [
+  {
+    title: 'Ask', text: 'One button now asked the whole team, and a new log kept a record of it.',
+    alt: 'Version 2: the lead sends requests to all seven people with one button. Every row turns to pending and the activity panel records it.',
+    from: () => 'none', to: Object.fromEntries(team.map(([i]) => [i, 'pending'])), toasts: ['Requests sent to 7 people'], adds: ['ask'],
+    play: [['wait', 900], ['to', 'ask-all', 1000], ['click'], ...team.map(([i]) => ['on', i]), ['on', 'l-ask'], ['on', 'ok'], ['wait', 1700]],
+  },
+  {
+    title: 'Activity', text: 'Statuses showed where we stood. The log explained how we got there.',
+    alt: 'Version 2: answers arrive in the table, and each one is added to the activity panel. The lead then sends one reminder.',
+    from: () => 'pending', to: { JT: 'ok', JS: 'ok', AL: 'ok', MC: 'conflict', MP: 'pending' }, toasts: ['Reminder sent to Maria Park'], log: ['ask'], adds: [...answers, 'remind'],
+    play: [['wait', 600], ...answers.flatMap((i) => [['on', i], ['on', `l-${i}`], ['wait', 650]]), ['to', 'log', 1000], ['wait', 900], ['to', 'MP', 900], ['click'], ['on', 'MP'], ['on', 'l-remind'], ['on', 'ok'], ['wait', 1700]],
+  },
+  {
+    title: 'Letter', text: 'I put the whole letter on the same page. It was too much too early, and the next step got lost.',
+    alt: 'Version 2: the page scrolls past the table and the activity panel to a full preview of the letter, which can’t be started yet.',
+    from: (s) => (s === 'none' ? 'pending' : s), to: {}, toasts: [], reminded: 'MP', log: ['ask', ...answers, 'remind'],
+    play: [['wait', 1300], ['on', 'scroll'], ['wait', 700], ['to', 'letter', 1100], ['wait', 3000]],
+  },
+];
+const flow = v === 1 ? v1 : v2;
+---
+
+<div class:list={['aibi-walk', `v${v}`]} data-flow data-skyn>
+  <div class="sk">
+    <div class="frame">
+      <div class="win" data-flow-screen role="img" aria-label={flow[0].alt}>
+        {flow.map((f, k) => (
+          <div class:list={['pane', { on: k === 0 }]} data-flow-panel={k} data-play={JSON.stringify(f.play)} data-alt={f.alt} aria-hidden="true">
+            <header class="top">
+              <span class="client">Acme Corp, Q3’25 Review <img src={chevron.src} alt="" /></span>
+              <span class="year">As of and for the year ended December 31, 2025</span>
+              <span class="icons"><img src={search.src} alt="" /><img src={notif.src} alt="" /><img src={translate.src} alt="" /></span>
+            </header>
+            <div class="body">
+            {f.title === 'Letter' && <i class="fx flag" data-fx="scroll"></i>}
+            <div class="head">
+              <h3>Independence declaration tracking</h3>
+              <span class="btn">Materiality</span>
+              <span class="btn">Tools <img src={toolsChevron.src} alt="" /></span>
+              <i class="div"></i>
+              <span class="btn">Export</span>
+            </div>
+
+            <div class="cards">
+              <section class="card">
+                <div class="card-head">
+                  <p><b>Team responses</b>All status are updated according to responses collected in declaration</p>
+                  {v === 1
+                    ? <span class="btn soft"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.600" /><path d="M8 5.200V8l1.800 1.300" /></svg>Send team reminder</span>
+                    : <span class="btn send" data-t="ask-all"><img src={sendIcon.src} alt="" />Send declaration requests</span>}
+                </div>
+                <div class="tbl">
+                  <div class="tr th"><span>Member</span><span>Role <img src={sort.src} alt="" /></span><span>Independence Status</span><span>Actions</span></div>
+                  {team.map(([i, name, role, end]) => {
+                    const a = f.from(end), b = f.to[i];
+                    return (
+                      <div class="tr">
+                        {b && <i class="fx flag" data-fx={i}></i>}
+                        <span class:list={['who', { dim: a === 'conflict', 'dim-later': b === 'conflict' }]}><i class="ini">{i}</i>{name}</span>
+                        <span class:list={{ dim: a === 'conflict', 'dim-later': b === 'conflict' }}>{role}</span>
+                        <span data-t={`s-${i}`}>
+                          <em class:list={['pill', a, { was: b }]}>{LABEL[a]}</em>
+                          {b && <em class={`pill now ${b}`}>{LABEL[b]}</em>}
+                        </span>
+                        <span>
+                          {f.reminded === i
+                            ? <em class="sent">Reminder sent</em>
+                            : <em class:list={{ link: a !== 'ok', was: b }} data-t={a === 'ok' ? undefined : i}>{ACTION[a]}</em>}
+                          {b && (a === b ? <em class="now sent">Reminder sent</em> : <em class:list={['now', { link: b !== 'ok' }]}>{ACTION[b]}</em>)}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {v === 2 && (
+                <section class="card" data-t="log">
+                  <div class="card-head"><b>Activity Panel</b></div>
+                  <ol class="log">
+                    {events.map(([key, t, at]) => f.log?.includes(key)
+                      ? <li><span>{t}</span><time>{at}</time></li>
+                      : f.adds?.includes(key) && <li class="fx entry" data-fx={`l-${key}`}><span>{t}</span><time>{at}</time></li>)}
+                  </ol>
+                </section>
+              )}
+              {v === 1 && <section class="card">
+                <div class="card-head"><b>Progress tracker</b></div>
+                <div class="wait" data-t="progress">
+                  <svg class="art" viewBox="0 0 104 92"><path d="M0 52a52 52 0 0 1 104 0c0 16-8 31-20 40H20C8 83 0 68 0 52Z" fill="#e6e6fa" /><path d="M21 92V38a6 6 0 0 1 6-6h50a6 6 0 0 1 6 6v54Z" fill="#fff" /><path d="M29 44h18M29 58h18M29 72h18" stroke="#8a2be2" /><path d="M29 51h38M29 65h38M29 79h38" stroke="#e0dcf5" /></svg>
+                  <b>Waiting for confirmation</b>
+                  <p>Currently the requests have been sent and once every team member confirms their independence you will be able to send out the letter ref.5.3/5.4</p>
+                  <span class="btn line"><svg viewBox="0 0 16 16"><path d="M9 2.500h4.500V7M13.500 2.500l-6 6M11.500 9.500v3.500h-9v-9H6" /></svg>Go to letter</span>
+                </div>
+              </section>}
+            </div>
+
+            {v === 2 && (
+              <section class="card letter">
+                <div class="card-head"><b>Independence letter preview</b><span class="btn soft">Start draft</span></div>
+                <div class="paper" data-t="letter">
+                  <p>Sample CPA<br />1234 Main Street, Suite 500<br />Dallas, TX 75201</p>
+                  <p>April 30, 2026<br />[Members of Client Audit Committee]</p>
+                  <p>PCAOB Rule 3526, Communication with Audit Committees Concerning Independence, requires that we disclose to you in writing, at least annually, all relationships between our firm and any affiliates and your company and its related entities or persons in financial reporting oversight roles at your company that may reasonably be thought to bear on independence.</p>
+                  <p>The following is a description of such relationships as of <i>[Date]</i> of which we are aware that are relevant to our audits of the company’s financial statements and internal control over financial reporting for the year ending <i>[Date]</i></p>
+                  <p><i>[Describe all potential independence issues]:</i></p>
+                </div>
+              </section>
+            )}
+            </div>
+
+            {f.toasts.map((t, n) => <span class="fx toast" data-fx={n ? 'ok2' : 'ok'}><i><svg viewBox="0 0 16 16"><path d="M3.500 8.500l3 3 6-6.500" /></svg></i>{t}</span>)}
+            {k === 0 && (
+              <span class="cursor" data-cursor>
+                <svg viewBox="0 0 20 24"><path d="M2 1.500v18.200l4.600-4.300 3.100 7 3-1.300-3-6.900h6.400Z" /></svg><i class="ripple"></i>
+              </span>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+  <SkynControls flow={flow.map(({ title, text }) => ({ title, text }))} />
+</div>
+<p class="aibi-note">Version {v}, redrawn after the project from my original screen. Sample data.</p>
+
+<style>
+  .head { display: flex; align-items: center; gap: calc(10 * var(--u)); height: calc(72 * var(--u)); padding: 0 calc(16 * var(--u)); }
+  .aibi-walk .head h3 { margin-right: auto; color: var(--dark); font-size: calc(18 * var(--u)); font-weight: 700; }
+  .div { width: 1px; height: calc(30 * var(--u)); background: var(--edge); }
+  .cards { display: grid; grid-template-columns: minmax(0, 1fr) calc(330 * var(--u)); gap: calc(16 * var(--u)); padding: 0 calc(16 * var(--u)); }
+  .card { display: flex; flex-direction: column; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; min-height: calc(72 * var(--u)); padding: 0 calc(16 * var(--u)); border-bottom: 1px solid var(--hair); }
+  .card b { display: block; color: var(--dark); font-size: calc(16 * var(--u)); font-weight: 700; }
+
+  .tbl { margin: calc(16 * var(--u)); border: 1px solid var(--hair); border-top-color: var(--edge); border-radius: calc(8 * var(--u)); }
+  .tr { display: grid; grid-template-columns: 1.150fr 1fr calc(180 * var(--u)) calc(150 * var(--u)); align-items: center; height: calc(58 * var(--u)); border-top: 1px solid var(--hair); }
+  .tr > span { display: flex; align-items: center; gap: calc(7 * var(--u)); padding: 0 calc(16 * var(--u)); white-space: nowrap; }
+  .th { height: calc(42 * var(--u)); border-top: 0; border-bottom: 1px solid var(--edge); border-radius: calc(8 * var(--u)) calc(8 * var(--u)) 0 0; background: #f9fafb; font-weight: 600; }
+  .th + .tr { border-top: 0; }
+  .th img { width: calc(7 * var(--u)); }
+  .dim, .flag.on ~ .dim-later { opacity: 0.5; }
+  .sent { color: #767676; }
+  /* A row's flag comes on: its first status and action give way to the new ones. */
+  .now, .flag.on ~ span .was { display: none; }
+  .flag.on ~ span .now { display: inline-grid; animation: aw-in 0.3s ease-out; }
+
+  .wait { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: calc(16 * var(--u)); padding: calc(20 * var(--u)); border: 1px dashed var(--edge); border-radius: calc(8 * var(--u)); text-align: center; }
+  .win .art { width: calc(112 * var(--u)); height: calc(99 * var(--u)); stroke: none; stroke-width: 4; }
+  .wait b { margin-top: calc(16 * var(--u)); }
+  .aibi-walk .wait p { margin: calc(7 * var(--u)) 0 calc(18 * var(--u)); color: #767676; font-size: calc(13 * var(--u)); font-weight: 400; line-height: 1.55; }
+
+  /* Version 2: tighter rows, so the letter shows below the fold, and an activity log. */
+  .v2 .tr:not(.th) { height: calc(47 * var(--u)); }
+  .v2 .ini { width: calc(31 * var(--u)); height: calc(31 * var(--u)); font-size: calc(12 * var(--u)); }
+  .v2 .cards { grid-template-columns: minmax(0, 1fr) calc(300 * var(--u)); }
+  .btn.send img { width: calc(16 * var(--u)); }
+  .aibi-walk ol.log { padding: calc(18 * var(--u)) calc(18 * var(--u)) 0; }
+  .aibi-walk .log li { position: relative; padding: 0 0 calc(14 * var(--u)) calc(20 * var(--u)); font-size: calc(13 * var(--u)); line-height: 1.4; }
+  .aibi-walk .log li::before { content: ''; position: absolute; left: 0; top: calc(6 * var(--u)); width: calc(7 * var(--u)); height: calc(7 * var(--u)); border-radius: 50%; background: var(--purple); }
+  .log li:not(:last-child)::after { content: ''; position: absolute; left: calc(3 * var(--u)); top: calc(18 * var(--u)); bottom: 0; width: 1px; background: var(--hair); }
+  .log span { display: block; }
+  .log time { display: block; color: #767676; font-size: calc(12 * var(--u)); font-weight: 400; }
+  .entry:not(.on) { display: none; }
+  .entry.on { animation: aw-in 0.35s ease-out; }
+  .letter { margin: calc(16 * var(--u)) calc(16 * var(--u)) 0; }
+  .letter .card-head { min-height: calc(62 * var(--u)); }
+  .paper { margin: calc(16 * var(--u)); padding: calc(18 * var(--u)); border: 1px dashed var(--edge); border-radius: calc(8 * var(--u)); color: var(--dark); font-weight: 400; line-height: 1.55; }
+  .aibi-walk .paper p + p { margin-top: calc(16 * var(--u)); }
+  .paper i { color: #767676; }
+  .body { transition: transform 1s cubic-bezier(0.45, 0, 0.2, 1); }
+  .body:has(> .flag.on), .aiming .body:has(> .flag) { transform: translateY(calc(-320 * var(--u))); }
+
+</style>

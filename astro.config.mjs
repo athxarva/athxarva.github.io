@@ -24,7 +24,7 @@ export default defineConfig({
           // Public text, approved by Atharva on 22 Dec 2026. Don't add to it without asking.
           summary: 'Auditors chased independence declarations over dozens of emails. I designed a workflow that takes them from request to letter in three clicks.',
         },
-        ...['/lab/aibi-a', '/lab/aibi-b', '/lab/aibi-c'].map((path) => ({ path, name: 'AiBi', env: 'AIBI_PASSWORD' })),
+        ...['/lab/aibi-a', '/lab/aibi-b', '/lab/aibi-c', '/lab/aibi-redraw'].map((path) => ({ path, name: 'AiBi', env: 'AIBI_PASSWORD' })),
       ],
     }),
   ],
