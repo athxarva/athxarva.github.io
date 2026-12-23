@@ -111,3 +111,12 @@
   .aibi-walk.exploring .toast { left: calc((var(--w) + 2 * var(--ring) - 100cqw) * var(--sx, 0) + 14 * var(--u)); }
 }
 @media (prefers-reduced-motion: reduce) { .aibi-walk .sk * { animation: none !important; transition: none !important; } }
+
+/* In the case study: as wide as the stages, with my notes on V1 and V2 below. */
+body.aibi-cs .ab-card > .aibi-walk { max-width: none; }
+body.aibi-cs .ab-card > .aibi-walk:not([popover]) { margin-top: clamp(28px, 4vw, 44px); }
+body.aibi-cs .ab-try-head + .aibi-walk:not([popover]) { margin-top: 20px; }
+body.aibi-cs .ab-card > .ai-notes { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 28px 0 0; padding: 0; list-style: none; }
+.ai-notes li { color: var(--ink-2); font-size: 15px; line-height: 1.5; }
+.ai-notes b { display: block; margin-bottom: 4px; color: var(--ink); font-weight: 500; }
+@media (max-width: 760px) { body.aibi-cs .ab-card > .ai-notes { grid-template-columns: 1fr; gap: 16px; } }
