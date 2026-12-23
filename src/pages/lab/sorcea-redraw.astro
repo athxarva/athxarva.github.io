@@ -1,0 +1,26 @@
+---
+// Lab: Skyn Versions 1 and 2, and the final design, redrawn as walkthroughs. noindex.
+import Base from '../../layouts/Base.astro';
+import SkynFinalRedraw from '../../components/case/SkynFinalRedraw.astro';
+import SkynRedraw from '../../components/case/SkynRedraw.astro';
+---
+
+<Base title="Skyn redraw · lab" themeLock="light" showHeader={false}>
+  <Fragment slot="head">
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Roboto:wght@400;500&display=swap" />
+  </Fragment>
+  <div class="page">
+    <h1>Skyn, redrawn</h1>
+    <section><h2>Version 1</h2><SkynRedraw v={1} /></section>
+    <section><h2>Version 2</h2><SkynRedraw v={2} /></section>
+    <section id="final"><h2>Final design</h2><SkynFinalRedraw /></section>
+  </div>
+</Base>
+
+<style>
+  .page { max-width: 1320px; margin: 0 auto; padding: 48px 20px 96px; color: #141a1b; }
+  h1 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
+  section { margin-top: 40px; }
+  h2 { margin: 0 0 14px; font-size: 16px; font-weight: 600; }
+</style>

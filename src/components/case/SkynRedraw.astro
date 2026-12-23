@@ -1,0 +1,592 @@
+---
+// Skyn Versions 1 and 2, redrawn as walkthroughs (lab draft, pages/lab/sorcea-redraw.astro).
+// Same features as SkynV1 and SkynV2. The flaws testing found stay in on purpose: V1's fixed steps
+// with the data last, V2's filters hidden in a menu, look-alike view menu and numbered products.
+// Brand from sorcealabs.com: black on white, Libre Baskerville headlines, black pills, lime highlighter.
+// Body text stays Plus Jakarta Sans; the case study says it changed later.
+// Sized in --u, 1/1240 of the window's width. scripts/flow-player.ts runs `play`: it switches `.fx`
+// elements on by data-fx. ['to', key, ms] is a cursor move to [data-t=key], measured on load.
+import SkynControls from './SkynControls.astro';
+interface Props {
+  v: 1 | 2;
+}
+const { v } = Astro.props;
+
+const TONE: Record<string, string> = {
+  Honey: '#d9a066', Fair: '#f0d3bc', Medium: '#c99a72', Amber: '#b9773f', Olive: '#a98b5d', Chestnut: '#7b4b32',
+  Sable: '#4a2e22', Walnut: '#6a4630', Copper: '#a9623a', Ash: '#cdb8a5', Ivory: '#f4e2cf', Burgundy: '#5b2a2a',
+  Charcoal: '#3b2f2c', Slate: '#5c5350', Rosewood: '#8a5148', Ebony: '#2f211c', Mahogany: '#5e3023', Pearl: '#eedfd5',
+};
+const PROJECT = 'Night out serum study';
+const SET = 'Boston women, 20–30';
+const links = v === 1 ? ['Home', 'Services', 'Contact'] : ['Workspaces', 'Services', 'Contact'];
+
+// ── The walkthrough
+type Step = { title: string; text: string; alt: string; toast?: string; play: unknown[] };
+const pick = (k: string): unknown[] => [['to', k, 600], ['click'], ['on', `${k}-menu`], ['wait', 250], ['to', `${k}-pick`, 450], ['click'], ['on', k], ['wait', 200]];
+const view = (k: string): unknown[] => [
+  ['wait', 700], ['to', 'views'], ['click'], ['on', 'menu'], ['wait', 450], ['to', k, 600], ['click'],
+  ['on', 'done'], ['on', 'ok'], ['wait', 600], ['move', 0.42, 0.62, 900], ['wait', 1600],
+];
+const flow: Step[] = v === 1
+  ? [
+      { title: 'Name it', text: 'Every analysis started as a project with a name.', toast: 'Project created',
+        alt: 'Version 1, step one of four: a form to create a project, with the four steps listed beside it.',
+        play: [['wait', 400], ['to', 'email'], ['click'], ['type', 'email', 'priya@brand.com'], ['to', 'pass', 600], ['click'], ['type', 'pass', '••••••••••'], ['wait', 200], ['to', 'next', 800], ['click'], ['on', 'ok'], ['wait', 1000]] },
+      { title: 'Filter', text: 'Preset filters only: city, age, gender, rating.', toast: '3 filters applied',
+        alt: 'Version 1, step two: four preset filter dropdowns.',
+        play: [...pick('city'), ...pick('age'), ...pick('gender'), ['to', 'next', 700], ['click'], ['on', 'ok'], ['wait', 1000]] },
+      { title: 'Preview', text: 'A small preview, to check the filters did what you meant.',
+        alt: 'Version 1, step three: a table marked as a preview, showing the first 6 of 16 rows.',
+        play: [['to', 'chips'], ['wait', 600], ['to', 'rows', 900], ['wait', 900], ['to', 'next', 800], ['click'], ['wait', 400]] },
+      { title: 'Dataset', text: 'The full data only showed up at step four, ready to save as a custom dataset.', toast: 'Saved to your Skyn datasets',
+        alt: 'Version 1, step four: the setup panel shrinks away, the full dataset fills the window, and it is saved as a custom dataset.',
+        play: [['wait', 350], ['on', 'wide'], ['to', 'rows', 1100], ['wait', 300], ['on', 'scroll'], ['wait', 2700], ['to', 'save'], ['click'], ['on', 'pop'], ['wait', 450], ['type', 'setname', SET], ['to', 'save-ok', 700], ['click'], ['on', 'ok'], ['wait', 2000]] },
+    ]
+  : [
+      { title: 'Open', text: 'No setup steps this time. Pick a dataset and you’re in the data.',
+        alt: 'Version 2, home: a short list of datasets, including the one saved in version 1. Clicking one opens it straight away.',
+        play: [['wait', 500], ['to', 'open', 1000], ['on', 'over'], ['wait', 500], ['click'], ['wait', 150]] },
+      { title: 'Filters', text: 'Filters and presets lived in one menu.', toast: 'Filtered to ages 20–30',
+        alt: 'Version 2: a table of people grouped by product number. The filters menu opens and narrows it to ages 20 to 30.',
+        play: [['wait', 1400], ['to', 'filters'], ['click'], ['on', 'menu'], ['wait', 450], ['to', 'age', 600], ['click'], ['on', 'sub'], ['wait', 400], ['to', 'age-pick', 600], ['click'], ['on', 'done'], ['on', 'ok'], ['wait', 900], ['move', 0.5, 0.66, 900], ['wait', 1300]] },
+      { title: 'Views', text: 'Views showed one slice at a time, like demographics.', toast: 'Demographics view',
+        alt: 'Version 2 going from the full table to the demographics view.', play: view('demo') },
+      { title: 'Products', text: 'Reviews and ratings for each product, by number.', toast: 'Products view',
+        alt: 'Version 2 going from the full table to the products view, with reviews and ratings.', play: view('prod') },
+    ];
+
+// ── Version 1
+const steps = [
+  ['Details', 'Name the project'],
+  ['Filters', 'City, age, gender, rating'],
+  ['Preview', 'Check a small sample'],
+  ['Dataset', 'Explore it and save it'],
+];
+const picks = [
+  { key: 'city', label: 'City', to: 'Boston', opts: ['Austin', 'Boston', 'Chicago', 'Denver'] },
+  { key: 'age', label: 'Age group', to: '20–30', opts: ['Under 20', '20–30', '31–45', '46+'] },
+  { key: 'gender', label: 'Gender', to: 'Female', opts: ['Female', 'Male', 'Non-binary'] },
+  { key: 'rating', label: 'Rating', to: '', opts: [] },
+];
+const rows = [
+  ['Honey', 'Oily', 'Clear skin, even tone', 'Acne, eczema', 'Loved it!', '4.6'],
+  ['Fair', 'Dry', 'Hydrated, radiant', 'Dullness, flaking', 'Meh', '2.9'],
+  ['Medium', 'Combination', 'Smooth texture', 'Shine, clogged pores', 'Amazing results', '4.8'],
+  ['Amber', 'Normal', 'Healthy glow', 'Freckles, age spots', 'Not great.', '2.4'],
+  ['Sable', 'Acne-prone', 'Balanced oil levels', 'Breakouts, scarring', 'Fantastic!', '4.9'],
+  ['Walnut', 'Sun-damaged', 'Fresh, revitalised', 'Hyperpigmentation', 'Just okay.', '3.3'],
+  ['Copper', 'Sensitive', 'Calm, less redness', 'Rosacea, irritation', 'Finally, no sting', '4.5'],
+  ['Ash', 'Eczema-prone', 'Soothed skin', 'Eczema, dry patches', 'Disappointing.', '2.2'],
+  ['Ivory', 'Large pores', 'Sun-kissed glow', 'Enlarged pores', 'Like a facial', '4.4'],
+  ['Burgundy', 'Dull', 'Deeply cleansed', 'Dullness, congestion', 'Average at best.', '3.0'],
+  ['Charcoal', 'Textured', 'Smoother texture', 'Bumps, rough patches', 'A nice surprise!', '4.1'],
+  ['Slate', 'Oily', 'Matte finish', 'Shine by midday', 'Too greasy.', '2.6'],
+  ['Rosewood', 'Repairing', 'Gentle, tested', 'Barrier damage', 'Better than hoped', '4.7'],
+  ['Ebony', 'Firming', 'Firmer, lifted look', 'Loss of firmness', 'Lacked oomph.', '2.8'],
+  ['Mahogany', 'Moisture-loss', 'Lasting moisture', 'Tightness, dryness', 'Holy grail!', '4.9'],
+  ['Pearl', 'Normal', 'Even, bright tone', 'Uneven tone', 'Underwhelming.', '3.2'],
+];
+const heads = ['Skin tone', 'Skin type', 'Skin goals', 'Skin issues', 'Review', 'Rating'];
+const wide = [18, 16, 19, 20, 17, 10];
+const slim = [20, 21, 29, 30];
+
+// ── Version 2
+type Person = [string, number, string, string, string, string, string[]];
+const groups: { name: string; people: Person[] }[] = [
+  { name: 'Product 1', people: [
+    ['Female', 21, 'Boston', 'Honey', 'Oily', 'Clear skin, even tone', ['Acne', 'Dark spots']],
+    ['Female', 34, 'Chicago', 'Fair', 'Dry', 'Hydrated, radiant glow', ['Dullness', 'Redness']],
+    ['Male', 29, 'San Francisco', 'Medium', 'Combination', 'Smooth texture', ['Shine', 'Clogged pores']],
+  ] },
+  { name: 'Product 2', people: [
+    ['Male', 38, 'Los Angeles', 'Amber', 'Normal', 'Healthy glow', ['Age spots', 'Tired look']],
+    ['Male', 31, 'Seattle', 'Olive', 'Oily', 'Tight pores', ['Dark circles']],
+    ['Female', 27, 'Austin', 'Chestnut', 'Mature', 'Even pigmentation', ['Dryness', 'Rough texture']],
+    ['Female', 50, 'Denver', 'Sable', 'Acne-prone', 'Balanced oil levels', ['Breakouts', 'Scarring']],
+  ] },
+  { name: 'Product 3', people: [
+    ['Non-binary', 60, 'Phoenix', 'Walnut', 'Sun-damaged', 'Fresh, revitalised look', ['Pigmentation']],
+    ['Female', 22, 'Portland', 'Copper', 'Sensitive', 'Calm, less redness', ['Irritation', 'Rosacea']],
+  ] },
+  { name: 'Product 4', people: [
+    ['Female', 25, 'Miami', 'Ivory', 'Large pores', 'Sun-kissed glow', ['Enlarged pores', 'Shine']],
+    ['Male', 44, 'Chicago', 'Ebony', 'Firming', 'Firmer, lifted look', ['Loss of firmness']],
+  ] },
+];
+const total = groups.reduce((n, g) => n + g.people.length, 0);
+const inAge = (p: Person) => p[1] >= 20 && p[1] <= 30;
+const young = groups.reduce((n, g) => n + g.people.filter(inAge).length, 0);
+const count = (n: number) => `${n} ${n === 1 ? 'person' : 'people'}`;
+const products: [number, string, string][] = [
+  [4.6, 'Loved it!', 'Lightweight, and it doesn’t clog my pores. Two years in and still buying it.'],
+  [2.9, 'Meh', 'Nice enough, but I didn’t see much change after a month.'],
+  [4.8, 'Amazing results', 'Real protection on long sunny days, with no white cast at all.'],
+  [2.4, 'Not great.', 'Pilled under my makeup every single morning.'],
+  [4.3, 'Would recommend!', 'Cruelty-free, gentle, and it doesn’t sting around the eyes.'],
+  [3.1, 'Could be better.', 'The packaging leaks a little when I travel with it.'],
+  [4.9, 'Absolutely fantastic!', 'Works beautifully under makeup, with a smooth, even base.'],
+  [3.3, 'Just okay.', 'My sunspots faded a little, but it took a long time.'],
+  [4.5, 'Finally, no sting', 'Perfect for my sensitive skin. No breakouts so far.'],
+  [2.2, 'Disappointing.', 'Far too greasy for oily skin. It left a shine by noon.'],
+  [4.4, 'Great value', 'Half the price of high-end brands and just as good.'],
+  [3.0, 'Average at best.', 'Fine for daily use, nothing special.'],
+];
+const filters = ['Gender', 'Age range', 'City', 'Skin tone', 'Skin type'];
+const ages = ['Under 20', '20–30', '31–45', '46+'];
+const views = [['default', 'Default view'], ['demo', 'Demographics view'], ['prod', 'Products view']];
+// The home screen. The second one is what version 1 ends by saving.
+const sets: [string, string, string, string, string[]][] = [
+  [PROJECT, 'Skyn Skincare Data', `${total} people`, 'Today', ['Honey', 'Fair', 'Medium', 'Amber', 'Sable']],
+  [SET, 'Custom dataset', `${rows.length} people`, 'Yesterday', ['Ivory', 'Copper', 'Walnut', 'Rosewood', 'Ebony']],
+  ['Summer sunscreen check', 'Skyn Skincare Data', '24 people', 'Last week', ['Pearl', 'Olive', 'Copper', 'Chestnut', 'Charcoal']],
+];
+// What the toolbar reads before and after each step's change.
+const after = [
+  { cols: 7, rows: young, view: 'Default view' },
+  { cols: 3, rows: total, view: 'Demographics view' },
+  { cols: 4, rows: products.length, view: 'Products view' },
+];
+
+const I = {
+  chev: '<path d="M4.5 6.5 8 10l3.5-3.5" />',
+  side: '<path d="M6.5 4.5 10 8l-3.5 3.5" />',
+  check: '<path d="m3.8 8.4 2.8 2.8 5.6-6.2" />',
+  filter: '<path d="M2.5 4.5h11M4.8 8h6.4M6.8 11.5h2.4" />',
+  eye: '<path d="M1.8 8S4.2 3.8 8 3.8 14.2 8 14.2 8 11.8 12.2 8 12.2 1.8 8 1.8 8Z" /><circle cx="8" cy="8" r="1.8" />',
+};
+---
+
+<div class:list={['walk', `walk${v}`]} data-flow data-skyn>
+  <div class="sk">
+    <div class="frame">
+      <div class="win" data-flow-screen role="img" aria-label={flow[0].alt}>
+        {flow.map((f, k) => {
+          const n = k + 1;
+          return (
+            <div class:list={['pane', { on: k === 0 }]} data-flow-panel={k} data-play={JSON.stringify(f.play)} data-alt={f.alt} aria-hidden="true">
+              <header class="top">
+                <span class="logo">Skyn</span>
+                <nav>{links.map((l, i) => <span class:list={{ on: i === 0 }}>{l}</span>)}</nav>
+                {v === 1 ? <span class="btn">Save and exit</span> : <span class="me">PS</span>}
+              </header>
+
+              {v === 1 && (
+                <div class:list={['wiz', { full: n === 4 }]}>
+                  {n === 4 && <i class="fx flag" data-fx="wide"></i>}
+                  <div class="form">
+                    {n === 1 && (
+                      <>
+                        <h3>Create a <mark>project</mark></h3>
+                        <p class="from">Name it, then choose what to look at.</p>
+                        <label>Project name</label><span class="in name">{PROJECT}</span>
+                        <div class="two">
+                          <div><label>Your name</label><span class="in">Priya Shah</span></div>
+                          <div><label>Email</label><span class="in" data-t="email"><span class="fx type" data-fx="email"></span><span class="ph">you@company.com</span></span></div>
+                        </div>
+                        <label>Password</label><span class="in" data-t="pass"><span class="fx type" data-fx="pass"></span><span class="ph">Choose a password</span></span>
+                      </>
+                    )}
+                    {n === 2 && (
+                      <>
+                        <h3>Choose your <mark>filters</mark></h3>
+                        <p class="from">Pick from the presets to narrow the dataset.</p>
+                        {picks.map((f) => (
+                          <div class="field">
+                            <label>{f.label}</label>
+                            <span class="in sel" data-t={f.key}>
+                              <span class="fx val" data-fx={f.key}>{f.to}</span><span class="ph">All</span>
+                              <svg viewBox="0 0 16 16" set:html={I.chev} />
+                            </span>
+                            {f.opts.length > 0 && <ul class="fx menu" data-fx={`${f.key}-menu`}>{f.opts.map((o) => <li class:list={{ hit: o === f.to }} data-t={o === f.to ? `${f.key}-pick` : undefined}>{o}</li>)}</ul>}
+                          </div>
+                        ))}
+                      </>
+                    )}
+                    {n === 3 && (
+                      <>
+                        <h3>Check the <mark>preview</mark></h3>
+                        <p class="chips" data-t="chips"><span>Boston</span><span>Ages 20–30</span><span>Female</span></p>
+                        <div class="tbl peek" data-t="rows">
+                          <p class="strip"><svg viewBox="0 0 16 16" set:html={I.eye} /><b>Preview only</b><span>First 6 of {rows.length} rows</span></p>
+                          <table>
+                            <colgroup>{slim.map((w) => <col style={`width:${w}%`} />)}</colgroup>
+                            <thead><tr>{heads.slice(0, 4).map((h) => <th>{h}</th>)}</tr></thead>
+                            <tbody>{rows.slice(0, 7).map((r) => <tr>{r.slice(0, 4).map((c, i) => <td>{i === 0 && <i class="sw" style={`--c:${TONE[c]}`}></i>}{c}</td>)}</tr>)}</tbody>
+                          </table>
+                        </div>
+                      </>
+                    )}
+                    {n === 4 && (
+                      <>
+                        <div class="head">
+                          <h3>{PROJECT}</h3>
+                          <span class="btn" data-go={k - 1}>Back</span>
+                          <span class="drop">
+                            <span class="btn dark keep" data-t="save"><span>Save as custom dataset</span><span>Saved</span></span>
+                            <div class="fx menu pop" data-fx="pop">
+                              <label>Dataset name</label>
+                              <span class="in"><span class="fx type" data-fx="setname"></span><span class="ph">Name this dataset</span></span>
+                              <p>Keeps these {rows.length} rows and your filters:</p>
+                              <p class="chips"><span>Boston</span><span>20–30</span><span>Female</span></p>
+                              <span class="btn dark" data-t="save-ok">Save to Skyn</span>
+                            </div>
+                          </span>
+                        </div>
+                        <div class="set"><span>Columns<b>{heads.length}</b></span><span>Rows<b>{rows.length}</b></span><span>Sort</span><span>Group</span><span>Zoom</span>
+                          <span class="mini"><b>Setup</b><span class="bars">{steps.map(() => <i class="on"></i>)}</span>Step 4 of 4<svg viewBox="0 0 16 16" set:html={I.chev} /></span>
+                        </div>
+                        <div class="tbl" data-t="rows">
+                          <table>
+                            <colgroup>{wide.map((w) => <col style={`width:${w}%`} />)}</colgroup>
+                            <thead><tr>{heads.map((h, i) => <th class:list={{ num: i === 5 }}>{h}</th>)}</tr></thead>
+                          </table>
+                          <div class="scroll" data-lenis-prevent>
+                            <table class="fx slide" data-fx="scroll">
+                              <colgroup>{wide.map((w) => <col style={`width:${w}%`} />)}</colgroup>
+                              <tbody>{rows.map((r) => <tr>{r.map((c, i) => <td class:list={{ num: i === 5 }}>{i === 0 && <i class="sw" style={`--c:${TONE[c]}`}></i>}{c}</td>)}</tr>)}</tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </>
+                    )}
+                    {n < 4 && <footer>{n > 1 && <span class="btn" data-go={k - 1}>Back</span>}<span class="btn dark" data-t="next">{n === 3 ? 'Open full dataset' : 'Next'}</span></footer>}
+                  </div>
+                  <div class="side">
+                    <div class="plan">
+                      <p class="plan-h"><b>Setup</b><span>Step {n} of {steps.length}</span></p>
+                      <p class="bars">{steps.map((_, i) => <i class:list={{ on: i < n }}></i>)}</p>
+                      <ol>{steps.map(([t, d], i) => (
+                        <li class:list={{ on: i + 1 === n, did: i + 1 < n }}>
+                          <span class="n">{i + 1 < n ? <svg viewBox="0 0 16 16" set:html={I.check} /> : i + 1}</span><span><b>{t}</b><em>{d}</em></span>
+                        </li>
+                      ))}</ol>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {v === 2 && k === 0 && (
+                <div class="home">
+                  <i class="fx flag" data-fx="over"></i>
+                  <h3>Open a <mark>dataset</mark></h3>
+                  <p class="from">You’ll land on all of it. Filter, sort or switch views in any order.</p>
+                  <ul>{sets.map(([name, from, size, when, tones], i) => (
+                    <li>
+                      <span class="tones">{tones.map((t) => <i class="sw" style={`--c:${TONE[t]}`}></i>)}</span>
+                      <span class="what"><b>{name}</b><em data-t={i === 0 ? 'open' : undefined}>{from}</em></span>
+                      <span>{size}</span><span>{when}</span>
+                      <svg viewBox="0 0 16 16" set:html={I.side} />
+                    </li>
+                  ))}</ul>
+                </div>
+              )}
+
+              {v === 2 && k > 0 && (
+                <div class:list={['body', `to${k}`]}>
+                  <i class="fx flag" data-fx="done"></i>
+                  <h3>{PROJECT}</h3>
+                  <p class="from">Skyn Skincare Data</p>
+                  <div class="bar">
+                    <span class="drop">
+                      <span class="btn" data-t="filters"><svg viewBox="0 0 16 16" set:html={I.filter} />Filters and presets<svg class="c" viewBox="0 0 16 16" set:html={I.chev} /></span>
+                      {k === 1 && (
+                        <ul class="fx menu" data-fx="menu">
+                          {filters.map((x) => (
+                            <li class:list={{ hit: x === 'Age range' }} data-t={x === 'Age range' ? 'age' : undefined}>
+                              {x}<svg viewBox="0 0 16 16" set:html={I.side} />
+                              {x === 'Age range' && <ul class="fx menu sub" data-fx="sub">{ages.map((a) => <li class:list={{ pick: a === '20–30' }} data-t={a === '20–30' ? 'age-pick' : undefined}><i class="box"><svg viewBox="0 0 16 16" set:html={I.check} /></i>{a}</li>)}</ul>}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </span>
+                    <span class="drop">
+                      <span class="btn" data-t="views"><svg viewBox="0 0 16 16" set:html={I.eye} /><span class="swap"><i>Default view</i><i>{after[k - 1].view}</i></span><svg class="c" viewBox="0 0 16 16" set:html={I.chev} /></span>
+                      {k > 1 && <ul class="fx menu" data-fx="menu">{views.map(([key, l]) => <li class:list={{ cur: key === 'default' }} data-t={key}>{l}{key === 'default' && <svg viewBox="0 0 16 16" set:html={I.check} />}</li>)}</ul>}
+                    </span>
+                    <span class="set"><span>Columns<b class="swap"><i>7</i><i>{after[k - 1].cols}</i></b></span><span>Rows<b class="swap"><i>{total}</i><i>{after[k - 1].rows}</i></b></span><span>Sort<b>Product no.</b></span><span>Group</span><span>Zoom</span></span>
+                  </div>
+                  <div class="data">
+                    <table class="people">
+                      <thead><tr>{['Gender', 'Age', 'City', 'Skin tone', 'Skin type', 'Skin goals', 'Skin issues'].map((h) => <th class:list={{ num: h === 'Age' }}>{h}</th>)}</tr></thead>
+                      <tbody>
+                        {groups.map((g) => (
+                          <>
+                            <tr class="grp"><td colspan="7"><mark>{g.name}</mark><em class="swap"><i>{count(g.people.length)}</i><i>{count(k === 1 ? g.people.filter(inAge).length : g.people.length)}</i></em></td></tr>
+                            {g.people.map((p) => (
+                              <tr class:list={{ out: !inAge(p) }}>{p.map((c, i) => <td class:list={{ num: i === 1 }}>{Array.isArray(c) ? c.map((t, j) => (j ? t.toLowerCase() : t)).join(', ') : i === 3 ? <><i class="sw" style={`--c:${TONE[c as string]}`}></i>{c}</> : c}</td>)}</tr>
+                            ))}
+                          </>
+                        ))}
+                      </tbody>
+                    </table>
+                    {k === 3 && (
+                      <table class="prods">
+                        <colgroup>{[11, 15, 17, 57].map((w) => <col style={`width:${w}%`} />)}</colgroup>
+                        <thead><tr>{['Product', 'URL', 'Rating', 'Review'].map((h) => <th>{h}</th>)}</tr></thead>
+                        <tbody>{products.map(([r, title, text], i) => <tr><td><mark>{i + 1}</mark></td><td class="url">skyn.co/p/{1040 + i * 7}</td><td><i class="meter" style={`--r:${r / 5}`}></i>{r.toFixed(1)}</td><td><b>{title}</b>{text}</td></tr>)}</tbody>
+                      </table>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {f.toast && <span class="fx toast" data-fx="ok"><svg viewBox="0 0 16 16" set:html={I.check} />{f.toast}</span>}
+              {k === 0 && (
+                <span class="cursor" data-cursor>
+                  <svg viewBox="0 0 20 24"><path d="M2 1.5v18.2l4.6-4.3 3.1 7 3-1.3-3-6.9h6.4Z" /></svg><i class="ripple"></i>
+                </span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </div>
+  <SkynControls flow={flow} />
+</div>
+
+<style>
+  .sk {
+    --ink: #0a0a0a;
+    --soft: #5f5f5f;
+    --line: #dedede;
+    --lime: #eef37a;
+    overflow: hidden;
+    padding: clamp(16px, 2.8vw, 40px);
+    border-radius: 20px;
+    background: #fff linear-gradient(#ededed 1px, transparent 1px) 50% 50% / 32px 32px; background-image: linear-gradient(#ededed 1px, transparent 1px), linear-gradient(90deg, #ededed 1px, transparent 1px); border: 1px solid #e4e4e4;
+    container-type: inline-size;
+  }
+  .walk :is(h3, p, ol, ul) { margin: 0; padding: 0; list-style: none; }
+  .sk :is(i, em) { font-style: normal; }
+  .sk * { box-sizing: border-box; }
+
+  /* The see-through border around the window. */
+  .frame {
+    --ring: clamp(7px, 1.1cqw, 13px);
+    --w: max(100cqw - 2 * var(--ring), 860px);
+    --u: calc(var(--w) / 1240);
+    padding: var(--ring);
+    border-radius: calc(16 * var(--u) + var(--ring));
+    background: rgba(10, 10, 10, 0.055);
+    box-shadow: 0 calc(30 * var(--u)) calc(60 * var(--u)) calc(-24 * var(--u)) rgba(10, 10, 10, 0.24);
+  }
+  .win {
+    position: relative;
+    height: calc(760 * var(--u));
+    overflow: hidden;
+    border-radius: calc(16 * var(--u));
+    background: #fafafa;
+    color: var(--ink);
+    font: 500 calc(14 * var(--u)) / 1.4 'Plus Jakarta Sans', system-ui, sans-serif;
+    letter-spacing: -0.01em;
+    text-align: left;
+  }
+  .win svg { flex: none; width: calc(16 * var(--u)); height: calc(16 * var(--u)); fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* One page per step. */
+  .pane { position: absolute; top: 0; left: 0; display: flex; flex-direction: column; width: var(--w); height: 100%; background: #fafafa; opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0s 0.4s; }
+  .pane.on { opacity: 1; visibility: visible; transition: opacity 0.4s; }
+  /* On small screens the page is wider than the window, so it slides to keep the cursor in view. */
+  @container (max-width: 880px) {
+    .pane { left: var(--ox, 0%); translate: calc(-1 * var(--ox, 0%)) 0; }
+  }
+  .fx { opacity: 0; transition: opacity 0.2s, transform 0.25s; }
+  .fx.on { opacity: 1; }
+
+  .top { flex: none; display: flex; align-items: center; height: calc(62 * var(--u)); padding: 0 calc(32 * var(--u)); border-bottom: 1px solid var(--line); background: #fff; }
+  .top > :last-child { margin-left: auto; }
+  .logo { margin-right: calc(32 * var(--u)); padding: calc(5 * var(--u)) calc(11 * var(--u)) calc(6 * var(--u)); border: 1px solid #b9aa86; border-radius: 99px; color: var(--ink); font: 700 calc(16 * var(--u)) / 1 Georgia, serif; }
+  nav { display: flex; gap: calc(28 * var(--u)); color: var(--soft); }
+  nav .on { color: var(--ink); }
+  .me { display: grid; place-items: center; width: calc(32 * var(--u)); height: calc(32 * var(--u)); border-radius: 50%; background: var(--ink); color: #fff; font-size: calc(11.5 * var(--u)); font-weight: 700; }
+
+  h3 { color: var(--ink); font: 400 calc(30 * var(--u)) / 1.25 'Libre Baskerville', Georgia, serif; letter-spacing: -0.055em; }
+  /* The brand's highlighter: a slightly uneven marker stroke behind the words. */
+  mark { margin: 0 calc(-2 * var(--u)); padding: 0 calc(5 * var(--u)); background: var(--lime); color: inherit; border-radius: calc(4 * var(--u)) calc(7 * var(--u)) calc(5 * var(--u)) calc(8 * var(--u)); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: calc(8 * var(--u)); height: calc(36 * var(--u)); padding: 0 calc(16 * var(--u)); border-radius: 99px; background: #fff; box-shadow: inset 0 0 0 1px #bdbdbd; font-weight: 600; white-space: nowrap; }
+  .btn.dark { background: var(--ink); box-shadow: none; color: #fff; }
+
+  .from { margin-top: calc(5 * var(--u)) !important; color: var(--soft); }
+
+  /* Version 1: the form on the left, the five steps in view on the right. */
+  .wiz { flex: 1; min-height: 0; display: grid; grid-template-columns: calc(640 * var(--u)) calc(304 * var(--u)); justify-content: center; align-content: start; gap: calc(16 * var(--u)); padding-top: calc(56 * var(--u)); }
+  .wiz.full .form { padding: calc(22 * var(--u)) calc(24 * var(--u)) 0; }
+  .wiz.full { grid-template-columns: minmax(0, 1fr) calc(304 * var(--u)); padding: calc(28 * var(--u)) calc(32 * var(--u)) 0; }
+  .form, .plan { border: 1px solid #c4c4c4; border-radius: calc(14 * var(--u)); background: #fff; }
+  /* Step four: the setup panel slides away and shrinks to one line, and the table takes the window. */
+  .wiz.full { transition: grid-template-columns 0.6s cubic-bezier(0.45, 0, 0.2, 1), gap 0.6s; }
+  .full .plan { width: calc(304 * var(--u)); transition: opacity 0.3s; }
+  .full:has(.flag.on), .aiming .full { grid-template-columns: minmax(0, 1fr) 0; gap: 0; }
+  .full:has(.flag.on) .plan { opacity: 0; }
+  .mini { display: flex; align-items: center; gap: calc(9 * var(--u)); margin-left: auto; opacity: 0; transition: opacity 0.3s 0.35s; }
+  .full:has(.flag.on) .mini { opacity: 1; }
+  .mini .bars { width: calc(84 * var(--u)); margin: 0 !important; }
+  .aiming, .aiming * { transition: none !important; }
+  .head { display: flex; align-items: center; gap: calc(8 * var(--u)); }
+  .head h3 { margin-right: auto; white-space: nowrap; }
+  .menu.pop { right: 0; left: auto; width: calc(320 * var(--u)); padding: calc(18 * var(--u)) !important; }
+  .pop p { color: var(--soft); font-size: calc(13 * var(--u)); }
+  .pop .in { margin-bottom: calc(14 * var(--u)); }
+  .pop .chips { margin: calc(9 * var(--u)) 0 calc(18 * var(--u)) !important; color: var(--ink); }
+  .pop .btn { width: 100%; }
+  .pop .chips span { white-space: nowrap; }
+  .pane:has(.toast.on) .pop.on { opacity: 0; }
+  /* Once saved, the button goes quiet and the notification does the talking. */
+  .keep { min-width: calc(208 * var(--u)); transition: background 0.2s, color 0.2s; }
+  .keep span + span, .pane:has(.toast.on) .keep span:first-child { display: none; }
+  .pane:has(.toast.on) .keep span + span { display: inline; }
+  .pane:has(.toast.on) .btn.keep { background: #f1f1f1; color: var(--soft); }
+  .strip { display: flex; align-items: center; gap: calc(8 * var(--u)); height: calc(38 * var(--u)); padding: 0 calc(18 * var(--u)) !important; border-bottom: 1px solid var(--line); background: #f4f4f4; font-size: calc(13 * var(--u)); }
+  .strip span { margin-left: auto; color: var(--soft); }
+  /* The seventh row fades out, so the table reads as a sample. */
+  .peek { position: relative; height: calc(368 * var(--u)); }
+  .peek::after { content: ''; position: absolute; inset: auto 0 0; height: calc(62 * var(--u)); background: linear-gradient(transparent, #fff 88%); }
+  .form { display: flex; flex-direction: column; padding: calc(32 * var(--u)) calc(32 * var(--u)) 0; }
+  .plan { padding: calc(28 * var(--u)) calc(24 * var(--u)); }
+  .plan-h { display: flex; justify-content: space-between; color: var(--soft); }
+  .plan-h b { color: var(--ink); font: 400 calc(18 * var(--u)) / 1.2 'Libre Baskerville', Georgia, serif; letter-spacing: -0.04em; }
+  .bars { display: flex; gap: calc(4 * var(--u)); margin: calc(14 * var(--u)) 0 calc(24 * var(--u)) !important; }
+  .bars i { flex: 1; height: calc(5 * var(--u)); border-radius: 99px; background: #e2e2e2; }
+  .bars .on { background: var(--ink); }
+  .plan li { position: relative; display: flex; gap: calc(12 * var(--u)); padding-bottom: calc(24 * var(--u)); color: var(--soft); }
+  .plan li:last-child { padding-bottom: 0; }
+  .plan li:not(:last-child)::after { content: ''; position: absolute; left: calc(12.5 * var(--u)); top: calc(31 * var(--u)); bottom: calc(5 * var(--u)); width: 1px; background: #d0d0d0; }
+  .plan .n { flex: none; display: grid; place-items: center; width: calc(26 * var(--u)); height: calc(26 * var(--u)); border-radius: 50%; box-shadow: inset 0 0 0 1px #b8b8b8; font-size: calc(12 * var(--u)); font-weight: 600; }
+  .plan li b, .plan em { display: block; }
+  .plan li b { padding-top: calc(3 * var(--u)); font-weight: 600; }
+  .plan em { margin-top: calc(1 * var(--u)); font-size: calc(13 * var(--u)); }
+  .plan .on b { color: var(--ink); }
+  .plan .did .n { background: var(--ink); box-shadow: none; color: #fff; }
+  .plan .did .n svg { width: calc(14 * var(--u)); stroke-width: 1.8; }
+  .plan .on .n { background: var(--lime); box-shadow: inset 0 0 0 1px var(--ink); }
+  .form .from { margin-bottom: calc(26 * var(--u)) !important; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: calc(16 * var(--u)); }
+  label { display: block; margin-bottom: calc(7 * var(--u)); font-size: calc(13 * var(--u)); font-weight: 600; }
+  .in { display: flex; align-items: center; height: calc(44 * var(--u)); margin-bottom: calc(20 * var(--u)); padding: 0 calc(13 * var(--u)); border-radius: calc(8 * var(--u)); box-shadow: inset 0 0 0 1px #b8b8b8; }
+  .ph { color: #6b6b6b; }
+  .fx:is(.type, .val) { display: none; }
+  .fx:is(.type, .val).on { display: inline; }
+  .fx.on + .ph { display: none; }
+  /* The outline and caret follow the field being typed in. */
+  .pane:not(:has(.type.on)) .name,
+  .in:has([data-fx='email'].on):not(.pane:has([data-fx='pass'].on) *),
+  .in:has([data-fx='pass'].on), .pop .in { box-shadow: inset 0 0 0 calc(1.5 * var(--u)) var(--ink); }
+  .pane:not(:has(.type.on)) .name::after,
+  .in:has([data-fx='email'].on):not(.pane:has([data-fx='pass'].on) *)::after,
+  .in:has([data-fx='pass'].on)::after, .in:has([data-fx='setname'].on)::after { content: ''; width: calc(1.5 * var(--u)); height: calc(18 * var(--u)); margin-left: calc(2 * var(--u)); background: var(--ink); }
+
+  .field { position: relative; }
+  .sel svg { margin-left: auto; color: var(--soft); }
+  .field:has(.menu.on):not(:has(.val.on)) .sel { box-shadow: inset 0 0 0 calc(1.5 * var(--u)) var(--ink); }
+  .menu { position: absolute; z-index: 3; top: calc(100% + 6 * var(--u)); left: 0; width: calc(228 * var(--u)); padding: calc(6 * var(--u)) !important; border-radius: calc(12 * var(--u)); background: #fff; box-shadow: 0 0 0 1px #cfcfcf, 0 calc(16 * var(--u)) calc(36 * var(--u)) rgba(0, 0, 0, 0.14); transform: translateY(calc(-5 * var(--u))); }
+  .menu.on { transform: none; }
+  .field .menu { top: calc(100% - 14 * var(--u)); width: 100%; }
+  .field:has(.val.on) .menu.on { opacity: 0; }
+  .menu li { position: relative; display: flex; align-items: center; gap: calc(9 * var(--u)); height: calc(36 * var(--u)); padding: 0 calc(11 * var(--u)); border-radius: calc(7 * var(--u)); }
+  .menu li > svg { margin-left: auto; color: var(--soft); }
+  .menu:is(.on) > .hit, .menu .cur { background: #f1f1f1; }
+
+  .chips { display: flex; gap: calc(8 * var(--u)); width: fit-content; margin: calc(14 * var(--u)) 0 calc(20 * var(--u)) !important; }
+  .chips span { padding: calc(5 * var(--u)) calc(12 * var(--u)); border-radius: 99px; box-shadow: inset 0 0 0 1px #bdbdbd; font-size: calc(13 * var(--u)); font-weight: 600; }
+  .form .tbl { margin-bottom: calc(24 * var(--u)); overflow: hidden; border: 1px solid var(--line); border-radius: calc(10 * var(--u)); }
+  .form .set { height: calc(20 * var(--u)); margin: calc(12 * var(--u)) 0 calc(16 * var(--u)); }
+  .scroll { position: relative; height: calc(473 * var(--u)); overflow: hidden; }
+  .slide { position: absolute; inset: 0 0 auto; opacity: 1; transition: transform 2.6s cubic-bezier(0.45, 0, 0.25, 1); }
+  .slide.on { transform: translateY(calc(473 * var(--u) - 100%)); }
+  /* Explore: scroll the full dataset yourself. */
+  :global(.exploring) .scroll { overflow-y: auto; }
+  :global(.exploring) .slide { position: static; }
+  .form footer { display: flex; justify-content: flex-end; gap: calc(8 * var(--u)); margin: auto calc(-32 * var(--u)) 0; padding: calc(16 * var(--u)) calc(32 * var(--u)); border-top: 1px solid var(--line); }
+  .form .btn { height: calc(40 * var(--u)); padding: 0 calc(26 * var(--u)); }
+
+  /* Version 2 opens on a short list. One click and you're in the data. */
+  .home { width: calc(760 * var(--u)); margin: calc(88 * var(--u)) auto 0; }
+  .home ul { margin-top: calc(26 * var(--u)); overflow: hidden; border: 1px solid #c4c4c4; border-radius: calc(14 * var(--u)); background: #fff; }
+  .home li { display: grid; grid-template-columns: calc(84 * var(--u)) 1fr calc(100 * var(--u)) calc(90 * var(--u)) auto; align-items: center; gap: calc(16 * var(--u)); height: calc(78 * var(--u)); padding: 0 calc(20 * var(--u)) 0 calc(24 * var(--u)); color: var(--soft); transition: background 0.2s; }
+  .home li + li { border-top: 1px solid #e8e8e8; }
+  .home :is(b, em) { display: block; }
+  .home b { color: var(--ink); font-size: calc(15 * var(--u)); font-weight: 600; }
+  .home em { width: fit-content; margin-top: calc(1 * var(--u)); font-size: calc(13 * var(--u)); }
+  .home:has(.flag.on) li:first-child { background: #f4f4f4; }
+  .home:has(.flag.on) li:first-child svg { color: var(--ink); }
+  .tones { display: flex; }
+  .tones .sw { width: calc(24 * var(--u)); height: calc(24 * var(--u)); margin: 0 calc(-9 * var(--u)) 0 0; box-shadow: 0 0 0 calc(2 * var(--u)) #fff; }
+
+  /* Version 2: the data takes the page. */
+  .body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: calc(26 * var(--u)) calc(32 * var(--u)) 0; }
+  .bar { display: flex; gap: calc(8 * var(--u)); margin: calc(20 * var(--u)) 0 calc(16 * var(--u)); }
+  .btn .c { color: var(--soft); }
+  .bar .set { margin-left: auto; }
+  .set { display: flex; align-items: center; gap: calc(22 * var(--u)); color: var(--soft); }
+  .set b { margin-left: calc(6 * var(--u)); color: var(--ink); font-weight: 600; }
+  .data { position: relative; flex: 1; min-height: 0; overflow: hidden; border: 1px solid #c4c4c4; border-bottom: 0; border-radius: calc(12 * var(--u)) calc(12 * var(--u)) 0 0; background: #fff; }
+  table { width: 100%; margin: 0; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
+  :is(th, td) { padding: 0 calc(12 * var(--u)); overflow: hidden; border: 0; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+  :is(th, td):first-child { padding-left: calc(20 * var(--u)); }
+  th { height: calc(42 * var(--u)); color: var(--soft); font-size: calc(13 * var(--u)); font-weight: 600; }
+  td { height: calc(43 * var(--u)); border-top: 1px solid #e8e8e8; }
+  .num { padding-right: calc(24 * var(--u)); text-align: right; }
+  .form :is(th, td) { padding: 0 calc(10 * var(--u)); font-size: calc(13 * var(--u)); }
+  .form :is(th, td):first-child { padding-left: calc(18 * var(--u)); }
+  .form .num { padding-right: calc(18 * var(--u)); }
+  .grp td { height: calc(38 * var(--u)); background: #fafafa; font-weight: 700; }
+  .grp em { margin-left: calc(10 * var(--u)); color: var(--soft); font-weight: 500; }
+  .sw { display: inline-block; width: calc(16 * var(--u)); height: calc(16 * var(--u)); margin-right: calc(9 * var(--u)); border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(20, 26, 27, 0.1); vertical-align: calc(-3 * var(--u)); }
+
+  /* Version 2's changes: .flag comes on, and everything marked .swap reads its second value. */
+  .flag { position: absolute; }
+  .drop { position: relative; z-index: 3; }
+  .swap i + i, .body:has(.flag.on) .swap i:first-child { display: none; }
+  .body:has(.flag.on) .swap i + i { display: inline; }
+  .sub { top: calc(-6 * var(--u)); left: calc(100% + 12 * var(--u)); width: calc(160 * var(--u)); }
+  .box { display: grid; place-items: center; width: calc(17 * var(--u)); height: calc(17 * var(--u)); border-radius: calc(5 * var(--u)); box-shadow: inset 0 0 0 1px #a8a8a8; color: transparent; }
+  .box svg { width: calc(12 * var(--u)); stroke-width: 2; }
+  .body:has(.flag.on) .pick { background: #f1f1f1; }
+  .body:has(.flag.on) .pick .box { background: var(--ink); box-shadow: none; color: #fff; }
+  .body:has(.flag.on) .menu.on { opacity: 0; transition-delay: 0.2s; }
+  .to1:has(.flag.on) .menu.on { transition-delay: 0.7s; }
+  .to1:has(.flag.on) .out { display: none; }
+
+  .people th:nth-child(1) { width: 11%; }
+  .people th:nth-child(2) { width: 7%; }
+  .people th:nth-child(3) { width: 13%; }
+  .people th:nth-child(4) { width: 12%; }
+  .people th:nth-child(5) { width: 14%; }
+  .people th:nth-child(6) { width: 20%; }
+  /* Demographics is one narrow slice, as it was in the prototype. */
+  .to2:has(.flag.on) .data { flex: none; width: 48%; height: calc(100% - 134 * var(--u)); }
+  .to2:has(.flag.on) .people :is(th, tr:not(.grp) td):nth-child(n + 4) { display: none; }
+  .to2:has(.flag.on) .people th { width: 40%; }
+  .to2:has(.flag.on) .people th:nth-child(2) { width: 20%; }
+  .prods { position: absolute; inset: 0 0 auto; background: #fff; opacity: 0; transition: opacity 0.3s; }
+  .to3:has(.flag.on) .prods { opacity: 1; }
+  .prods td b { margin-right: calc(7 * var(--u)); color: var(--ink); font-weight: 600; }
+  .prods td:last-child, .url { color: var(--soft); }
+  .meter { display: inline-block; width: calc(76 * var(--u)); height: calc(6 * var(--u)); margin-right: calc(10 * var(--u)); border-radius: 99px; background: linear-gradient(90deg, var(--ink) calc(var(--r) * 100%), #e2e2e2 0); vertical-align: calc(2 * var(--u)); }
+
+  /* Slides in from the right, under "Save and exit" (V1) or the profile circle (V2). */
+  .toast { position: absolute; z-index: 4; top: calc(70 * var(--u)); right: calc(32 * var(--u)); display: flex; align-items: center; gap: calc(9 * var(--u)); height: calc(40 * var(--u)); padding: 0 calc(16 * var(--u)) 0 calc(13 * var(--u)); border-radius: calc(10 * var(--u)); background: var(--ink); color: #fff; font-weight: 600; white-space: nowrap; transform: translateX(calc(100% + 40 * var(--u))); transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s; }
+  .toast.on { transform: none; }
+  @container (max-width: 880px) {
+    .toast { right: calc((var(--w) + 2 * var(--ring) - 100cqw) * (1 - var(--x, 0.5)) + 14 * var(--u)); }
+  }
+  @container (max-width: 880px) {
+    :global(.exploring) .toast { right: calc((var(--w) + 2 * var(--ring) - 100cqw) * (1 - var(--sx, 1)) + 14 * var(--u)); }
+  }
+  .toast svg { color: var(--lime); stroke-width: 2; }
+
+  .cursor { position: absolute; z-index: 9; left: 50%; top: 60%; pointer-events: none; }
+  .cursor svg { display: block; width: 20px; height: 24px; margin: -1px 0 0 -2px; fill: #111; stroke: #fff; }
+  .ripple { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 50%; background: rgba(10, 10, 10, 0.22); opacity: 0; }
+  .cursor.down .ripple { animation: rip 0.42s ease-out; }
+  .cursor.down svg { animation: press 0.3s; transform-origin: 0 0; }
+  @keyframes rip { from { opacity: 1; scale: 0.2; } to { opacity: 0; scale: 1.3; } }
+  @keyframes press { 40% { scale: 0.86; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .walk *, .walk *::after { transition-duration: 0s !important; animation: none !important; }
+  }
+</style>

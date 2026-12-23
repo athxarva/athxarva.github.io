@@ -1,0 +1,102 @@
+---
+// The bar under each Skyn prototype: watch the walkthrough (the default) or explore the screens yourself.
+// Used by SkynRedraw and SkynFinalRedraw; scripts/skyn-walk.ts runs both modes.
+interface Props {
+  flow: { title: string; text: string }[];
+}
+const { flow } = Astro.props;
+---
+
+<div class="cap">
+  <div class="modes" role="group" aria-label="How to view this prototype">
+    <button type="button" data-mode="watch" aria-pressed="true">Walkthrough</button>
+    <button type="button" data-mode="explore" aria-pressed="false">Explore</button>
+  </div>
+  <p><b data-flow-now>{flow[0].title}</b><span data-flow-desc>{flow[0].text}</span></p>
+  <span class="count"><span data-flow-n>01</span> of {String(flow.length).padStart(2, '0')}</span>
+  <button type="button" class="round pp" data-flow-pp aria-label="Pause">
+    <svg class="pause" viewBox="0 0 16 16"><rect x="3.5" y="3" width="3" height="10" rx="1" /><rect x="9.5" y="3" width="3" height="10" rx="1" /></svg>
+    <svg class="play" viewBox="0 0 16 16"><path d="M5 3.2v9.6a.6.6 0 0 0 .9.5l7.4-4.8a.6.6 0 0 0 0-1L5.9 2.7a.6.6 0 0 0-.9.5Z" /></svg>
+  </button>
+  <span class="nav">
+    <button type="button" class="round" data-step="-1" aria-label="Previous screen"><svg class="line" viewBox="0 0 16 16"><path d="M9.8 3.8 5.6 8l4.2 4.2" /></svg></button>
+    <button type="button" class="round" data-step="1" aria-label="Next screen"><svg class="line" viewBox="0 0 16 16"><path d="M6.2 3.8 10.4 8l-4.2 4.2" /></svg></button>
+  </span>
+  <button type="button" class="round full" data-full aria-label="Enlarge" aria-expanded="false" hidden><svg class="line" viewBox="0 0 16 16"><path d="M9.500 3H13v3.500M6.500 13H3V9.500M13 3 9.300 6.700M3 13l3.700-3.700" /></svg></button>
+</div>
+{/* The player reads its chapters from here. No visible chapter controls for now. */}
+<ol hidden>{flow.map((f, i) => <li data-text={f.text}><button type="button" data-flow-tab={i}><span class="lbl">{f.title}</span></button></li>)}</ol>
+
+<script>
+  import '../../scripts/skyn-walk';
+  // Enlarge: fills the window, above everything, so the small type can be read. A popover rather than
+  // the browser's full screen, which some browsers and every iPhone refuse.
+  document.querySelectorAll<HTMLButtonElement>('[data-full]').forEach((b) => {
+    const walk = b.closest<HTMLElement>('[data-skyn]')!;
+    if (!walk.showPopover) return;
+    b.hidden = false;
+    const hold = document.createElement('div'); // keeps the page from jumping while the prototype is lifted out
+    const lenis = () => (window as any).__lenis;
+    const set = (big: boolean) => {
+      if (big) {
+        hold.style.height = `${walk.offsetHeight}px`;
+        walk.before(hold); walk.popover = 'manual'; walk.showPopover(); lenis()?.stop();
+      } else { walk.hidePopover(); walk.popover = null; hold.remove(); lenis()?.start(); }
+      b.setAttribute('aria-label', big ? 'Close large view' : 'Enlarge');
+      b.setAttribute('aria-expanded', String(big));
+      b.focus({ preventScroll: true });
+    };
+    b.addEventListener('click', () => set(!walk.popover));
+    addEventListener('keydown', (e) => e.key === 'Escape' && walk.popover && set(false));
+  });
+</script>
+
+<style>
+  .cap { display: flex; align-items: center; gap: 12px 16px; margin-top: 14px; color: #5f5f5f; font: 400 15px/1.45 'Plus Jakarta Sans', system-ui, sans-serif; }
+  .cap p { flex: 1; margin: 0; font: inherit; color: inherit; }
+  .cap b { margin-right: 10px; color: #0a0a0a; font-weight: 600; }
+  .count { white-space: nowrap; font-size: 14px; font-variant-numeric: tabular-nums; }
+  button { border: 0; color: #0a0a0a; font: inherit; cursor: pointer; }
+  button:focus-visible { outline: 2px solid #0a0a0a; outline-offset: 2px; }
+  .modes { display: flex; flex: none; padding: 3px; border-radius: 99px; background: #ededed; }
+  .modes button { height: 38px; padding: 0 16px; border-radius: 99px; background: none; color: #5f5f5f; font-size: 14px; font-weight: 600; }
+  .modes button:hover { color: #0a0a0a; }
+  .modes [aria-pressed='true'] { background: #0a0a0a; color: #fff; }
+  .modes [aria-pressed='true']:hover { color: #fff; }
+  .round { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid #c4c4c4; border-radius: 50%; background: #fff; transition: background 0.2s, color 0.2s; }
+  .round:hover { border-color: #0a0a0a; }
+  .round[aria-disabled='true'] { border-color: #e4e4e4; color: #b4b4b4; cursor: default; }
+  .cap svg { width: 16px; height: 16px; fill: currentColor; }
+  .cap .line { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .nav { display: none; gap: 8px; }
+  .round:global(.hint) { border-color: #0a0a0a; background: #0a0a0a; color: #fff; }
+  .cap .play, :global(.paused) .cap .pause, :global(.exploring) .pp { display: none; }
+  :global(.paused) .cap .play { display: block; }
+  :global(.exploring) .nav { display: flex; }
+  .round[hidden] { display: none; }
+  :global([data-skyn][popover]) { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; width: 100%; max-width: none; height: 100%; margin: 0; padding: 16px 24px; border: 0; background: #f4f4f4; color: inherit; }
+  :global([data-skyn][popover] > :is(.sk, .cap)) { width: min(100%, calc((100vh - 110px) * 1.56)); max-width: none; margin-inline: auto; }
+  @media (max-width: 720px) {
+    .cap { flex-wrap: wrap; }
+    .modes { width: 100%; }
+    .modes button { flex: 1; }
+    .cap p { flex: 1 0 100%; }
+    .count { margin-right: auto; }
+  }
+
+  /* Explore: the cursor goes away, a ring marks the next thing to click, and small screens scroll sideways. */
+  :global([data-skyn].exploring [data-cursor]) { display: none; }
+  :global([data-skyn].exploring .win) { overflow: auto hidden; scrollbar-width: none; user-select: none; }
+  :global([data-skyn].exploring .pane) { left: 0; translate: none; overflow: hidden; }
+  :global([data-skyn].exploring :is([data-t], [data-off], [data-go])) { cursor: pointer; }
+  :global([data-skyn].exploring :is(.fx:not(.on), .field:has(.val.on) .menu, .body:has(.flag.on) .menu, .pane:has(.toast.on) .pop)) { pointer-events: none; }
+  :global(.hot) { position: absolute; z-index: 8; padding: 0; border: 0; background: none; outline: 2px solid #0a0a0a; outline-offset: 3px; cursor: pointer; animation: hot 1.8s ease-in-out infinite; }
+  :global(.hot[hidden]) { display: none; }
+  :global(.hot:focus-visible) { outline-width: 3px; }
+  :global(.hot.nudge) { animation: nudge 0.5s ease-out; }
+  @keyframes -global-hot { 50% { outline-color: rgba(10, 10, 10, 0.35); outline-offset: 6px; } }
+  @keyframes -global-nudge { 0% { outline-offset: 16px; background: rgba(10, 10, 10, 0.12); } }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.hot), :global(.hot.nudge) { animation: none; }
+  }
+</style>
