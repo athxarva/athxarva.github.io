@@ -1,0 +1,112 @@
+---
+// All 25 problems from the usability test, who hit each one, and the fix.
+// Problems, participants and types are from the testing sheet ("2: ISSUES"); fixes from its
+// "4: SOLUTIONS" tab, the prototype write-up and the recommendations deck.
+// `step` is the TeslaWalk chapter that shows the fix (0-based). Without one, the fix is only in the Figma file or a draft.
+type Row = [problem: string, type: 'Blocker' | 'Major' | 'Minor', people: number[], fix: string, step: number | string];
+const rows: Row[] = [
+  ['Saving a design needed an email', 'Blocker', [1, 2, 4, 5, 7], 'Save for later, or keep a configuration code', 6],
+  ['No scrollbar, and the Tab key did nothing', 'Blocker', [2, 3, 4, 5, 6], 'A scrollbar on every page. Tab order is for the build', 1],
+  ['“Customize” and “Order” looked like the same thing', 'Major', [1, 3, 5, 6, 7], 'One path: build your own, then check out', 1],
+  ['Some cars were missing from the list', 'Major', [2, 4, 5, 6, 7], 'All cars together under Vehicles', 'In Figma'],
+  ['People didn’t think to look in the inventory', 'Minor', [2, 3, 5, 6, 7], 'Its own tile on the car page', 1],
+  ['No way to see recently viewed cars', 'Minor', [1, 2, 4, 6, 7], 'Recently viewed, at the end of the page', 6],
+  ['Low contrast text on the home page', 'Minor', [1, 2, 3, 5, 7], 'Still photos behind the text, not video', 0],
+  ['The inventory went unused', 'Blocker', [1, 4, 6, 7], 'Renamed “Available now”', 1],
+  ['Wheel choices had no pictures', 'Major', [1, 3, 4, 6], 'A picture, price and range for each wheel', 5],
+  ['No way back from the order page', 'Major', [1, 3, 5, 7], 'A back button and breadcrumbs', 3],
+  ['“Order Now” was misleading', 'Major', [1, 2, 4, 6], 'It now says “Build your own”', 1],
+  ['You could order a car marked unavailable', 'Major', [1, 3, 4, 7], 'Cars in stock kept apart from custom builds', 1],
+  ['Gas savings came before the price', 'Minor', [1, 2, 3, 7], 'The real price comes first', 3],
+  ['Showrooms felt more trustworthy', 'Minor', [1, 3, 4, 6], 'A full summary and total before you pay', 7],
+  ['No search', 'Minor', [3, 5, 6, 7], 'Search in the top bar', 1],
+  ['No base model to compare against', 'Blocker', [1, 2, 5], 'Compare starts from the base models', 2],
+  ['ZIP code was asked for again', 'Blocker', [1, 2, 4], 'Delivery details in one place, at checkout', 'In the draft'],
+  ['No price for the Roadster or Cybertruck', 'Blocker', [2, 4, 6], 'Compare lists a base price for each car', 2],
+  ['Compare was easy to miss', 'Minor', [1, 2, 6], 'A Compare tile on the car page', 1],
+  ['Details only appeared after a click', 'Minor', [1, 4, 6], 'Details sit under each option', 5],
+  ['Unclear button labels', 'Minor', [2, 4, 7], 'Four plain tiles, one job each', 1],
+  ['Unclear when to press Continue', 'Minor', [1, 3, 4], 'One labelled button: Checkout', 6],
+  ['The chatbot didn’t let you type', 'Minor', [2, 4, 5], 'A chat with a text box', 2],
+  ['Sections ran into each other', 'Minor', [1, 4], 'A heading for every step', 4],
+  ['Pictures and options didn’t match', 'Minor', [1, 3], 'Each step shows the part you’re choosing', 4],
+];
+const FIRST = 10;
+---
+
+<div class="fi" data-findings>
+  <table>
+    <caption class="sr-only">The 25 usability problems, which of the 7 participants hit each one, and the fix</caption>
+    <thead><tr><th scope="col">Problem</th><th scope="col">Who hit it</th><th scope="col">Fix</th><th scope="col"><span class="sr-only">Where to see it</span></th></tr></thead>
+    <tbody>
+      {rows.map(([problem, type, people, fix, step], i) => (
+        <tr class:list={[type.toLowerCase(), { more: i >= FIRST }]}>
+          <th scope="row">{problem}{type !== 'Minor' && <span class="ty">{type}</span>}</th>
+          <td class="who"><span class="dots" role="img" aria-label={`${people.length} of 7 people`}>{[1, 2, 3, 4, 5, 6, 7].map((p) => <i class:list={{ on: people.includes(p) }}></i>)}</span></td>
+          <td class="fix">{fix}</td>
+          <td class="go">{typeof step === 'number' ? <button type="button" data-see={step} aria-label={`See the fix: ${fix}`}>See it</button> : <span>{step}</span>}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <button type="button" class="all" data-all aria-expanded="false">Show all {rows.length}</button>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-findings]').forEach((box) => {
+    const all = box.querySelector<HTMLButtonElement>('[data-all]')!;
+    const label = all.textContent;
+    all.addEventListener('click', () => {
+      const open = box.classList.toggle('open');
+      all.setAttribute('aria-expanded', String(open));
+      all.textContent = open ? 'Show fewer' : label;
+      dispatchEvent(new Event('resize'));
+    });
+    // "See it" opens that step of the walkthrough further down.
+    box.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLElement>('[data-see]');
+      const walk = document.querySelector<HTMLElement>('.tw[data-skyn]');
+      if (!b || !walk) return;
+      walk.querySelector<HTMLElement>('[data-mode="watch"]')?.click();
+      walk.querySelector<HTMLElement>(`[data-flow-tab="${b.dataset.see}"]`)?.click();
+      const lenis = (window as any).__lenis;
+      if (lenis) lenis.scrollTo(walk, { offset: -48 }); else walk.scrollIntoView({ block: 'center' });
+    });
+  });
+</script>
+
+<style>
+  .fi { margin-top: 32px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.4; }
+  th, td { padding: 13px 20px 13px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+  thead th { padding-block: 0 10px; font-size: 13px; font-weight: 400; color: var(--ink-2); }
+  tbody th { width: 40%; font-weight: 500; color: var(--ink); }
+  .ty { display: inline-block; margin-left: 10px; font-size: 13px; font-weight: 400; color: #9c4512; }
+  .blocker .ty { color: var(--brand); }
+  .dots { display: inline-flex; gap: 4px; vertical-align: middle; }
+  .dots i { width: 13px; height: 13px; border-radius: 3px; background: var(--fi-off, #e9e9ec); }
+  .dots .on { background: var(--fi-minor, #9a9aa2); }
+  .major .dots .on { background: #e58a4e; }
+  .blocker .dots .on { background: #e31937; }
+  .fix { color: var(--ink-2); }
+  .go { width: 1%; padding-right: 0; white-space: nowrap; text-align: right; }
+  .go span { font-size: 13px; color: var(--ink-2); }
+  button { border: 1px solid var(--fi-edge, #c4c4c4); border-radius: 99px; background: transparent; color: var(--ink); font: inherit; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+  .go button { padding: 5px 14px; font-size: 13px; }
+  .all { margin-top: 20px; padding: 10px 20px; font-size: 14px; font-weight: 500; }
+  @media (hover: hover) { button:hover { border-color: var(--ink); background: var(--ink); color: var(--fi-paper, #fff); } }
+  button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .fi:not(.open) .more { display: none; }
+  :global(:root[data-theme='dark']) .fi { --fi-off: #333336; --fi-minor: #9a9aa2; --fi-edge: rgba(255, 255, 255, 0.24); --fi-paper: #111; }
+  :global(:root[data-theme='dark']) .major .ty { color: #ffab7a; }
+  @media (max-width: 760px) {
+    thead { display: none; }
+    table, tbody { display: block; }
+    tr { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+    th, td, tbody th { width: auto; padding: 0; border: 0; }
+    .fix { grid-row: 2; }
+    .who { justify-self: end; }
+    .go { grid-column: 2; grid-row: 2; width: auto; align-self: center; }
+    .ty { display: block; margin: 2px 0 0; }
+  }
+</style>

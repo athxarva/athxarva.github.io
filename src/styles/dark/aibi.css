@@ -1,0 +1,88 @@
+/* aibi: dark mode. Every rule starts with :root[data-theme='dark'] body.sheet.case.aibi-cs */
+
+/* Lavender for text and lines, the real purple (--fill) for solid fills. */
+:root[data-theme='dark'] body.sheet.case.aibi-cs {
+  --brand: #c9a2f5;
+  --brand-2: #b48ae6;
+  --brand-soft: #2a1b3d;
+  --cs-accent: var(--brand);
+  --fill: #6a0dad;
+  --fill-2: #8a2be2;
+  --ok: #74cf98;
+  --ok-soft: #17301f;
+  --wait: #eda85f;
+  --ink-3: var(--muted);
+}
+
+/* Hero */
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ai-eyebrow { color: var(--brand); }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ai-browser { background: #191919; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ai-browser .bar { background: #2b2b2b; border-bottom-color: #3a3a3c; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ai-browser .bar i { background: #55555a; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ai-browser .bar span { background: #191919; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ai-band figcaption { background: rgba(25, 25, 25, 0.9); }
+
+/* Story stage. The canvas is drawn for white paper, so it is flipped: paper lands on the card grey, purple on lavender. */
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ab-frame { background-color: var(--sx-card); box-shadow: none; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ab-frame canvas { filter: invert(0.9) hue-rotate(180deg) saturate(1.6); }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ab-state span { background: linear-gradient(transparent 60%, var(--fill) 60%); }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ab-ui { background: #222224; box-shadow: 0 20px 40px -24px #000; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ab-ui-top { border-bottom-color: var(--line); }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .opt i { border-color: #6b6b72; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .opt.on { border-color: #2f5f42; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .opt.on i { border-color: var(--ok); }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ab-rem li.on { background: #2b2b2b; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ab-rem li.late.on { background: #38291a; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ab-bar { background: #38383b; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ab-bar i { background: var(--fill-2); }
+
+/* The loop */
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ab-loop,
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ab-map,
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ab-merge { background-color: var(--sx-card); }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ab-loop-path .track { stroke: #4a4a50; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ab-loop-path [data-arrows] path { stroke: #77777e; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ab-loop-path .again,
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ab-loop-path .dot { stroke: var(--sx-card); }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .tool,
+:root[data-theme='dark'] body.sheet.case.aibi-cs .hub { background: #222224; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .cells i { background: #5a5a60; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .cells i.late { background: #b9793a; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .cells i.ok { background: #4f9e6c; }
+
+/* The old workflow map, the merge */
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ab-map .chip,
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ab-merge-from li { background: var(--sx-raised); }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ab-merge-to { background: #222224; box-shadow: 0 12px 28px -18px #000; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ab-merge-to .bar i { background: #55555a; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ab-merge-to li + li { border-top-color: var(--line); }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ab-merge-to .tick { border-color: #55555a; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ab-merge.in .ab-merge-to .tick { border-color: var(--fill-2); background-color: var(--fill-2); }
+
+/* Product walkthroughs: the stage goes dark, the app window keeps its own light colours. */
+:root[data-theme='dark'] body.sheet.case.aibi-cs .aibi-walk .sk { border-color: transparent; background-color: var(--sx-card); background-image: linear-gradient(var(--stage-grid-c) 1px, transparent 1px), linear-gradient(90deg, var(--stage-grid-c) 1px, transparent 1px); }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .aibi-walk .frame { background: rgba(255, 255, 255, 0.08); box-shadow: 0 calc(30 * var(--u)) calc(60 * var(--u)) calc(-24 * var(--u)) #000; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .aibi-walk .win,
+:root[data-theme='dark'] body.sheet.case.aibi-cs .dm { --ink: #1b1a1f; --ink-2: #55535c; --muted: #8b8993; --line: #e7e6eb; --brand: #6a0dad; --brand-soft: #f3ecfb; --ok: #2f7d4f; --ok-soft: #eaf5ee; --wait: #b3661b; color-scheme: light; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .aibi-note { color: var(--muted); }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ab-verdict .no li::before { color: #ef8a76; }
+
+/* Dropped ideas: small app screens on a dark thumb */
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ab-dropped > li { background: var(--sx-card); }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ab-dropped .thumb { background: var(--sx-raised); }
+:root[data-theme='dark'] body.sheet.case.aibi-cs .ab-dropped .stamp { border-color: #ef8a76; background: rgba(25, 25, 25, 0.92); color: #ef8a76; }
+
+/* Walkthrough controls: same values as the Sorcea walkthroughs. */
+:root[data-theme='dark'] body.sheet.case.aibi-cs [data-skyn][popover] { background: #0b0b0b; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs [data-skyn] .cap { color: #c2c2c2; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs [data-skyn] .cap b { color: #f2f2f3; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs [data-skyn] .cap button:focus-visible { outline-color: #f2f2f3; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs [data-skyn] .modes { background: #2b2b2b; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs [data-skyn] .modes button { color: #c2c2c2; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs [data-skyn] .modes button:hover { color: #fff; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs [data-skyn] .modes [aria-pressed='true'] { background: #f2f2f3; color: #0a0a0a; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs [data-skyn] .modes [aria-pressed='true']:hover { color: #0a0a0a; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs [data-skyn] .cap .round { border-color: #4a4a4c; background: #232323; color: #f2f2f3; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs [data-skyn] .cap .round:hover { border-color: #f2f2f3; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs [data-skyn] .cap .round[aria-disabled='true'] { border-color: #2f2f31; color: #6a6a6e; }
+:root[data-theme='dark'] body.sheet.case.aibi-cs [data-skyn] .cap .round.hint { border-color: #f2f2f3; background: #f2f2f3; color: #0a0a0a; }

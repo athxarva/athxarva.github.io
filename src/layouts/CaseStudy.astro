@@ -3,6 +3,7 @@ import Base from './Base.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/case.css';
 import '../styles/sheet.css';
+import '../styles/case-dark.css';
 
 interface Props {
   title: string;
@@ -12,10 +13,12 @@ interface Props {
   headerTone?: 'light' | 'dark';
   /** Extra body classes, e.g. a per-case theme like "aibi". */
   bodyClass?: string;
+  /** Keep the page dark (Finsync). Otherwise it opens light and can be switched. */
+  darkOnly?: boolean;
   /** Hide the global header when the page brings its own navigation. */
   showHeader?: boolean;
 }
-const { title, description, next, headerTone = 'dark', bodyClass, showHeader = true } = Astro.props;
+const { title, description, next, headerTone = 'dark', bodyClass, darkOnly = false, showHeader = true } = Astro.props;
 ---
 
 <Base
@@ -23,7 +26,8 @@ const { title, description, next, headerTone = 'dark', bodyClass, showHeader = t
   description={description}
   headerTone={headerTone}
   showHeader={showHeader}
-  themeLock="light"
+  themeLock={darkOnly ? 'dark' : undefined}
+  themeDefault="light"
   bodyClass={['case', bodyClass].filter(Boolean).join(' ')}
 >
   <Fragment slot="head">

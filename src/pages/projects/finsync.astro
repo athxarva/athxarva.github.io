@@ -8,6 +8,8 @@ import Brief from '../../components/case/Brief.astro';
 import Glance from '../../components/case/Glance.astro';
 import MetricTag from '../../components/case/MetricTag.astro';
 import CaseSidebar from '../../components/case/CaseSidebar.astro';
+import WebToApp from '../../components/case/WebToApp.astro';
+import FinFlow from '../../components/case/FinFlow.astro';
 import SectionPill from '../../components/case/SectionPill.astro';
 import '../../styles/aibi.css';
 import '../../styles/finsync.css';
@@ -16,20 +18,16 @@ import dashboard from '../../assets/finsync/final-dashboard.png';
 import cards from '../../assets/finsync/final-cards.jpg';
 import stocks from '../../assets/finsync/final-stocks.png';
 import learn from '../../assets/finsync/final-learn.png';
-import flow from '../../assets/finsync/flow.png';
 import sarah from '../../assets/finsync/persona-sarah.jpg';
 import wade from '../../assets/finsync/persona-wade.jpg';
 import lofiDesktop from '../../assets/finsync/lofi-desktop.png';
 import lofiMobile from '../../assets/finsync/lofi-mobile.png';
-import midDashboard from '../../assets/finsync/mid-dashboard.png';
-import midMobile from '../../assets/finsync/mid-mobile.png';
-import midCards from '../../assets/finsync/mid-cards.png';
-import fbLearn from '../../assets/finsync/fb-learn.png';
 import filters from '../../assets/finsync/test-filters.png';
 import beforePinned from '../../assets/finsync/before-pinned.png';
 import pinned from '../../assets/finsync/test-pinned.jpg';
 import components from '../../assets/finsync/components.png';
 import mHome from '../../assets/finsync/m-home.jpg';
+import overview from '../../assets/finsync/m-overview.png';
 import mWallet from '../../assets/finsync/m-wallet.jpg';
 import mCards from '../../assets/finsync/m-cards.jpg';
 import mSplits from '../../assets/finsync/m-splits.jpg';
@@ -142,13 +140,13 @@ const next = [
 const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif', 'webp'] as const, fallbackFormat: 'webp' as const, widths: [...new Set([400, 800, 1200, 1800, 2400].filter((w) => w < img.width).concat(Math.min(img.width, 2400)))], sizes, alt: '' });
 ---
 
-<CaseStudy title="Finsync" description="A finance app concept that puts spending, cards, splits and investments in one place." next={next} bodyClass="aibi finsync sheet nav-in" showHeader={false}>
+<CaseStudy title="Finsync" description="A finance app concept that puts spending, cards, splits and investments in one place." next={next} darkOnly bodyClass="aibi finsync sheet nav-in" showHeader={false}>
   <Fragment slot="head">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400;500&family=Lato:wght@400;600;700&family=Roboto:wght@400;600&display=swap" />
   </Fragment>
 
-  <CaseSidebar name="Finsync" sections={sections} />
-  <SectionPill name="Finsync" sections={sections} color="#19499C" />
+  <CaseSidebar name="Finsync" sections={sections} themeNote="Best enjoyed in dark mode" />
+  <SectionPill name="Finsync" sections={sections} color="#5B8DEF" />
 
   <main class="ab-main">
     <section class="ab-card ab-sec fs-hero" id="overview">
@@ -182,12 +180,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
             <ul class="fs-apps">
               {apps.map(([name, k, v, ic], i) => <li style={`--i:${i}`}><span class="ic">{ic}</span><b>{name}</b><em>{k}</em><strong>{v}</strong></li>)}
             </ul>
-            <div class="fs-one">
-              <p class="top"><span>FINSYNC</span><em>Good morning, Peter</em></p>
-              <div class="grid">
-                {apps.map(([, k, v]) => <p><em>{k}</em><strong>{v}</strong></p>)}
-              </div>
-            </div>
+            <div class="fs-one"><Picture {...pic(overview, '440px')} alt="" /></div>
           </div>
         </div>
       </div>
@@ -245,7 +238,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
         <div><p class="ab-eyebrow">{num('lofi')} · Low fidelity</p><h2 class="ab-h">It started as a website.</h2></div>
         <div class="sx-lede"><p>I mapped five areas (Wallet, Cards, Stocks, Splits and Learn) around one dashboard, then wireframed a responsive site.</p></div>
       </header>
-      <figure class="fs-flow"><Picture {...pic(flow, '(min-width: 1100px) 1100px, 92vw')} alt="User flow: the dashboard branches to wallet, card manager, stocks and splits." /></figure>
+      <FinFlow />
       <div class="fs-lofi">
         <figure><Picture {...pic(lofiDesktop, '(min-width: 1100px) 700px, 70vw')} alt="Low-fi desktop landing page." /><figcaption>Desktop</figcaption></figure>
         <figure class="m"><Picture {...pic(lofiMobile, '200px')} alt="Low-fi mobile landing page." /><figcaption>Mobile</figcaption></figure>
@@ -256,20 +249,9 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <section class="ab-card ab-sec" id="feedback">
       <header class="sx-head">
         <div><p class="ab-eyebrow">{num('feedback')} · Feedback</p><h2 class="ab-h">From a website to an app.</h2></div>
-        <div class="sx-lede"><p>My professor and peers pushed for something people could use on the go, so Finsync became a desktop and mobile app. Two more changes came out of the same review.</p></div>
+        <div class="sx-lede"><p>My professor and peers pushed for something people could use on the go, so Finsync became a desktop and mobile app.</p></div>
       </header>
-      <figure class="fs-mid"><Picture {...pic(midMobile, '(min-width: 1100px) 1100px, 92vw')} alt="Mid-fidelity mobile screens: wallet, budget, investments, cards and learn." /></figure>
-      <div class="fs-fixes">
-        <article>
-          <div class="shot dark"><Picture {...pic(midCards, '240px')} alt="Your cards: two cards and an Add more cards button." /></div>
-          <div><p class="ab-eyebrow">Feedback 1</p><h3>More than one card</h3><p>The first design connected a single card. Now you add as many as you have.</p></div>
-        </article>
-        <article>
-          <div class="shot"><Picture {...pic(fbLearn, '240px')} alt="Main menu with Learn as its own item." /></div>
-          <div><p class="ab-eyebrow">Feedback 2</p><h3>Learn gets its own page</h3><p>Hidden inside Help, hardly anyone found it. It moved into the main menu.</p></div>
-        </article>
-      </div>
-      <figure class="fs-midd"><Picture {...pic(midDashboard, '(min-width: 1100px) 1100px, 92vw')} alt="Mid-fidelity desktop dashboard." /><figcaption>Mid-fi desktop dashboard</figcaption></figure>
+      <WebToApp />
     </section>
 
     <!-- 05 · Testing -->

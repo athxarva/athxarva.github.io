@@ -1,0 +1,101 @@
+/* sorcea: dark mode. Every rule starts with :root[data-theme='dark'] body.sheet.case.sorcea */
+/* The brand teal is too dark for text on black, so --brand is a light tint of it here.
+   Solid fills go back to the real teal (--teal), and lime fills keep dark text (--on-lime). */
+:root[data-theme='dark'] body.sheet.case.sorcea {
+  --teal: #34505c;
+  --on-lime: #18171c;
+  --card: #191919;
+  --brand: #a9c8d4;
+  --brand-2: #7f9aa5;
+  --brand-soft: #22313a;
+  --cs-accent: var(--brand);
+}
+/* Lime, deep enough for white letters to sit on. */
+:root[data-theme='dark'] body.sheet.case.sorcea :is(.hl, .ab-state span) { background: linear-gradient(transparent 60%, #6d7317 60%); }
+
+/* ── Hero ── */
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-eyebrow { color: #c3d46c; }
+:root[data-theme='dark'] body.sheet.case.sorcea .sixty.open .drop .ic,
+:root[data-theme='dark'] body.sheet.case.sorcea .sixty .listen.playing .ic { border-color: var(--teal); background: var(--teal); }
+@media (hover: hover) {
+  :root[data-theme='dark'] body.sheet.case.sorcea .sixty .head .cell:hover .ic { border-color: var(--teal); background: var(--teal); }
+}
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-band {
+  background:
+    radial-gradient(90% 70% at 50% 0%, #e4eb5c 0%, transparent 70%),
+    linear-gradient(var(--lime), #b9be4c 45%, #4a4d1c 80%, #0b0b0b);
+}
+
+/* ── Story ── */
+/* The pixel icons are drawn in teal and white; flipped, they become light teal and black. */
+:root[data-theme='dark'] body.sheet.case.sorcea .pond { filter: invert(1) hue-rotate(180deg); }
+:root[data-theme='dark'] body.sheet.case.sorcea :is(.sr-chips li, .sr-ds) { background: #232323; box-shadow: 0 0 0 1px var(--line), 0 24px 48px -20px #000; border-color: transparent; }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-ds .tr { border-bottom-color: rgba(255, 255, 255, 0.07); }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-ds .th { background: #2b2b2b; }
+
+/* ── Cards ── */
+:root[data-theme='dark'] body.sheet.case.sorcea :is(.sr-people li, .sr-tabs, .sr-nums div, .sr-walls li, .sr-vs, .sr-path, .sr-fstats div, .sr-map, .sr-rename, .sr-crop, .sr-plan div, .ab-stats div) { background-color: var(--card); }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-people li:hover { box-shadow: 0 18px 36px -24px #000; }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-people .f2 { background: #34371a; }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-people .f3 { background: #2b2b2b; }
+
+/* Research */
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-tabs .strip { background: #242424; }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-tabs .strip span.on { background: var(--card); }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-day.switching .strip span.on { background: var(--lime); color: var(--on-lime); }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-tabs .head { box-shadow: 0 0 0 2px var(--card); }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-tabs .head::before { box-shadow: 0 0 0 2px var(--card); }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-tabs .seg::after { background: repeating-linear-gradient(-45deg, transparent 0 5px, rgba(52, 80, 92, 0.25) 5px 7px); }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-vs-switch { background: #2b2b2b; }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-vs[data-on='us'] .sr-vs-switch i { background: var(--teal); }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-vs-rows .them i { background: #2b2b2b; color: #a3abb0; }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-vs-rows .us i { color: var(--on-lime); }
+
+/* What testing showed */
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-path li { --bg: #232323; }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-path li.end { --bg: var(--lime); --fg: var(--on-lime); }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-path li.end > span { color: var(--teal); }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-path .fork { border-color: #465a63; }
+
+/* Feedback. The close-ups are product screens, so their marker stays the real teal. */
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-crop-box { border-color: var(--teal); }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-crop-n b { color: var(--on-lime); }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-pivot { color: var(--on-lime); }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-pivot span { color: var(--teal); }
+
+/* Deep dive */
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-map .q button { background: #202020; }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-map .q button[aria-pressed='true'] { background: #2b2b2b; }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-map .q .ic { background: transparent; }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-map .fld { background: #202020; }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-map .fld.on { background: var(--brand-soft); }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-map .prod { border-color: #465a63; background: #202020; }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-map .prod.on { border-color: var(--lime); background: #2a2c14; }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-map .prod li { background: #333; }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-map .prod em { background: #0b0b0b; }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-map .wires path.hot { outline: none; stroke: var(--lime); }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-cant li { border-color: #5a5f62; }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-rename s { background: #2b2b2b; }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-rename b { color: var(--on-lime); }
+
+/* ── Skyn prototypes: the stage and the bar go dark; the window and the state cards stay as designed. ── */
+:root[data-theme='dark'] body.sheet.case.sorcea [data-skyn] .sk {
+  border-color: transparent;
+  background-color: var(--card);
+  background-image: linear-gradient(var(--stage-grid-c) 1px, transparent 1px), linear-gradient(90deg, var(--stage-grid-c) 1px, transparent 1px);
+}
+:root[data-theme='dark'] body.sheet.case.sorcea [data-skyn] .frame { background: rgba(255, 255, 255, 0.09); box-shadow: 0 30px 60px -24px #000; }
+:root[data-theme='dark'] body.sheet.case.sorcea [data-skyn][popover] { background: #0b0b0b; }
+:root[data-theme='dark'] body.sheet.case.sorcea [data-skyn] .cap { color: #c2c2c2; }
+:root[data-theme='dark'] body.sheet.case.sorcea [data-skyn] .cap b { color: #f2f2f3; }
+:root[data-theme='dark'] body.sheet.case.sorcea [data-skyn] .cap button:focus-visible { outline-color: #f2f2f3; }
+:root[data-theme='dark'] body.sheet.case.sorcea [data-skyn] .modes { background: #2b2b2b; }
+:root[data-theme='dark'] body.sheet.case.sorcea [data-skyn] .modes button { color: #c2c2c2; }
+:root[data-theme='dark'] body.sheet.case.sorcea [data-skyn] .modes button:hover { color: #fff; }
+:root[data-theme='dark'] body.sheet.case.sorcea [data-skyn] .modes [aria-pressed='true'], :root[data-theme='dark'] body.sheet.case.sorcea [data-skyn] .modes [aria-pressed='true']:hover { background: #f2f2f3; color: #0a0a0a; }
+:root[data-theme='dark'] body.sheet.case.sorcea [data-skyn] .cap .round { border-color: #4a4a4c; background: #232323; color: #f2f2f3; }
+:root[data-theme='dark'] body.sheet.case.sorcea [data-skyn] .cap .round:hover { border-color: #f2f2f3; }
+:root[data-theme='dark'] body.sheet.case.sorcea [data-skyn] .cap .round[aria-disabled='true'] { border-color: #2f2f31; color: #6a6a6e; }
+:root[data-theme='dark'] body.sheet.case.sorcea [data-skyn] .cap .round.hint { border-color: #f2f2f3; background: #f2f2f3; color: #0a0a0a; }
+/* The screens never inherit the page's light text. */
+:root[data-theme='dark'] body.sheet.case.sorcea [data-skyn] .win { color: #0a0a0a; }

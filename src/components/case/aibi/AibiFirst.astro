@@ -54,6 +54,7 @@ const flow = [
 ---
 
 <div class="aibi-walk first" data-flow data-skyn>
+  <SkynControls flow={flow.map(({ title, text }) => ({ title, text }))} />
   <div class="sk">
     <div class="frame">
       <div class="win" data-flow-screen role="img" aria-label={flow[0].alt}>
@@ -143,7 +144,6 @@ const flow = [
       </div>
     </div>
   </div>
-  <SkynControls flow={flow.map(({ title, text }) => ({ title, text }))} />
 </div>
 <p class="aibi-note">Redrawn after the project from the first design we tested. Sample data.</p>
 

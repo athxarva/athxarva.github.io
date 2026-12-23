@@ -1,0 +1,73 @@
+/* asu: dark mode. Every rule starts with :root[data-theme='dark'] body.sheet.case.asu */
+
+/* Maroon stays for solid fills; as text it becomes a lighter tint. */
+:root[data-theme='dark'] body.sheet.case.asu {
+  --maroon: #8c1d40;
+  --brand: #f0a0b6;
+  --brand-2: #c76b86;
+  --brand-soft: #3d1825;
+  --cs-accent: var(--brand);
+  --maroon-lines: linear-gradient(rgba(240, 160, 182, 0.07) 1px, transparent 1px) -1px -1px / 32px 32px, linear-gradient(90deg, rgba(240, 160, 182, 0.07) 1px, transparent 1px) -1px -1px / 32px 32px;
+}
+/* Light text runs over the band, so the gold is a deep one. */
+:root[data-theme='dark'] body.sheet.case.asu .ab-state span { background: linear-gradient(transparent 60%, #7d5c00 60%); }
+:root[data-theme='dark'] body.sheet.case.asu .sixty :is(.listen.playing, [aria-expanded='true']) .ic { border-color: var(--maroon); background: var(--maroon); }
+@media (hover: hover) {
+  :root[data-theme='dark'] body.sheet.case.asu .sixty .head .cell:hover .ic { border-color: var(--maroon); background: var(--maroon); }
+}
+:root[data-theme='dark'] body.sheet.case.asu .as-live { background: var(--maroon); }
+:root[data-theme='dark'] body.sheet.case.asu .as-live:hover { background: #a3284f; }
+
+/* Cards and stages */
+:root[data-theme='dark'] body.sheet.case.asu :is(.as-pains li, .as-who em, .as-craft figure, .as-learn li, .as-trade, .as-tests [role='tab']) { background: var(--sx-card); }
+:root[data-theme='dark'] body.sheet.case.asu :is(.as-strip.phones, .as-strip.mocks, .as-craft .icons li, .as-tests .stage) { background-color: var(--sx-card); }
+:root[data-theme='dark'] body.sheet.case.asu :is(.as-rename, .as-impact div) { border-color: rgba(240, 160, 182, 0.2); background: var(--maroon-lines), var(--sx-card); }
+:root[data-theme='dark'] body.sheet.case.asu :is(.as-rename s, .as-rename .names span) { color: #93838a; }
+:root[data-theme='dark'] body.sheet.case.asu .as-tests [role='tab'][aria-selected='true'] { border-left-color: var(--brand); }
+:root[data-theme='dark'] body.sheet.case.asu :is(.nx-stage, .nv-walk .sk) {
+  border-color: var(--line);
+  background-color: var(--sx-card);
+  background-image: linear-gradient(var(--stage-grid-c) 1px, transparent 1px), linear-gradient(90deg, var(--stage-grid-c) 1px, transparent 1px);
+}
+:root[data-theme='dark'] body.sheet.case.asu .nv-walk .frame { background: rgba(255, 255, 255, 0.08); box-shadow: none; }
+
+/* The drawings are transparent with dark lines, so they sit on the same cream plate as the research ones. */
+:root[data-theme='dark'] body.sheet.case.asu :is(.as-craft .tall, .as-craft .icons) picture { box-sizing: content-box; margin: -10px; padding: 10px; border-radius: 4px; background: #fbf6f0; }
+:root[data-theme='dark'] body.sheet.case.asu .as-craft .icons picture { margin-bottom: -6px; padding-bottom: 6px; }
+
+/* Story */
+:root[data-theme='dark'] body.sheet.case.asu :is(.as-wall li, .as-ask p) { background: var(--sx-raised); box-shadow: none; }
+:root[data-theme='dark'] body.sheet.case.asu [data-beat='2'] .as-wall li { color: #a3a3a9; }
+:root[data-theme='dark'] body.sheet.case.asu [data-beat='2'] .as-wall li:nth-child(3n + 1) { animation-name: as-weigh-dark; }
+@keyframes as-weigh-dark { 0%, 70%, 100% { border-color: var(--line); } 35% { border-color: var(--brand-2); background: #3a3236; } }
+:root[data-theme='dark'] body.sheet.case.asu [data-beat='3'] .as-wall li.pick { border-color: rgba(255, 255, 255, 0.16); }
+:root[data-theme='dark'] body.sheet.case.asu [data-beat='3'] .as-wall .why { background: #3b3015; color: #f5e6bd; }
+:root[data-theme='dark'] body.sheet.case.asu [data-beat='3'] .as-ask p { border-color: #a37d10; background: #2e2611; }
+:root[data-theme='dark'] body.sheet.case.asu .as-ask b { color: #a9a9af; }
+:root[data-theme='dark'] body.sheet.case.asu .as-q { color: #191919; }
+
+/* The product's own screens stay light, with their own dark text. */
+:root[data-theme='dark'] body.sheet.case.asu :is(.as-browser, .nv-walk .win, .nx-card, .as-tests .nc) {
+  --ink: #1b1a1f;
+  --ink-2: #55535c;
+  --muted: #6f6d78;
+  --line: #e7e6eb;
+  --brand: #8c1d40;
+  --brand-soft: #f7e9ee;
+  color: #191919;
+  color-scheme: light;
+}
+
+/* Walkthrough controls, in the page and full screen */
+:root[data-theme='dark'] body.sheet.case.asu .nv-walk[popover] { background: var(--canvas); }
+:root[data-theme='dark'] body.sheet.case.asu .nv-walk .cap { color: var(--ink-2); }
+:root[data-theme='dark'] body.sheet.case.asu .nv-walk .cap b { color: var(--ink); }
+:root[data-theme='dark'] body.sheet.case.asu .nv-walk .modes { background: var(--sx-raised); }
+:root[data-theme='dark'] body.sheet.case.asu .nv-walk .modes button { color: var(--ink-2); }
+:root[data-theme='dark'] body.sheet.case.asu .nv-walk .modes button:hover { color: var(--ink); }
+:root[data-theme='dark'] body.sheet.case.asu .nv-walk .modes button[aria-pressed='true'] { background: var(--ink); color: #111; }
+:root[data-theme='dark'] body.sheet.case.asu .nv-walk .round { border-color: rgba(255, 255, 255, 0.22); background: var(--sx-raised); color: var(--ink); }
+:root[data-theme='dark'] body.sheet.case.asu .nv-walk .round:hover { border-color: var(--ink); }
+:root[data-theme='dark'] body.sheet.case.asu .nv-walk .round[aria-disabled='true'] { border-color: var(--line); color: #6b6b70; }
+:root[data-theme='dark'] body.sheet.case.asu .nv-walk .round.hint { border-color: var(--ink); background: var(--ink); color: #111; }
+:root[data-theme='dark'] body.sheet.case.asu .nv-walk .cap button:focus-visible { outline-color: var(--ink); }

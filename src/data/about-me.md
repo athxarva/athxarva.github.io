@@ -72,8 +72,8 @@ or data-heavy workflows and making them clear, trustworthy and useful.
 - Mapped 30+ user flows and restructured the information architecture of major
   ASU landing pages based on moderated testing, which cut bounce rates by 44%.
 - Case studies: /projects/careercatalyst (ASU Navigator) and
-  /projects/azwaterchatbot (Arizona Water Chatbot). The AMA Phoenix case
-  study is /projects/ama.
+  /projects/azwaterchatbot (Arizona Water Chatbot). The AMA Phoenix
+  project is on Behance: https://www.behance.net/gallery/224792875/AMA-Phoenix-UX-Development
 
 ### eBizzbuddy Infotech, UI/UX Designer (Pune, May 2022 – Jul 2023)
 - Designed 10+ responsive web and mobile apps for B2B and B2C clients, with a
@@ -159,7 +159,9 @@ pathway, but that was too much to build, so the launched one is simpler. I did r
 wireframes, prioritised user stories and usability testing. Testing renamed it:
 people read "Pathway Builder" as a tool that would generate brand-new courses.
 It launched in July 2025, free for anyone. There are no post-launch numbers to
-share.
+share. After the project I explored a next version of the course card: its place in
+the order, the reason it was picked, and a way to swap it by saying what's off. That part never
+launched and hasn't been tested.
 
 ### Arizona Water Chatbot (/projects/azwaterchatbot)
 An AI chatbot that answers Arizona residents' questions about water, with ASU's
@@ -178,10 +180,14 @@ source on every claim.
 - Finsync (/projects/finsync): a finance app concept from a product design
   course (Aug – Nov 2024) that puts expenses, budgets, splits and investments
   in one place.
-- Tesla usability study (/projects/tesla): coursework (2023). Seven
-  participants surfaced 25+ usability issues on tesla.com's vehicle pages; the
-  redesign puts real price, availability and saved designs up front.
-- AMA Phoenix website redesign (/projects/ama): design lead on a team of seven.
+- Tesla usability study (/projects/tesla): coursework (2023). A heuristic
+  review, an accessibility audit, a survey of 11 and tests with seven people on
+  tesla.com's car pages. They finished 76% of nine tasks and hit 25 problems.
+  The redesign has a fix for each: real price first, cars in stock on the car
+  page, comparing base models, and saving a build without an email. It's a
+  prototype and hasn't been tested.
+- AMA Phoenix website redesign (on Behance:
+  https://www.behance.net/gallery/224792875/AMA-Phoenix-UX-Development): design lead on a team of seven.
   Career and Resources got places in the menu because people couldn't find the
   job board. The redesign was tested but didn't launch.
 

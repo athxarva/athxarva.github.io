@@ -1,6 +1,6 @@
 ---
-// The bar under each Skyn prototype: watch the walkthrough (the default) or explore the screens yourself.
-// Used by SkynRedraw and SkynFinalRedraw; scripts/skyn-walk.ts runs both modes.
+// The bar above every walkthrough: the step's name on the left, controls on the right. Watch the walkthrough (the default) or explore the screens yourself.
+// scripts/skyn-walk.ts runs both modes. Each step's `text` is only for screen readers.
 interface Props {
   flow: { title: string; text: string }[];
 }
@@ -8,12 +8,11 @@ const { flow } = Astro.props;
 ---
 
 <div class="cap">
+  <p><span class="count"><span data-flow-n>01</span>/{String(flow.length).padStart(2, '0')}</span><b data-flow-now>{flow[0].title}</b><span class="sr-only" data-flow-desc>{flow[0].text}</span></p>
   <div class="modes" role="group" aria-label="How to view this prototype">
     <button type="button" data-mode="watch" aria-pressed="true">Walkthrough</button>
     <button type="button" data-mode="explore" aria-pressed="false">Explore</button>
   </div>
-  <p><b data-flow-now>{flow[0].title}</b><span data-flow-desc>{flow[0].text}</span></p>
-  <span class="count"><span data-flow-n>01</span> of {String(flow.length).padStart(2, '0')}</span>
   <button type="button" class="round pp" data-flow-pp aria-label="Pause">
     <svg class="pause" viewBox="0 0 16 16"><rect x="3.5" y="3" width="3" height="10" rx="1" /><rect x="9.5" y="3" width="3" height="10" rx="1" /></svg>
     <svg class="play" viewBox="0 0 16 16"><path d="M5 3.2v9.6a.6.6 0 0 0 .9.5l7.4-4.8a.6.6 0 0 0 0-1L5.9 2.7a.6.6 0 0 0-.9.5Z" /></svg>
@@ -52,13 +51,13 @@ const { flow } = Astro.props;
 </script>
 
 <style>
-  .cap { display: flex; align-items: center; gap: 12px 16px; margin-top: 14px; color: #5f5f5f; font: 400 15px/1.45 'Plus Jakarta Sans', system-ui, sans-serif; }
-  .cap p { flex: 1; margin: 0; font: inherit; color: inherit; }
-  .cap b { margin-right: 10px; color: #0a0a0a; font-weight: 600; }
-  .count { white-space: nowrap; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .cap { display: flex; align-items: center; gap: 12px 8px; margin-bottom: 16px; color: #5f5f5f; font: 400 15px/1.45 'Plus Jakarta Sans', system-ui, sans-serif; }
+  .cap p { display: flex; flex: 1; align-items: baseline; gap: 12px; min-width: 0; margin: 0; font: inherit; color: inherit; }
+  .cap b { color: #0a0a0a; font-size: 18px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
+  .count { flex: none; font-size: 14px; font-variant-numeric: tabular-nums; }
   button { border: 0; color: #0a0a0a; font: inherit; cursor: pointer; }
   button:focus-visible { outline: 2px solid #0a0a0a; outline-offset: 2px; }
-  .modes { display: flex; flex: none; padding: 3px; border-radius: 99px; background: #ededed; }
+  .modes { display: flex; flex: none; padding: 3px; border-radius: 99px; background: #ededed; margin-right: 4px; }
   .modes button { height: 38px; padding: 0 16px; border-radius: 99px; background: none; color: #5f5f5f; font-size: 14px; font-weight: 600; }
   .modes button:hover { color: #0a0a0a; }
   .modes [aria-pressed='true'] { background: #0a0a0a; color: #fff; }
@@ -78,10 +77,11 @@ const { flow } = Astro.props;
   :global([data-skyn][popover] > :is(.sk, .cap)) { width: min(100%, calc((100vh - 110px) * 1.56)); max-width: none; margin-inline: auto; }
   @media (max-width: 720px) {
     .cap { flex-wrap: wrap; }
-    .modes { width: 100%; }
+    /* Two rows: the step name beside the round buttons, then the switch. */
+    .cap p { flex: 1 1 90px; gap: 8px; }
+    .cap b { font-size: 16px; }
+    .modes { order: 1; flex: 1 0 100%; margin: 0; }
     .modes button { flex: 1; }
-    .cap p { flex: 1 0 100%; }
-    .count { margin-right: auto; }
   }
 
   /* Explore: the cursor goes away, a ring marks the next thing to click, and small screens scroll sideways. */

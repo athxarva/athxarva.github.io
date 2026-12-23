@@ -98,12 +98,14 @@ export const others: Other[] = [
   {
     href: '/projects/tesla',
     title: 'Tesla Usability Study',
-    subtitle: 'How I made a great website better',
+    subtitle: 'What seven people struggled with on tesla.com',
     tag: 'Coursework',
     cover: '/images/projects/tesla.png',
   },
   {
-    href: '/projects/ama',
+    // No page here: the project lives on Behance.
+    href: 'https://www.behance.net/gallery/224792875/AMA-Phoenix-UX-Development',
+    external: true,
     title: 'AMA Phoenix Website Redesign',
     subtitle: 'Giving careers a place in the menu',
     tag: 'B2C',

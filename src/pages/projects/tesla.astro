@@ -1,5 +1,6 @@
 ---
 // Tesla.com usability study (coursework, Aug–Dec 2023).
+// Numbers come from the study's own files: heuristic table, accessibility sheet, survey, test plan and testing sheet.
 // Built on the AiBi system (aibi.css + tesla.css). Content from the old atharvawagh.com page;
 // low-fi wireframes captured from it, build pages and the "before" frame from ~/Downloads.
 import { Picture } from 'astro:assets';
@@ -11,10 +12,12 @@ import CaseSidebar from '../../components/case/CaseSidebar.astro';
 import SectionPill from '../../components/case/SectionPill.astro';
 import '../../styles/aibi.css';
 import '../../styles/tesla.css';
+import '../../styles/dark/tesla.css';
 import BuildDemo from '../../components/case/tesla/BuildDemo.astro';
+import FindingsTable from '../../components/case/tesla/FindingsTable.astro';
+import ModelPage from '../../components/case/tesla/ModelPage.astro';
+import TeslaWalk from '../../components/case/tesla/TeslaWalk.astro';
 
-import heroShot from '../../assets/tesla/hifi-dashboard.jpg';
-import mockup from '../../assets/tesla/mockup.png';
 import min1 from '../../assets/tesla/minimalism-1.png';
 import min2 from '../../assets/tesla/minimalism-2.png';
 import vis1 from '../../assets/tesla/visibility-1.png';
@@ -23,10 +26,6 @@ import recog from '../../assets/tesla/recognition.png';
 import pBuyer from '../../assets/tesla/persona-buyer.jpg';
 import pOwner from '../../assets/tesla/persona-owner.jpg';
 import pFan from '../../assets/tesla/persona-enthusiast.jpg';
-import lofiListing from '../../assets/tesla/lofi-listing.png';
-import lofiNav from '../../assets/tesla/lofi-nav.png';
-import lofiMenu from '../../assets/tesla/lofi-menu.png';
-import order from '../../assets/tesla/hifi-order.jpg';
 
 const sections = [
   { id: 'overview', label: 'Overview' },
@@ -36,42 +35,55 @@ const sections = [
   { id: 'research', label: 'Survey' },
   { id: 'personas', label: 'Personas' },
   { id: 'testing', label: 'Usability testing' },
+  { id: 'findings', label: 'Problems and fixes' },
   { id: 'iterations', label: 'Iterations' },
   { id: 'redesign', label: 'Redesign' },
   { id: 'learnings', label: 'Learnings' },
 ];
 const num = (id: string) => String(sections.findIndex((s) => s.id === id)).padStart(2, '0');
 
-const glance = [['7', 'people tested in person'], ['77%', 'task success on tesla.com', 'Usability test', '7 people'], ['25+', 'usability issues found', 'Usability test', '7 people']];
-const fit = ['UX research and redesign', 'Automotive e-commerce', 'Audit → redesign'];
+const glance = [['7', 'people tested on nine tasks'], ['76%', 'of tasks finished on tesla.com', 'Usability test', '7 people'], ['25', 'problems found, each with a fix', 'Usability test', '7 people']];
+const fit = ['Usability study', 'Accessibility audit', 'Prototype of the fixes'];
 const meta = [
-  ['Role', 'UX research, redesign'],
+  ['Role', 'Usability research, redesign'],
   ['Timeline', 'Aug – Dec 2023'],
   ['Context', 'Coursework'],
   ['Tools', 'Figma, Google Docs, Zoom'],
 ];
 
 const brief = {
-  problem: 'Tesla.com showed a price with estimated gas savings already taken off. It also forgot the car you built unless you signed up.',
-  role: 'UX research and redesign. I audited the site, surveyed buyers, tested it and redesigned the build and checkout pages.',
-  outcome: 'Testing the live site found 25+ issues, with 77% task success. The redesign is a prototype. I have no after number for it.',
+  problem: 'People like how tesla.com looks. But it showed a price with gas savings already taken off, hid the cars in stock, and forgot the car you built unless you signed up.',
+  role: 'Usability research, then a redesign. I audited the site, surveyed buyers, wrote the test plan, ran the sessions and prototyped the fixes.',
+  outcome: 'Seven people finished 76% of nine tasks and ran into 25 problems. Each one has a fix in the redesign. It’s a prototype, so I have no after number for it.',
   limitLabel: 'Constraint',
   tradeoff: 'A small coursework study: 7 testers and 11 survey answers. Enough to find problems, not to speak for every buyer.',
   decisions: [
     ['Show the real price first', 'Starting price and total price now come before any savings.'],
-    ['Save without signing up', 'Finding a build again meant remembering it or giving an email. Now you can save it or share it.'],
-    ['Show people where they are', 'Everyone flagged navigation. I added breadcrumbs, search and recently viewed cars.'],
+    ['Save without signing up', 'Five of seven people hit the email wall. Now you can save a build, or come back to it with a code.'],
+    ['Four clear ways in', 'Build, buy from stock, get help or compare. Each car page starts with those four.'],
   ] as [string, string][],
 };
 
 const methods = ['Heuristic audit', 'WCAG audit', 'Survey', 'Personas and stories', 'Usability testing'];
-const tasks = ['Customise a chosen Tesla model', 'Check inventory, availability and pricing', 'Manage an owner account and updates', 'Find detailed specs in the Learn section'];
+// The tasks after feedback on the first test plan: three scenarios, nine tasks.
+const scenarios: [string, string[]][] = [
+  ['You want to buy a Model S', ['Compare it with the Model 3', 'Build it to a given spec', 'Check its availability and price']],
+  ['You’re deciding on a Model 3', ['Build one, then compare price and delivery', 'Find a similar one in stock', 'Use Help me choose']],
+  ['You love cars and want to learn', ['Find the Roadster’s full specs', 'Learn about the pickup truck', 'Find out what Fleet offers']],
+];
 
-const sev = ['None', 'Cosmetic', 'Minor', 'Major', 'Catastrophic'];
+// Rated against five levels in the 2023 review.
+const levels = ['Poor', 'Subpar', 'Average', 'Good', 'Excellent'];
+const heuristics: [string, number][] = [
+  ['Recognition rather than recall', 1], ['Help and documentation', 1],
+  ['Visibility of system status', 2], ['Consistency and standards', 2], ['Error prevention', 2],
+  ['Flexibility and efficiency', 3], ['Error recovery', 3],
+  ['Aesthetic and minimalist design', 4], ['Match with the real world', 4], ['User control and freedom', 4],
+];
 const issues = [
-  { s: 3, h: 'Recognition rather than recall', t: 'No history of cars you looked at. To find a build you liked, you have to remember it or sign up to save it. I rated it major, not catastrophic. People can still finish, but it hits anyone comparing cars over several visits, and it comes back each time.', imgs: [[recog, 'The “Save your design” dialog asks for an email.']] },
-  { s: 3, h: 'Visibility of system status', t: 'Availability is never shown, and the headline price already subtracts estimated gas savings.', imgs: [[vis1, 'Model S “from $71,090” after estimated gas savings.'], [vis2, 'An estimated delivery window, but no stock.']] },
-  { s: 0, h: 'Aesthetic and minimalist design', t: 'Clean, confident and well shot. Car landing pages could balance their white space better.', imgs: [[min1, 'Model S landing page.'], [min2, 'Model X landing page.']] },
+  { s: 1, h: 'Recognition rather than recall', t: 'No history of cars you looked at. To find a build you liked, you have to remember it or sign up to save it.', imgs: [[recog, 'The “Save your design” dialog asks for an email.']] },
+  { s: 2, h: 'Visibility of system status', t: 'Availability is never shown, and the headline price already subtracts estimated gas savings.', imgs: [[vis1, 'Model S “from $71,090” after estimated gas savings.'], [vis2, 'An estimated delivery window, but no stock.']] },
+  { s: 4, h: 'Aesthetic and minimalist design', t: 'Clean, confident and well shot. Car landing pages could balance their white space better.', imgs: [[min1, 'Model S landing page.'], [min2, 'Model X landing page.']] },
 ] as const;
 
 // Survey results, read off the Google Forms charts (11 responses).
@@ -97,36 +109,22 @@ const wcagOther: [string, [string, string][]][] = [
   ]],
 ];
 
+// Everything logged in the 2023 accessibility sheet, by page.
+const pages: [string, number][] = [['Home', 7], ['Inventory', 4], ['Demo drive', 4], ['Order', 3], ['Cybertruck', 3], ['Fleet', 3], ['Roadster', 3], ['Compare', 2], ['Help me choose', 1], ['Semi', 1]];
+
 const personas = [
   [pBuyer, 'Ravi', 'Buyer', 'I want to compare Tesla models so I can pick one that fits my budget and needs.'],
   [pOwner, 'Emily', 'Owner', 'I want detailed specs for my car so I understand what it can do.'],
   [pFan, 'Aditya', 'Enthusiast', 'I want to build my dream Tesla and know when it could be delivered.'],
 ] as const;
 
-const stats = [
-  ['7', 'participants'],
-  ['77%', 'task success'],
-  ['6', 'areas tested'],
-  ['25+', 'usability issues'],
-];
+// Task performance from the testing sheet: how many of the 7 finished each task.
+const success: [string, number][] = [['Compare models', 7], ['Explore', 7], ['Customise a car', 6], ['Learn more', 6], ['Extra features', 6], ['Find the price', 5], ['Check availability', 4], ['Find cars in stock', 4], ['Get back to a car', 3]];
 const quotes = [
-  'How would I know I have to scroll if nothing shows there are more options below?',
+  'I am afraid to click on order or continue because there is no back button, only the Tesla logo.',
   'Will this be reserved or bought if I add my card? It says estimated delivery.',
+  'I had no idea this would be in the inventory.',
   'Constant videos playing make me feel like a lot is going on at once.',
-  'The “choose me” is really great and should be highlighted!',
-];
-
-const lofiMore = [
-  [lofiListing, 'A page per model, with “Available now” and “Help me choose”'],
-  [lofiNav, 'Clearer labels: trade-in, demo drive, fleet, used'],
-  [lofiMenu, 'Every car listed in the Vehicles menu'],
-] as const;
-
-const fixes = [
-  ['Real price first', 'Starting price and total price, before any savings.', 'Visibility'],
-  ['Save and share', 'Save a build without signing up, or send it to someone.', 'Recognition'],
-  ['Recently viewed', 'The cars you looked at, a tap away.', 'Recognition'],
-  ['You are here', 'Breadcrumbs and search, saved items and profile in the nav.', 'Navigation'],
 ];
 
 const proto =
@@ -135,18 +133,19 @@ const proto =
 const learnings = [
   ['Great UI can hide UX debt', 'The site looks excellent. The heuristics found where it still gets in the way.'],
   ['Accessibility is a standard', 'WCAG turned “feels fine” into a list: two Level A failures and one AA, on the home page alone.'],
-  ['Watch, don’t ask', 'The audit found the price and saving problems. Watching people showed me where they got lost.'],
+  ['Watch, don’t ask', 'Everyone praised the design. Watching them showed that only one could finish.'],
+  ['Next time, test the fixes', 'I’d test in rounds, with people outside Tesla’s fans, and run the same nine tasks on the redesign.'],
 ];
 
 const next = [
   { title: 'ASU Navigator', kind: 'AI, B2C', href: '/projects/careercatalyst' },
   { title: 'Sorcea Labs', kind: 'B2B, Dashboards', href: '/projects/sorcea' },
-  { title: 'AMA Phoenix', kind: 'Website redesign', href: '/projects/ama' },
+  { title: 'Arizona Water Chatbot', kind: 'Research, redesign', href: '/projects/azwaterchatbot' },
 ];
 const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif', 'webp'] as const, fallbackFormat: 'webp' as const, widths: [...new Set([400, 800, 1200, 1800].filter((w) => w < img.width).concat(Math.min(img.width, 2000)))], sizes, alt: '' });
 ---
 
-<CaseStudy title="Tesla Usability Study" description="A usability, accessibility and redesign study of tesla.com's car pages." next={next} bodyClass="aibi tesla sheet nav-in" showHeader={false}>
+<CaseStudy title="Tesla Usability Study" description="A usability study of tesla.com's car pages: 7 people, nine tasks, 25 problems and a fix for each." next={next} bodyClass="aibi tesla sheet nav-in" showHeader={false}>
   <Fragment slot="head">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400;500&display=swap" />
   </Fragment>
@@ -157,17 +156,20 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
   <main class="ab-main">
     <section class="ab-card ab-sec tx-hero" id="overview">
       <div class="tx-hero-text">
-        <p class="tx-eyebrow">Coursework · Usability · 2023</p>
-        <h1 class="tx-h1">Making a great website better: clear prices, and a way back to the car you liked.</h1>
+        <p class="tx-eyebrow">Usability study · Coursework · 2023</p>
+        <h1 class="tx-h1">Everyone liked how tesla.com looked. Only one person in seven could finish every task.</h1>
         <Brief slug="tesla" {...brief} />
         <Glance stats={glance} fit={fit} />
         <div class="tx-hero-row">
-          <p class="tx-hero-lead">A usability, accessibility and redesign study of tesla.com’s car pages. I audited the site, surveyed buyers, tested it with 7 people and redesigned the build and checkout pages.</p>
+          <p class="tx-hero-lead">A usability study of tesla.com’s car pages: a heuristic review, an accessibility audit, a survey and tests with 7 people. Then I prototyped a fix for every problem they hit.</p>
           <dl class="tx-hero-meta">{meta.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         </div>
       </div>
-      <figure class="tx-band">
-        <Picture {...pic(mockup, '(min-width: 1200px) 1200px, 100vw')} alt="The redesigned Model S page on a laptop." loading="eager" />
+      <figure class="tx-band" role="img" aria-label="The redesigned Model S page: a photo of the car with four tiles below it, Build your own, Available now, Help me choose and Compare Model S.">
+        <div class="tx-browser" aria-hidden="true">
+          <p class="bar"><i></i><i></i><i></i><span>tesla.com/models</span></p>
+          <div class="aibi-walk tw live"><div class="sk"><div class="win"><div class="pane tw-model on"><ModelPage /></div></div></div></div>
+        </div>
       </figure>
     </section>
 
@@ -208,7 +210,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
       <ol class="tx-methods">{methods.map((m, i) => <li><span>0{i + 1}</span>{m}</li>)}</ol>
       <div class="tx-plan">
         <div class="hyp"><p class="ab-eyebrow">Hypothesis</p><p>Clearer navigation and more accessible information will help people compare models and pick one that fits their budget and needs.</p></div>
-        <div class="tasks"><p class="ab-eyebrow">Tasks</p><ol>{tasks.map((t, i) => <li><span>0{i + 1}</span>{t}</li>)}</ol></div>
+        <ol class="scen">{scenarios.map(([h, ts]) => <li><b>{h}</b><ul>{ts.map((t) => <li>{t}</li>)}</ul></li>)}</ol>
       </div>
     </section>
 
@@ -216,16 +218,18 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <section class="ab-card ab-sec" id="heuristics">
       <header class="sx-head">
         <div><p class="ab-eyebrow">{num('heuristics')} · Heuristic audit</p><h2 class="ab-h">Beautiful, but it forgets you.</h2></div>
-        <div class="sx-lede"><p>Nielsen’s 10 heuristics, each finding rated 0 to 4. The worst two, both rated 3, were about memory and honesty, not looks.</p></div>
+        <div class="sx-lede"><p>Looks scored well against Nielsen’s 10 heuristics. Remembering you and helping you scored worst.</p></div>
       </header>
-      <ol class="tx-scale" aria-label="Severity scale">{sev.map((s, i) => <li class={`s${i}`}><b>{i}</b>{s}</li>)}</ol>
+      <ul class="tx-heur" aria-label="Rating for each heuristic">
+        {heuristics.map(([h, n]) => <li class={`h${n}`}><span class="k">{h}</span><span class="m" aria-hidden="true">{levels.map((_, i) => <i class:list={{ on: i < n }}></i>)}</span><span class="v">{levels[n - 1]}</span></li>)}
+      </ul>
       <div class="tx-issues">
         {issues.map((it) => (
-          <article class={`s${it.s}`}>
+          <article class={`h${it.s}`}>
             <div class:list={['m', { two: it.imgs.length > 1 }]}>
               {it.imgs.map(([img, alt]) => <figure><Picture {...pic(img, '(min-width: 1100px) 300px, 90vw')} alt={alt} /></figure>)}
             </div>
-            <span class="tx-sev"><b>{it.s}</b>{sev[it.s]}</span>
+            <span class="tx-sev">{levels[it.s - 1]}</span>
             <h3>{it.h}</h3>
             <p>{it.t}</p>
           </article>
@@ -237,7 +241,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <section class="ab-card ab-sec" id="accessibility">
       <header class="sx-head">
         <div><p class="ab-eyebrow">{num('accessibility')} · Accessibility</p><h2 class="ab-h">The home page didn’t meet Level A.</h2></div>
-        <div class="sx-lede"><p>I audited the home page against WCAG 2.0. It failed two Level A criteria and one AA. My 2023 audit had some levels wrong, and I’ve corrected them here. Testing added more: no search, no back button and no visible scrollbar.</p></div>
+        <div class="sx-lede"><p>I logged 31 issues on 10 pages. Checked again against WCAG 2.0, the home page alone fails two Level A criteria and one AA.</p></div>
       </header>
       <div class="tx-a11y">
         <ol class="tx-levels">
@@ -260,7 +264,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
           ))}
         </table>
       </div>
-      <p class="tx-also"><span>Testing added</span><em>No search</em><em>No back button</em><em>No visible scrollbar</em></p>
+      <p class="tx-also"><span>Issues by page</span>{pages.map(([k, n]) => <em>{k} <b>{n}</b></em>)}</p>
     </section>
 
     <!-- 04 · Survey -->
@@ -316,45 +320,51 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <!-- 06 · Usability testing -->
     <section class="ab-card ab-sec" id="testing">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('testing')} · Usability testing</p><h2 class="ab-h">Everyone flagged navigation.</h2></div>
-        <div class="sx-lede"><p>In-person sessions with real tasks, a facilitator and a note-taker.</p></div>
+        <div><p class="ab-eyebrow">{num('testing')} · Usability testing</p><h2 class="ab-h">Getting back to a car was the hardest task.</h2></div>
+        <div class="sx-lede"><p>I ran 7 sessions in October 2023, five in person and two online. People thought aloud while I timed tasks and noted where they went.</p></div>
       </header>
-      <dl class="tx-stats">{stats.map(([n, l]) => <div><dd>{n}</dd><dt>{l}</dt></div>)}</dl>
-      <MetricTag kind="Usability test" n="7 people" note="In-person sessions on tesla.com, before the redesign." />
-      <ul class="tx-quotes">{quotes.map((q, i) => <li><p>“{q}”</p><span>Participant {i + 1}</span></li>)}</ul>
+      <div class="tx-test">
+        <ul class="tx-success" aria-label="People who finished each task, out of 7">
+          {success.map(([t, n]) => <li class:list={{ low: n <= 4 }}><span class="k">{t}</span><span class="m" aria-hidden="true">{[1, 2, 3, 4, 5, 6, 7].map((i) => <i class:list={{ on: i <= n }}></i>)}</span><span class="v">{n} of 7</span></li>)}
+        </ul>
+        <dl class="tx-facts">
+          <div><dt>7 of 7</dt><dd>found navigation hard</dd></div>
+          <div><dt>6 of 7</dt><dd>complained about the order page</dd></div>
+          <div><dt>6 of 7</dt><dd>wanted a simple cart</dd></div>
+        </dl>
+      </div>
+      <MetricTag kind="Usability test" n="7 people" note="On the live tesla.com, 24–29 October 2023, before the redesign." />
+      <ul class="tx-quotes">{quotes.map((q) => <li><p>“{q}”</p></li>)}</ul>
     </section>
 
-    <!-- 07 · Iterations -->
+    <!-- 07 · Problems and fixes -->
+    <section class="ab-card ab-sec" id="findings">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">{num('findings')} · Problems and fixes</p><h2 class="ab-h">25 problems, and a fix for each.</h2></div>
+        <div class="sx-lede"><p>Each square is one of the seven people. Red ones were blocked, orange ones had real trouble.</p></div>
+      </header>
+      <FindingsTable />
+    </section>
+
+    <!-- 08 · Iterations -->
     <section class="ab-card ab-sec" id="iterations">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('iterations')} · Iterations</p><h2 class="ab-h">One page, four versions.</h2></div>
-        <div class="sx-lede"><p>The build page, rebuilt so you can try it. Switch versions, pick a colour and wheels, and save a build.</p></div>
+        <div><p class="ab-eyebrow">{num('iterations')} · Iterations</p><h2 class="ab-h">One page, three versions.</h2></div>
+        <div class="sx-lede"><p>How the build page got to the final design. Switch versions and try each one.</p></div>
       </header>
       <BuildDemo />
-      <p class="ab-eyebrow tx-sub">More low-fi fixes</p>
-      <ul class="tx-lofi">
-        {lofiMore.map(([img, t]) => <li><figure><Picture {...pic(img, '(min-width: 1100px) 360px, 90vw')} alt="" /></figure><p>{t}</p></li>)}
-      </ul>
     </section>
 
-    <!-- 08 · Redesign -->
+    <!-- 09 · Redesign -->
     <section class="ab-card ab-sec" id="redesign">
       <header class="sx-head">
         <div><p class="ab-eyebrow">{num('redesign')} · Redesign</p><h2 class="ab-h">Every change traces back to a finding.</h2></div>
         <div class="sx-lede"><p><a class="tx-proto" href={proto} target="_blank" rel="noopener">Open the Figma prototype ↗</a></p></div>
       </header>
-      <ul class="tx-fixes">{fixes.map(([h, t, from]) => <li><span>{from}</span><b>{h}</b><p>{t}</p></li>)}</ul>
-      <div class="tx-tabs" data-tabs>
-        <div class="bar" role="tablist">
-          <button type="button" role="tab" aria-selected="true" data-tab="0">Car page</button>
-          <button type="button" role="tab" aria-selected="false" data-tab="1">Checkout</button>
-        </div>
-        <div class="panel" role="tabpanel"><Picture {...pic(heroShot, '(min-width: 1200px) 1040px, 92vw')} alt="Redesigned Model S page." /></div>
-        <div class="panel" role="tabpanel" hidden><Picture {...pic(order, '(min-width: 1200px) 1040px, 92vw')} alt="Redesigned checkout: cash, lease or loan, with a summary and total price." /></div>
-      </div>
+      <TeslaWalk />
     </section>
 
-    <!-- 09 · Learnings -->
+    <!-- 10 · Learnings -->
     <section class="ab-card ab-sec" id="learnings">
       <header class="sx-head">
         <div><p class="ab-eyebrow">{num('learnings')} · Learnings</p><h2 class="ab-h">Improving something already excellent.</h2></div>
@@ -383,23 +393,10 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     addEventListener('resize', update);
   }
 
-  // Frames that scroll inside the page shouldn't hand their wheel to Lenis.
-
   // Survey charts grow in when they reach the screen.
   const charts = document.querySelector<HTMLElement>('[data-charts]');
   if (charts) {
     if (reduce) charts.classList.add('in');
     else new IntersectionObserver((es, io) => es.forEach((e) => { if (e.isIntersecting) { charts.classList.add('in'); io.disconnect(); } }), { threshold: 0.3 }).observe(charts);
   }
-
-  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((box) => {
-    const btns = [...box.querySelectorAll<HTMLButtonElement>('[data-tab]')];
-    const panels = [...box.querySelectorAll<HTMLElement>('[role=tabpanel]')];
-    btns.forEach((b, i) =>
-      b.addEventListener('click', () => {
-        btns.forEach((x, k) => x.setAttribute('aria-selected', String(k === i)));
-        panels.forEach((p, k) => (p.hidden = k !== i));
-      }),
-    );
-  });
 </script>

@@ -94,6 +94,7 @@ const flow = v === 1 ? v1 : v2;
 ---
 
 <div class:list={['aibi-walk', `v${v}`]} data-flow data-skyn>
+  <SkynControls flow={flow.map(({ title, text }) => ({ title, text }))} />
   <div class="sk">
     <div class="frame">
       <div class="win" data-flow-screen role="img" aria-label={flow[0].alt}>
@@ -193,7 +194,6 @@ const flow = v === 1 ? v1 : v2;
       </div>
     </div>
   </div>
-  <SkynControls flow={flow.map(({ title, text }) => ({ title, text }))} />
 </div>
 <p class="aibi-note">Version {v}, redrawn after the project from my original screen. Sample data.</p>
 

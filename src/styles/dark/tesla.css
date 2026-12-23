@@ -1,0 +1,41 @@
+/* tesla: dark mode. Every rule starts with :root[data-theme='dark'] body.sheet.case.tesla */
+/* --brand is a lighter red for text; --red-fill is Tesla's own red, for fills. */
+:root[data-theme='dark'] body.sheet.case.tesla { --brand: #ff8595; --brand-soft: #3d1a20; --red-fill: #e31937; --night: #2b2b2b; }
+:root[data-theme='dark'] body.sheet.case.tesla .mtag { --brand: #ff8595; }
+:root[data-theme='dark'] body.sheet.case.tesla .ab-state span { background: linear-gradient(transparent 60%, #c8102e 60%); }
+:root[data-theme='dark'] body.sheet.case.tesla .sixty.open .drop .ic, :root[data-theme='dark'] body.sheet.case.tesla .sixty .listen.playing .ic, :root[data-theme='dark'] body.sheet.case.tesla .sixty .player .line i { border-color: var(--red-fill); background: var(--red-fill); }
+@media (hover: hover) {
+:root[data-theme='dark'] body.sheet.case.tesla .sixty .head .cell:hover .ic { border-color: var(--red-fill); background: var(--red-fill); }
+}
+/* Cards */
+:root[data-theme='dark'] body.sheet.case.tesla .tx-card, :root[data-theme='dark'] body.sheet.case.tesla .tx-plan > div, :root[data-theme='dark'] body.sheet.case.tesla .tx-plan .scen > li, :root[data-theme='dark'] body.sheet.case.tesla .tx-issues article, :root[data-theme='dark'] body.sheet.case.tesla .tx-levels li:not(.first), :root[data-theme='dark'] body.sheet.case.tesla .tx-personas li, :root[data-theme='dark'] body.sheet.case.tesla .tx-quotes li:not(:first-child), :root[data-theme='dark'] body.sheet.case.tesla .tx-learn li, :root[data-theme='dark'] body.sheet.case.tesla .tx-methods li, :root[data-theme='dark'] body.sheet.case.tesla .tx-charts figure, :root[data-theme='dark'] body.sheet.case.tesla .tx-wcag { background: var(--sx-card); }
+:root[data-theme='dark'] body.sheet.case.tesla .tx-wcag td, :root[data-theme='dark'] body.sheet.case.tesla .tx-wcag .grp th { border-color: var(--line); }
+:root[data-theme='dark'] body.sheet.case.tesla .tx-wcag th { background: #212121; }
+:root[data-theme='dark'] body.sheet.case.tesla .tx-also em { background: var(--sx-card); }
+:root[data-theme='dark'] body.sheet.case.tesla .tx-proto { color: #0b0b0b !important; }
+/* Story card */
+:root[data-theme='dark'] body.sheet.case.tesla .tx-cfg { background: #222; box-shadow: 0 24px 50px -30px #000; }
+:root[data-theme='dark'] body.sheet.case.tesla .tx-cfg .old span, :root[data-theme='dark'] body.sheet.case.tesla .tx-cfg .avail, :root[data-theme='dark'] body.sheet.case.tesla .tx-cfg .gone span { background: #303030; color: var(--ink-2); }
+:root[data-theme='dark'] body.sheet.case.tesla [data-beat='1'] .tx-cfg .old span { background: var(--brand-soft); color: var(--brand); }
+:root[data-theme='dark'] body.sheet.case.tesla .tx-cfg .gone { background: var(--sx-raised); box-shadow: 0 10px 30px -10px #000, 0 0 0 1px var(--line); }
+:root[data-theme='dark'] body.sheet.case.tesla .tx-cfg .gone span { background: #383838; }
+:root[data-theme='dark'] body.sheet.case.tesla .tx-cfg .recent i { background: linear-gradient(160deg, #3a3a3a, #2b2b2b); }
+/* Severity and level colours */
+:root[data-theme='dark'] body.sheet.case.tesla .tx-wcag .lv.aa { background: #3b2213; color: #ffab7a; }
+:root[data-theme='dark'] body.sheet.case.tesla .h1 { --ht: #ff8595; --hb: #3d1a20; }
+:root[data-theme='dark'] body.sheet.case.tesla .h2 { --ht: #ffab7a; --hb: #3b2213; }
+:root[data-theme='dark'] body.sheet.case.tesla .h3 { --ht: #c2c2c2; --hb: #2b2b2b; }
+:root[data-theme='dark'] body.sheet.case.tesla .h4 { --ht: #86d3a3; --hb: #16301f; }
+:root[data-theme='dark'] body.sheet.case.tesla .m i:not(.on) { background: #333336; }
+:root[data-theme='dark'] body.sheet.case.tesla .tx-wcag .lv:not(.aa) { color: var(--brand); }
+/* Charts */
+:root[data-theme='dark'] body.sheet.case.tesla .tx-donut { background: conic-gradient(var(--red-fill) 0 calc(var(--a) * 1%), #5a2a33 0); }
+:root[data-theme='dark'] body.sheet.case.tesla .tx-donut::before { background: var(--sx-card); }
+:root[data-theme='dark'] body.sheet.case.tesla .c-pie .key i { background: var(--red-fill); }
+:root[data-theme='dark'] body.sheet.case.tesla .c-pie .key .k2 { background: #5a2a33; }
+:root[data-theme='dark'] body.sheet.case.tesla .c-bars .tr { background: #2b2b2b; }
+:root[data-theme='dark'] body.sheet.case.tesla .c-bars .tr i, :root[data-theme='dark'] body.sheet.case.tesla .c-hist .col i { background: #96505b; }
+:root[data-theme='dark'] body.sheet.case.tesla .c-bars li:nth-child(-n + 3) .tr i, :root[data-theme='dark'] body.sheet.case.tesla .c-hist li.low .col i { background: var(--red-fill); }
+:root[data-theme='dark'] body.sheet.case.tesla .c-bars li:hover .tr i, :root[data-theme='dark'] body.sheet.case.tesla .c-bars li:focus .tr i { background: var(--brand); }
+/* Wireframes keep a light plate: their lines are dark. */
+/* Prototype tabs */

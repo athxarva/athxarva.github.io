@@ -1,0 +1,248 @@
+---
+// ASU Navigator's shipped flow, redrawn in code so it plays like the Sorcea and AiBi walkthroughs.
+// Sources in assets/asu: live-home, live-background (the live site), results-top, results-bottom (final design files).
+// The window, panes and cursor come from aibi-walk.css; Sorcea's player runs it (see AibiTries for how `play` works).
+import { getImage } from 'astro:assets';
+import '../../styles/aibi-walk.css';
+import SkynControls from './SkynControls.astro';
+import { spark } from '../../data/navigator';
+import logo from '../../assets/asu/walk-logo.png';
+import compass from '../../assets/asu/walk-compass.png';
+import desk from '../../assets/asu/walk-desk.png';
+import featured from '../../assets/asu/walk-featured.png';
+import docs from '../../assets/asu/walk-docs.png';
+import c1 from '../../assets/asu/walk-c1.png';
+import c2 from '../../assets/asu/walk-c2.png';
+import c3 from '../../assets/asu/walk-c3.png';
+
+const web = async (img: ImageMetadata, width = img.width) => (await getImage({ src: img, width: Math.min(width, img.width), format: 'webp', quality: 88 })).src;
+const src = { logo: await web(logo), compass: await web(compass), desk: await web(desk), featured: await web(featured, 2000), docs: await web(docs) };
+
+const goal = 'I want to become a senior project manager';
+const bg = 'I am a junior business analyst at a bank';
+const picks = [
+  { name: 'Agile Project Management', img: await web(c1), text: 'Plan, run and deliver projects in short cycles, and keep a team on track.', why: 'You want to become a senior project manager. This covers the core skill of that role, and your background doesn’t mention running projects yet.' },
+  { name: 'Team Leadership', img: await web(c2), text: 'Set direction, give useful feedback and help a team do its best work.', why: 'A senior role means leading people. Your background shows analysis, but not managing a team, so this fills that gap.' },
+  { name: 'Negotiation', img: await web(c3), text: 'Prepare for hard conversations and reach agreements that last.', why: 'Project managers agree scope, budget and dates with other teams. This builds on the stakeholder side of your analyst work.' },
+];
+
+type Chapter = { kind: 'goal' | 'background' | 'picks' | 'rate'; title: string; text: string; alt: string; play: unknown[] };
+const flow: Chapter[] = [
+  {
+    kind: 'goal', title: 'Set a goal', text: 'It starts on the CareerCatalyst homepage, in your own words.',
+    alt: 'The CareerCatalyst homepage. Someone types “I want to become a senior project manager” and clicks Get Started.',
+    play: [['wait', 700], ['to', 'goal', 1000], ['click'], ['type', 'goal', goal], ['on', 'typed'], ['wait', 400], ['to', 'start', 900], ['click'], ['wait', 300]],
+  },
+  {
+    kind: 'background', title: 'Add a background', text: 'One text box. No résumé, no LinkedIn.',
+    alt: 'The background step: one text box. Someone types “I am a junior business analyst at a bank” and clicks Get my path.',
+    play: [['wait', 500], ['to', 'bg', 1000], ['click'], ['type', 'bg', bg], ['on', 'typed'], ['wait', 400], ['to', 'path', 900], ['click'], ['wait', 300]],
+  },
+  {
+    kind: 'picks', title: 'See the picks', text: 'Your goal and background stay above the results.',
+    alt: 'The results: background and goal at the top, then three recommended programs side by side.',
+    play: [['wait', 700], ['to', 'ctx', 1000], ['wait', 1300], ['to', 'card', 1000], ['wait', 500], ['on', 'down'], ['wait', 2200]],
+  },
+  {
+    kind: 'rate', title: 'Rate and add', text: 'Each card says why it was picked. You can rate the set and add all three.',
+    alt: 'Further down the results: a reason on every card. Someone rates the set helpful, then adds all three programs to the cart.',
+    play: [['wait', 900], ['to', 'why', 900], ['wait', 1300], ['to', 'up', 1000], ['click'], ['on', 'rated'], ['on', 'fb'], ['wait', 1300], ['to', 'cart', 1000], ['click'], ['on', 'added'], ['on', 'ok'], ['wait', 2200]],
+  },
+];
+const tick = '<svg viewBox="0 0 16 16"><path d="M3.5 8.500l3 3 6-6.500" /></svg>';
+---
+
+<div class="aibi-walk nv-walk" data-flow data-skyn>
+  <SkynControls flow={flow.map(({ title, text }) => ({ title, text }))} />
+  <div class="sk">
+    <div class="frame">
+      <div class="win" data-flow-screen role="img" aria-label={flow[0].alt}>
+        {flow.map((f, k) => {
+          const results = f.kind === 'picks' || f.kind === 'rate';
+          return (
+            <div class:list={['pane', f.kind, { on: k === 0, results }]} data-flow-panel={k} data-play={JSON.stringify(f.play)} data-alt={f.alt} aria-hidden="true">
+              {f.kind === 'picks' && <i class="fx flag down" data-fx="down"></i>}
+              {f.kind === 'rate' && <Fragment><i class="fx flag rated" data-fx="rated"></i><i class="fx flag added" data-fx="added"></i></Fragment>}
+              <div class="page">
+                <header class="bar">
+                  <img class="logo" src={src.logo} alt="" />
+                  <div class="mid">
+                    <b class="name">CareerCatalyst</b>
+                    <p class="nav"><svg class="house" viewBox="0 0 16 16"><path d="M8 1.500 1 7.500h2V14h3.500v-4h3v4H13V7.500h2Z" /></svg><span>Explore Programs</span>{results && <span><b>Navigator</b></span>}<span>Program Experience</span><span>Workforce Education</span><span>Newsroom</span><span>About</span></p>
+                  </div>
+                  <div class="acct"><span class="cart"><svg viewBox="0 0 16 16"><path d="M1 2h2.200l1.600 8h7.700l1.700-5.800H4M6 13.500h.01M11.500 13.500h.01" /></svg><em>0</em>$0</span><span class="login">Login / Sign up</span></div>
+                </header>
+
+                {f.kind === 'goal' && (
+                  <div class="body">
+                    <section class="gold">
+                      <div>
+                        <h3>CareerCatalyst Navigator <em>BETA</em></h3>
+                        <p>Not sure where to start? Get a personalized learning plan powered by AI.</p>
+                        <p class="q">What is your goal?</p>
+                        <p class="area" data-t="goal"><span class="fx type" data-fx="goal"></span></p>
+                        <p class="n"><i class="fx flag" data-fx="typed"></i><span class="was">0/200</span><span class="now">{goal.length}/200</span></p>
+                        <span class="go" data-t="start">Get Started</span>
+                      </div>
+                      <img src={src.compass} alt="" />
+                    </section>
+                    <h3 class="browse">Browse our catalog</h3>
+                    <p class="feat">Featured</p>
+                    <img class="strip" src={src.featured} alt="" />
+                  </div>
+                )}
+
+                {f.kind === 'background' && (
+                  <div class="body">
+                    <p class="back"><svg viewBox="0 0 16 16"><path d="M14 8H2.500M7 3.500 2.500 8 7 12.500" /></svg>Back</p>
+                    <section class="gold">
+                      <div>
+                        <h3>Background information</h3>
+                        <p class="q">Tell us a little about your education and work background</p>
+                        <p class="area" data-t="bg"><span class="fx type" data-fx="bg"></span></p>
+                        <p class="n"><i class="fx flag" data-fx="typed"></i><span class="was">0/200</span><span class="now">{bg.length}/200</span></p>
+                        <span class="go" data-t="path">Get my path</span>
+                      </div>
+                      <img src={src.desk} alt="" />
+                    </section>
+                  </div>
+                )}
+
+                {results && (
+                  <Fragment>
+                    <div class="body head">
+                      <p class="back"><svg viewBox="0 0 16 16"><path d="M14 8H2.500M7 3.500 2.500 8 7 12.500" /></svg>Back<svg class="x" viewBox="0 0 16 16"><path d="m3 3 10 10M13 3 3 13" /></svg></p>
+                      <dl class="ctx" data-t="ctx">
+                        <div><i><svg viewBox="0 0 16 16"><path d="M4 2.500h8v11H4zM6.500 1.500h3v2h-3zM8 8.200a1.300 1.300 0 1 0 0-2.600 1.300 1.300 0 0 0 0 2.600ZM5.800 11.300c.3-2 4.100-2 4.400 0" /></svg></i><dt>My background</dt><dd>{bg}</dd></div>
+                        <div><i><svg viewBox="0 0 16 16"><path class="fill" d="M4 2.500c3-1.500 5 1.500 8.500 0v6.500C9 10.500 7 7.500 4 9Z" /><path d="M4 2v12" /></svg></i><dt>My goal</dt><dd>{goal}</dd></div>
+                      </dl>
+                      <div class="top3"><img src={src.docs} alt="" /><p><b>Top recommendations</b>Based on your background and goal, here are our top course and certificate picks:</p></div>
+                      <p class="count3">3 Recommended programs</p>
+                    </div>
+                    <div class="body grey">
+                      <ol class="cards">
+                        {picks.map((p, i) => (
+                          <li class="crd" data-t={i === 1 ? 'card' : undefined}>
+                            <h4>{p.name}</h4>
+                            <img src={p.img} alt="" />
+                            <p class="facts"><span>Course {i + 1}</span><span>$150</span><span>20 hours</span></p>
+                            <p class="txt">{p.text}</p>
+                            <div class="why" data-t={i === 0 ? 'why' : undefined}><Fragment set:html={spark} /><p><b>Why this course:</b> {p.why}</p></div>
+                            <p class="acts"><span class="add">Add to cart</span><u>Learn more</u></p>
+                          </li>
+                        ))}
+                      </ol>
+                      <p class="help">Are these results helpful?
+                        <span class="th up" data-t={f.kind === 'rate' ? 'up' : undefined}><svg viewBox="0 0 24 24"><path d="M2 21h4V9H2zm20-11a2 2 0 0 0-2-2h-6l1-4.500a1.500 1.500 0 0 0-2.700-1.200L8 8.500V21h9.500a2 2 0 0 0 1.900-1.300l2.500-7z" /></svg></span>
+                        <span class="th dn"><svg viewBox="0 0 24 24"><path d="M2 21h4V9H2zm20-11a2 2 0 0 0-2-2h-6l1-4.500a1.500 1.500 0 0 0-2.700-1.200L8 8.500V21h9.500a2 2 0 0 0 1.900-1.300l2.500-7z" /></svg></span>
+                      </p>
+                    </div>
+                  </Fragment>
+                )}
+              </div>
+              {results && <footer class="buy"><span class="addall" data-t={f.kind === 'rate' ? 'cart' : undefined}>+&ensp;Add 3 to cart</span></footer>}
+              {f.kind === 'rate' && <Fragment>
+                <span class="fx toast" data-fx="fb"><i set:html={tick} />Feedback submitted</span>
+                <span class="fx toast" data-fx="ok"><i set:html={tick} />3 programs added to cart</span>
+              </Fragment>}
+              {k === 0 && (
+                <span class="cursor" data-cursor>
+                  <svg viewBox="0 0 20 24"><path d="M2 1.500v18.200l4.600-4.300 3.100 7 3-1.300-3-6.900h6.400Z" /></svg><i class="ripple"></i>
+                </span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  body.asu .ab-card > .nv-walk { max-width: none; }
+  body.asu .ab-card > .nv-walk:not([popover]) { margin-top: clamp(28px, 4vw, 44px); }
+  .nv-walk .win { background: #fff; color: #191919; font: 400 calc(14 * var(--u)) / 1.4 Arial, Helvetica, sans-serif; }
+  .nv-walk .pane { background: #fff; overflow: hidden; }
+  .nv-walk .win b { font-weight: 700; }
+  .nv-walk .ripple { background: rgba(140, 29, 64, 0.3); }
+  .nv-walk .was + .now, .nv-walk .flag.on ~ .was { display: none; }
+  .nv-walk .flag.on ~ .now { display: inline; }
+
+  .nv-walk .bar { display: flex; gap: calc(16 * var(--u)); height: calc(98 * var(--u)); padding: calc(14 * var(--u)) calc(64 * var(--u)) 0; border-bottom: 1px solid #d0d0d0; }
+  .nv-walk .win .logo { width: calc(82 * var(--u)); height: calc(64 * var(--u)); }
+  .nv-walk .mid { flex: 1; }
+  .nv-walk .name { display: block; font-size: calc(26 * var(--u)); line-height: 1.2; letter-spacing: -0.02em; }
+  .nv-walk .win .nav { display: flex; align-items: center; gap: calc(24 * var(--u)); margin-top: calc(13 * var(--u)); font-size: calc(13 * var(--u)); white-space: nowrap; }
+  .nv-walk .win .house, .nv-walk .win .fill { fill: currentColor; stroke: none; }
+  .nv-walk .acct { display: grid; justify-items: end; align-content: start; gap: calc(8 * var(--u)); font-size: calc(13 * var(--u)); font-weight: 700; white-space: nowrap; }
+  .nv-walk .cart { display: flex; align-items: center; gap: calc(6 * var(--u)); }
+  .nv-walk .cart em { display: grid; place-items: center; width: calc(15 * var(--u)); height: calc(15 * var(--u)); margin-left: calc(-10 * var(--u)); translate: 0 calc(-7 * var(--u)); border-radius: 50%; background: #ffc627; font-size: calc(10 * var(--u)); }
+  .nv-walk .login { padding: calc(8 * var(--u)) calc(15 * var(--u)); border: 1px solid #191919; border-radius: 99px; }
+  .nv-walk .body { padding: 0 calc(64 * var(--u)); }
+
+  .nv-walk .gold { display: grid; grid-template-columns: calc(560 * var(--u)) 1fr; align-items: center; justify-items: center; gap: calc(50 * var(--u)); margin-top: calc(32 * var(--u)); padding: calc(30 * var(--u)); border-radius: calc(8 * var(--u)); background: #ffc627; }
+  .nv-walk .gold > div { width: 100%; }
+  .nv-walk .win .gold > img { width: 100%; max-width: calc(400 * var(--u)); }
+  .nv-walk .win .gold h3 { display: flex; align-items: center; gap: calc(10 * var(--u)); font-size: calc(32 * var(--u)); font-weight: 700; line-height: 1.2; letter-spacing: -0.03em; }
+  .nv-walk .gold h3 em { padding: calc(1 * var(--u)) calc(5 * var(--u)); background: #000; color: #ffc627; font-size: calc(16 * var(--u)); letter-spacing: 0; }
+  .nv-walk .win .gold h3 + p { margin-top: calc(14 * var(--u)); }
+  .nv-walk .win .q { margin: calc(16 * var(--u)) 0 calc(8 * var(--u)); }
+  .nv-walk .win .area { display: block; height: calc(108 * var(--u)); padding: calc(15 * var(--u)) calc(18 * var(--u)); border: 1px solid #d0d0d0; border-radius: calc(4 * var(--u)); background: #f8f8f8; font-size: calc(15 * var(--u)); }
+  .nv-walk .area:has(.type.on) { border-color: #191919; }
+  .nv-walk .win .n { position: relative; margin-top: calc(5 * var(--u)); font-size: calc(12 * var(--u)); text-align: right; }
+  .nv-walk .go { display: inline-block; margin-top: calc(10 * var(--u)); padding: calc(13 * var(--u)) calc(26 * var(--u)); border-radius: 99px; background: #6b551f; color: #ffe9ab; font-weight: 700; transition: background 0.2s; }
+  .nv-walk .gold:has(.flag.on) .go { background: #000; color: #fff; }
+  .nv-walk .win .browse { margin-top: calc(28 * var(--u)); font-size: calc(30 * var(--u)); font-weight: 700; letter-spacing: -0.03em; text-align: center; }
+  .nv-walk .win .feat { margin: calc(12 * var(--u)) 0 calc(12 * var(--u)); font-size: calc(17 * var(--u)); font-weight: 700; }
+  .nv-walk .win .strip { width: 100%; }
+  .nv-walk .win .back { display: flex; align-items: center; gap: calc(9 * var(--u)); padding-top: calc(24 * var(--u)); color: #484848; }
+  .nv-walk .back .x { margin-left: auto; color: #000; }
+
+  .nv-walk .head { border-bottom: 1px solid #d0d0d0; }
+  .nv-walk .win .ctx { margin-top: calc(14 * var(--u)); }
+  .nv-walk .ctx div { display: grid; grid-template-columns: calc(38 * var(--u)) 1fr; column-gap: calc(12 * var(--u)); align-items: center; padding: calc(11 * var(--u)) 0; }
+  .nv-walk .ctx div + div { border-top: 1px solid #d0d0d0; }
+  .nv-walk .ctx i { display: grid; place-items: center; grid-row: span 2; width: calc(38 * var(--u)); height: calc(38 * var(--u)); border-radius: 50%; background: #ffc627; }
+  .nv-walk .ctx dt { align-self: end; font-weight: 700; }
+  .nv-walk .ctx dd { align-self: start; }
+  .nv-walk .top3 { display: flex; align-items: center; gap: calc(12 * var(--u)); width: calc(620 * var(--u)); margin-top: calc(14 * var(--u)); padding: calc(10 * var(--u)) calc(14 * var(--u)); border-radius: calc(8 * var(--u)); background: #983553; color: #fff; }
+  .nv-walk .win .top3 img { width: calc(44 * var(--u)); }
+  .nv-walk .top3 b { display: block; }
+  .nv-walk .win .count3 { padding: calc(16 * var(--u)) 0 calc(12 * var(--u)); color: #484848; font-weight: 700; }
+  .nv-walk .grey { height: calc(700 * var(--u)); padding-top: calc(20 * var(--u)); background: #fafafa; }
+  .nv-walk .cards { display: grid; grid-template-columns: repeat(3, calc(272 * var(--u))); gap: calc(14 * var(--u)); }
+  .nv-walk .crd { display: flex; flex-direction: column; border: 1px solid #d0d0d0; border-radius: calc(8 * var(--u)); background: #fff; }
+  .nv-walk .win .crd h4 { padding: calc(14 * var(--u)) calc(14 * var(--u)) calc(6 * var(--u)); font-size: calc(17 * var(--u)); font-weight: 700; letter-spacing: -0.01em; }
+  .nv-walk .win .crd > img { width: 100%; }
+  .nv-walk .win .facts { display: flex; justify-content: center; gap: calc(16 * var(--u)); padding: calc(7 * var(--u)); border-top: calc(5 * var(--u)) solid #ffc627; background: #bfbfbf; font-size: calc(12.500 * var(--u)); }
+  .nv-walk .win .txt { padding: calc(12 * var(--u)) calc(14 * var(--u)); color: #484848; font-size: calc(13 * var(--u)); }
+  .nv-walk .why { display: grid; grid-template-columns: calc(18 * var(--u)) 1fr; gap: calc(7 * var(--u)); flex: 1; margin: 0 calc(12 * var(--u)); padding: calc(11 * var(--u)); border-radius: calc(4 * var(--u)); background: #ffeec2; font-size: calc(13 * var(--u)); }
+  .nv-walk .win .nx-spark { width: calc(18 * var(--u)); height: calc(18 * var(--u)); stroke: none; }
+  .nv-walk .win .acts { display: flex; align-items: center; justify-content: space-between; padding: calc(14 * var(--u)); color: #8c1d40; font-size: calc(13 * var(--u)); }
+  .nv-walk .add { padding: calc(8 * var(--u)) calc(18 * var(--u)); border: 1px solid #8c1d40; border-radius: 99px; font-weight: 700; }
+  .nv-walk .win .help { display: flex; align-items: center; gap: calc(12 * var(--u)); margin-top: calc(18 * var(--u)); color: #484848; }
+  .nv-walk .th { display: grid; place-items: center; width: calc(40 * var(--u)); height: calc(40 * var(--u)); border: 1px solid #bfbfbf; border-radius: 50%; background: #fff; color: #747474; }
+  .nv-walk .win .th svg { width: calc(18 * var(--u)); height: calc(18 * var(--u)); fill: currentColor; stroke: none; }
+  .nv-walk .dn svg { rotate: 180deg; }
+  .nv-walk .up { margin-left: calc(12 * var(--u)); }
+  .nv-walk .rated.on ~ .page .up { border-color: #446d12; background: #e8f4dc; color: #446d12; }
+  .nv-walk .buy { position: absolute; inset: auto 0 0; display: flex; align-items: center; height: calc(66 * var(--u)); padding: 0 calc(64 * var(--u)); border-top: 1px solid #191919; background: #fff; }
+  .nv-walk .addall { padding: calc(12 * var(--u)) calc(24 * var(--u)); border-radius: 99px; background: #8c1d40; color: #fff; font-weight: 700; }
+
+  /* "See the picks" scrolls down at its end; "Rate and add" starts from there. */
+  .nv-walk .results .page { transition: transform 0.9s cubic-bezier(0.6, 0, 0.2, 1); }
+  .nv-walk .down.on ~ .page, .nv-walk .rate .page { transform: translateY(calc(-392 * var(--u))); }
+
+  /* On small screens the form fits the window, so the typed text is never cut off. */
+  @container (max-width: 880px) {
+    .nv-walk .pane:is(.goal, .background) { left: 0; translate: none; }
+    .nv-walk :is(.goal, .background) :is(.bar, .body) { padding-inline: calc(20 * var(--u)); }
+    .nv-walk .gold { grid-template-columns: calc(315 * var(--u)) 1fr; padding-inline: calc(20 * var(--u)); }
+    .nv-walk .win .gold h3 { flex-wrap: wrap; font-size: calc(27 * var(--u)); }
+    .nv-walk .win .browse, .nv-walk .win .feat { text-align: left; }
+  }
+
+  /* ASU's own green confirmation. */
+  .nv-walk .toast { bottom: calc(82 * var(--u)); border: 1px solid #78be20; border-radius: 0; background: #e8f4dc; color: #191919; font-weight: 700; }
+  .nv-walk .toast i { width: calc(22 * var(--u)); height: calc(22 * var(--u)); background: #191919; color: #fff; }
+</style>

@@ -1,0 +1,38 @@
+/* Dark mode shared by every case study (body.sheet.case). Neutrals and shared parts only.
+   Each case's own colours and parts live in src/styles/dark/<case>.css.
+   Everything here is scoped to [data-theme='dark'], so the light pages can't change. */
+
+:root[data-theme='dark'] body.sheet.case {
+  --sx-raised: #2b2b2b;
+  --ink: #f2f2f3;
+  --ink-2: #c2c2c2;
+  --muted: #97979d;
+  --line: rgba(255, 255, 255, 0.1);
+  --canvas: #0b0b0b;
+  --sx-canvas: #0b0b0b;
+  --sx-card: #191919;
+  --sx-ink: var(--ink);
+  --sx-ink-2: var(--ink-2);
+  --sx-muted: var(--muted);
+  --sx-line: var(--line);
+  --cs-bg: var(--sx-canvas);
+  --cs-ink: var(--ink);
+  --cs-ink-2: var(--ink-2);
+  --cs-muted: var(--muted);
+  --cs-chip: var(--sx-raised);
+  --grid-line: rgba(255, 255, 255, 0.1);
+  --stage-grid-c: rgba(255, 255, 255, 0.045);
+}
+/* Shared parts that paint their own white. */
+:root[data-theme='dark'] body.sheet.case .ab-step > p { background: var(--sx-card); }
+:root[data-theme='dark'] body.sheet.case .cs-side.mini .cs-nav span { background: var(--sx-raised); }
+:root[data-theme='dark'] body.sheet.case .sx-pill { background: rgba(30, 30, 32, 0.9); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 10px 30px -12px #000; }
+:root[data-theme='dark'] body.sheet.case .sx-pill button { background: var(--sx-raised); }
+:root[data-theme='dark'] body.sheet.case .sx-pill button:hover:not(:disabled) { background: #3a3a3c; }
+:root[data-theme='dark'] body.sheet.case .cs-nav i,
+:root[data-theme='dark'] body.sheet.case .cs-sep { opacity: 1; }
+@media (max-width: 899px) {
+  :root[data-theme='dark'] body.sheet.case .cs-toggle { background: rgba(30, 30, 32, 0.95); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 8px 28px #000; color: var(--ink); }
+  :root[data-theme='dark'] body.sheet.case .cs-count { color: var(--muted); }
+  :root[data-theme='dark'] body.sheet.case .cs-nav { background: #1e1e20; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 12px 32px #000; }
+}

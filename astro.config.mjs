@@ -10,8 +10,12 @@ Object.assign(process.env, { ...loadEnv('production', process.cwd(), ''), ...pro
 export default defineConfig({
   // Published on GitHub Pages at the account's root site.
   site: 'https://athxarva.github.io',
-  // The old portfolio's address for the Play page.
-  redirects: { '/creative': '/play' },
+  redirects: {
+    // The old portfolio's address for the Play page.
+    '/creative': '/play',
+    // AMA Phoenix had a page here; it now lives on Behance (same link as in src/data/site.ts).
+    '/projects/ama': 'https://www.behance.net/gallery/224792875/AMA-Phoenix-UX-Development',
+  },
   // AiBi is under NDA: its built page is encrypted behind a password screen, and so are the early
   // drafts of it that are still under /lab.
   integrations: [

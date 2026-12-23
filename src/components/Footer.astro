@@ -1,6 +1,7 @@
 ---
 import { site, nav } from '../data/site';
 import { cards } from './work/cards';
+import ProjectCursor from './ProjectCursor.astro';
 
 interface Props {
   /** Case studies pass their "other projects" so they sit inside the footer box. */
@@ -32,7 +33,7 @@ const elsewhere = [
                 {cards.get(p.href) && (() => {
                   const { Card } = cards.get(p.href)!;
                   return (
-                    <span class="ft-peek" aria-hidden="true">
+                    <span class="ft-peek" aria-hidden="true" data-cursor-label={p.href === '/projects/aibi' ? 'NDA lock' : 'View project'}>
                       <span class="ft-peek-in">
                         <Card />
                       </span>
@@ -46,7 +47,7 @@ const elsewhere = [
             </li>
           ))}
         </ul>
-        <span class="ft-cursor" aria-hidden="true" data-ft-cursor>View project</span>
+        <ProjectCursor />
       </nav>
     ) : null}
     <div class="ft-grid">
@@ -97,29 +98,6 @@ const elsewhere = [
 </footer>
 
 <script>
-  // "View project" follows the pointer over the More work row, easing behind it.
-  const row = document.querySelector<HTMLElement>('.ft-next');
-  const pill = document.querySelector<HTMLElement>('[data-ft-cursor]');
-  if (row && pill && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    let x = 0, y = 0, tx = 0, ty = 0, raf = 0;
-    const loop = () => {
-      x += (tx - x) * 0.22;
-      y += (ty - y) * 0.22;
-      pill.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
-      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.3 ? requestAnimationFrame(loop) : 0;
-    };
-    row.addEventListener('pointermove', (e) => {
-      const over = (e.target as Element).closest('.ft-next a');
-      pill.classList.toggle('on', !!over);
-      tx = e.clientX; ty = e.clientY;
-      if (!pill.dataset.placed) { x = tx; y = ty; pill.dataset.placed = '1'; }
-      if (!raf) raf = requestAnimationFrame(loop);
-    });
-    row.addEventListener('pointerleave', () => {
-      pill.classList.remove('on');
-      delete pill.dataset.placed;
-    });
-  }
   // Footer art: each cell takes the brightness of the image under it (the cloud, the stars, the plane)
   // and picks a denser glyph for more light. Stars and the contrail are a pixel or two wide, so a
   // cell also counts its brightest point, not just the average, or they would vanish.
@@ -293,33 +271,6 @@ const elsewhere = [
     opacity: 1;
   }
 
-  /* The cursor over a project: a small "View project" pill instead of the arrow. */
-  @media (hover: hover) and (pointer: fine) {
-    .ft-next a {
-      cursor: none;
-    }
-  }
-  .ft-cursor {
-    position: fixed;
-    left: 0;
-    top: 0;
-    z-index: 50;
-    padding: 7px 11px;
-    border-radius: 999px;
-    background: var(--ink);
-    color: var(--bg);
-    font: 500 12px/1 var(--font-display);
-    letter-spacing: -0.01em;
-    white-space: nowrap;
-    pointer-events: none;
-    opacity: 0;
-    scale: 0.6;
-    transition: opacity 0.2s, scale 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .ft-cursor:global(.on) {
-    opacity: 1;
-    scale: 1;
-  }
   .ft-next .t {
     font: 500 26px/1.05 var(--font-display);
     letter-spacing: -0.045em;

@@ -1,0 +1,99 @@
+/* Arizona Water Chatbot: dark mode. Page furniture goes dark; the chatbot's own screens keep their real, light colours.
+   --brand is a light step of the case's teal, for text. --teal is the real one, for fills with white text. */
+
+:root[data-theme='dark'] body.sheet.case.water { --teal: #1f6f86; --brand: #8ccbdc; --brand-soft: #14323c; --aqua: #1f6f86; }
+
+/* Light islands: redrawn screens and screenshots of the chatbot. Inherited light text must not reach them. */
+:root[data-theme='dark'] body.sheet.case.water .wx-screen,
+:root[data-theme='dark'] body.sheet.case.water .win,
+:root[data-theme='dark'] body.sheet.case.water .wt-chat,
+:root[data-theme='dark'] body.sheet.case.water .wn .frame { --ink: #18171c; --ink-2: #4c4b52; --muted: #6b6972; --line: #e6e6ea; --brand: #1f6f86; --brand-soft: #e6f3f6; }
+:root[data-theme='dark'] body.sheet.case.water .wx-screen,
+:root[data-theme='dark'] body.sheet.case.water .win { color: var(--ink); }
+:root[data-theme='dark'] body.sheet.case.water .wt-chat { background: #bfe8ef; }
+
+/* Real teal wherever white text sits on it */
+:root[data-theme='dark'] body.sheet.case.water .wt-ask,
+:root[data-theme='dark'] body.sheet.case.water .wt-needs li:first-child,
+:root[data-theme='dark'] body.sheet.case.water .wt-anno .dot,
+:root[data-theme='dark'] body.sheet.case.water .wt-anno-list li.on span,
+:root[data-theme='dark'] body.sheet.case.water .wt-play:hover svg,
+:root[data-theme='dark'] body.sheet.case.water .wt-compare .handle,
+:root[data-theme='dark'] body.sheet.case.water .wt-compare .handle::after,
+:root[data-theme='dark'] body.sheet.case.water .sixty .listen.playing .ic,
+:root[data-theme='dark'] body.sheet.case.water .sixty.open .drop .ic { background: var(--teal); }
+:root[data-theme='dark'] body.sheet.case.water .wt-anno .dot.on { background: #0e4a5b; }
+:root[data-theme='dark'] body.sheet.case.water .sixty .listen.playing .ic,
+:root[data-theme='dark'] body.sheet.case.water .sixty.open .drop .ic { border-color: var(--teal); }
+@media (hover: hover) {
+  :root[data-theme='dark'] body.sheet.case.water .sixty .head .cell:hover .ic { border-color: var(--teal); background: var(--teal); }
+}
+
+/* Hero and concept stages */
+:root[data-theme='dark'] body.sheet.case.water .wt-band { 
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px) -1px -1px / 32px 32px, linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px) -1px -1px / 32px 32px,
+    radial-gradient(60% 80% at 50% 0%, rgba(31, 111, 134, 0.75) 0%, transparent 70%),
+    #0b0b0b;
+ }
+:root[data-theme='dark'] body.sheet.case.water .wc .scene { background: radial-gradient(70% 80% at 50% 0%, rgba(31, 111, 134, 0.75) 0%, transparent 75%), #10191c; }
+:root[data-theme='dark'] body.sheet.case.water .wc .win { box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.08), 0 40px 80px -30px #000; }
+:root[data-theme='dark'] body.sheet.case.water .wt-browser { background: var(--sx-card); box-shadow: 0 0 0 1px #2f2f2f, 0 40px 90px -30px #000; }
+:root[data-theme='dark'] body.sheet.case.water .wt-browser .bar { background: #1e1e20; border-color: #2f2f2f; }
+:root[data-theme='dark'] body.sheet.case.water .wt-browser .bar i { background: #3f3f43; }
+:root[data-theme='dark'] body.sheet.case.water .wt-browser .bar span { background: var(--sx-raised); }
+
+/* Story */
+:root[data-theme='dark'] body.sheet.case.water .ab-frame { background-color: var(--sx-card); box-shadow: none; }
+:root[data-theme='dark'] body.sheet.case.water .wt-tabs li { background: #222224; box-shadow: 0 14px 28px -20px #000; }
+:root[data-theme='dark'] body.sheet.case.water .wt-tabs i { background: #38383b; }
+:root[data-theme='dark'] body.sheet.case.water .wt-tabs .flag { background: #43231a; color: #ffb29c; }
+
+/* Cards */
+:root[data-theme='dark'] body.sheet.case.water .wt-shot,
+:root[data-theme='dark'] body.sheet.case.water .wt-issues .on button,
+:root[data-theme='dark'] body.sheet.case.water .wt-matrix,
+:root[data-theme='dark'] body.sheet.case.water .wt-gallery figure,
+:root[data-theme='dark'] body.sheet.case.water .wt-personas li,
+:root[data-theme='dark'] body.sheet.case.water .wt-anno-shot,
+:root[data-theme='dark'] body.sheet.case.water .wt-anno-list li.on,
+:root[data-theme='dark'] body.sheet.case.water .wt-eye,
+:root[data-theme='dark'] body.sheet.case.water .wt-compare,
+:root[data-theme='dark'] body.sheet.case.water .wt-more,
+:root[data-theme='dark'] body.sheet.case.water .wx .ai ol button[aria-pressed='true'] { background: var(--sx-card); }
+:root[data-theme='dark'] body.sheet.case.water .wt-needs li:not(:first-child) { background: var(--sx-card); }
+:root[data-theme='dark'] body.sheet.case.water .wt-needs li:first-child :is(em, span) { color: rgba(255, 255, 255, 0.86); }
+
+/* Heuristic review */
+:root[data-theme='dark'] body.sheet.case.water .wt-issues .s3 { background: #43201c; color: #ffa99f; }
+:root[data-theme='dark'] body.sheet.case.water .wt-issues .s2 { background: #3a2d10; color: #f1c873; }
+:root[data-theme='dark'] body.sheet.case.water .wt-issues .s1 { background: #2b3033; color: #bcc5ca; }
+:root[data-theme='dark'] body.sheet.case.water .wt-matrix .r { border-color: var(--line); }
+:root[data-theme='dark'] body.sheet.case.water .wt-matrix .y { color: #74c997; }
+:root[data-theme='dark'] body.sheet.case.water .wt-matrix .n { color: #85858c; }
+:root[data-theme='dark'] body.sheet.case.water .wt-matrix .us.n { color: #ff9b8f; }
+
+/* Testing */
+:root[data-theme='dark'] body.sheet.case.water .wx .sw { border-color: var(--line); background: var(--sx-card); }
+:root[data-theme='dark'] body.sheet.case.water .wx .sw [aria-pressed='true'] { background: var(--ink); color: var(--canvas); }
+:root[data-theme='dark'] body.sheet.case.water .wx .ai ol button:not([aria-pressed='true']):hover { background: rgba(255, 255, 255, 0.05); }
+:root[data-theme='dark'] body.sheet.case.water .wt-key svg { fill: none; stroke: #c2c2c2; }
+:root[data-theme='dark'] body.sheet.case.water .wt-key .f { fill: rgba(205, 70, 115, 0.7); }
+
+/* Then and today */
+:root[data-theme='dark'] body.sheet.case.water .wn .tabs button { border-color: rgba(255, 255, 255, 0.16); background: var(--sx-card); }
+:root[data-theme='dark'] body.sheet.case.water .wn .tabs button:hover { border-color: var(--ink); }
+:root[data-theme='dark'] body.sheet.case.water .wn .tabs button[aria-selected='true'] { border-color: var(--ink); background: var(--ink); color: var(--canvas); }
+:root[data-theme='dark'] body.sheet.case.water .wn .k { color: var(--muted); }
+:root[data-theme='dark'] body.sheet.case.water .wn .k em { color: #74c997; }
+:root[data-theme='dark'] body.sheet.case.water .wn .k em.open { color: #ff9b8f; }
+
+/* Outcome */
+:root[data-theme='dark'] body.sheet.case.water .wt-impact { 
+  border-color: rgba(140, 203, 220, 0.2);
+  background: linear-gradient(rgba(140, 203, 220, 0.07) 1px, transparent 1px) -1px -1px / 32px 32px, linear-gradient(90deg, rgba(140, 203, 220, 0.07) 1px, transparent 1px) -1px -1px / 32px 32px, var(--sx-card);
+ }
+:root[data-theme='dark'] body.sheet.case.water .wt-impact div + div { border-color: rgba(140, 203, 220, 0.2); }
+
+/* Transparent screenshots and personas sit on the white they were drawn for. */
+:root[data-theme='dark'] body.sheet.case.water :is(.wt-browser, .wt-pins, .wt-anno-shot, .wt-compare, .wt-personas) img { background: #fff; }

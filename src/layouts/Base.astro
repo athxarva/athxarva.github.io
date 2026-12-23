@@ -13,6 +13,8 @@ interface Props {
   showHeader?: boolean;
   /** Pin the page to one theme (case studies are designed light). Hides the switcher. */
   themeLock?: 'light' | 'dark';
+  /** Theme until the visitor picks one. Dark unless a page says otherwise. */
+  themeDefault?: 'light' | 'dark';
   /** Decide before first paint whether the page's <Preloader /> plays (homepage only). */
   preloader?: boolean;
 }
@@ -23,23 +25,24 @@ const {
   bodyClass,
   showHeader = true,
   themeLock,
+  themeDefault = 'dark',
   preloader = false,
 } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en" data-theme={themeLock ?? 'dark'} data-theme-lock={themeLock}>
+<html lang="en" data-theme={themeLock ?? themeDefault} data-theme-lock={themeLock}>
   <head>
     <meta charset="utf-8" />
     <script is:inline>
-      // Apply the saved theme before first paint. Dark is the default.
+      // Apply the saved theme before first paint, else keep the page's default.
       (function () {
         var d = document.documentElement;
         var t = d.dataset.themeLock;
         if (!t) {
           try { t = localStorage.getItem('theme'); } catch (e) {}
         }
-        d.dataset.theme = t === 'light' ? 'light' : 'dark';
+        if (t === 'light' || t === 'dark') d.dataset.theme = t;
       })();
     </script>
     {preloader && (

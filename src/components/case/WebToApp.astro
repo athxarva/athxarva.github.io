@@ -1,0 +1,80 @@
+---
+// A website's blocks, restacked as an app. Plays once when it comes into view.
+---
+
+<svg class="wa" data-webtoapp viewBox="0 0 900 400" fill="none" role="img" aria-label="A website layout in a browser window becomes a phone app with the same parts.">
+  <!-- Website -->
+  <g class="web">
+    <rect x="1" y="21" width="520" height="358" rx="12" class="shell" />
+    <path d="M1 57H521" class="edge" />
+    <circle cx="22" cy="39" r="4.5" class="dim" /><circle cx="38" cy="39" r="4.5" class="dim" /><circle cx="54" cy="39" r="4.5" class="dim" />
+    <rect x="150" y="30" width="222" height="18" rx="9" class="soft" />
+    <rect x="25" y="75" width="44" height="10" rx="5" class="text" />
+    <rect x="330" y="76" width="36" height="8" rx="4" class="dim" /><rect x="378" y="76" width="36" height="8" rx="4" class="dim" /><rect x="426" y="76" width="70" height="8" rx="4" class="dim" />
+    <g class="b b1"><rect x="25" y="104" width="471" height="96" rx="8" class="blue" /><rect x="45" y="128" width="130" height="12" rx="6" class="white" /><rect x="45" y="150" width="84" height="8" rx="4" class="white half" /></g>
+    <g class="b b2"><rect x="25" y="214" width="300" height="142" rx="8" class="card" /><path d="M43 326C75 316 82 272 114 278S152 318 184 296S228 242 254 256S290 270 307 250" class="chart" /></g>
+    <g class="b b3"><rect x="339" y="214" width="157" height="64" rx="8" class="card" /><rect x="355" y="231" width="52" height="8" rx="4" class="dim" /><rect x="355" y="248" width="88" height="12" rx="6" class="text" /></g>
+    <g class="b b4"><rect x="339" y="292" width="157" height="64" rx="8" class="card" /><circle cx="365" cy="324" r="11" class="dim" /><rect x="386" y="313" width="78" height="8" rx="4" class="text" /><rect x="386" y="328" width="50" height="7" rx="3.5" class="dim" /></g>
+  </g>
+
+  <path class="arrow" d="M556 200H662" pathLength="1" />
+  <path class="tip" d="M650 188L662 200L650 212" />
+
+  <!-- App -->
+  <g class="app">
+    <rect x="701" y="3" width="194" height="394" rx="30" class="shell phone" />
+    <rect x="774" y="14" width="48" height="8" rx="4" class="soft" />
+    <rect x="718" y="40" width="44" height="10" rx="5" class="text" /><circle cx="870" cy="45" r="7" class="dim" />
+    <g class="a a1"><rect x="716" y="64" width="164" height="74" rx="10" class="blue" /><rect x="730" y="82" width="86" height="11" rx="5.5" class="white" /><rect x="730" y="102" width="54" height="7" rx="3.5" class="white half" /></g>
+    <g class="a a2"><rect x="716" y="148" width="164" height="90" rx="10" class="card" /><path d="M728 220C746 214 750 188 768 192S788 216 806 204S832 172 846 180S862 188 868 176" class="chart" /></g>
+    <g class="a a3"><rect x="716" y="248" width="164" height="42" rx="10" class="card" /><rect x="730" y="258" width="38" height="7" rx="3.5" class="dim" /><rect x="730" y="271" width="68" height="10" rx="5" class="text" /></g>
+    <g class="a a4"><rect x="716" y="300" width="164" height="42" rx="10" class="card" /><circle cx="737" cy="321" r="9" class="dim" /><rect x="754" y="312" width="66" height="7" rx="3.5" class="text" /><rect x="754" y="325" width="42" height="6" rx="3" class="dim" /></g>
+    <path d="M702 354H894" class="edge" />
+    <circle cx="726" cy="373" r="6" class="lit" /><circle cx="762" cy="373" r="6" class="dim" /><circle cx="798" cy="373" r="6" class="dim" /><circle cx="834" cy="373" r="6" class="dim" /><circle cx="870" cy="373" r="6" class="dim" />
+  </g>
+</svg>
+
+<style>
+  .wa { display: block; width: 100%; max-width: 900px; height: auto; margin: clamp(32px, 5vw, 56px) auto 0; }
+  .shell { fill: var(--night-2); stroke: #4a4a50; stroke-width: 1.5; }
+  .edge { stroke: #3a3a3e; stroke-width: 1.5; }
+  .card { fill: var(--night-3); }
+  .blue { fill: var(--blue); }
+  .soft { fill: var(--night-3); }
+  .dim { fill: #55555b; }
+  .text { fill: #a6a6ac; }
+  .white { fill: #fff; }
+  .half { opacity: 0.55; }
+  .lit { fill: var(--brand); }
+  .chart { stroke: var(--brand); stroke-width: 3; stroke-linecap: round; }
+  .arrow, .tip { stroke: var(--brand); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Each block lifts in the browser, then lands in the phone. */
+  .wa.wait .a, .wa.wait .tip { opacity: 0; }
+  .wa.wait .arrow { stroke-dasharray: 1 1.1; stroke-dashoffset: 1.05; }
+  .wa.play .arrow { stroke-dasharray: 1 1.1; stroke-dashoffset: 1.05; animation: wa-draw 0.6s 0.3s var(--ease) forwards; }
+  .wa.play .tip { animation: wa-fade 0.3s 0.7s both; }
+  .wa.play .b { animation: wa-lift 0.6s calc(0.7s + var(--d)) var(--ease); }
+  .wa.play .a { animation: wa-land 0.6s calc(0.95s + var(--d)) var(--ease) both; }
+  .b1, .a1 { --d: 0s; }
+  .b2, .a2 { --d: 0.3s; }
+  .b3, .a3 { --d: 0.6s; }
+  .b4, .a4 { --d: 0.9s; }
+  @keyframes wa-draw { to { stroke-dashoffset: 0; } }
+  @keyframes wa-fade { from { opacity: 0; } }
+  @keyframes wa-lift { 40% { transform: translateX(10px); opacity: 0.45; } }
+  @keyframes wa-land { from { opacity: 0; transform: translateX(-36px); } }
+</style>
+
+<script>
+  document.querySelectorAll<SVGElement>('[data-webtoapp]').forEach((el) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    el.classList.add('wait');
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      el.classList.replace('wait', 'play');
+    }, { threshold: 0.5 });
+    io.observe(el);
+  });
+</script>

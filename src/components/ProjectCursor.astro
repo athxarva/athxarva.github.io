@@ -1,0 +1,133 @@
+---
+// Project cards on the homepage and in the case-study footer: the pointer turns into a few words ("View project"). Each card brings its
+// own in data-cursor-label, set on the artwork and not the caption, where the words would land on
+// other words. The letters invert whatever is behind them (mix-blend-mode: difference). Mouse only;
+// without the script the normal cursor stays.
+//
+// Difference alone goes muddy over mid-tones, like the grey behind Sorcea or AiBi's purple. So the same
+// words are stacked four times: the first three turn what's behind the letters grey and push it
+// towards black or white, and the last one inverts it.
+---
+
+<div class="project-cursor" aria-hidden="true" data-project-cursor>
+  <span></span><span></span><span></span><span></span>
+</div>
+
+<script>
+  const el = document.querySelector<HTMLElement>('[data-project-cursor]');
+  if (el) {
+    const root = document.documentElement;
+    const layers = [...el.querySelectorAll('span')];
+    const mouse = matchMedia('(hover: hover) and (pointer: fine)');
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const EDGE = 8; // px kept clear at the sides of the window
+
+    // Straight under <body>: inside <main> a stacking context would cut off the blending.
+    document.body.append(el);
+
+    let on = false;
+    let seen = false; // the pointer is in the window
+    let x = 0, y = 0, tx = 0, ty = 0, half = 0, raf = 0, check = 0;
+
+    function draw() {
+      const k = still.matches ? 1 : 0.5;
+      x += (tx - x) * k;
+      y += (ty - y) * k;
+      const left = Math.max(EDGE + half, Math.min(root.clientWidth - EDGE - half, x));
+      for (const l of layers) l.style.transform = `translate3d(${left}px, ${y}px, 0) translate(-50%, -50%)`;
+      raf = on && Math.abs(tx - x) + Math.abs(ty - y) > 0.1 ? requestAnimationFrame(draw) : 0;
+    }
+
+    function hide() {
+      if (!on) return;
+      on = false;
+      root.classList.remove('has-project-cursor');
+    }
+
+    // `over` is whatever is on top at the pointer, so something covering a card counts as leaving it.
+    function update(over: Element | null) {
+      const label = over?.closest<HTMLElement>('[data-cursor-label]')?.dataset.cursorLabel;
+      const intro = root.classList.contains('power') && !root.classList.contains('lit');
+      if (!label || intro || !mouse.matches) return hide();
+      if (layers[0].textContent !== label) {
+        for (const l of layers) l.textContent = label;
+        half = layers[0].offsetWidth / 2;
+      }
+      if (!on) {
+        // Appear at the pointer, not where it was last seen.
+        on = true;
+        half = layers[0].offsetWidth / 2;
+        x = tx;
+        y = ty;
+        root.classList.add('has-project-cursor');
+      }
+      if (!raf) raf = requestAnimationFrame(draw);
+    }
+
+    function leave() {
+      seen = false;
+      hide();
+    }
+
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return leave();
+      seen = true;
+      tx = e.clientX;
+      ty = e.clientY;
+      update(e.target instanceof Element ? e.target : null);
+    }, { passive: true });
+
+    // Scrolling moves the cards under a resting pointer.
+    addEventListener('scroll', () => {
+      if (!seen || check) return;
+      check = requestAnimationFrame(() => {
+        check = 0;
+        if (seen) update(document.elementFromPoint(tx, ty));
+      });
+    }, { passive: true });
+
+    root.addEventListener('pointerleave', leave);
+    addEventListener('blur', leave);
+    addEventListener('pagehide', leave);
+  }
+</script>
+
+<style>
+  /* The wrapper stays unpositioned: as a stacking context it would cut its layers off from the page. */
+  .project-cursor span {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 50;
+    font: 500 15px/1 var(--font-display);
+    text-transform: uppercase;
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  /* Grey, then darker than 38% to black, then lighter than 54% to white, then invert. */
+  .project-cursor span:nth-child(1) {
+    color: #808080;
+    mix-blend-mode: saturation;
+  }
+  .project-cursor span:nth-child(2) {
+    color: #9e9e9e;
+    mix-blend-mode: color-burn;
+  }
+  .project-cursor span:nth-child(3) {
+    color: #bdbdbd;
+    mix-blend-mode: color-dodge;
+  }
+  .project-cursor span:nth-child(4) {
+    color: #fff;
+    mix-blend-mode: difference;
+  }
+  :global(.has-project-cursor) .project-cursor span {
+    opacity: 1;
+  }
+  :global(.has-project-cursor [data-cursor-label]) {
+    cursor: none;
+  }
+</style>

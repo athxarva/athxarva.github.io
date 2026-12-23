@@ -1,0 +1,77 @@
+---
+// "What I'd design next" for ASU Navigator: one course card with a place in the order, a reason, and a swap.
+// Saying what's off picks the replacement, and becomes the new "You told us".
+// A retrospective idea, not a shipped screen. Names, prices, hours and "It teaches" are from careercatalyst.asu.edu, read 23 Dec 2026.
+import { getImage } from 'astro:assets';
+import { spark } from '../../data/navigator';
+import map from '../../assets/asu/ill-map.png';
+import plan from '../../assets/asu/ill-list.png';
+import people from '../../assets/asu/ill-people.png';
+const web = async (img: ImageMetadata) => (await getImage({ src: img, width: 480, format: 'webp' })).src;
+
+const first = { name: 'Introduction to Project Management', now: 'Gives you the basics the other steps use.', you: 'You’re a business analyst. You didn’t mention running a project.', teaches: 'Key terms, roles and governance, and tools like project charters.', price: '$49', time: '3 hours', art: await web(map) };
+const swaps = [
+  { off: 'I know the basics', diff: '$100 more, 3 hours longer.', name: 'Predictive, Agile and Hybrid Methodologies', now: 'Helps you choose how to run a project.', you: 'You’re a business analyst, and you know the basics already.', teaches: 'Choosing between waterfall, agile and hybrid, and blending them.', price: '$149', time: '6 hours', art: await web(map) },
+  { off: 'I want something harder', diff: '$100 more, 4 hours longer.', name: 'Project Risk, Quality and Procurement Essentials', now: 'Prepares you for what can go wrong with a plan.', you: 'You’re a business analyst, and you want something harder than an introduction.', teaches: 'Identifying risks, building quality plans, and sourcing and contracts.', price: '$149', time: '7 hours', art: await web(plan) },
+  { off: 'I’d rather learn to work with people', diff: '$100 more, 1.5 hours shorter.', name: 'Project Communication and Stakeholder Engagement', now: 'Gets other people behind the project.', you: 'You’re a business analyst, and you’d rather learn to work with people.', teaches: 'Prioritising stakeholders and planning how to communicate with them.', price: '$149', time: '1.5 hours', art: await web(people) },
+];
+---
+
+<div class="nx-stage">
+  <article class="nx-card" data-next data-courses={JSON.stringify([first, ...swaps])}>
+    <p class="nx-step"><b>1</b><span><strong>Start here.</strong> <span data-f="now">{first.now}</span></span></p>
+    <h3 data-f="name">{first.name}</h3>
+    <div class="nx-why">
+      <Fragment set:html={spark} />
+      <dl>
+        <div><dt>You told us</dt><dd data-f="you">{first.you}</dd></div>
+        <div><dt>It teaches</dt><dd data-f="teaches">{first.teaches}</dd></div>
+      </dl>
+    </div>
+    <div class="nx-art"><img data-art src={first.art} alt="" /></div>
+    <dl class="nx-strip"><div><dt>Type</dt><dd>Course</dd></div><div><dt>Price</dt><dd data-f="price">{first.price}</dd></div><div><dt>Time</dt><dd data-f="time">{first.time}</dd></div></dl>
+    <div class="nx-foot">
+      <div class="row" data-view="idle"><p>Not the right fit?</p><button type="button" class="nx-btn" data-ask>Swap this course</button></div>
+      <div data-view="ask" hidden>
+        <p tabindex="-1"><b>What’s off about it?</b></p>
+        <div class="opts">{swaps.map((s, i) => <button type="button" class="nx-btn" data-pick={i + 1}>{s.off}</button>)}</div>
+        <button type="button" class="nx-btn link" data-keep>Never mind</button>
+      </div>
+      <div data-view="offer" hidden>
+        <p tabindex="-1">Swap it for <b data-o="name"></b>?</p>
+        <p class="sub"><span data-o="price"></span>, <span data-o="time"></span>. <span data-o="diff"></span></p>
+        <div class="opts"><button type="button" class="nx-btn solid" data-swap>Swap it in</button><button type="button" class="nx-btn" data-keep>Keep this one</button></div>
+      </div>
+      <div class="row ok" data-view="done" hidden><p tabindex="-1"><b>Swapped, using what you said</b></p><button type="button" class="nx-btn link" data-undo>Undo</button></div>
+    </div>
+  </article>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-next]').forEach((card) => {
+    const list: Record<string, string>[] = JSON.parse(card.dataset.courses!);
+    let pick = 0;
+    const view = (v: string) => {
+      card.querySelectorAll<HTMLElement>('[data-view]').forEach((el) => { el.hidden = el.dataset.view !== v; });
+      // The button just pressed is gone, so focus moves to what replaced it.
+      card.querySelector<HTMLElement>(v === 'idle' ? '[data-ask]' : `[data-view="${v}"] [tabindex]`)!.focus({ preventScroll: true });
+    };
+    const show = (c: Record<string, string>) => {
+      card.querySelectorAll<HTMLElement>('[data-f]').forEach((el) => { el.textContent = c[el.dataset.f!]; });
+      card.querySelector<HTMLImageElement>('[data-art]')!.src = c.art;
+    };
+    card.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('button');
+      if (!b) return;
+      if ('ask' in b.dataset) view('ask');
+      else if ('keep' in b.dataset) view('idle');
+      else if ('swap' in b.dataset) { show(list[pick]); view('done'); }
+      else if ('undo' in b.dataset) { show(list[0]); view('idle'); }
+      else {
+        pick = Number(b.dataset.pick);
+        card.querySelectorAll<HTMLElement>('[data-o]').forEach((el) => { el.textContent = list[pick][el.dataset.o!]; });
+        view('offer');
+      }
+    });
+  });
+</script>

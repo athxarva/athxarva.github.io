@@ -1,279 +1,345 @@
 ---
-// "One page, four versions": the Model S build page rebuilt in HTML, switchable between
-// tesla.com as tested, the low-fi wireframe, the first hi-fi pass and the final design.
-// Colour, wheels and save all work, so a visitor can feel what each version fixed.
-// Car and wheel art are crops of the design files (assets/tesla). The car was designed in blue; the
-// other paints are that same picture repainted, one file per colour.
+// "One page, three versions": the Model S build page on its way to the final design (TeslaWalk), from the design files in assets/tesla.
+// 0 Before    tesla.com as tested (before.png), rebuilt: two columns, price shown after gas savings.
+// 1 Low fi    the wireframe itself (lofi-build.png).
+// 2 Hi-fi     v1-build.png, rebuilt.
+// Colour, wheels and "Save for later" work. The cars were designed in blue; the other paints are the same
+// pictures repainted, one file per colour.
 import { Image } from 'astro:assets';
-import blue from '../../../assets/tesla/car-blue.png';
-import red from '../../../assets/tesla/car-red.png';
-import grey from '../../../assets/tesla/car-grey.png';
-import black from '../../../assets/tesla/car-black.png';
-import white from '../../../assets/tesla/car-white.png';
+import logo from '../../../assets/tesla/logo.png';
+import lofi from '../../../assets/tesla/lofi-build.png';
 import w1 from '../../../assets/tesla/wheel-1.png';
 import w2 from '../../../assets/tesla/wheel-2.png';
 import w3 from '../../../assets/tesla/wheel-3.png';
+import recentX from '../../../assets/tesla/recent-x.png';
+import recent3 from '../../../assets/tesla/recent-3.png';
+import recentY from '../../../assets/tesla/recent-y.png';
+
+const art = import.meta.glob<{ default: ImageMetadata }>('../../../assets/tesla/{car,side,closeup}-*.png', { eager: true });
+const pic = (kind: string, c: string) => art[`../../../assets/tesla/${kind}-${c}.png`].default;
 
 const versions = [
-  { k: 'Before', h: 'tesla.com, as tested', t: 'Price after gas savings. No history, no way back to a build.' },
+  { k: 'Before', h: 'tesla.com, as tested', t: 'The price already has gas savings taken off. Untick the box to see the real one.' },
   { k: 'Low fi', h: 'Build your own', t: 'Breadcrumbs, the real starting price, save, share and recently viewed.' },
   { k: 'Hi-fi, first pass', h: 'Real photos', t: 'Wheels show their range trade-off. Total price sits next to checkout.' },
-  { k: 'Final', h: 'Tightened', t: 'Wheel choice framed, recently viewed under the build, one clear total.' },
 ];
-// Illustrative option prices for the demo, base price from the final design.
+// Illustrative paint prices; the base, wheels and default total come from the design.
 const colors = [
-  { n: 'Deep Blue', c: '#1f4fb5', p: 1000, img: blue },
-  { n: 'Ultra Red', c: '#c4141c', p: 2000, img: red },
-  { n: 'Stealth Grey', c: '#4b5360', p: 0, img: grey },
-  { n: 'Solid Black', c: '#0b0b0c', p: 1500, img: black },
-  { n: 'Pearl White', c: '#eeeeee', p: 1500, img: white },
+  { n: 'Deep Blue', f: 'blue', c: '#1f4fb5', p: 1010 },
+  { n: 'Ultra Red', f: 'red', c: '#c4141c', p: 2000 },
+  { n: 'Solid Black', f: 'black', c: '#0b0b0c', p: 1500 },
+  { n: 'Stealth Grey', f: 'grey', c: '#4b5360', p: 0 },
+  { n: 'Pearl White', f: 'white', c: '#eeeeee', p: 1500 },
 ];
+const before = [colors[3], colors[4], colors[0], colors[2], colors[1]];
 const wheels = [
-  { n: '19" Ten-spoke', img: w1, p: 0, r: '405 mi' },
-  { n: '19" Tempest', img: w2, p: 0, r: '405 mi' },
-  { n: '21" Arachnid', img: w3, p: 4500, r: '375 mi' },
+  { n: '19" Valhalla Wheels', img: w1, p: 0, r: 'Range (EPA est.): 405mi' },
+  { n: '19" Tempest Wheels', img: w2, p: 0, r: 'Range (EPA est.): 405mi' },
+  { n: '21" Arachnid Wheels', img: w3, p: 4500, r: 'Range (est.): 375mi' },
 ];
 const BASE = 74990;
+const SAVE = 6500;
+const trims = [['All-Wheel Drive', 74990], ['Plaid', 89990]] as const;
 const fmt = (n: number) => '$' + n.toLocaleString('en-US');
 ---
 
-<div class="bd" data-build data-v="3" data-base={BASE}>
-  <div class="bd-tabs" role="tablist" aria-label="Versions of the build page">
+<div class="bd" data-build data-base={BASE}>
+  <div class="bd-tabs" role="group" aria-label="Versions of the build page">
     {versions.map((v, i) => (
-      <button type="button" role="tab" aria-selected={i === 3 ? 'true' : 'false'} data-ver={i}>
+      <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-ver={i} data-t={v.t}>
         <span class="n">0{i + 1}</span><b>{v.k}</b><span class="h">{v.h}</span>
       </button>
     ))}
   </div>
-  <p class="bd-note" aria-live="polite" data-note>{versions[3].t}</p>
-  <script type="application/json" data-notes set:html={JSON.stringify(versions.map((v) => v.t))} />
+  <p class="bd-note" aria-live="polite" data-note>{versions[0].t}</p>
 
   <div class="bd-browser">
     <p class="bar" aria-hidden="true"><i></i><i></i><i></i><span>tesla.com/models/design</span></p>
-    <div class="bd-page">
-      <nav class="bd-nav">
-        <span class="logo">T E S L A</span>
-        <span class="links"><b>Vehicles</b><span>Energy</span><span>Charging</span><span>Discover</span><span>Shop</span></span>
-        <span class="ico v1"><i class="srch"></i><i class="save" data-saved-ico></i><i class="user"></i></span>
-      </nav>
-      <p class="crumbs v1">Home › Vehicles › <b>Model S</b> <em class="new">new</em></p>
 
-      <div class="bd-top">
+    <!-- 0 · Before -->
+    <div class="pg p0" data-panel="0" data-paint="grey">
+      <div class="p0-top"><Image src={logo} alt="Tesla" width={116} /><span>US</span></div>
+      <div class="p0-car">{before.map((c) => <Image src={pic('car', c.f)} alt="" data-art={c.f} widths={[600, 1140]} sizes="(min-width: 1100px) 620px, 90vw" />)}</div>
+      <div class="p0-side">
         <h4>Model S</h4>
-        <p class="price old v0"><b>From {fmt(71090)}*</b><span>*After est. gas savings</span></p>
-        <p class="price v1"><b>Starting at {fmt(BASE)}</b><span>Before any savings or credits</span><em class="new">new</em></p>
-        <dl class="specs"><div><dt>405 mi</dt><dd>Range</dd></div><div><dt>149 mph</dt><dd>Top speed</dd></div><div><dt>3.1 s</dt><dd>0–60 mph</dd></div></dl>
-      </div>
-
-      <div class="bd-car">
-        {colors.map((c, i) => <Image src={c.img} alt="" widths={[600, 1000]} sizes="(min-width: 1100px) 640px, 80vw" class:list={{ on: i === 0 }} data-car={c.n} />)}
-        <span class="wf" aria-hidden="true"></span>
-      </div>
-
-      <div class="bd-opts">
-        <p class="lbl">Color <span data-color-name>Deep Blue</span></p>
-        <div class="sw" role="radiogroup" aria-label="Color">
-          {colors.map((c, i) => (
-            <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-color={i} data-p={c.p} data-name={c.n} style={`--c:${c.c}`}><i></i>{c.n}</button>
-          ))}
+        <dl class="specs"><div><dt>402<small>mi</small></dt><dd>Range (EPA est.)</dd></div><div><dt>130<small>mph</small></dt><dd>Top Speed</dd></div><div><dt>3.1<small>sec</small></dt><dd>0-60 mph</dd></div></dl>
+        <p class="pay"><b>Cash</b><span>Lease</span><span>Finance</span></p>
+        <div class="trims" role="group" aria-label="Trim">
+          {trims.map(([n, p], i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-trim data-p={p}><span>{n}</span><b>{fmt(p - SAVE)}</b></button>)}
         </div>
-        <p class="lbl">Wheels <span data-wheel-name>19" Ten-spoke</span></p>
-        <div class="wh" role="radiogroup" aria-label="Wheels">
+        <label class="gas"><input type="checkbox" checked data-gas data-save-amt={SAVE} /> Include est. 5-year gas savings of {fmt(SAVE)}</label>
+        <p class="feat">Feature Details</p>
+        <p class="paint"><strong data-color-name>Stealth Grey</strong></p>
+        <div class="balls" role="group" aria-label="Color">
+          {before.map((c, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} aria-label={c.n} data-color={c.f} data-name={c.n} data-p={c.p} style={`--c:${c.c}`}></button>)}
+        </div>
+      </div>
+    </div>
+
+    <!-- 1 · Low fi -->
+    <div class="pg p1" data-panel="1" hidden>
+      <Image src={lofi} alt="Low-fi wireframe of the build page: a large Model S title, starting price and specs, a car image with Interior, Exterior and Features tabs, color and tyre options, an estimated price with save and share, and recently viewed cars." widths={[500, 942]} sizes="(min-width: 800px) 720px, 90vw" />
+    </div>
+
+    <!-- 2 · Hi-fi, first pass -->
+    <div class="pg p2" data-panel="2" data-paint="blue" hidden>
+      <div class="nav">
+        <Image src={logo} alt="Tesla" width={116} />
+        <p class="links"><span>Vehicles</span><span>Energy</span><span>Charging</span><span>Discover</span><span>Shop</span></p>
+        <p class="ico" aria-hidden="true">
+          <svg viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.5" /><path d="m13 13 4 4" /></svg>
+          <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" /><circle cx="10" cy="8" r="2.6" /><path d="M5 16c1-3 9-3 10 0" /></svg>
+          <svg viewBox="0 0 20 20" class="mark" data-mark><path d="M5.5 2.5h9v15L10 13.5l-4.5 4Z" /></svg>
+        </p>
+      </div>
+      <p class="crumbs">Home &gt; Vehicles &gt; Model</p>
+
+      <div class="hero">{colors.map((c) => <Image src={pic('side', c.f)} alt="" data-art={c.f} widths={[700, 1430]} sizes="(min-width: 1100px) 1040px, 92vw" />)}</div>
+
+      <div class="start">
+        <p class="from"><b>Starting at: <strong>{fmt(BASE)}</strong></b><span>Subtotal may differ after addition of specific features</span></p>
+        <dl class="specs"><div><dt>405<small>mi</small></dt><dd>Range (EPA est.)</dd></div><div><dt>149<small>mph</small></dt><dd>Top Speed</dd></div><div><dt>3.1<small>sec</small></dt><dd>0-60 mph</dd></div></dl>
+      </div>
+
+      <h4 class="own">Build your own Model S</h4>
+      <p class="views"><span>Interior</span><b>Exterior</b><span>Features</span></p>
+
+      <div class="show">
+        <button type="button" class="arr" data-step="-1" aria-label="Previous color">‹</button>
+        <div class="car">{colors.map((c) => <Image src={pic('car', c.f)} alt="" data-art={c.f} widths={[600, 1140]} sizes="(min-width: 1100px) 640px, 80vw" />)}</div>
+        <button type="button" class="arr" data-step="1" aria-label="Next color">›</button>
+        <p class="dots" aria-hidden="true">{colors.map((c, i) => <i class:list={{ on: i === 0 }} data-dot={c.f}></i>)}</p>
+      </div>
+
+      <div class="lblrow">
+        <p class="lbl">Color : <span data-color-name>Deep Blue</span></p>
+        <p class="code">Configuration code : q83y48</p>
+      </div>
+      <div class="sw" role="group" aria-label="Color">
+        {colors.map((c, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-color={c.f} data-name={c.n} data-p={c.p} style={`--c:${c.c}`}><i></i>{c.n}</button>)}
+      </div>
+
+      <p class="lbl">Wheels</p>
+      <div class="whrow">
+        <div class="wh" role="group" aria-label="Wheels">
           {wheels.map((w, i) => (
-            <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-wheel={i} data-p={w.p} data-name={w.n}>
-              <Image src={w.img} alt="" width={120} />
-              <span class="wn">{w.n}</span>
-              <span class="wp">{w.p ? '+' + fmt(w.p) : 'Included'}</span>
-              <span class="wr v2">Range {w.r}</span>
+            <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-wheel data-p={w.p}>
+              <Image src={w.img} alt="" width={204} />
+              <span>{w.n}</span><span>{w.p ? fmt(w.p) : 'Included'}</span><span>All-Season Tires</span><span>{w.r}</span>
             </button>
           ))}
-          <em class="new v3only">framed</em>
         </div>
+        <div class="close">{colors.map((c) => <Image src={pic('closeup', c.f)} alt="" data-art={c.f} widths={[472]} sizes="300px" />)}</div>
       </div>
 
-      <div class="bd-foot">
-        <p class="total v2"><span>Total price</span><b data-total>{fmt(BASE + 1000)}</b><em class="new">new</em></p>
-        <p class="total v0only"><span>Est. delivery</span><b>Sep – Oct</b></p>
-        <div class="acts">
-          <button type="button" class="ghost v1" data-save>♡ Save build</button>
-          <button type="button" class="ghost v1" data-share>↗ Share</button>
-          <button type="button" class="cta">Order now</button>
-        </div>
+      <div class="sum">
+        <div><p class="total">Total Price : <b data-total>{fmt(BASE + colors[0].p)}</b></p><p class="inc">Included : All wheel drive, Auto pilot</p></div>
+        <div class="acts"><span class="cta">CHECKOUT</span><button type="button" class="later" data-save aria-pressed="false">Save for later</button></div>
       </div>
 
-      <div class="bd-recent v1">
-        <p class="lbl">Recently viewed <em class="new">new</em></p>
-        <ul data-recent>
-          <li class="empty">Save a build and it shows up here.</li>
-        </ul>
+      <p class="lbl">Recently viewed</p>
+      <div class="recent">
+        <Image src={recentX} alt="Model X" width={450} class="rx" /><Image src={recentY} alt="Model Y" width={450} class="ry" /><Image src={recent3} alt="Model 3" width={480} class="r3" />
       </div>
+
     </div>
   </div>
 </div>
 
 <style>
   .bd { --red: #e31937; margin-top: 32px; }
-  .bd-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-  .bd-tabs button { display: grid; gap: 4px; justify-items: start; padding: 14px 16px; border: 1px solid var(--line); border-left: 2px solid transparent; border-radius: 0; background: #fff; box-shadow: none; color: var(--ink-2); font: inherit; text-align: left; cursor: pointer; transition: border-color 0.2s, color 0.2s, background-color 0.2s; }
+  .bd-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .bd-tabs button { display: grid; gap: 4px; justify-items: start; padding: 14px 16px; border: 1px solid var(--line); border-left: 2px solid transparent; border-radius: 0; background: var(--sx-card); box-shadow: none; color: var(--ink-2); font: inherit; text-align: left; cursor: pointer; transition: border-color 0.2s, color 0.2s, background-color 0.2s; }
   .bd-tabs .n { font: 500 11px/1 var(--mono); color: var(--muted); transition: color 0.2s; }
   .bd-tabs b { font-size: 15px; font-weight: 500; color: inherit; }
   .bd-tabs .h { font-size: 13px; color: var(--muted); }
-  .bd-tabs button[aria-selected='true'] { border-left-color: var(--red); color: var(--ink); }
-  .bd-tabs button[aria-selected='true'] .n { color: var(--red); }
+  .bd-tabs button[aria-pressed='true'] { border-left-color: var(--red); color: var(--ink); }
+  .bd-tabs button[aria-pressed='true'] .n { color: var(--red); }
+  :global([data-theme='dark']) .bd-tabs button[aria-pressed='true'] .n { color: #ff8a98; }
+  .bd-tabs button:hover { color: var(--ink); }
   .bd-tabs button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
   .bd-note { min-height: 1.5em; margin: 14px 0 0; font-size: 15px; color: var(--ink-2); }
 
-  .bd-browser { margin-top: 14px; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: #fff; box-shadow: 0 30px 60px -40px rgba(0, 0, 0, 0.35); }
-  .bd-browser .bar { display: flex; align-items: center; gap: 6px; margin: 0; padding: 10px 14px; background: #f1f3f4; border-bottom: 1px solid #e3e6e8; }
-  .bd-browser .bar i { width: 10px; height: 10px; border-radius: 50%; background: #d6dadd; }
-  .bd-browser .bar span { margin-left: 12px; padding: 3px 12px; border-radius: 6px; background: #fff; color: var(--muted); font: 400 11px/1.4 var(--mono); }
+  /* The page inside the browser is the real light design, in both themes. */
+  .bd-browser { margin-top: 14px; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: #111; box-shadow: 0 30px 60px -40px rgba(0, 0, 0, 0.35); container-type: inline-size; color-scheme: light; --ink: #111; --ink-2: #4c4b52; --muted: #6b6a71; }
+  .bar { display: flex; align-items: center; gap: 6px; margin: 0; padding: 10px 14px; background: #f1f3f4; border-bottom: 1px solid #e3e6e8; }
+  .bar i { width: 10px; height: 10px; border-radius: 50%; background: #d6dadd; }
+  .bar span { margin-left: 12px; padding: 3px 12px; border-radius: 6px; background: #fff; color: #6b6a71; font: 400 11px/1.4 var(--mono); }
+  .pg { position: relative; font-size: 14px; line-height: 1.35; }
+  .pg[hidden] { display: none; }
+  .pg p, .pg dl, .pg dd, .pg h4 { margin: 0; }
+  .pg :global(img) { display: block; height: auto; }
+  .pg button { font: inherit; color: inherit; cursor: pointer; }
+  .pg button:focus-visible, .gas input:focus-visible { outline: 2px solid #0b84ee; outline-offset: 2px; }
+  .specs { display: flex; text-align: center; }
+  .specs dt { font-size: 20px; font-weight: 500; letter-spacing: -0.01em; }
+  .specs small { margin-left: 2px; font-size: 13px; }
+  .specs dd { margin-top: 4px; font-size: 12px; color: #5c5e62; }
 
-  .bd-page { position: relative; padding: 18px clamp(18px, 3vw, 40px) 28px; color: #171a20; font-size: 14px; }
-  .bd-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-  .bd-nav .logo { font-weight: 600; letter-spacing: 0.32em; font-size: 15px; }
-  .bd-nav .links { display: flex; gap: 18px; font-size: 13px; color: #5c5e62; }
-  .bd-nav .links b { font-weight: 500; color: #171a20; }
-  .bd-nav .ico { display: flex; gap: 12px; }
-  .bd-nav .ico i { width: 16px; height: 16px; border: 1.6px solid #171a20; border-radius: 50%; }
-  .bd-nav .ico .save { border-radius: 3px 3px 8px 8px; transition: background 0.2s; }
-  .bd-nav .ico .save.on { background: var(--red); border-color: var(--red); }
-  .crumbs { margin: 14px 0 0; font-size: 12px; color: #5c5e62; }
-  .crumbs b { font-weight: 500; color: #171a20; }
+  /* One picture per paint, stacked; the panel's data-paint picks which shows. */
+  .p0-car, .hero, .car, .close { display: grid; }
+  .pg :global([data-art]) { grid-area: 1 / 1; width: 100%; opacity: 0; transition: opacity 0.35s ease; }
+  [data-paint='blue'] :global([data-art='blue']), [data-paint='red'] :global([data-art='red']), [data-paint='grey'] :global([data-art='grey']),
+  [data-paint='black'] :global([data-art='black']), [data-paint='white'] :global([data-art='white']) { opacity: 1; }
 
-  .bd-top { display: grid; grid-template-columns: auto 1fr auto; align-items: end; gap: 8px 28px; margin-top: 18px; }
-  .bd-top h4 { margin: 0; font-size: clamp(28px, 3.4vw, 44px); font-weight: 500; letter-spacing: -0.02em; }
-  .price { display: grid; margin: 0; }
-  .price b { font-size: 18px; font-weight: 500; }
-  .price .new { justify-self: start; margin: 4px 0 0; }
-  .price span { font-size: 12px; color: #5c5e62; }
-  .price.old b { color: #171a20; }
-  .specs { display: flex; gap: 24px; margin: 0; }
-  .specs dt { font-size: 18px; font-weight: 500; }
-  .specs dd { margin: 0; font-size: 11px; color: #5c5e62; }
+  /* ── 0 · Before ── */
+  .p0 { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 0 40px; align-items: center; padding: 20px 36px 36px; }
+  .p0-top { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 500; }
+  .p0-side { display: grid; gap: 14px; padding-top: 24px; text-align: center; }
+  .p0-side h4 { font-size: 32px; font-weight: 600; letter-spacing: -0.02em; }
+  .p0 .specs { justify-content: space-between; }
+  .pay { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid #dcdcdc; font-size: 13px; color: #5c5e62; }
+  .pay > * { padding: 8px 0; }
+  .pay b { margin-bottom: -1px; border-bottom: 2px solid #171a20; font-weight: 600; color: #171a20; }
+  .trims { display: grid; gap: 10px; }
+  .trims button { display: flex; justify-content: space-between; padding: 13px 12px; border: 1px solid #d0d1d2; border-radius: 4px; background: #fff; font-size: 13px; color: #5c5e62; }
+  .trims b { font-weight: 500; font-variant-numeric: tabular-nums; }
+  .trims button[aria-pressed='true'] { border-color: #5c5e62; background: #f4f4f4; font-weight: 600; color: #171a20; }
+  .gas { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; color: #5c5e62; cursor: pointer; }
+  .gas input { width: 16px; height: 16px; margin: 0; accent-color: #5c5e62; }
+  .feat { justify-self: center; padding: 7px 24px; border-radius: 4px; background: #f4f4f4; font-size: 12px; font-weight: 500; }
+  .paint { margin-top: 18px !important; font-size: 15px; }
+  .paint strong { font-weight: 600; }
+  .balls { display: flex; justify-content: center; gap: 12px; }
+  .balls button { width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.45), transparent 60%), var(--c); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+  .balls button[aria-pressed='true'] { box-shadow: 0 0 0 3px #fff, 0 0 0 4.5px #5c5e62; }
 
-  .bd-car { position: relative; display: grid; place-items: center; height: clamp(180px, 22vw, 290px); margin-top: 10px; }
-  .bd-car img { width: auto; height: 100%; max-width: 78%; object-fit: contain; mix-blend-mode: multiply; grid-area: 1 / 1; opacity: 0; transition: opacity 0.4s ease; }
-  .bd-car img.on { opacity: 1; }
-  .bd-car .wf { position: absolute; inset: 6% 14%; display: none; border: 1.5px solid #9a9a9a; background: linear-gradient(to top right, transparent calc(50% - 0.75px), #9a9a9a 50%, transparent calc(50% + 0.75px)), linear-gradient(to top left, transparent calc(50% - 0.75px), #9a9a9a 50%, transparent calc(50% + 0.75px)), #e9e9e9; }
+  /* ── 1 · Low fi ── */
+  .p1 { padding: 28px 20px; background: #f4f4f5; }
+  .p1 :global(img) { width: min(720px, 100%); margin: 0 auto; }
 
-  .bd-opts { display: grid; gap: 12px; }
-  .bd-opts .lbl { margin: 8px 0 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
-  .bd-opts .lbl span { margin-left: 8px; font-weight: 400; letter-spacing: 0; text-transform: none; color: #5c5e62; }
-  .sw { display: flex; flex-wrap: wrap; gap: 8px; }
-  .sw button { display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border: 1px solid #d0d1d2; border-radius: 8px; background: #fff; color: #171a20; font: inherit; font-size: 13px; cursor: pointer; }
-  .sw i { width: 26px; height: 20px; border-radius: 5px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
-  .sw button[aria-checked='true'] { border-color: #171a20; box-shadow: 0 0 0 1px #171a20; }
-  .wh { position: relative; display: flex; flex-wrap: wrap; gap: 10px; }
-  .wh button { display: grid; justify-items: center; gap: 2px; width: 140px; padding: 10px 8px; border: 1px solid transparent; border-radius: 10px; background: none; color: #171a20; font: inherit; cursor: pointer; }
-  .wh img { width: 74px; height: 74px; object-fit: contain; mix-blend-mode: multiply; }
-  .wh .wn { margin-top: 6px; font-size: 13px; font-weight: 500; }
-  .wh .wp, .wh .wr { font-size: 12px; color: #5c5e62; }
-  .wh button[aria-checked='true'] { border-color: #3e6ae1; }
+  /* ── 2 · Hi-fi, first pass ── */
+  .p2 { padding: 24px 40px 32px; }
+  .nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+  .links { display: flex; gap: 18px; font-size: 13px; }
+  .ico { display: flex; justify-content: flex-end; gap: 12px; }
+  .ico svg { width: 20px; height: 20px; fill: none; stroke: #111; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+  .ico .mark { transition: fill 0.2s; }
+  .ico .mark.on { fill: #0b84ee; stroke: #0b84ee; }
+  .crumbs { padding-top: 14px; font-size: 12px; color: #444; }
+  .hero { margin: 24px 0 0; }
+  .start { display: flex; justify-content: center; align-items: flex-start; gap: clamp(32px, 12cqw, 130px); width: min(760px, 100%); margin: 28px auto 0; padding-bottom: 28px; border-bottom: 1px solid #f08a8a; }
+  .from { display: grid; gap: 8px; max-width: 230px; }
+  .from b { font-size: 21px; font-weight: 500; white-space: nowrap; }
+  .from strong { font-weight: 600; }
+  .from span { font-size: 12px; color: #555; }
+  .start .specs { gap: 28px; }
+  .own { padding-top: 32px; text-align: center; font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
+  .code { font-size: 14px; color: #6b6b6b; text-align: center; }
+  .views { display: flex; justify-content: center; gap: clamp(36px, 9cqw, 100px); padding-top: 30px; font-size: 18px; color: #757575; }
+  .views b { font-weight: 500; color: #111; }
+  .show { display: grid; grid-template-columns: 48px minmax(0, 640px) 48px; justify-content: center; align-items: center; gap: 0 32px; margin-top: 28px; }
+  .arr { width: 48px; height: 48px; padding: 0 0 6px; border: 0; border-radius: 50%; background: none; font-size: 40px !important; font-weight: 300; line-height: 1; transition: background 0.2s; }
+  .arr:hover { background: #f1f1f2; }
+  .dots { grid-column: 1 / -1; display: flex; justify-content: center; gap: 6px; padding-top: 20px; }
+  .dots i { width: 7px; height: 7px; border-radius: 9px; background: #a3a3a3; transition: width 0.25s; }
+  .dots i.on { width: 28px; }
+  .lblrow { display: flex; justify-content: space-between; align-items: baseline; }
+  .lbl { padding-top: 44px; font-size: 19px; font-weight: 500; }
+  .p2 .lbl span { text-transform: uppercase; }
+  .sw { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 18px; }
+  .sw button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px 0 0; overflow: hidden; border: 1px solid #8f8f8f; border-radius: 6px; background: #fff; font-size: 14px; }
+  .sw i { width: 40px; height: 44px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14); }
+  .sw button:hover { border-color: #111; }
+  .sw button[aria-pressed='true'] { border-color: #111; box-shadow: inset 0 0 0 1px #111; }
+  .whrow { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; align-items: center; margin: 18px -40px 0 0; }
+  .wh { display: flex; flex-wrap: wrap; gap: 14px; }
+  .wh button { display: grid; justify-items: center; align-content: start; flex: 0 1 180px; padding: 14px 8px; border: 1.5px solid transparent; border-radius: 4px; background: none; font-size: 13px; }
+  .wh :global(img) { width: 112px; margin-bottom: 14px; }
+  .p2 .wh button[aria-pressed='true'] span:first-of-type { font-weight: 600; }
+  .sum { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-top: 36px; padding-top: 32px; border-top: 1px solid #f08a8a; }
+  .total { font-size: 27px; font-weight: 500; letter-spacing: -0.02em; }
+  .total b { font-weight: 500; font-variant-numeric: tabular-nums; }
+  .inc { padding-top: 4px; font-size: 14px; color: #6b6b6b; }
+  .acts { display: grid; justify-items: center; gap: 4px; }
+  .cta { width: 200px; padding: 13px 0; border-radius: 5px; background: #0b76d8; color: #fff; text-align: center; font-size: 14px; }
+  .later { min-height: 40px; padding: 0 10px; border: 0; background: none; font-size: 15px !important; text-decoration: underline; text-underline-offset: 3px; }
+  .recent { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; margin: 18px -110px 0; }
+  .recent :global(img) { width: 100%; }
+  .recent :global(.rx) { order: 1; }
+  .recent :global(.r3) { order: 2; }
+  .recent :global(.ry) { order: 3; }
 
-  .bd-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-top: 18px; padding-top: 18px; border-top: 1px solid #e6e6e6; }
-  .total { display: flex; align-items: baseline; gap: 10px; margin: 0; }
-  .total span { font-size: 13px; color: #5c5e62; }
-  .total b { font-size: 22px; font-weight: 500; font-variant-numeric: tabular-nums; }
-  .acts { display: flex; gap: 8px; margin-left: auto; }
-  .acts button { padding: 10px 18px; border-radius: 6px; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
-  .acts .ghost { border: 1px solid #d0d1d2; background: #fff; color: #171a20; }
-  .acts .ghost.on { border-color: var(--red); color: var(--red); }
-  .acts .cta { border: 0; background: #3e6ae1; color: #fff; }
-
-  .bd-recent { margin-top: 22px; }
-  .bd-recent .lbl { margin: 0 0 10px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
-  .bd-recent ul { display: flex; gap: 10px; margin: 0; padding: 0; list-style: none; min-height: 70px; }
-  .bd-recent :global(li) { display: grid; gap: 4px; width: 150px; padding: 8px; border: 1px solid #e6e6e6; border-radius: 8px; font-size: 11px; color: #5c5e62; animation: pop 0.35s ease both; }
-  .bd-recent :global(li img) { width: 100%; height: 48px; object-fit: contain; mix-blend-mode: multiply; }
-  .bd-recent :global(li b) { font-weight: 500; color: #171a20; }
-  .bd-recent :global(li).empty { width: auto; place-items: center; padding: 0 16px; border-style: dashed; animation: none; }
-  @keyframes pop { from { opacity: 0; transform: translateY(6px); } }
-
-  .new { display: none; margin-left: 6px; padding: 1px 6px; border-radius: 99px; background: var(--red); color: #fff; font: 500 9px/1.5 var(--mono); font-style: normal; letter-spacing: 0.06em; text-transform: uppercase; vertical-align: 2px; }
-  .wh > .new { position: absolute; top: -8px; left: -6px; }
-
-  /* Which pieces each version has. v0 before · v1 low fi · v2 hi-fi · v3 final. */
-  [data-v='0'] .v1, [data-v='0'] .v2, [data-v='1'] .v2, [data-v='1'] .v0only, [data-v='2'] .v0only, [data-v='3'] .v0only { display: none; }
-  [data-v='1'] .v0, [data-v='2'] .v0, [data-v='3'] .v0 { display: none; }
-  [data-v='0'] .v0only { display: flex; }
-  [data-v='2'] .bd-recent { display: none; }
-  [data-v='1'] .new, [data-v='3'] .v3only { display: inline-block; }
-  [data-v='3'] .wh button[aria-checked='true'] { border-color: #171a20; background: #f4f4f4; }
-  [data-v='0'] .wh button[aria-checked='true'], [data-v='1'] .wh button[aria-checked='true'] { border-color: transparent; }
-  [data-v='3'] .bd-recent .new, [data-v='2'] .total .new { display: inline-block; }
-  /* Low fi: grey wireframe. */
-  [data-v='1'] .bd-page { filter: grayscale(1); font-family: 'Geist Mono', ui-monospace, monospace; }
-  [data-v='1'] .bd-car img { visibility: hidden; }
-  [data-v='1'] .bd-car .wf { display: block; }
-  [data-v='1'] .wh img { opacity: 0.25; }
-  [data-v='1'] .acts .cta { background: #888; }
-  [data-v='1'] .new { filter: none; }
-
-  @media (max-width: 760px) {
-    .bd-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .bd-nav .links { display: none; }
-    .bd-top { grid-template-columns: 1fr; }
-    .wh button { width: 96px; }
+  @container (max-width: 860px) {
+    .p0 { grid-template-columns: minmax(0, 1fr); padding: 18px 18px 28px; }
+    .p2 { padding: 18px 18px 24px; }
+    .whrow { grid-template-columns: minmax(0, 1fr); margin-right: 0; }
+    .close { justify-self: end; width: 240px; margin-right: -18px; }
+    .sw { justify-content: flex-start; }
   }
+  @container (max-width: 560px) {
+    .links { display: none; }
+    .nav { grid-template-columns: 1fr auto; }
+    .start { flex-direction: column; align-items: center; gap: 22px; }
+    .from { text-align: center; }
+    .own { font-size: 22px; }
+    .show { grid-template-columns: 1fr 1fr; gap: 4px; }
+    .car { grid-column: 1 / -1; grid-row: 1; }
+    .arr:first-child { justify-self: end; }
+    .wh { flex-wrap: nowrap; gap: 4px; }
+    .wh button { flex: 1 1 0; min-width: 0; padding: 10px 2px; font-size: 11px; }
+    .wh :global(img) { width: 72px; }
+    .sum { flex-direction: column; align-items: stretch; text-align: center; }
+    .cta { width: 100%; }
+    .p2 .recent { margin-inline: -60px; }
+  }
+  @media (max-width: 760px) { .bd-tabs { grid-template-columns: minmax(0, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { .pg :global([data-art]), .dots i { transition: none; } }
 </style>
 
 <script>
   const fmt = (n: number) => '$' + n.toLocaleString('en-US');
+  const press = (btns: Iterable<HTMLElement>, on: HTMLElement) => { for (const b of btns) b.setAttribute('aria-pressed', String(b === on)); };
+
   document.querySelectorAll<HTMLElement>('[data-build]').forEach((root) => {
     const base = Number(root.dataset.base);
-    const notes: string[] = JSON.parse(root.querySelector('[data-notes]')!.textContent || '[]');
-    const cars = [...root.querySelectorAll<HTMLImageElement>('[data-car]')];
-    let car = cars[0];
-    const total = root.querySelector<HTMLElement>('[data-total]')!;
-    const recent = root.querySelector<HTMLElement>('[data-recent]')!;
-    const saveBtn = root.querySelector<HTMLButtonElement>('[data-save]')!;
-    const saveIco = root.querySelector<HTMLElement>('[data-saved-ico]')!;
-    let color = root.querySelector<HTMLButtonElement>('[data-color][aria-checked="true"]')!;
-    let wheel = root.querySelector<HTMLButtonElement>('[data-wheel][aria-checked="true"]')!;
-
-    const price = () => base + Number(color.dataset.p) + Number(wheel.dataset.p);
-    const sync = () => {
-      cars.forEach((c) => c.classList.toggle('on', c.dataset.car === color.dataset.name));
-      car = cars.find((c) => c.classList.contains('on')) ?? cars[0];
-      total.textContent = fmt(price());
-      root.querySelector('[data-color-name]')!.textContent = color.dataset.name!;
-      root.querySelector('[data-wheel-name]')!.textContent = wheel.dataset.name!;
-      saveBtn.classList.remove('on');
-      saveBtn.textContent = '♡ Save build';
-      saveIco.classList.remove('on');
-    };
-    const pick = (group: string, btn: HTMLButtonElement) => {
-      root.querySelectorAll<HTMLButtonElement>(`[data-${group}]`).forEach((b) => b.setAttribute('aria-checked', String(b === btn)));
-    };
-    root.querySelectorAll<HTMLButtonElement>('[data-color]').forEach((b) => b.addEventListener('click', () => { color = b; pick('color', b); sync(); }));
-    root.querySelectorAll<HTMLButtonElement>('[data-wheel]').forEach((b) => b.addEventListener('click', () => { wheel = b; pick('wheel', b); sync(); }));
-
-    saveBtn.addEventListener('click', () => {
-      saveBtn.classList.add('on');
-      saveBtn.textContent = '♥ Saved';
-      saveIco.classList.add('on');
-      recent.querySelector('.empty')?.remove();
-      const li = document.createElement('li');
-      const img = car.cloneNode() as HTMLImageElement;
-      img.removeAttribute('data-car');
-      img.loading = 'eager';
-      img.alt = '';
-      li.append(img);
-      li.insertAdjacentHTML('beforeend', `<b>${color.dataset.name} · ${wheel.dataset.name}</b><span>${fmt(price())}</span>`);
-      recent.prepend(li);
-      while (recent.children.length > 3) recent.lastElementChild!.remove();
-    });
-    root.querySelector<HTMLButtonElement>('[data-share]')!.addEventListener('click', (e) => {
-      const b = e.currentTarget as HTMLButtonElement;
-      b.textContent = '✓ Link ready';
-      setTimeout(() => (b.textContent = '↗ Share'), 1400);
-    });
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
 
     const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-ver]')];
     tabs.forEach((t) => t.addEventListener('click', () => {
-      tabs.forEach((x) => x.setAttribute('aria-selected', String(x === t)));
-      root.dataset.v = t.dataset.ver;
-      root.querySelector('[data-note]')!.textContent = notes[Number(t.dataset.ver)];
+      press(tabs, t);
+      panels.forEach((p) => (p.hidden = p.dataset.panel !== t.dataset.ver));
+      root.querySelector('[data-note]')!.textContent = t.dataset.t!;
+      dispatchEvent(new Event('resize'));
     }));
+
+    panels.forEach((p) => {
+      const colors = [...p.querySelectorAll<HTMLButtonElement>('[data-color]')];
+      const wheels = [...p.querySelectorAll<HTMLButtonElement>('[data-wheel]')];
+      const total = p.querySelector<HTMLElement>('[data-total]');
+      const save = p.querySelector<HTMLButtonElement>('[data-save]');
+      const saved = (on: boolean) => {
+        if (!save) return;
+        save.setAttribute('aria-pressed', String(on));
+        save.textContent = on ? 'Saved ✓' : 'Save for later';
+        p.querySelector('[data-mark]')!.classList.toggle('on', on);
+      };
+      const on = (btns: HTMLButtonElement[]) => btns.find((b) => b.getAttribute('aria-pressed') === 'true')!;
+      const sync = () => {
+        const c = on(colors);
+        p.dataset.paint = c.dataset.color;
+        const name = p.querySelector('[data-color-name]');
+        if (name) name.textContent = c.dataset.name!;
+        p.querySelectorAll<HTMLElement>('[data-dot]').forEach((d) => d.classList.toggle('on', d.dataset.dot === c.dataset.color));
+        if (total) total.textContent = fmt(base + Number(c.dataset.p) + Number(on(wheels).dataset.p));
+        saved(false);
+      };
+      colors.forEach((b) => b.addEventListener('click', () => { press(colors, b); sync(); }));
+      wheels.forEach((b) => b.addEventListener('click', () => { press(wheels, b); sync(); }));
+      p.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.addEventListener('click', () => {
+        const i = colors.indexOf(on(colors));
+        press(colors, colors[(i + Number(b.dataset.step) + colors.length) % colors.length]);
+        sync();
+      }));
+      save?.addEventListener('click', () => saved(save.getAttribute('aria-pressed') !== 'true'));
+
+      // Before: the ticked box quietly takes gas savings off every price.
+      const trims = [...p.querySelectorAll<HTMLButtonElement>('[data-trim]')];
+      trims.forEach((b) => b.addEventListener('click', () => press(trims, b)));
+      const gas = p.querySelector<HTMLInputElement>('[data-gas]');
+      gas?.addEventListener('change', () => trims.forEach((b) => {
+        b.querySelector('b')!.textContent = fmt(Number(b.dataset.p) - (gas.checked ? Number(gas.dataset.saveAmt) : 0));
+      }));
+    });
   });
 </script>

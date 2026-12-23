@@ -125,6 +125,12 @@ html.lenis {
 .ab-state span {
   color: var(--brand);
 }
+/* The same highlighter as the other case studies, in AiBi's lavender. */
+.aibi-cs .ab-state span {
+  color: inherit;
+  background: linear-gradient(transparent 60%, #d2b2f5 60%);
+  padding: 0 0.06em;
+}
 .ab-detail {
   margin-top: 14px;
   font: 400 12px/1 var(--mono);
@@ -745,7 +751,7 @@ body.aibi {
   margin: 0;
 }
 /* The message line wraps to two lines at most, never cut off mid-word. */
-.tool-body p:first-child {
+.tool-body p:first-child:not(.cells) {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;

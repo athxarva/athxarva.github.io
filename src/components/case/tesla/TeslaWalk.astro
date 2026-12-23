@@ -1,0 +1,394 @@
+---
+// The final Tesla design, redrawn in code so it plays like the other walkthroughs.
+// FindingsTable.astro links to these steps by position, so update its `step` numbers if the order changes.
+// Sources in assets/tesla: hifi-dashboard (car page), final-build and its later Figma revision (build page),
+// hifi-order (checkout). The model and compare pages are from Figma screenshots. The three middle chapters are one long page, seen at different scroll positions.
+// The window and cursor come from aibi-walk.css; Sorcea's player runs it (see AibiTries for how `play` works).
+import { getImage } from 'astro:assets';
+import '../../../styles/aibi-walk.css';
+import ModelPage from './ModelPage.astro';
+import SkynControls from '../SkynControls.astro';
+import carGrey from '../../../assets/tesla/car-grey.png';
+import dash from '../../../assets/tesla/hifi-dashboard.jpg';
+import logo from '../../../assets/tesla/logo.png';
+import sideBlue from '../../../assets/tesla/side-blue.png';
+import carBlue from '../../../assets/tesla/car-blue.png';
+import carRed from '../../../assets/tesla/car-red.png';
+import closeBlue from '../../../assets/tesla/closeup-blue.png';
+import w1 from '../../../assets/tesla/wheel-1.png';
+import w2 from '../../../assets/tesla/wheel-2.png';
+import w3 from '../../../assets/tesla/wheel-3.png';
+import recentX from '../../../assets/tesla/recent-x.png';
+import recent3 from '../../../assets/tesla/recent-3.png';
+import recentY from '../../../assets/tesla/recent-y.png';
+
+const web = async (img: ImageMetadata) => (await getImage({ src: img, format: 'webp', quality: 88 })).src;
+const src = {
+  grey: await web(carGrey), dash: await web(dash), logo: await web(logo), side: await web(sideBlue), blue: await web(carBlue), red: await web(carRed), close: await web(closeBlue),
+  w: [await web(w1), await web(w2), await web(w3)], x: await web(recentX), three: await web(recent3), y: await web(recentY),
+};
+
+const colors = [['Deep Blue', '#1f4fb5'], ['Ultra Red', '#c4141c'], ['Solid Black', '#0b0b0c'], ['Stealth Grey', '#4b5360'], ['Pearl White', '#eeeeee']];
+const wheels = [['19" Valhalla Wheels', 'Included', 'Range (EPA est.): 405mi'], ['19" Tempest Wheels', 'Included', 'Range (EPA est.): 405mi'], ['21" Arachnid Wheels', '$4,500', 'Range (est.): 375mi']];
+const order = ['Model S Dual Motor All-Wheel Drive', 'Deep Blue Metallic', '21" Arachnid Wheels', 'Black and White Premium Interior with Walnut Décor', 'Yoke Steering', 'Autopilot', 'Full Self-Driving Capability', '1-Year Premium Connectivity Trial'];
+
+// Compare: words and numbers from the design.
+const general = [
+  ['Design', 'A luxury sedan with a sleek, aerodynamic design, a lower profile and a traditional sedan look.', 'An SUV with falcon-wing rear doors, a more spacious interior and a higher seating position.'],
+  ['Interior and seating', 'Typically seats five adults. Some older models had an optional rear-facing jump seat for two more.', 'Seats up to seven adults in three rows.'],
+  ['Cargo space', 'A spacious trunk in the rear, typical of sedans.', 'More cargo space, especially with the rear seats folded down.'],
+];
+const technical = [['Range', '405', '330', 'miles (EPA est.)'], ['Seating', '5', '7', 'seats'], ['Cargo capacity', '28', '76', 'cu ft'], ['Drive', 'AWD', 'AWD', 'Dual Motor']];
+
+type Chapter = { kind: 'car' | 'model' | 'compare' | 'price' | 'color' | 'wheels' | 'save' | 'pay'; title: string; text: string; alt: string; play: unknown[] };
+const flow: Chapter[] = [
+  {
+    kind: 'car', title: 'Start with the car', text: 'One still photo. Two testers found the constant video too much.',
+    alt: 'The Model S page: one photo of the car on a bridge, with the name and a short description.',
+    play: [['wait', 900], ['to', 'name', 1100], ['wait', 1700]],
+  },
+  {
+    kind: 'model', title: 'Four clear ways in', text: 'Build, buy from stock, get help or compare. Stock was hard to find, so it’s now “Available now”.',
+    alt: 'The Model S page: a photo with four tiles below it, Build your own, Available now, Help me choose and Compare Model S. Someone clicks Compare.',
+    play: [['wait', 900], ['to', 'stock', 1100], ['wait', 1300], ['to', 'cmp', 900], ['wait', 300], ['click'], ['wait', 200]],
+  },
+  {
+    kind: 'compare', title: 'Compare the base models', text: 'General facts first, technical ones after. And a chat you can type in.',
+    alt: 'The compare page: Model S and Model X side by side, first general facts, then range, seats, cargo, drive and base price. Someone types a question into the chat.',
+    play: [['wait', 900], ['to', 'design', 1000], ['wait', 1300], ['on', 'down'], ['wait', 2200], ['to', 'chat', 900], ['click'], ['on', 'ask'], ['wait', 500], ['type', 'q', 'When could a Model X arrive?'], ['wait', 1300]],
+  },
+  {
+    kind: 'price', title: 'Real price first', text: 'The live site showed it with gas savings already taken off.',
+    alt: 'The top of the build page: the car from the side, “Starting at $74,990”, range, top speed and acceleration.',
+    play: [['wait', 700], ['to', 'from', 1100], ['wait', 1800], ['on', 'down'], ['wait', 1000]],
+  },
+  {
+    kind: 'color', title: 'Pick a color', text: 'Each step has its own heading, and the car changes as you choose.',
+    alt: 'The color step. Someone tries Ultra Red, the car turns red, then goes back to Deep Blue.',
+    play: [['wait', 800], ['to', 'red', 1000], ['click'], ['on', 'red'], ['wait', 1300], ['to', 'blue', 900], ['click'], ['on', 'blue'], ['wait', 1000], ['on', 'down'], ['wait', 1000]],
+  },
+  {
+    kind: 'wheels', title: 'See the trade-off', text: 'Bigger wheels cost $4,500 and 30 miles. The total updates right there.',
+    alt: 'The wheel step. Someone picks the 21 inch Arachnid wheels and the total goes from $76,000 to $80,500.',
+    play: [['wait', 800], ['to', 'w3', 1100], ['click'], ['on', 'picked'], ['wait', 1000], ['to', 'total', 900], ['wait', 1100], ['on', 'down'], ['wait', 1000]],
+  },
+  {
+    kind: 'save', title: 'Save it for later', text: 'No sign-up needed. The cars you looked at stay below.',
+    alt: 'The end of the build page. Someone saves the build, then clicks Checkout. Recently viewed cars are below.',
+    play: [['wait', 700], ['to', 'save', 1000], ['click'], ['on', 'saved'], ['wait', 1300], ['to', 'cta', 800], ['click'], ['wait', 300]],
+  },
+  {
+    kind: 'pay', title: 'Check before you pay', text: 'Everything you chose, and one total with it all included.',
+    alt: 'Checkout: cash, lease or loan, a list of everything chosen, and a total of $80,500.',
+    play: [['wait', 800], ['to', 'list', 1100], ['wait', 1300], ['to', 'sum', 1000], ['wait', 2200]],
+  },
+];
+const long = (k: string) => ['price', 'color', 'wheels', 'save'].includes(k);
+---
+
+<div class="aibi-walk tw" data-flow data-skyn>
+  <SkynControls flow={flow.map(({ title, text }) => ({ title, text }))} />
+  <div class="sk">
+    <div class="frame">
+      <div class="win" data-flow-screen role="img" aria-label={flow[0].alt}>
+        {flow.map((f, k) => (
+          <div class:list={['pane', `tw-${f.kind}`, { on: k === 0 }]} data-flow-panel={k} data-play={JSON.stringify(f.play)} data-alt={f.alt} aria-hidden="true">
+            {long(f.kind) && f.kind !== 'save' && <i class="fx flag down" data-fx="down"></i>}
+            {f.kind === 'color' && <Fragment><i class="fx flag red" data-fx="red"></i><i class="fx flag blue" data-fx="blue"></i></Fragment>}
+            {f.kind === 'wheels' && <i class="fx flag picked" data-fx="picked"></i>}
+            {f.kind === 'save' && <i class="fx flag saved" data-fx="saved"></i>}
+
+            {f.kind === 'car' && <Fragment><img class="photo" src={src.dash} alt="" /><span class="name" data-t="name"></span></Fragment>}
+
+            {f.kind === 'compare' && <Fragment><i class="fx flag down" data-fx="down"></i><i class="fx flag ask" data-fx="ask"></i></Fragment>}
+
+            {f.kind === 'model' && <ModelPage />}
+
+            {f.kind === 'compare' && (
+              <div class="page">
+                <div class="stick">
+                  <header class="bar">
+                    <img class="logo" src={src.logo} alt="" />
+                    <p class="links"><span>Vehicles</span><span>Explore</span><span>Energy</span><span>Charging</span><span>Discover</span><span>Shop</span></p>
+                    <p class="ico"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.500" /><circle cx="9.500" cy="9.500" r="3" /><path d="m11.800 11.800 2.400 2.400" /></svg><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.500" /><circle cx="10" cy="8" r="2.800" /><path d="M4.800 16.500c1-4 9.400-4 10.400 0" /></svg><svg viewBox="0 0 20 20"><path d="M5 2h10v16l-5-4.500L5 18Z" /></svg></p>
+                  </header>
+                  <div class="row heads">
+                    <p class="title"><i>‹</i>COMPARE</p>
+                    <p>MODEL S <em></em><img src={src.grey} alt="" /></p>
+                    <p>MODEL X <em></em><img src={src.x} alt="" /></p>
+                    <span class="add">+</span>
+                  </div>
+                </div>
+                <div class="gen">
+                  <h4>GENERAL <em></em></h4>
+                  {general.map(([k, a, b], i) => <div class="row"><b>{k}</b><p><span data-t={i === 0 ? 'design' : undefined}>{a}</span></p><p>{b}</p></div>)}
+                </div>
+                <div class="tech">
+                  <h4>TECHNICAL <em></em></h4>
+                  {technical.map(([k, a, b, u]) => <div class="row"><b>{k}</b><p><strong>{a}</strong> {u}</p><p><strong>{b}</strong> {u}</p></div>)}
+                  <div class="row base"><h4>PRICING</h4><p><strong>$74,990</strong> base price</p><p><strong>$48,990</strong> base price</p></div>
+                  <p class="path">Home &gt; Vehicles &gt; Compare</p>
+                </div>
+              </div>
+            )}
+            {f.kind === 'compare' && <div class="ask-box"><b>Ask a question</b><p>Hi, how can I help you?</p><div class="q"><span class="fx type" data-fx="q"></span></div></div>}
+            {['model', 'compare'].includes(f.kind) && <i class="bar-y"></i>}
+
+            {long(f.kind) && (
+              <div class="page">
+                <section class="s1">
+                  <header class="bar">
+                    <img class="logo" src={src.logo} alt="" />
+                    <p class="links"><span>Vehicles</span><span>Explore</span><span>Energy</span><span>Charging</span><span>Discover</span><span>Shop</span></p>
+                    <p class="ico"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.500" /><circle cx="9.500" cy="9.500" r="3" /><path d="m11.800 11.800 2.400 2.400" /></svg><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.500" /><circle cx="10" cy="8" r="2.800" /><path d="M4.800 16.500c1-4 9.400-4 10.400 0" /></svg><svg viewBox="0 0 20 20"><path d="M5 2h10v16l-5-4.500L5 18Z" /></svg></p>
+                  </header>
+                  <p class="back">‹&ensp;Back</p>
+                  <img class="side" src={src.side} alt="" />
+                  <div class="start">
+                    <div class="from"><b><span data-t={f.kind === 'price' ? 'from' : undefined}>Starting at:</span> <strong>$74,990</strong></b><p>Subtotal may differ after addition of specific features</p></div>
+                    <dl><div><dt>405<small>mi</small></dt><dd>Range (EPA est.)</dd></div><div><dt>149<small>mph</small></dt><dd>Top Speed</dd></div><div><dt>3.1<small>sec</small></dt><dd>0-60 mph</dd></div></dl>
+                  </div>
+                </section>
+
+                <section class="s2">
+                  <h3>BUILD YOUR OWN MODEL S</h3>
+                  <p class="code">Configuration code : q83y48</p>
+                  <p class="views"><span>Interior</span><b>Exterior</b><span>Features</span></p>
+                  <div class="show"><span>‹</span><div class="cars"><img class="b" src={src.blue} alt="" /><img class="r" src={src.red} alt="" /></div><span>›</span></div>
+                  <p class="dots"><i></i><i></i><i></i><i></i><i></i></p>
+                  <h4>SELECT A COLOR</h4>
+                  <ul class="sw">{colors.map(([n, c], i) => <li class:list={{ cb: i === 0, cr: i === 1 }} data-t={f.kind === 'color' ? ['blue', 'red'][i] : undefined}><i style={`background:${c}`}></i>{n}</li>)}</ul>
+                </section>
+
+                <section class="s3">
+                  <h4>CHOOSE A WHEEL DESIGN</h4>
+                  <div class="wrow">
+                    <ul class="wh">{wheels.map(([n, p, r], i) => <li class={`w${i + 1}`} data-t={f.kind === 'wheels' && i === 2 ? 'w3' : undefined}><img src={src.w[i]} alt="" /><span>{n}</span><span>{p}</span><span>All-Season Tires</span><span>{r}</span></li>)}</ul>
+                    <img class="close" src={src.close} alt="" />
+                  </div>
+                  <div class="tot">
+                    <div data-t={f.kind === 'wheels' ? 'total' : undefined}><p class="sumup">Total Price : <span class="was">$76,000</span><span class="now">$80,500</span></p><p class="inc">Included : All wheel drive, Auto pilot</p><p class="more">Learn More</p></div>
+                    <div class="acts"><span class="cta" data-t={f.kind === 'save' ? 'cta' : undefined}>CHECKOUT</span><span class="later" data-t={f.kind === 'save' ? 'save' : undefined}><span class="was">Save for later</span><span class="now">Saved ✓</span></span></div>
+                  </div>
+                </section>
+
+                <section class="s4">
+                  <h4>RECENTLY VIEWED</h4>
+                  <div class="recent"><p>MODEL 3</p><img src={src.x} alt="" /><img class="three" src={src.three} alt="" /><img src={src.y} alt="" /></div>
+                  <p class="path">Home &gt; Vehicles &gt; Compare</p>
+                  <p class="foot"><span>Tesla © 2023</span><span>Privacy &amp; Legal</span><span>Vehicle Recalls</span><span>Contact</span><span>News</span><span>Get Updates</span><span>Locations</span></p>
+                </section>
+              </div>
+            )}
+            {(long(f.kind) || ['model', 'compare'].includes(f.kind)) && <span class="chat" data-t={f.kind === 'compare' ? 'chat' : undefined}><svg viewBox="0 0 20 20"><path d="M3 4h14v10H9l-3 3v-3H3Z" /><path d="M7 9h.01M10 9h.01M13 9h.01" /></svg></span>}
+
+            {f.kind === 'pay' && (
+              <div class="page">
+                <header class="bar">
+                  <img class="logo" src={src.logo} alt="" />
+                  <p class="links"><span>Vehicles</span><span>Explore</span><span>Energy</span><span>Charging</span><span>Discover</span><span>Shop</span></p>
+                  <p class="ico"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.500" /><circle cx="9.500" cy="9.500" r="3" /><path d="m11.800 11.800 2.400 2.400" /></svg><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.500" /><circle cx="10" cy="8" r="2.800" /><path d="M4.800 16.500c1-4 9.400-4 10.400 0" /></svg><svg class="full" viewBox="0 0 20 20"><path d="M5 2h10v16l-5-4.500L5 18Z" /></svg></p>
+                </header>
+                <div class="co">
+                  <div class="left">
+                    <p class="cancel">Cancel <svg viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8" /></svg></p>
+                    <h3>CHECKOUT</h3><p class="model">MODEL S 2023</p><p class="more">Saved ✓</p>
+                    <img src={src.blue} alt="" />
+                    <p class="est"><i><svg viewBox="0 0 16 16"><path d="m4 10 4-4 4 4" /></svg></i><b>$80,500 Vehicle Price</b><span>$74,000 After Probable Savings</span></p>
+                  </div>
+                  <div class="right">
+                    <p class="how"><b>Cash</b><span>Lease</span><span>Loan</span></p>
+                    <ul data-t="list"><li>Summary :</li>{order.map((o) => <li>{o}</li>)}</ul>
+                    <div class="due"><div data-t="sum"><b>$80,500</b><p>Price inclusive of all additions</p></div><span class="cta">PROCEED TO BUY</span></div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {k === 0 && (
+              <span class="cursor" data-cursor>
+                <svg viewBox="0 0 20 24"><path d="M2 1.500v18.200l4.600-4.300 3.100 7 3-1.300-3-6.900h6.400Z" /></svg><i class="ripple"></i>
+              </span>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  body.tesla .ab-card > .tw { max-width: none; }
+  body.tesla .ab-card > .tw:not([popover]) { margin-top: clamp(28px, 4vw, 44px); }
+  .tw .win { background: #fff; color: #111; font: 400 calc(14 * var(--u)) / 1.35 Inter, system-ui, sans-serif; color-scheme: light; }
+  .tw .pane { background: #fff; overflow: hidden; }
+  .tw .ripple { background: rgba(11, 118, 216, 0.3); }
+  .tw .win .photo { width: 100%; height: 100%; object-fit: cover; object-position: 50% 8%; }
+  .tw .name { position: absolute; left: 6%; top: 28%; width: 34%; height: 14%; }
+  .tw .now { display: none; }
+  .tw :is(.picked.on ~ .page, .tw-save .page) .sumup .was, .tw .saved.on ~ .page .later .was { display: none; }
+  .tw :is(.picked.on ~ .page, .tw-save .page) .sumup .now, .tw .saved.on ~ .page .later .now { display: inline; }
+
+  /* The long build page. Each chapter starts where the last one scrolled to. */
+  .tw .page { transform: translateY(calc(var(--at, 0) * var(--u) * -1)); transition: transform 0.9s cubic-bezier(0.6, 0, 0.2, 1); }
+  .tw .down.on ~ .page { transform: translateY(calc(var(--to) * var(--u) * -1)); }
+  .tw .tw-price { --to: 744; }
+  .tw .tw-color { --at: 744; --to: 1488; }
+  .tw .tw-wheels { --at: 1488; --to: 1968; }
+  .tw .tw-save { --at: 1968; }
+  .tw .page > section { height: calc(744 * var(--u)); padding: 0 calc(64 * var(--u)); }
+  .tw .page > .s3 { height: calc(640 * var(--u)); }
+  .tw .page > .s4 { height: calc(584 * var(--u)); }
+
+  .tw .bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: calc(92 * var(--u)); }
+  .tw .win .logo { width: calc(150 * var(--u)); }
+  .tw .win .links { display: flex; gap: calc(20 * var(--u)); font-size: calc(15 * var(--u)); }
+  .tw .win .ico { display: flex; justify-content: flex-end; gap: calc(16 * var(--u)); }
+  .tw .win .ico svg { width: calc(24 * var(--u)); height: calc(24 * var(--u)); stroke-width: 1.1; }
+  .tw .win .ico .full { fill: #0b84ee; stroke: #0b84ee; }
+  .tw .win .side { width: 100%; margin: calc(72 * var(--u)) 0 0; }
+  .tw .start { display: flex; justify-content: center; gap: calc(150 * var(--u)); width: calc(900 * var(--u)); margin: calc(54 * var(--u)) auto 0; padding-bottom: calc(40 * var(--u)); border-bottom: 1px solid #f08a8a; }
+  .tw .from b { font-size: calc(26 * var(--u)); font-weight: 400; white-space: nowrap; }
+  .tw .from strong { font-weight: 600; }
+  .tw .win .from p { max-width: calc(230 * var(--u)); margin-top: calc(8 * var(--u)); color: #555; font-size: calc(13 * var(--u)); }
+  .tw .start dl { display: flex; gap: calc(36 * var(--u)); text-align: center; }
+  .tw .win .start dt { font-size: calc(24 * var(--u)); font-weight: 500; }
+  .tw .start small { margin-left: calc(2 * var(--u)); font-size: calc(15 * var(--u)); }
+  .tw .win .start dd { margin-top: calc(4 * var(--u)); color: #5c5e62; font-size: calc(13 * var(--u)); }
+
+  .tw .s2 { text-align: center; }
+  .tw .win .s2 h3 { padding-top: calc(38 * var(--u)); font-size: calc(33 * var(--u)); font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; }
+  .tw .win .code { margin-top: calc(6 * var(--u)); color: #6b6b6b; font-size: calc(15 * var(--u)); }
+  .tw .win .views { display: flex; justify-content: center; gap: calc(100 * var(--u)); margin-top: calc(28 * var(--u)); color: #757575; font-size: calc(18 * var(--u)); }
+  .tw .views b { color: #111; font-weight: 600; }
+  .tw .show { display: flex; align-items: center; justify-content: center; gap: calc(70 * var(--u)); margin-top: calc(26 * var(--u)); font-size: calc(46 * var(--u)); font-weight: 300; }
+  .tw .cars { display: grid; width: calc(700 * var(--u)); }
+  .tw .win .cars img { grid-area: 1 / 1; width: 100%; transition: opacity 0.35s; }
+  .tw .cars .r, .tw .red.on ~ .blue.on ~ .page .cars .r { opacity: 0; }
+  .tw .red.on ~ .page .cars .r { opacity: 1; }
+  .tw .red.on ~ .page .cars .b { opacity: 0; }
+  .tw .red.on ~ .blue.on ~ .page .cars .b { opacity: 1; }
+  .tw .win .dots { display: flex; justify-content: center; gap: calc(6 * var(--u)); margin-top: calc(18 * var(--u)); }
+  .tw .dots i { width: calc(8 * var(--u)); height: calc(8 * var(--u)); border-radius: 9px; background: #b0b0b0; transition: width 0.25s; }
+  .tw .dots i:first-child, .tw .red.on ~ .page .dots i:nth-child(2) { width: calc(30 * var(--u)); }
+  .tw .red.on ~ .page .dots i:first-child, .tw .red.on ~ .blue.on ~ .page .dots i:nth-child(2) { width: calc(8 * var(--u)); }
+  .tw .red.on ~ .blue.on ~ .page .dots i:first-child { width: calc(30 * var(--u)); }
+  .tw .win h4 { padding-top: calc(30 * var(--u)); font-size: calc(19 * var(--u)); font-weight: 500; text-align: left; }
+  .tw .sw { display: flex; justify-content: space-between; margin-top: calc(18 * var(--u)); }
+  .tw .win .sw li { display: flex; align-items: center; gap: calc(12 * var(--u)); padding: calc(8 * var(--u)) calc(20 * var(--u)) calc(8 * var(--u)) calc(9 * var(--u)); border: 1px solid #8f8f8f; border-radius: calc(6 * var(--u)); font-size: calc(16 * var(--u)); }
+  .tw .sw i { width: calc(42 * var(--u)); height: calc(28 * var(--u)); border-radius: calc(4 * var(--u)); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14); }
+  .tw .win .cb, .tw .win .red.on ~ .page .cr, .tw .win .red.on ~ .blue.on ~ .page .cb { border-color: #0b84ee; box-shadow: 0 0 0 1px #0b84ee; }
+  .tw .win .red.on ~ .page .cb, .tw .win .red.on ~ .blue.on ~ .page .cr { border-color: #8f8f8f; box-shadow: none; }
+
+  .tw .win .s3 h4 { padding-top: calc(40 * var(--u)); }
+  .tw .wrow { display: flex; align-items: center; justify-content: space-between; height: calc(380 * var(--u)); margin-right: calc(-64 * var(--u)); }
+  .tw .wh { display: flex; gap: calc(16 * var(--u)); }
+  .tw .win .wh li { display: grid; justify-items: center; align-content: start; width: calc(212 * var(--u)); padding: calc(20 * var(--u)) 0; border: 1.5px solid transparent; border-radius: calc(4 * var(--u)); font-size: calc(14.500 * var(--u)); line-height: 1.4; }
+  .tw .win .wh img { width: calc(136 * var(--u)); margin-bottom: calc(18 * var(--u)); }
+  .tw .win .w1, .tw .win :is(.picked.on ~ .page, .tw-save .page) .w3 { border-color: #0b84ee; }
+  .tw .win :is(.picked.on ~ .page, .tw-save .page) .w1 { border-color: transparent; }
+  .tw .win .close { width: calc(370 * var(--u)); }
+  .tw .tot { display: flex; justify-content: space-between; margin-top: calc(28 * var(--u)); padding-top: calc(36 * var(--u)); border-top: 1px solid #cfcfcf; }
+  .tw .win .sumup { font-size: calc(32 * var(--u)); font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; }
+  .tw .win .inc { margin-top: calc(6 * var(--u)); color: #555; font-size: calc(16 * var(--u)); }
+  .tw .win .more { margin-top: calc(6 * var(--u)); color: #767676; font-size: calc(15 * var(--u)); text-decoration: underline; }
+  .tw .acts { display: grid; justify-items: center; align-content: start; gap: calc(14 * var(--u)); }
+  .tw .cta { display: grid; place-items: center; width: calc(236 * var(--u)); height: calc(52 * var(--u)); border-radius: calc(6 * var(--u)); background: #0b76d8; color: #fff; font-size: calc(17 * var(--u)); }
+  .tw .later { font-size: calc(17 * var(--u)); text-decoration: underline; text-underline-offset: 0.2em; }
+
+  .tw .win .s4 h4 { padding-top: calc(24 * var(--u)); }
+  .tw .recent { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; width: calc(900 * var(--u)); margin: calc(110 * var(--u)) auto 0; }
+  .tw .win .recent img { width: 100%; mix-blend-mode: multiply; }
+  .tw .win .recent .three { position: relative; width: 132%; max-width: none; margin: 0 -16% calc(-34 * var(--u)); mix-blend-mode: normal; }
+  .tw .win .recent p { position: absolute; inset: calc(-72 * var(--u)) 0 auto; font-size: calc(116 * var(--u)); font-weight: 500; line-height: 1; text-align: center; }
+  .tw .win .path { margin-top: calc(56 * var(--u)); color: #6b6b6b; text-align: center; }
+  .tw .win .foot { display: flex; justify-content: center; gap: calc(32 * var(--u)); margin-top: calc(26 * var(--u)); }
+  .tw .chat { position: absolute; right: calc(20 * var(--u)); bottom: calc(24 * var(--u)); display: grid; place-items: center; width: calc(52 * var(--u)); height: calc(46 * var(--u)); border-radius: calc(8 * var(--u)); background: #e6e6e6; }
+  .tw .tw-model .chat { right: calc(14 * var(--u)); width: calc(44 * var(--u)); height: calc(42 * var(--u)); }
+  .tw .win .chat svg { width: calc(24 * var(--u)); height: calc(24 * var(--u)); }
+
+  .tw .tw-pay .bar { padding: 0 calc(52 * var(--u)); }
+  .tw .co { display: grid; grid-template-columns: 1fr 1fr; height: calc(612 * var(--u)); margin: calc(12 * var(--u)) calc(44 * var(--u)) 0; }
+  .tw .left { position: relative; padding: calc(24 * var(--u)) calc(36 * var(--u)) 0 0; border-right: 1px dashed #b9b9b9; }
+  .tw .win .cancel { position: absolute; right: calc(36 * var(--u)); top: calc(32 * var(--u)); display: flex; align-items: center; gap: calc(14 * var(--u)); color: #555; font-size: calc(15 * var(--u)); }
+  .tw .win .cancel svg { width: calc(24 * var(--u)); height: calc(24 * var(--u)); padding: calc(4 * var(--u)); border-radius: 50%; background: #e4e4e6; color: #111; }
+  .tw .win .left h3 { font-size: calc(34 * var(--u)); font-weight: 500; line-height: 1.2; }
+  .tw .win .model { font-size: calc(19 * var(--u)); }
+  .tw .win .left .more { text-decoration: none; }
+  .tw .win .left img { width: calc(510 * var(--u)); margin-top: calc(76 * var(--u)); }
+  .tw .win .est { position: absolute; left: 0; bottom: calc(14 * var(--u)); display: flex; align-items: center; gap: calc(16 * var(--u)); padding: calc(10 * var(--u)) calc(24 * var(--u)) calc(10 * var(--u)) calc(12 * var(--u)); border-radius: calc(8 * var(--u)); background: #f4f4f4; font-size: calc(14 * var(--u)); }
+  .tw .est i { display: grid; place-items: center; width: calc(34 * var(--u)); height: calc(34 * var(--u)); border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
+  .tw .est b { font-weight: 600; }
+  .tw .est span { padding-left: calc(16 * var(--u)); border-left: 1px solid #cfcfcf; color: #5c5e62; font-size: calc(13 * var(--u)); }
+  .tw .right { padding: calc(24 * var(--u)) 0 0 calc(42 * var(--u)); }
+  .tw .win .how { display: grid; grid-template-columns: repeat(3, 1fr); place-items: center; height: calc(66 * var(--u)); padding: calc(4 * var(--u)); border-radius: calc(4 * var(--u)); background: #f1f1f1; color: #666; font-size: calc(21 * var(--u)); }
+  .tw .how b { display: grid; place-items: center; width: 100%; height: 100%; border-radius: calc(4 * var(--u)); background: #fff; color: #171a20; font-weight: 600; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1); }
+  .tw .right ul { margin-top: calc(28 * var(--u)); }
+  .tw .win .right li { padding: calc(6 * var(--u)) 0; color: #666; font-size: calc(17 * var(--u)); }
+  .tw .due { display: flex; align-items: center; justify-content: space-between; margin-top: calc(28 * var(--u)); padding-top: calc(24 * var(--u)); border-top: 1px solid #b3121d; }
+  .tw .due b { font-size: calc(34 * var(--u)); font-weight: 600; line-height: 1.2; }
+  .tw .win .due p { color: #767676; }
+
+  /* Model page: the photo, then four tiles in a row of their own. */
+  .tw .tw-model .page, .tw .tw-compare .page { padding: 0 calc(64 * var(--u)); }
+  .tw .win .title { display: flex; align-items: center; justify-content: flex-start; gap: calc(14 * var(--u)); font-size: calc(24 * var(--u)); font-weight: 500; line-height: 1.2; }
+  .tw .title i { display: grid; place-items: center; width: calc(26 * var(--u)); height: calc(26 * var(--u)); padding-bottom: calc(3 * var(--u)); box-sizing: border-box; border: 2px solid #111; border-radius: 50%; font-size: calc(20 * var(--u)); font-style: normal; line-height: 1; }
+  .tw .shot { position: relative; height: calc(438 * var(--u)); margin-top: calc(18 * var(--u)); overflow: hidden; border-radius: calc(8 * var(--u)); }
+  .tw .win .shot img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
+  .tw .win .shot .dots { position: absolute; inset: auto 0 calc(16 * var(--u)); margin: 0; }
+  .tw .shot .dots i { background: #6b6b6b; }
+  .tw .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(12 * var(--u)); margin-top: calc(12 * var(--u)); }
+  .tw .win .tiles li { display: flex; align-items: flex-end; height: calc(104 * var(--u)); box-sizing: border-box; padding: calc(14 * var(--u)) calc(16 * var(--u)); border-radius: calc(6 * var(--u)); color: #fff; font-size: calc(18 * var(--u)); line-height: 1.25; }
+  .tw .t1 { background: #000 repeating-linear-gradient(115deg, transparent 0 7px, rgba(255, 255, 255, 0.09) 7px 8px); }
+  .tw .t2 { background: #2a2e33; }
+  .tw .t3 { background: #4d5561; }
+  .tw .t4 { background: #6b6b6b; }
+  .tw .bar-y { position: absolute; top: 0; right: 0; width: calc(8 * var(--u)); height: 100%; background: linear-gradient(#b8b8b8, #b8b8b8) 0 0 / 100% 55% no-repeat #efefef; transition: background-position 0.9s cubic-bezier(0.6, 0, 0.2, 1); }
+  .tw .down.on ~ .bar-y { background-position: 0 100%; }
+
+  /* Compare: the cars stay at the top while the facts scroll under them. */
+  .tw .tw-compare { --to: 400; }
+  .tw .stick { position: relative; z-index: 1; height: calc(282 * var(--u)); background: #fff; transition: transform 0.9s cubic-bezier(0.6, 0, 0.2, 1); }
+  .tw .down.on ~ .page .stick { transform: translateY(calc(var(--to) * var(--u))); }
+  .tw .row { display: grid; grid-template-columns: calc(248 * var(--u)) 1fr 1fr; gap: calc(48 * var(--u)); }
+  .tw .heads { position: relative; padding-right: calc(64 * var(--u)); }
+  .tw .gen .row, .tw .tech .row { padding: calc(16 * var(--u)) calc(64 * var(--u)) calc(16 * var(--u)) 0; border-top: 1px solid #e2e2e2; }
+  .tw .win .heads > p:not(.title) { font-size: calc(26 * var(--u)); font-weight: 500; line-height: 1.2; }
+  .tw .win .heads > .title { align-self: start; color: #111; font-size: calc(26 * var(--u)); line-height: 1.2; }
+  .tw .win .heads img { display: block; width: auto; height: calc(130 * var(--u)); max-width: 100%; margin-top: calc(10 * var(--u)); object-fit: contain; object-position: 0 50%; }
+  .tw .page em { display: inline-block; width: calc(7 * var(--u)); height: calc(7 * var(--u)); margin: 0 0 calc(5 * var(--u)) calc(6 * var(--u)); border: solid #111; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+  .tw .add { position: absolute; top: calc(76 * var(--u)); right: 0; display: grid; place-items: center; width: calc(44 * var(--u)); height: calc(44 * var(--u)); border: 1px solid #8f8f8f; border-radius: 50%; font-size: calc(24 * var(--u)); font-weight: 300; }
+  .tw .gen { height: calc(400 * var(--u)); }
+  .tw .win .gen h4, .tw .win .tech > h4 { padding: calc(6 * var(--u)) 0 calc(12 * var(--u)); font-size: calc(22 * var(--u)); }
+  .tw .win .row > b { font-size: calc(17 * var(--u)); font-weight: 400; }
+  .tw .win .row > p { color: #333; font-size: calc(16 * var(--u)); line-height: 1.45; }
+  .tw .win .tech .row { align-items: baseline; padding-block: calc(9 * var(--u)); }
+  .tw .win .tech .row > p { color: #5c5e62; }
+  .tw .win .tech strong { margin-right: calc(3 * var(--u)); color: #171a20; font-size: calc(25 * var(--u)); font-weight: 600; line-height: 1.2; }
+  .tw .win .tech .base { padding-top: calc(18 * var(--u)); border-top-color: #111; }
+  .tw .win .base h4 { padding: 0; font-size: calc(22 * var(--u)); }
+  .tw .win .base strong { font-size: calc(30 * var(--u)); }
+  .tw .win .tech .path { margin-top: calc(14 * var(--u)); }
+  .tw .ask-box { position: absolute; right: calc(20 * var(--u)); bottom: calc(82 * var(--u)); width: calc(320 * var(--u)); padding: calc(18 * var(--u)); box-sizing: border-box; border: 1px solid #dcdcdc; border-radius: calc(10 * var(--u)); background: #fff; box-shadow: 0 calc(16 * var(--u)) calc(40 * var(--u)) rgba(0, 0, 0, 0.16); opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity 0.25s, transform 0.35s; }
+  .tw .ask.on ~ .ask-box { opacity: 1; transform: none; }
+  .tw .win .ask-box b { font-size: calc(16 * var(--u)); font-weight: 600; }
+  .tw .win .ask-box p { width: fit-content; margin: calc(14 * var(--u)) 0; padding: calc(9 * var(--u)) calc(13 * var(--u)); border-radius: calc(10 * var(--u)); background: #f1f1f1; font-size: calc(15 * var(--u)); }
+  .tw .ask-box .q { min-height: calc(40 * var(--u)); box-sizing: border-box; padding: calc(9 * var(--u)) calc(12 * var(--u)); border: 1.5px solid #0b76d8; border-radius: calc(6 * var(--u)); font-size: calc(15 * var(--u)); }
+  .tw .ask-box .type { position: static; font: inherit; color: #111; background: none; }
+
+  /* Controls and stage in dark. The product's screens stay light. */
+  :root[data-theme='dark'] body.tesla .tw[data-skyn] .sk { border-color: var(--line); background-color: var(--sx-card); background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px); }
+  :root[data-theme='dark'] body.tesla .tw .frame { background: rgba(255, 255, 255, 0.08); box-shadow: none; }
+  :root[data-theme='dark'] body.tesla .tw[popover] { background: var(--canvas); }
+  :root[data-theme='dark'] body.tesla .tw .cap { color: var(--ink-2); }
+  :root[data-theme='dark'] body.tesla .tw .cap b { color: var(--ink); }
+  :root[data-theme='dark'] body.tesla .tw .modes { background: var(--sx-raised); }
+  :root[data-theme='dark'] body.tesla .tw .modes button { color: var(--ink-2); }
+  :root[data-theme='dark'] body.tesla .tw .modes button:hover { color: var(--ink); }
+  :root[data-theme='dark'] body.tesla .tw .modes button[aria-pressed='true'] { background: var(--ink); color: #111; }
+  :root[data-theme='dark'] body.tesla .tw .round { border-color: rgba(255, 255, 255, 0.22); background: var(--sx-raised); color: var(--ink); }
+  :root[data-theme='dark'] body.tesla .tw .round:hover { border-color: var(--ink); }
+  :root[data-theme='dark'] body.tesla .tw .round[aria-disabled='true'] { border-color: var(--line); color: #6b6b70; }
+  :root[data-theme='dark'] body.tesla .tw .round.hint { border-color: var(--ink); background: var(--ink); color: #111; }
+  :root[data-theme='dark'] body.tesla .tw .cap button:focus-visible { outline-color: var(--ink); }
+</style>

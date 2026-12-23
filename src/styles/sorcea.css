@@ -516,7 +516,7 @@ body.sorcea .ab-card > .sr-map {
 /* Wires read as data: square, pixel-sized dots that stream from the question to the field. */
 .sr-map .wires { shape-rendering: crispEdges; }
 .sr-map .wires path { fill: none; stroke: var(--brand-2); stroke-width: 3; stroke-linecap: butt; stroke-dasharray: 3 4; opacity: 0; animation: sr-wire-in 0.5s var(--ease) forwards, sr-wire 1.4s linear infinite; }
-.sr-map .wires path.hot { stroke: var(--ink); stroke-width: 4; stroke-dasharray: 4 4; animation: sr-wire-in 0.5s var(--ease) forwards, sr-wire-hot 0.9s linear infinite; }
+.sr-map .wires path.hot { outline: none; stroke: var(--ink); stroke-width: 4; stroke-dasharray: 4 4; animation: sr-wire-in 0.5s var(--ease) forwards, sr-wire-hot 0.9s linear infinite; }
 @keyframes sr-wire-hot { to { stroke-dashoffset: -16; } }
 @keyframes sr-wire-in { to { opacity: 1; } }
 @keyframes sr-wire { to { stroke-dashoffset: -14; } }

@@ -85,6 +85,7 @@ const flow: Chapter[] = [
 ---
 
 <div class="aibi-walk final" data-flow data-skyn>
+  <SkynControls flow={flow.map(({ title, text }) => ({ title, text }))} />
   <div class="sk">
     <div class="frame">
       <div class="win" data-flow-screen role="img" aria-label={flow[0].alt}>
@@ -290,7 +291,6 @@ const flow: Chapter[] = [
       </div>
     </div>
   </div>
-  <SkynControls flow={flow.map(({ title, text }) => ({ title, text }))} />
 </div>
 <p class="aibi-note">The final design, redrawn after the project from the shipped screens. I added the conflict review panel afterwards. Sample data.</p>
 

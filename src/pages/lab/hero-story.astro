@@ -38,7 +38,7 @@ const places: Place[] = [
   },
   {
     id: 'city', short: 'AMA', x: 82.7, y: 38, name: 'Phoenix', note: 'Downtown, for the marketing crowd.',
-    links: [{ name: 'AMA Phoenix', title: ama.subtitle, href: ama.href, meta: ama.tag }],
+    links: [{ name: 'AMA Phoenix', title: ama.subtitle, href: ama.href, meta: ama.tag, external: ama.external }],
   },
   {
     id: 'studio', short: 'Sorcea · AiBi', x: 95.2, y: 51, name: 'The studio', note: 'Where the startup work happens.',
@@ -233,7 +233,12 @@ const TOTAL = places.length + 1; // + tidying the mess
             <ul>
               {pl.links.map((l) => (
                 <li>
-                  <a href={l.href} target={l.external ? '_blank' : undefined} rel={l.external ? 'noopener' : undefined}>
+                  <a
+                    href={l.href}
+                    target={l.external ? '_blank' : undefined}
+                    rel={l.external ? 'noopener' : undefined}
+                    aria-label={l.external ? `${l.name}: ${l.title} (opens Behance in a new tab)` : undefined}
+                  >
                     <span class="l-name">{l.name}<em>{l.meta}</em></span>
                     <span class="l-title">{l.title}</span>
                     <span class="l-go" aria-hidden="true">↗</span>
