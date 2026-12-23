@@ -45,7 +45,7 @@ function mat(w: number, h: number) {
   const run60 = reach / Math.tan(Math.PI / 3);
   return { w, h, m, x1, y1, grid, fine, ticks, nums, a45: `M${m} ${y1}L${m + reach} ${y1 - reach}`, a60: `M${m} ${y1}L${m + run60} ${y1 - reach}` };
 }
-const mats = [{ cls: 'wide', ...mat(1200, 700) }, { cls: 'tall', ...mat(600, 1400) }];
+const mats = [{ cls: 'wide', ...mat(1200, 850) }, { cls: 'tall', ...mat(600, 1700) }];
 ---
 
 <section class="sb" data-sb>
@@ -75,7 +75,7 @@ const mats = [{ cls: 'wide', ...mat(1200, 700) }, { cls: 'tall', ...mat(600, 140
           {stickers.filter((it) => it.page === side).map((it, i) => (
             <figure
               class="sticker"
-              style={`left:${it.x}px;top:${it.y}px;width:${it.w}px;--r:${it.r}deg;--d:${(side === 'right' ? 4 : 0) * 90 + i * 90}ms`}
+              style={`left:${it.x}px;top:${it.y}px;width:${it.w}px;--r:${it.r}deg;--d:${(side === 'right' ? 4 : 0) * 70 + i * 70}ms`}
               data-sticker
               tabindex="0"
               aria-describedby={`fact-${it.id}`}
@@ -90,7 +90,7 @@ const mats = [{ cls: 'wide', ...mat(1200, 700) }, { cls: 'tall', ...mat(600, 140
   </div>
 </section>
 
-{/* Sizes the 1200 × 700 mat (600 × 1400 on phones) to its column. Inline, so it is right on the
+{/* Sizes the 1200 × 850 mat (600 × 1700 on phones) to its column. Inline, so it is right on the
     first paint: a deferred script would leave the page to draw once with the mat unscaled. */}
 <script is:inline>
   (() => {
@@ -114,6 +114,17 @@ const mats = [{ cls: 'wide', ...mat(1200, 700) }, { cls: 'tall', ...mat(600, 140
   // Touch is left to scrolling; a tap focuses the sticker and shows its fact.
   let top = 10;
   root.querySelectorAll<HTMLElement>('[data-sticker]').forEach((el) => {
+    // Slide the label sideways when it would run past the edge of the mat.
+    const fact = el.querySelector<HTMLElement>('.fact')!;
+    const keepIn = () => {
+      const page = el.offsetParent as HTMLElement;
+      const mid = page.offsetLeft + el.offsetLeft + (parseFloat(el.style.getPropertyValue('--dx')) || 0) + el.offsetWidth / 2;
+      const half = fact.offsetWidth / 2 + 8, w = (page.parentElement as HTMLElement).offsetWidth;
+      fact.style.setProperty('--shift', `${Math.max(half - mid, 0) + Math.min(w - half - mid, 0)}px`);
+    };
+    el.addEventListener('pointerenter', keepIn);
+    el.addEventListener('focus', keepIn);
+
     let sx = 0, sy = 0, dx = 0, dy = 0, moving = false, id = -1;
     el.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 || e.pointerType === 'touch') return;
@@ -188,11 +199,11 @@ const mats = [{ cls: 'wide', ...mat(1200, 700) }, { cls: 'tall', ...mat(600, 140
   .sb-fit {
     --s: 1;
     position: relative;
-    aspect-ratio: 1200 / 700;
+    aspect-ratio: 1200 / 850;
     margin: 32px;
   }
   .sb-fit.stacked {
-    aspect-ratio: 600 / 1400;
+    aspect-ratio: 600 / 1700;
   }
   /* Black with pale printing in the dark theme, white with dark printing in the light one. */
   .book {
@@ -202,7 +213,7 @@ const mats = [{ cls: 'wide', ...mat(1200, 700) }, { cls: 'tall', ...mat(600, 140
     left: 50%;
     top: 0;
     width: 1200px;
-    height: 700px;
+    height: 850px;
     display: flex;
     transform: translateX(-50%) scale(var(--s));
     transform-origin: top center;
@@ -268,7 +279,7 @@ const mats = [{ cls: 'wide', ...mat(1200, 700) }, { cls: 'tall', ...mat(600, 140
   .page {
     position: relative;
     width: 600px;
-    height: 700px;
+    height: 850px;
   }
   .hint {
     position: absolute;
@@ -318,7 +329,7 @@ const mats = [{ cls: 'wide', ...mat(1200, 700) }, { cls: 'tall', ...mat(600, 140
   /* The fact: a small label that pops out above the sticker, kept level. */
   .fact {
     position: absolute;
-    left: 50%;
+    left: calc(50% + var(--shift, 0px));
     bottom: calc(100% + 10px);
     width: max-content;
     max-width: 250px;
@@ -337,7 +348,7 @@ const mats = [{ cls: 'wide', ...mat(1200, 700) }, { cls: 'tall', ...mat(600, 140
   .fact::after {
     content: '';
     position: absolute;
-    left: 50%;
+    left: calc(50% - var(--shift, 0px));
     top: 100%;
     margin-left: -6px;
     border: 6px solid transparent;
@@ -369,10 +380,17 @@ const mats = [{ cls: 'wide', ...mat(1200, 700) }, { cls: 'tall', ...mat(600, 140
   }
 
   /* ───── Phones: the mat turned upright ───── */
+  /* Labels keep their reading size while the mat shrinks. */
+  .sb-fit.stacked .fact {
+    max-width: calc(230px / var(--s));
+    font-size: calc(14px / var(--s));
+    padding: calc(8px / var(--s)) calc(12px / var(--s));
+    border-radius: calc(12px / var(--s));
+  }
   .sb-fit.stacked .book {
     flex-direction: column;
     width: 600px;
-    height: 1400px;
+    height: 1700px;
   }
   @media (max-width: 760px) {
     .sb-copy {

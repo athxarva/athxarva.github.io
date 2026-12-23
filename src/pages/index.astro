@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Preloader from '../components/Preloader.astro';
 import DiveHero from '../components/DiveHero.astro';
 import DesktopHero from '../components/desktop/DesktopHero.astro';
 import AthGPT from '../components/AthGPT.astro';
@@ -33,7 +34,9 @@ const more = [
 
 ---
 
-<Base>
+<Base preloader>
+  <!-- Power-up intro: once per session, see html.power in Base -->
+  <Preloader />
   <!-- Try-out intro: only active at /?dive -->
   <DiveHero />
   <!-- ───────────── Hero + work ───────────── -->

@@ -51,7 +51,7 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
 
     <Photo class="w pa" photo={photos.a} style="--i:1" />
     <Photo class="w pb" photo={photos.b} style="--i:2">
-      <button class="pin" type="button" data-pin="yosemite" aria-controls="pop-yosemite" aria-expanded="false" aria-label="About this photo"><span aria-hidden="true">🏔️</span></button>
+      <button class="note-btn" type="button" data-pin="yosemite" aria-controls="pop-yosemite" aria-expanded="false" aria-label="About this photo"></button>
     </Photo>
 
     <!-- Clock: live Pune time as an analog face plus digits, and how far that is from the visitor. -->
@@ -90,7 +90,7 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
 
     <!-- Headline -->
     <div class="head">
-      <h1 id="desk-title">I make complex software feel <span class="serif">obvious.</span></h1>
+      <h1 id="desk-title">I take hard problems and hand back easy <span class="serif">screens.</span></h1>
     </div>
 
     <!-- Next F1 race (Jolpica F1 API, free, no key). Country code and round number in big F1-red type,
@@ -116,13 +116,13 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
       ))}
     </div>
 
-    <!-- Tall photo, doubles as the contact card: the whole tile is the email link, with the
-         popover badge on top of it (a button can't sit inside a link). -->
-    <div class="w tall" style="--i:7">
+    <!-- Tall photo, doubles as the contact card: the whole tile is the email link.
+         Hovering it plays a one-second sound clip. -->
+    <div class="w tall" style="--i:7" data-hover-sound="/audio/jeff.mp3">
       <Photo class="fill" photo={photos.tall} />
       <a class="tall-link" href={`mailto:${site.email}`} aria-label="Email me"></a>
       <span class="say" aria-hidden="true">Come,<br />say<br />hi.</span>
-      <button class="pin" type="button" data-pin="me" aria-controls="pop-me" aria-expanded="false" aria-label="Play a video"><span aria-hidden="true">🍄</span></button>
+      <button class="note-btn" type="button" data-pin="me" aria-controls="pop-me" aria-expanded="false" aria-label="Play a sound"></button>
     </div>
 
     <!-- To-do, Reminders-style: finished work ticked, the next step open, a progress bar under it. -->
@@ -155,37 +155,155 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
     </a>
 
     <Photo class="w wide" photo={photos.wide} style="--i:10">
-      <button class="pin" type="button" data-pin="bike" aria-controls="pop-bike" aria-expanded="false" aria-label="About this bike"><span aria-hidden="true">🏍️</span></button>
+      <img class="bike" src="/images/desktop/bike.webp" alt="Copper Jawa 42 Bobber motorcycle" decoding="async" style={`object-position:${photos.wide.position}`} data-bike />
+      <button class="note-btn" type="button" data-pin="bike" aria-controls="pop-bike" aria-expanded="false" aria-label="Take the bike for a spin"></button>
     </Photo>
   </div>
 
-  <!-- Glass popovers for the photo tiles. Hover a tile (or tap its badge) to open one; the script
-       places it beside its tile. The video only loads when its popover opens. -->
+  <!-- Glass popovers for the photo tiles. Hover a tile (or tap it) to open one; the script
+       places it beside its tile. -->
   <div class="pop" id="pop-yosemite" role="group" aria-label="Yosemite">
     <p class="pop-t">Yosemite Valley 🏔️</p>
     <p class="pop-b">My favourite hike. El Capitan is strictly for looking at, though 😅</p>
   </div>
-  <div class="pop pop-video" id="pop-me" role="group" aria-label="It's-a me">
-    <p class="pop-t">It&rsquo;s-a me, Mario! 🍄</p>
-    <p class="pop-b">Okay, Atharva. Press play.</p>
-    <div class="pop-frame">
-      <iframe
-        data-src="https://www.youtube-nocookie.com/embed/AfIOBLr1NDU"
-        title="It's-a me, Mario (YouTube)"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        referrerpolicy="strict-origin-when-cross-origin"
-        allowfullscreen
-        loading="lazy"></iframe>
-    </div>
+  <div class="pop" id="pop-me" role="group" aria-label="My name is Jeff">
+    <p class="pop-t">My name is Jeff</p>
   </div>
-  <div class="pop" id="pop-bike" role="group" aria-label="My bike">
-    <p class="pop-t">My beauty 🖤</p>
-    <p class="pop-b">A custom Jawa 42 Bobber. 🏍️</p>
+  <div class="pop" id="pop-bike" role="group" aria-label="The bike">
+    <p class="pop-t" data-bike-note aria-live="polite">My Bobber 42. Click to take it for a spin 🏍️</p>
   </div>
 </section>
 
 <script>
-  // ── Photo popovers ── Hover a tile to open its glass note; tap or click the badge to pin it open
+  // ── The bike ── Click it and it rides out of its tile and off the screen, leaving the tile empty. It
+  // turns up parked on the footer; "Put it back" sends it home. Returns false if it's already out.
+  let rideOut = () => false;
+  {
+    const bike = document.querySelector<HTMLImageElement>('[data-bike]');
+    const tile = bike?.closest<HTMLElement>('.w');
+    const tileBtn = tile?.querySelector<HTMLButtonElement>('[data-pin]');
+    const note = document.querySelector<HTMLElement>('[data-bike-note]');
+    const box = document.querySelector<HTMLElement>('.ft-box');
+    if (bike && tile && tileBtn && note && box) {
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const say = (text: string, label: string) => {
+        note.textContent = text;
+        tileBtn.setAttribute('aria-label', label);
+      };
+      const invite = matchMedia('(hover: none)').matches ? note.textContent!.replace('Click', 'Tap') : note.textContent!;
+      note.textContent = invite;
+      let out = false;
+
+      // Its place on the footer's top line.
+      const park = document.createElement('button');
+      park.type = 'button';
+      park.className = 'bike-park';
+      park.hidden = true;
+      park.innerHTML = '<span class="bike-tag">Put it back</span><img src="/images/desktop/bike.webp" alt="" />';
+      box.prepend(park);
+      const parked = park.querySelector('img')!;
+      let arrived = false;
+      new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting || !out || arrived) return;
+        arrived = true;
+        if (still) return;
+        const from = -(park.getBoundingClientRect().right + 40);
+        parked.animate(
+          [{ transform: `translateX(${from}px)` }, { transform: 'translateX(0) rotate(0)', offset: 0.88 }, { transform: 'rotate(1.6deg)', offset: 0.93 }, { transform: 'none' }],
+          { duration: 1500, easing: 'cubic-bezier(.16,.8,.3,1)' },
+        );
+      }, { threshold: 0.6 }).observe(park);
+
+      // A copy of the bike, exactly over the one in the tile or the footer, that is free to leave.
+      const double = (of: HTMLImageElement) => {
+        const r = of.getBoundingClientRect();
+        const c = document.createElement('img');
+        c.src = bike.src;
+        c.alt = '';
+        const k = Math.max(r.width / 1280, r.height / 720); // object-fit: cover
+        const [px, py] = getComputedStyle(of).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
+        c.style.cssText = `position:absolute;max-width:none;width:${1280 * k}px;height:${720 * k}px;left:${r.left + scrollX + (r.width - 1280 * k) * px}px;top:${r.top + scrollY + (r.height - 720 * k) * py}px;transform-origin:19% 91%`;
+        // In a clipping layer the size of the page, so it never adds a sideways scroll.
+        const layer = document.createElement('div');
+        layer.style.cssText = `position:absolute;inset:0 0 auto;height:${document.documentElement.scrollHeight}px;overflow:hidden;pointer-events:none;z-index:60`;
+        layer.append(c);
+        document.body.append(layer);
+        return { c, layer, r };
+      };
+
+      rideOut = () => {
+        if (out) return false;
+        out = true;
+        arrived = false;
+        say('Gone for a ride. Try the footer 🏍️', 'The bike is out. It’s parked in the footer');
+        const go = () => {
+          bike.style.visibility = 'hidden';
+          park.hidden = false;
+        };
+        if (still) return go(), true;
+        const { c, layer, r } = double(bike);
+        go();
+        const far = innerWidth - r.left + 80;
+        c.animate(
+          [
+            { transform: 'none', easing: 'ease-out' },
+            { transform: 'translateX(-14px) rotate(.6deg)', offset: 0.16, easing: 'ease-in' },
+            { transform: `translateX(${far * 0.18}px) rotate(-11deg)`, offset: 0.45, easing: 'linear' },
+            { transform: `translateX(${far * 0.55}px) rotate(-5deg)`, offset: 0.72, easing: 'linear' },
+            { transform: `translateX(${far}px) rotate(0)` },
+          ],
+          { duration: 1400, fill: 'forwards' },
+        ).finished.finally(() => layer.remove());
+        return true;
+      };
+
+      let leaving = false;
+      const home = () => {
+        bike.style.visibility = '';
+        out = false;
+        say(invite, 'Take the bike for a spin');
+      };
+      park.addEventListener('click', async () => {
+        if (!out || leaving) return;
+        leaving = true;
+        if (!still) {
+          const { c, layer, r } = double(parked);
+          park.hidden = true;
+          await c.animate(
+            [{ transform: 'none' }, { transform: 'translateX(-8px)', offset: 0.2 }, { transform: `translateX(${innerWidth - r.left}px)` }],
+            { duration: 800, easing: 'cubic-bezier(.6,0,.9,.6)', fill: 'forwards' },
+          ).finished;
+          layer.remove();
+        }
+        // Follow it home, so the empty tile fills in front of you.
+        const y = tile.getBoundingClientRect().top + scrollY - Math.max(80, (innerHeight - tile.offsetHeight) / 2);
+        scrollTo({ top: Math.max(0, y), behavior: still ? 'instant' : 'smooth' });
+        for (let last = NaN, n = 0; !still && n < 120 && last !== scrollY; n++) {
+          last = scrollY;
+          await new Promise((f) => setTimeout(f, 90));
+        }
+        park.hidden = true;
+        if (!still) {
+          const { c, layer, r } = double(bike);
+          await c.animate(
+            [
+              { transform: `translateX(${-(r.right + 40)}px)` },
+              { transform: 'translateX(0)', offset: 0.86 },
+              { transform: 'translateX(0) rotate(1.4deg)', offset: 0.92 },
+              { transform: 'none' },
+            ],
+            { duration: 1300, easing: 'cubic-bezier(.16,.8,.3,1)' },
+          ).finished;
+          layer.remove();
+        }
+        home();
+        leaving = false;
+        tileBtn.focus({ preventScroll: true });
+      });
+    }
+  }
+
+  // ── Photo popovers ── Hover a tile to open its glass note; tap or click the photo to pin it open
   // (touch screens have no hover). Escape, a click elsewhere, or leaving the tile closes it.
   {
     const desk = document.querySelector<HTMLElement>('.desk');
@@ -216,8 +334,6 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
       const { pin, pop } = current;
       pop.classList.remove('on');
       pin.setAttribute('aria-expanded', 'false');
-      const f = pop.querySelector('iframe');
-      if (f) f.src = 'about:blank'; // stops the video
       current = null;
     };
     const open = (pin: HTMLButtonElement, pinned: boolean) => {
@@ -227,8 +343,6 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
       }
       close();
       const pop = popOf(pin);
-      const f = pop.querySelector<HTMLIFrameElement>('iframe');
-      if (f) f.src = f.dataset.src!;
       place(pin, pop);
       pop.classList.add('on');
       pin.setAttribute('aria-expanded', 'true');
@@ -244,6 +358,7 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
         const pop = popOf(pin);
         pin.addEventListener('click', (e) => {
           e.stopPropagation();
+          if (pin.dataset.pin === 'bike' && rideOut()) return close();
           if (current?.pin === pin && current.pinned) close();
           else open(pin, true);
         });
@@ -266,6 +381,22 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
       });
       window.addEventListener('resize', () => current && place(current.pin, current.pop));
     }
+  }
+
+  // ── Hover sound ── Plays once per hover and stops on leaving. Browsers block sound until the visitor
+  // has clicked or typed on the page; until then it stays silent.
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll<HTMLElement>('[data-hover-sound]').forEach((tile) => {
+      const clip = new Audio(tile.dataset.hoverSound);
+      clip.volume = 0.8;
+      const play = () => {
+        clip.currentTime = 0;
+        clip.play().catch(() => {});
+      };
+      tile.addEventListener('mouseenter', play);
+      tile.querySelector('[data-pin]')?.addEventListener('click', play);
+      tile.addEventListener('mouseleave', () => clip.pause());
+    });
   }
 
   // ── Music player ── Plays a real file when a track has `src`; otherwise runs the clock silently.
@@ -513,7 +644,7 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
     /* Ends in the page's own colour, so there is no seam where the work section begins. */
     background: linear-gradient(to bottom, var(--wall) 55%, var(--bg) 100%);
     color: #141414;
-    overflow: hidden;
+    overflow: clip; /* not hidden: focusing a tile must not scroll the hero inside itself */
   }
   :global([data-theme='dark']) .desk {
     --wall: #161616;
@@ -1013,10 +1144,13 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
     animation: rise 0.8s var(--ease) both;
   }
   .head h1 {
-    max-width: 13ch;
+    max-width: 15ch;
     margin: 0;
     font: var(--h1);
-    letter-spacing: var(--h-track);
+    /* Bigger than the shared h1. Also capped by height, so it stays clear of the tiles. */
+    font-size: clamp(40px, min(5.55vw, 9svh), 92px);
+    line-height: 1;
+    letter-spacing: -0.045em;
     text-wrap: balance;
   }
   .sub {
@@ -1187,43 +1321,92 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
   }
 
   /* ───── Photo popovers ───── */
-  /* A small glass badge in the tile's corner says there's more. */
-  .pin {
+  /* The whole photo is the button; nothing is drawn on it except the keyboard focus ring. */
+  .note-btn {
     position: absolute;
-    top: 10px;
-    right: 10px;
+    inset: 0;
     z-index: 3;
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
     padding: 0;
-    border: 0.5px solid rgba(255, 255, 255, 0.6);
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.35);
-    -webkit-backdrop-filter: blur(12px) saturate(1.6);
-    backdrop-filter: blur(12px) saturate(1.6);
-    box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.3);
-    font-size: 15px;
-    line-height: 1;
+    border: 0;
+    border-radius: inherit;
+    background: none;
     cursor: pointer;
-    transition: transform 0.25s var(--ease), background 0.2s;
   }
-  .pin:hover,
-  .pin[aria-expanded='true'] {
-    transform: scale(1.08);
-    background: rgba(255, 255, 255, 0.55);
-  }
-  .pin:focus-visible {
+  .note-btn:focus-visible {
     outline: 2px solid #fff;
-    outline-offset: 2px;
+    outline-offset: -4px;
   }
-  /* Bigger tap target on touch screens. */
-  @media (pointer: coarse) {
-    .pin {
-      width: 36px;
-      height: 36px;
+  .bike {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  /* Out for a ride: parked on the footer's top line (built by the script, so these are global). */
+  :global(.ft-box) {
+    position: relative;
+  }
+  :global(.bike-park) {
+    position: absolute;
+    /* Roughly under its tile, so the cursor lands on the bike again after "Put it back". */
+    right: 46%;
+    bottom: 100%;
+    z-index: 5;
+    width: clamp(120px, 11.4vw, 164px);
+    /* The bike itself inside its 1280 × 720 frame: x 95–986, y 210–680. */
+    aspect-ratio: 891 / 470;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  :global(.bike-park[hidden]) {
+    display: none;
+  }
+  :global(.bike-park img) {
+    position: absolute;
+    left: -10.66%;
+    top: -44.68%;
+    width: 143.66%;
+    max-width: none;
+    height: auto;
+    pointer-events: none;
+  }
+  :global(.bike-tag) {
+    position: absolute;
+    left: calc(100% + 10px);
+    top: 50%;
+    padding: 7px 11px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--bg);
+    font: 500 12px/1 var(--font-display);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate(-4px, -50%);
+    transition: opacity 0.2s, transform 0.25s var(--ease);
+  }
+  :global(.bike-park:is(:hover, :focus-visible) .bike-tag) {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+  :global(.bike-park:focus-visible) {
+    outline: 2px solid var(--ink);
+    outline-offset: 4px;
+  }
+  @media (hover: none) {
+    :global(.bike-tag) {
+      opacity: 1;
+      transform: translate(0, -50%);
     }
+  }
+
+  /* This tile is the email link, so clicks go through to it; the button is for keyboards. */
+  .tall .note-btn {
+    pointer-events: none;
   }
 
   /* The popover: frosted glass, light or dark with the theme. */
@@ -1246,6 +1429,10 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
     transform: translateY(6px) scale(0.97);
     transform-origin: 50% 100%;
     transition: opacity 0.2s ease, transform 0.3s var(--ease), visibility 0s linear 0.3s;
+  }
+  /* One line, so it fits between the headline and the tile. */
+  #pop-bike {
+    width: max-content;
   }
   .pop.below {
     transform: translateY(-6px) scale(0.97);
@@ -1275,22 +1462,6 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
     font: 400 13px/1.35 var(--font-display);
     letter-spacing: -0.01em;
     opacity: 0.72;
-  }
-  .pop-video {
-    width: 300px;
-  }
-  .pop-frame {
-    margin-top: 10px;
-    aspect-ratio: 16 / 9;
-    overflow: hidden;
-    border-radius: 10px;
-    background: #000;
-  }
-  .pop-frame iframe {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border: 0;
   }
   @media (prefers-reduced-motion: reduce) {
     .pop,
@@ -1471,6 +1642,9 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
 
   /* ───── Tablet: fewer columns, headline on top ───── */
   @media (max-width: 1023px) {
+    .head h1 {
+      font-size: clamp(34px, 11.2vw, 78px);
+    }
     .grid {
       height: auto;
       min-height: 0;

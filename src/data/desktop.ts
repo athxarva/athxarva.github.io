@@ -37,7 +37,8 @@ export const photos: Record<'portrait' | 'a' | 'b' | 'wide' | 'tall', Photo> = {
   portrait: { src: '/images/desktop/me-golden-gate.jpg', alt: 'Atharva in front of the Golden Gate Bridge', hint: 'Portrait of you · 3:4', position: '50% 45%' },
   a: { src: '/images/desktop/name-patch.webp', alt: 'Embroidered name patch: Hello, my name is Atharva', hint: 'Name patch', sticker: true },
   b: { src: '/images/desktop/yosemite.jpg', alt: 'Half Dome in Yosemite under a big white cloud', hint: 'Something you made · 4:3', position: '50% 62%' },
-  wide: { src: '/images/desktop/jawa-bobber.jpg', alt: 'Copper Jawa Bobber 42 motorcycle', hint: 'Pune, or a trip · 16:9', position: '45% 60%' },
+  // The empty backdrop: the bike is its own cut-out (bike.webp, same frame), so it can ride off.
+  wide: { src: '/images/desktop/bike-backdrop.jpg', alt: '', hint: 'Pune, or a trip · 16:9', position: '45% 60%' },
   tall: { src: '/images/desktop/me-selfie.jpg', alt: 'Atharva, a low-angle selfie in a denim jacket outside a red brick building', hint: 'Calm outdoor shot · 3:4', position: '52% 50%' },
 };
 

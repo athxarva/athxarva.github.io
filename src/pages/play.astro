@@ -7,12 +7,10 @@ import PlayArt from '../components/PlayArt.astro';
 
 // After kaachow.xyz/play: a full-width wall of tiles with no copy around it. Titles show on hover;
 // a click opens a blurred, scrollable viewer that starts at that tile and carries on through the rest.
-// The top row holds the websites with a smaller piece between them; the rest share five small columns.
-const items = play.map((p, order) => ({ ...p, order }));
-const rows = [
-  [{ cls: 'top', items: items.filter((p) => !p.col) }],
-  [1, 2, 3, 4, 5].map((c) => ({ cls: 'wall-col', items: items.filter((p) => p.col === c) })),
-];
+// The wall is one bento grid; each piece says where it sits (see data/play.ts).
+// These draw their own backdrop to the edges; other art covers its tile, cropped if need be.
+const fills = ['ascend', 'relay', 'gpt', 'drop'];
+const area = ([col, row, w, h]: number[]) => `${row} / ${col} / span ${h} / span ${w}`;
 ---
 
 <Base title={`Play · ${site.fullName}`} description="Side projects and illustrations by Atharva Wagh.">
@@ -41,22 +39,18 @@ const rows = [
   </script>
 
   <div class="wall">
-    {rows.map((groups, i) => <div class={i ? 'cols' : 'lead'}>{groups.map((g) => (
-      <div class={g.cls}>
-        {g.items.map((p) => (
-          <button class="tile" type="button" data-open={p.id} aria-haspopup="dialog" style={`--d:${Math.min(p.order, 6) * 80}ms;--w:${p.tile ? p.tile.split(' / ').reduce((a, b) => String(+a / +b)) : p.w / p.h}`}>
-            <span class:list={['media', { pad: p.bg }]} style={`aspect-ratio:${p.tile ?? `${p.w} / ${p.h}`};${p.bg ? `background:${p.bg}` : ''}`}>
-              <span class="fit" style={`--r:${p.w / p.h}`}><PlayArt item={p} /></span>
-              <span class="veil" aria-hidden="true">{p.title}</span>
-            </span>
-            <span class="cap">
-              <span class="cap-t">{p.title}</span>
-              <span class="cap-n">{p.note}</span>
-            </span>
-          </button>
-        ))}
-      </div>
-    ))}</div>)}
+    {play.map((p, order) => (
+      <button class:list={['tile', { wide: p.wide }]} type="button" data-open={p.id} aria-haspopup="dialog" style={`--d:${Math.min(order, 6) * 80}ms;--at:${area(p.at)};--mid:${area(p.mid)};--phone:${p.phone}`}>
+        <span class:list={['media', p.bg ? 'pad' : !fills.includes(p.art ?? '') && 'cover']} style={p.bg && `background:${p.bg}`}>
+          <span class="fit" style={`--r:${p.w / p.h}`}><PlayArt item={p} /></span>
+          <span class="veil" aria-hidden="true">{p.title}</span>
+        </span>
+        <span class="cap">
+          <span class="cap-t">{p.title}</span>
+          <span class="cap-n">{p.note}</span>
+        </span>
+      </button>
+    ))}
   </div>
 
   <dialog class="viewer" aria-label="Play viewer">
@@ -173,37 +167,25 @@ const rows = [
   }
 
   /* ───── Wall ───── */
+  /* Squares, 16 across (12 on tablets): a row is as tall as a column is wide. */
   .wall {
     --gap: 16px;
-    display: flex;
-    flex-direction: column;
+    --pad: 24px;
+    --n: 16;
+    --side: calc((min(100vw, 1540px) - 2 * var(--pad) - (var(--n) - 1) * var(--gap)) / var(--n));
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    grid-auto-rows: var(--side);
     gap: var(--gap);
     max-width: 1540px;
     margin: 0 auto;
-    padding: 0 24px 96px;
-  }
-  .cols {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: var(--gap);
-  }
-  /* Widths follow each picture's shape, so the row lines up at one height. */
-  .top {
-    display: flex;
-    gap: var(--gap);
-  }
-  .top .tile {
-    flex: var(--w) 1 0;
-    min-width: 0;
-  }
-  .wall-col {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap);
+    padding: 0 var(--pad) 96px;
   }
   .tile {
+    grid-area: var(--at);
     display: block;
     width: 100%;
+    min-width: 0;
     padding: 0;
     border: 0;
     background: none;
@@ -225,6 +207,9 @@ const rows = [
     border-radius: 4px;
     background: var(--tile);
   }
+  .media {
+    height: 100%;
+  }
   .media::after {
     content: '';
     position: absolute;
@@ -238,8 +223,15 @@ const rows = [
     position: absolute;
     inset: 0;
   }
-  .pad {
+  .pad,
+  .cover {
     container-type: size;
+  }
+  .cover .fit {
+    inset: 50% auto auto 50%;
+    width: max(100cqw, 100cqh * var(--r));
+    aspect-ratio: var(--r);
+    transform: translate(-50%, -50%);
   }
   .pad .fit {
     inset: 0;
@@ -391,57 +383,49 @@ const rows = [
       opacity: 0;
     }
   }
-  /* No hover on touch: titles sit under the tiles instead. */
-  @media (hover: none), (max-width: 767px) {
+  /* No hover on touch: a tap opens the piece with its title. */
+  @media (hover: none) {
+    .veil {
+      display: none;
+    }
+  }
+  @media (max-width: 1023px) {
+    .wall {
+      --gap: 12px;
+      --n: 12;
+    }
+    .tile {
+      grid-area: var(--mid);
+    }
+  }
+  /* Phones: two across, the bigger pieces full width, titles under the tiles. */
+  @media (max-width: 767px) {
+    .quote {
+      padding: calc(44px + 36px) 16px 32px;
+    }
+    .wall {
+      --pad: 16px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: auto;
+      gap: 24px 12px;
+      padding-bottom: 72px;
+    }
+    .tile {
+      grid-area: auto;
+    }
+    .tile.wide {
+      grid-column: 1 / -1;
+    }
+    .media {
+      height: auto;
+      aspect-ratio: var(--phone);
+    }
     .veil {
       display: none;
     }
     .cap {
       display: block;
       margin-top: 8px;
-    }
-    .wall-col,
-    .wall {
-      gap: 28px;
-    }
-  }
-  /* Narrower: the same pieces flow into three columns, then two on phones. */
-  @media (max-width: 1023px) {
-    .cols {
-      display: block;
-      columns: 3;
-      column-gap: var(--gap);
-    }
-    .wall-col {
-      display: contents;
-    }
-    .cols .tile {
-      margin-bottom: var(--gap);
-      break-inside: avoid;
-    }
-  }
-  /* Phones: the websites full width, the rest two across. */
-  @media (max-width: 767px) {
-    .quote {
-      padding: calc(44px + 36px) 16px 32px;
-    }
-    .wall {
-      padding-inline: 16px;
-      padding-bottom: 72px;
-    }
-    .top {
-      flex-direction: column;
-      gap: 24px;
-    }
-    .top .tile {
-      flex: none;
-    }
-    .cols {
-      columns: 2;
-      column-gap: 12px;
-    }
-    .cols .tile {
-      margin-bottom: 24px;
     }
     .feed {
       gap: 64px;
