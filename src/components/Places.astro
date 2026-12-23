@@ -1,0 +1,116 @@
+---
+// About page: the three places Atharva lived in the US, one photo each. All photos are his own.
+const places = [
+  { name: 'Arizona', line: 'It’s a dry heat.', src: 'arizona', w: 614, h: 768, alt: 'Red rock cliffs and spires above green desert scrub in Sedona, under a clear blue sky' },
+  { name: 'Boston', line: 'The opposite of Arizona.', src: 'boston', w: 768, h: 960, alt: 'The Prudential Tower at dusk, its top edged in green light' },
+  { name: 'San Francisco', line: 'Fog not pictured.', src: 'san-francisco', w: 768, h: 960, alt: 'The Golden Gate Bridge in low sun, with a sailboat on the water' },
+];
+---
+
+<section class="pl" aria-labelledby="pl-title">
+  <header class="pl-head">
+    <div class="pl-title">
+      <p class="eyebrow">Home, in the US</p>
+      <h2 id="pl-title">Three homes, <span class="serif">two coasts.</span></h2>
+    </div>
+    <p class="pl-lede"><span>The three places I lived in the US.</span></p>
+  </header>
+  <ul>
+    {places.map((p) => (
+      <li>
+        <img src={`/images/places/${p.src}.webp`} width={p.w} height={p.h} alt={p.alt} loading="lazy" />
+        <div>
+          <h3>{p.name}</h3>
+          <p>{p.line}</p>
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  /* The header matches the journey section below it. */
+  .pl-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    border-bottom: 0.5px solid var(--hair);
+  }
+  .pl-title {
+    padding: 40px 32px;
+  }
+  .eyebrow {
+    margin: 0 0 14px;
+    font: var(--label);
+    letter-spacing: var(--label-track);
+    color: var(--muted);
+  }
+  h2 {
+    margin: 0;
+    font: var(--h2);
+    letter-spacing: var(--h-track);
+    color: var(--strong);
+  }
+  .pl-lede {
+    display: flex;
+    align-items: flex-end;
+    margin: 0;
+    padding: 40px 32px;
+    border-left: 0.5px solid var(--hair);
+    font: 400 16px/1.5 var(--font-display);
+    color: var(--muted);
+  }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin: 0;
+    padding: 32px;
+    list-style: none;
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 12px;
+  }
+  h3 {
+    margin: 16px 0 2px;
+    font: 500 18px/1.4 var(--font-display);
+    letter-spacing: -0.01em;
+    color: var(--strong);
+  }
+  li p {
+    margin: 0;
+    font: 400 16px/1.5 var(--font-display);
+    color: var(--muted);
+  }
+  /* Phones: photo on the left, words on the right, so all three fit on one screen. */
+  @media (max-width: 767px) {
+    .pl-head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pl-title {
+      padding: 40px 16px 12px;
+    }
+    .pl-lede {
+      padding: 0 16px 32px;
+      border-left: 0;
+    }
+    ul {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      padding: 16px;
+    }
+    li {
+      display: grid;
+      grid-template-columns: 132px minmax(0, 1fr);
+      gap: 16px;
+      align-items: center;
+    }
+    h3 {
+      margin-top: 0;
+    }
+  }
+</style>

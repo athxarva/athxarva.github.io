@@ -166,7 +166,7 @@ const { position = '50% 50%' } = Astro.props;
       const ease = (k: number) => 1 - Math.exp(-dt / k);
       const painting = over && !calm.matches;
       // Rest on the photo and the patch grows until the whole helmet is on.
-      const goal = painting ? (now - rest > 350 ? 0.5 : 0.24) : 0;
+      const goal = painting ? (now - rest > 350 ? 0.85 : 0.24) : 0;
       r += (goal - r) * ease(goal > 0.3 ? 420 : 170);
       const fullGoal = focused || (over && calm.matches) ? 1 : 0;
       full += (fullGoal - full) * ease(110);
