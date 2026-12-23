@@ -20,18 +20,18 @@ const [tesla, ama, finsync] = others;
 type Tile = { href: string; label: string; meta: string; external?: boolean; cursor?: string };
 
 const list: Tile[] = [
-  { href: sorcea.href, label: `${sorcea.name} — ${sorcea.title}`, meta: sorcea.year },
-  { href: aibi.href, label: `${aibi.name} — ${aibi.title}`, meta: aibi.year, cursor: 'NDA lock' },
-  { href: asu.href, label: `${asu.name} — ${asu.title}`, meta: asu.year },
-  { href: water.href, label: `${water.name} — ${water.title}`, meta: water.year },
+  { href: sorcea.href, label: `${sorcea.name}: ${sorcea.title}`, meta: sorcea.year },
+  { href: aibi.href, label: `${aibi.name}: ${aibi.title}`, meta: aibi.year, cursor: 'NDA lock' },
+  { href: asu.href, label: `${asu.name}: ${asu.title}`, meta: asu.year },
+  { href: water.href, label: `${water.name}: ${water.title}`, meta: water.year },
 ];
 const work = list.map((t) => ({ ...t, ...cards.get(t.href)! }));
 
 // Smaller projects as a row of square widgets under the main grid.
 const more: (Tile & { name: string; Widget: typeof AmaWidget })[] = [
-  { href: finsync.href, name: finsync.title, label: `${finsync.title} — ${finsync.subtitle}`, meta: finsync.tag, Widget: FinsyncWidget },
-  { href: tesla.href, name: tesla.title, label: `${tesla.title} — ${tesla.subtitle}`, meta: tesla.tag, Widget: TeslaWidget },
-  { href: ama.href, name: 'AMA Phoenix', label: `${ama.title} — ${ama.subtitle} (opens Behance in a new tab)`, meta: ama.tag, external: ama.external, cursor: 'Go to Behance', Widget: AmaWidget },
+  { href: finsync.href, name: finsync.title, label: `${finsync.title}: ${finsync.subtitle}`, meta: finsync.tag, Widget: FinsyncWidget },
+  { href: tesla.href, name: tesla.title, label: `${tesla.title}: ${tesla.subtitle}`, meta: tesla.tag, Widget: TeslaWidget },
+  { href: ama.href, name: 'AMA Phoenix', label: `${ama.title}: ${ama.subtitle} (opens Behance in a new tab)`, meta: ama.tag, external: ama.external, cursor: 'Go to Behance', Widget: AmaWidget },
 ];
 
 ---
