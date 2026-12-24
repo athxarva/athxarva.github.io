@@ -149,6 +149,15 @@ const more: (Tile & { name: string; Widget: typeof AmaWidget })[] = [
     margin: 0 auto;
     padding: 56px 24px 96px;
   }
+  /* Hairline above the section, edge to edge; the vertical rule runs from it down to the footer's box. */
+  .split::before {
+    content: '';
+    position: absolute;
+    top: 36px;
+    left: calc(50% - 50vw);
+    right: calc(50% - 50vw);
+    border-top: 0.5px solid var(--hair);
+  }
 
   /* Left column: stays in view while the cards scroll past. */
   /* A full-height column: the note at the top, AthGPT pinned to the bottom. */
@@ -193,7 +202,7 @@ const more: (Tile & { name: string; Widget: typeof AmaWidget })[] = [
   }
   .rule {
     align-self: stretch;
-    margin: -20px 16px;
+    margin: -20px 16px -96px; /* past the section's own padding at the bottom */
     border-left: 0.5px solid var(--hair);
   }
 
@@ -310,6 +319,9 @@ const more: (Tile & { name: string; Widget: typeof AmaWidget })[] = [
       flex-direction: column;
       gap: 32px;
       padding: 40px 16px 72px;
+    }
+    .split::before {
+      top: 12px;
     }
     .intro {
       position: static;

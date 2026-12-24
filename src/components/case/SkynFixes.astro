@@ -1,0 +1,93 @@
+---
+// V2 feedback: each control that failed in testing beside what replaced it in the final design.
+// Drawn from SkynRedraw (V2) and SkynFinalRedraw; keep them in step if those change.
+import { sorceaV2Feedback as f2 } from '../../data/sorcea';
+const filters = ['Gender', 'Age range', 'City', 'Skin tone', 'Skin type'];
+const types: [string, boolean][] = [['Oily', false], ['Combination', false], ['Normal', false], ['Dry', true]];
+const tools = [['Group', 'Product'], ['Sort', 'Most reviewed'], ['Columns', '7 of 35']];
+const FILTER = '<path d="M3 5h12M5.5 9h7M7.5 13h3" />';
+const EYE = '<path d="M1.5 9S4.2 4.2 9 4.2 16.5 9 16.5 9 13.8 13.8 9 13.8 1.5 9 1.5 9Z" /><circle cx="9" cy="9" r="2" />';
+const DOWN = '<path d="m5.5 7.5 3.5 3.5 3.5-3.5" />';
+const RIGHT = '<path d="m7.5 5.5 3.5 3.5-3.5 3.5" />';
+const ico = (d: string) => `<svg viewBox="0 0 18 18" aria-hidden="true">${d}</svg>`;
+---
+
+<ul class="fixes">
+  {f2.notes.map((n, i) => (
+    <li>
+      <div class="pair" aria-hidden="true">
+        <div class="was">
+          <p class="v">Version 2</p>
+          <div class="ui">
+            {i < 2 && <span class="pill"><Fragment set:html={ico(FILTER)} />Filters and presets<Fragment set:html={ico(DOWN)} /></span>}
+            {i === 0 && <span class="menu">{filters.map((f) => <span>{f}<Fragment set:html={ico(RIGHT)} /></span>)}</span>}
+            {i === 1 && <span class="pill"><Fragment set:html={ico(EYE)} />Default view<Fragment set:html={ico(DOWN)} /></span>}
+            {i === 2 && <><span class="no">Product 1</span><span class="no">Product 2</span><span class="no">Product 3</span></>}
+          </div>
+        </div>
+        <div class="now">
+          <p class="v">Final</p>
+          <div class="ui">
+            {i === 0 && <span class="list"><b>Skin type</b>{types.map(([t, on]) => <span class:list={{ on }}><i set:html={on ? '<svg viewBox="0 0 12 12"><path d="m3 6.2 2 2 4-4.4" /></svg>' : ''} />{t}</span>)}</span>}
+            {i === 1 && tools.map(([k, v]) => <span class="tool">{k} <b>{v}</b><Fragment set:html={ico(DOWN)} /></span>)}
+            {i === 2 && <span class="name"><b>Super Serum Skin Tint</b><small>30 ml, ID 0002</small></span>}
+          </div>
+        </div>
+      </div>
+      <div class="say">
+        <p>{n.text}</p>
+        <p class="fix"><b>Now</b>{n.fix}</p>
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .fixes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; max-width: none; margin: 16px 0 0; padding: 0; list-style: none; }
+  .fixes > li { container-type: inline-size; display: flex; flex-direction: column; overflow: hidden; margin: 0; padding: 0; border-radius: var(--sx-r, 6px); background: var(--card, #fff); color: var(--ink); }
+  .fixes > li::before { content: none; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; min-height: 268px; border-bottom: 1px solid var(--line); }
+  .was, .now { display: flex; flex-direction: column; min-width: 0; padding: 16px 14px 20px; }
+  .was { border-right: 1px solid var(--line); background: color-mix(in srgb, var(--ink) 3.5%, transparent); }
+  .now { background: radial-gradient(85% 62% at 50% 108%, color-mix(in srgb, var(--lime) var(--glow, 75%), transparent), transparent 100%); }
+  .v { margin: 0; color: var(--ink-2); font-size: 13px; line-height: 1.3; }
+  .now .v { color: var(--ink); }
+
+  /* Product pieces keep Skyn's own look in both themes. */
+  .ui { display: flex; flex: 1; flex-direction: column; gap: 6px; align-items: flex-start; justify-content: center; margin-top: 12px; color: #0a0a0a; font: 500 12px/1.3 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: -0.02em; }
+  .ui :global(svg) { flex: none; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .pill, .tool, .menu, .list, .name { border: 1px solid #dcdcdc; background: #fff; box-shadow: 0 8px 18px -10px rgba(20, 28, 32, 0.35); white-space: nowrap; }
+  .pill { display: flex; gap: 5px; align-items: center; padding: 7px 9px; border-radius: 99px; }
+  .menu { display: grid; width: 100%; padding: 4px; border-radius: 10px; }
+  .menu span { display: flex; justify-content: space-between; align-items: center; padding: 6px 5px 6px 8px; border-radius: 6px; }
+  .menu span:nth-child(2) { background: #f0f0f0; }
+  .menu :global(svg) { width: 12px; height: 12px; }
+  .tool { display: flex; gap: 5px; align-items: center; padding: 7px 8px 7px 10px; border-radius: 8px; color: #5f5f5f; }
+  .tool b { color: #0a0a0a; font-weight: 600; }
+  .list { display: grid; gap: 11px; width: 100%; padding: 13px 12px; border-radius: 10px; color: #5f5f5f; }
+  .list b { color: #0a0a0a; font-weight: 600; }
+  .list > span { display: flex; gap: 8px; align-items: center; }
+  .list .on { color: #0a0a0a; }
+  .list i { display: grid; place-items: center; width: 14px; height: 14px; border: 1px solid #b9b9b9; border-radius: 4px; }
+  .list .on i { border-color: #0a0a0a; background: #0a0a0a; color: #fff; }
+  .list i :global(svg) { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .no { padding: 6px 12px; border-radius: 6px; background: #dfe1e3; font-size: 16px; font-weight: 700; }
+  .no + .no { margin-top: 4px; }
+  .name { display: block; width: 100%; padding: 14px 12px; border-radius: 10px; white-space: normal; }
+  .name b { font: 400 17px/1.45 'Libre Baskerville', Georgia, serif; letter-spacing: -0.04em; background: linear-gradient(transparent 50%, #eef37a 50%); }
+  .name small { display: block; margin-top: 8px; color: #5f5f5f; font-size: 11.5px; }
+
+  .say { padding: 20px 20px 22px; }
+  .say { display: flex; flex: 1; flex-direction: column; gap: 14px; justify-content: space-between; }
+  .say p { margin: 0; color: var(--ink); font-size: 17px; line-height: 1.4; }
+  .say .fix { color: var(--ink-2); font-size: 16px; }
+  .fix b { margin-right: 8px; padding: 2px 8px; border-radius: 6px; background: var(--lime); color: #18171c; font-size: 13px; font-weight: 500; }
+  @media (max-width: 1240px) { .fixes { grid-template-columns: 1fr; } .was, .now { padding: 18px 20px 24px; } .menu, .list, .name { max-width: 210px; } }
+  /* Narrow cards (phones and small laptops): each half is about 160px, so the buttons lose their first icon and shrink a little. */
+  @container (max-width: 350px) {
+    .was, .now { padding: 16px 10px 20px; }
+    .pill, .tool { gap: 3px; padding: 7px 7px 7px 9px; font-size: 11px; }
+    .pill > :global(svg:first-child) { display: none; }
+    .ui .pill :global(svg), .ui .tool :global(svg) { width: 12px; height: 12px; }
+  }
+</style>

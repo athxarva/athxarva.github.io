@@ -34,7 +34,7 @@
 :root[data-theme='dark'] body.sheet.case.sorcea .sr-ds .th { background: #2b2b2b; }
 
 /* ── Cards ── */
-:root[data-theme='dark'] body.sheet.case.sorcea :is(.sr-people li, .sr-tabs, .sr-nums div, .sr-walls li, .sr-vs, .sr-path, .sr-fstats div, .sr-map, .sr-rename, .sr-crop, .sr-plan div, .ab-stats div) { background-color: var(--card); }
+:root[data-theme='dark'] body.sheet.case.sorcea :is(.sr-people li, .sr-tabs, .sr-nums div, .sr-walls li, .sr-vs, .sr-path, .sr-fstats div, .sr-plan div, .ab-stats div) { background-color: var(--card); }
 :root[data-theme='dark'] body.sheet.case.sorcea .sr-people li:hover { box-shadow: 0 18px 36px -24px #000; }
 :root[data-theme='dark'] body.sheet.case.sorcea .sr-people .f2 { background: #34371a; }
 :root[data-theme='dark'] body.sheet.case.sorcea .sr-people .f3 { background: #2b2b2b; }
@@ -46,10 +46,8 @@
 :root[data-theme='dark'] body.sheet.case.sorcea .sr-tabs .head { box-shadow: 0 0 0 2px var(--card); }
 :root[data-theme='dark'] body.sheet.case.sorcea .sr-tabs .head::before { box-shadow: 0 0 0 2px var(--card); }
 :root[data-theme='dark'] body.sheet.case.sorcea .sr-tabs .seg::after { background: repeating-linear-gradient(-45deg, transparent 0 5px, rgba(52, 80, 92, 0.25) 5px 7px); }
-:root[data-theme='dark'] body.sheet.case.sorcea .sr-vs-switch { background: #2b2b2b; }
-:root[data-theme='dark'] body.sheet.case.sorcea .sr-vs[data-on='us'] .sr-vs-switch i { background: var(--teal); }
-:root[data-theme='dark'] body.sheet.case.sorcea .sr-vs-rows .them i { background: #2b2b2b; color: #a3abb0; }
-:root[data-theme='dark'] body.sheet.case.sorcea .sr-vs-rows .us i { color: var(--on-lime); }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-vs .them i { background: #2b2b2b; color: #a3abb0; }
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-vs .us i { color: var(--on-lime); }
 
 /* What testing showed */
 :root[data-theme='dark'] body.sheet.case.sorcea .sr-path li { --bg: #232323; }
@@ -57,26 +55,10 @@
 :root[data-theme='dark'] body.sheet.case.sorcea .sr-path li.end > span { color: var(--teal); }
 :root[data-theme='dark'] body.sheet.case.sorcea .sr-path .fork { border-color: #465a63; }
 
-/* Feedback. The close-ups are product screens, so their marker stays the real teal. */
-:root[data-theme='dark'] body.sheet.case.sorcea .sr-crop-box { border-color: var(--teal); }
-:root[data-theme='dark'] body.sheet.case.sorcea .sr-crop-n b { color: var(--on-lime); }
-:root[data-theme='dark'] body.sheet.case.sorcea .sr-pivot { color: var(--on-lime); }
-:root[data-theme='dark'] body.sheet.case.sorcea .sr-pivot span { color: var(--teal); }
-
-/* Deep dive */
-:root[data-theme='dark'] body.sheet.case.sorcea .sr-map .q button { background: #202020; }
-:root[data-theme='dark'] body.sheet.case.sorcea .sr-map .q button[aria-pressed='true'] { background: #2b2b2b; }
-:root[data-theme='dark'] body.sheet.case.sorcea .sr-map .q .ic { background: transparent; }
-:root[data-theme='dark'] body.sheet.case.sorcea .sr-map .fld { background: #202020; }
-:root[data-theme='dark'] body.sheet.case.sorcea .sr-map .fld.on { background: var(--brand-soft); }
-:root[data-theme='dark'] body.sheet.case.sorcea .sr-map .prod { border-color: #465a63; background: #202020; }
-:root[data-theme='dark'] body.sheet.case.sorcea .sr-map .prod.on { border-color: var(--lime); background: #2a2c14; }
-:root[data-theme='dark'] body.sheet.case.sorcea .sr-map .prod li { background: #333; }
-:root[data-theme='dark'] body.sheet.case.sorcea .sr-map .prod em { background: #0b0b0b; }
-:root[data-theme='dark'] body.sheet.case.sorcea .sr-map .wires path.hot { outline: none; stroke: var(--lime); }
-:root[data-theme='dark'] body.sheet.case.sorcea .sr-cant li { border-color: #5a5f62; }
-:root[data-theme='dark'] body.sheet.case.sorcea .sr-rename s { background: #2b2b2b; }
-:root[data-theme='dark'] body.sheet.case.sorcea .sr-rename b { color: var(--on-lime); }
+/* The feedback cards' glow, the callout, and the names in the deep dive. */
+:root[data-theme='dark'] body.sheet.case.sorcea .sr-pivot { background-image: radial-gradient(46% 90% at 50% 108%, rgba(238, 243, 122, 0.28), transparent 100%); }
+:root[data-theme='dark'] body.sheet.case.sorcea .fixes { --glow: 28%; }
+:root[data-theme='dark'] body.sheet.case.sorcea .names { --name-hl: #6d7317; }
 
 /* ── Skyn prototypes: the stage and the bar go dark; the window and the state cards stay as designed. ── */
 :root[data-theme='dark'] body.sheet.case.sorcea [data-skyn] .sk {

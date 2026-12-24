@@ -7,7 +7,7 @@
   --brand-2: #c76b86;
   --brand-soft: #3d1825;
   --cs-accent: var(--brand);
-  --maroon-lines: linear-gradient(rgba(240, 160, 182, 0.07) 1px, transparent 1px) -1px -1px / 32px 32px, linear-gradient(90deg, rgba(240, 160, 182, 0.07) 1px, transparent 1px) -1px -1px / 32px 32px;
+  --glow: radial-gradient(46% 80% at 50% 108%, rgba(214, 40, 96, 0.36), rgba(214, 40, 96, 0));
 }
 /* Light text runs over the band, so the gold is a deep one. */
 :root[data-theme='dark'] body.sheet.case.asu .ab-state span { background: linear-gradient(transparent 60%, #7d5c00 60%); }
@@ -19,9 +19,10 @@
 :root[data-theme='dark'] body.sheet.case.asu .as-live:hover { background: #a3284f; }
 
 /* Cards and stages */
-:root[data-theme='dark'] body.sheet.case.asu :is(.as-pains li, .as-who em, .as-craft figure, .as-learn li, .as-trade, .as-tests [role='tab']) { background: var(--sx-card); }
+:root[data-theme='dark'] body.sheet.case.asu :is(.as-pains li, .as-who em, .as-craft figure, .as-learn li, .as-tests [role='tab']) { background: var(--sx-card); }
 :root[data-theme='dark'] body.sheet.case.asu :is(.as-strip.phones, .as-strip.mocks, .as-craft .icons li, .as-tests .stage) { background-color: var(--sx-card); }
-:root[data-theme='dark'] body.sheet.case.asu :is(.as-rename, .as-impact div) { border-color: rgba(240, 160, 182, 0.2); background: var(--maroon-lines), var(--sx-card); }
+:root[data-theme='dark'] body.sheet.case.asu .as-rename { background: var(--glow), var(--sx-card); }
+:root[data-theme='dark'] body.sheet.case.asu .as-impact div { background: radial-gradient(60% 55% at 50% 108%, rgba(214, 40, 96, 0.34), rgba(214, 40, 96, 0)) border-box, var(--sx-card); }
 :root[data-theme='dark'] body.sheet.case.asu :is(.as-rename s, .as-rename .names span) { color: #93838a; }
 :root[data-theme='dark'] body.sheet.case.asu .as-tests [role='tab'][aria-selected='true'] { border-left-color: var(--brand); }
 :root[data-theme='dark'] body.sheet.case.asu :is(.nx-stage, .nv-walk .sk) {

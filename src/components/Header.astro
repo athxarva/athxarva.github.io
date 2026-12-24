@@ -6,7 +6,7 @@ interface Props {
   tone?: 'light' | 'dark';
 }
 
-// Logo on the left; uppercase links and the theme switch together on the right.
+// Full name on the left; links as one comma-separated line in the center, theme switch on the right.
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isCurrent = (href: string) =>
   href === '/' ? path === '/' || path.startsWith('/projects') : path === href || path.startsWith(`${href}/`);
@@ -15,25 +15,26 @@ const isCurrent = (href: string) =>
 <header class="hdr">
   <div class="hdr-in">
     <div class="side">
-      <a href="/" class="name" aria-label={`${site.fullName}, home`}><span class="mark" aria-hidden="true"></span></a>
+      <a href="/" class="name" aria-label={`${site.fullName}, home`}>{site.fullName}</a>
     </div>
 
+    <nav aria-label="Main">
+      <p>
+        {nav.map((item, i) => (
+          <span>
+            <a
+              href={item.href}
+              class:list={{ on: !item.external && isCurrent(item.href) }}
+              aria-current={!item.external && isCurrent(item.href) ? 'page' : undefined}
+              target={item.external ? '_blank' : undefined}
+              rel={item.external ? 'noopener' : undefined}
+            >{item.label}{item.external && <span class="ext" aria-hidden="true">↗</span>}{item.external && <span class="sr"> (opens in a new tab)</span>}</a>{i < nav.length - 1 && <span class="sep" aria-hidden="true">,</span>}
+          </span>
+        ))}
+      </p>
+    </nav>
+
     <div class="side end">
-      <nav aria-label="Main">
-        <p>
-          {nav.map((item) => (
-            <span>
-              <a
-                href={item.href}
-                class:list={{ on: !item.external && isCurrent(item.href) }}
-                aria-current={!item.external && isCurrent(item.href) ? 'page' : undefined}
-                target={item.external ? '_blank' : undefined}
-                rel={item.external ? 'noopener' : undefined}
-              >{item.label}{item.external && <span class="ext" aria-hidden="true">↗</span>}{item.external && <span class="sr"> (opens in a new tab)</span>}</a>
-            </span>
-          ))}
-        </p>
-      </nav>
       <button class="theme" type="button" aria-label="Switch to light theme" title="Switch theme">
         <svg class="moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1z" fill="currentColor" /></svg>
         <svg class="sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="currentColor" /><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" /></svg>
@@ -60,7 +61,7 @@ const isCurrent = (href: string) =>
   .hdr-in {
     display: flex;
     align-items: stretch;
-    justify-content: space-between;
+    gap: 12px;
     height: 44px;
     max-width: 1540px;
     margin: 0 auto;
@@ -79,31 +80,11 @@ const isCurrent = (href: string) =>
   .hdr a {
     color: inherit;
   }
-  /* Home link: the logo in the strong ink colour. */
   .name {
     pointer-events: auto;
-    font-size: 18px;
     font-weight: 500;
-    letter-spacing: -0.035em;
+    white-space: nowrap;
     color: var(--strong);
-  }
-  /* The logo is a transparent outline, used as a mask so it takes the ink colour of each theme:
-     black in light, white in dark. */
-  .mark {
-    display: block;
-    width: 26px;
-    height: 26px;
-    background: currentColor;
-    -webkit-mask: url('/images/logo.webp') center / contain no-repeat;
-    mask: url('/images/logo.webp') center / contain no-repeat;
-    transition: transform 0.3s var(--ease);
-  }
-  .name:hover .mark {
-    transform: rotate(-6deg) scale(1.06);
-  }
-  .name {
-    display: inline-flex;
-    align-items: center;
   }
 
   nav {
@@ -114,27 +95,27 @@ const isCurrent = (href: string) =>
   }
   nav p {
     display: flex;
-    gap: 24px;
+    gap: 0.28em;
     margin: 0;
     white-space: nowrap;
   }
   /* Links read like the hero copy: muted grey, current page in strong white. */
-  nav a {
+  .hdr nav a {
     padding: 12px 0;
-    font-size: 13px;
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
     color: var(--muted);
     transition: color 0.15s;
+  }
+  .sep {
+    color: var(--muted);
   }
   nav .ext {
     margin-left: 2px;
     font-size: 0.85em;
   }
-  nav a:hover {
+  .hdr nav a:hover {
     color: var(--strong);
   }
-  nav a.on {
+  .hdr nav a.on {
     color: var(--strong);
     font-weight: 500;
   }
@@ -154,9 +135,6 @@ const isCurrent = (href: string) =>
   }
 
   /* Theme switcher: shows the theme you'd switch to. */
-  .end {
-    gap: 28px;
-  }
   .theme {
     display: grid;
     place-items: center;
@@ -201,7 +179,7 @@ const isCurrent = (href: string) =>
     nav a::before {
       content: '';
       position: absolute;
-      inset: -2px -8px;
+      inset: -2px -3px;
     }
     .theme::before {
       content: '';
@@ -210,29 +188,20 @@ const isCurrent = (href: string) =>
     }
   }
   @media (max-width: 767px) {
-    .name {
-      font-size: 16px;
-    }
     .hdr-in {
       font-size: 14px;
     }
-    nav p {
-      gap: 16px;
-    }
-    .end {
-      gap: 16px;
-    }
   }
-  /* Smallest phones: four nav items plus logo and theme switch need tighter gaps to fit. */
+  /* Smallest phones: name, four links and the theme switch need tighter gaps to fit. */
   @media (max-width: 379px) {
     .hdr-in {
       padding: 0 16px;
     }
-    nav p {
-      gap: 12px;
-    }
-    .end {
-      gap: 12px;
+  }
+  @media (max-width: 339px) {
+    .hdr-in {
+      gap: 8px;
+      font-size: 13px;
     }
   }
 </style>

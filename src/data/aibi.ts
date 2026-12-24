@@ -44,8 +44,7 @@ export const aibiNext = [
 // 01 · The problem. The loop and roster are an illustration, not real data.
 export const aibiProblem = {
   leads: [
-    'Auditors have to be independent of the company they audit. No shares, no side jobs there, no close family on the payroll. So before any audit starts, every person on the team signs a declaration saying so.',
-    'The form takes a minute. Getting a yes from every person on the team, logging each answer, and knowing when everyone is clear does not. That job landed on one senior auditor, on top of their real work.',
+    'Before an audit, everyone on the team signs a form saying they have no ties to the client. One senior auditor had to collect every answer.',
   ],
   // The loop runs through the tools the lead actually used, one step each.
   stations: [
@@ -88,8 +87,7 @@ export const aibiProblem = {
 // first drafts to confirm.
 export const aibiBefore = {
   leads: [
-    'To see where the days went, I sat with two audit leads and walked through a real engagement, step by step. I also collected what they actually used: the emails, the tracker sheets, the declaration documents and the final letters to the audit committee.',
-    'None of the steps were hard. They were just scattered.',
+    'I walked through a real engagement with two audit leads. None of the steps were hard. They were just scattered.',
   ],
   steps: [
     { step: 'Send the form', tools: ['Email', 'Word doc'], broke: 'The same email, rewritten for every audit.' },
@@ -106,7 +104,6 @@ export const aibiBefore = {
 // heard → did pairs are paraphrased from research (not quotes) and need a check.
 export const aibiBet = {
   hmw: 'How might we get a whole audit team cleared without anyone chasing by hand?',
-  lead: 'The bet was simple. Give the lead one place to ask, track, nudge, handle conflicts and see when the team is clear. If the tool did the chasing, the lead could get back to the audit.',
   merged: ['Request', 'Track', 'Remind', 'Conflicts', 'Letter'],
   heardTitle: 'What we heard, and what we did about it',
   heard: [
@@ -121,8 +118,7 @@ export const aibiBet = {
 // 04 · First design. Facts confirmed by Atharva, 23 Dec 2026.
 export const aibiFirst = {
   leads: [
-    'My PM sent the first prototype: a declaration form, with extra tabs for the firm’s org chart and its client companies. I pushed back on both tabs. AiBi works on one client at a time, and an org chart doesn’t tell you if someone is independent.',
-    'With those gone, it came down to one question sent by email. It ran in the product, and we tested it with a group of auditors and senior partners at the audit firm.',
+    'My PM’s prototype had extra tabs for an org chart and client companies. I pushed back on both, then we tested one emailed question with auditors and senior partners.',
   ],
   turn: ['The log ran by time, not by person.', 'The next version had to show who was still missing.'],
 };
@@ -130,7 +126,7 @@ export const aibiFirst = {
 // 05 · First tries. Structure follows the original (solved / didn't solve per
 // version); the lines are rewritten and need a check.
 export const aibiTries = {
-  lead: 'With the bet holding up, I designed it for real. It took two rounds to get the focus right.',
+  lead: 'It took two rounds to get the focus right.',
   versions: [
     {
       tag: 'V1',

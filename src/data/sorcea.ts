@@ -98,40 +98,51 @@ export const sorceaV2Feedback = {
     ['Newer users', 'Most wanted major changes before they could use it'],
   ],
   testers: { n: '15–20 people every other week', note: 'Analysts, data scientists and other stakeholders from the beauty brands we were pitching to.' },
+  // Each control that failed, and what replaced it (drawn in components/case/SkynFixes.astro).
   notes: [
-    // r = the spot, crop = the close-up around it; both as % of the screen [left, top, width, height].
-    // `shot` picks the Version 2 screenshot (assets/sorcea/v2-review-*.webp).
-    { text: 'Filters were the most-used part, but they hid inside a dropdown.', label: 'Filters and presets', shot: 'filters', r: [2, 21.6, 19.6, 32.4], crop: [0, 17, 38, 42] },
-    { text: 'Developers couldn’t tell views from filters. They did almost the same thing.', label: 'Default view', shot: 'views', r: [18.9, 21.6, 14.1, 6.3], crop: [0, 17, 42, 28] },
-    { text: 'Products were numbered, not named, so product-level analysis was hard.', label: 'Product 2', shot: 'views', r: [3.6, 57.2, 7, 4.2], crop: [0, 50, 38, 20] },
-  ] as { text: string; label: string; shot: 'filters' | 'views'; r: number[]; crop: number[] }[],
+    { text: 'Filters were the most-used part, but they hid inside a dropdown.', fix: 'Always open in a sidebar.' },
+    { text: 'Developers couldn’t tell views from filters. They did almost the same thing.', fix: 'Each table control says what it does.' },
+    { text: 'Products were numbered, not named, so product-level analysis was hard.', fix: 'Real names, plus a quiet ID.' },
+  ],
   font: 'Data entries also moved from Plus Jakarta Sans to Roboto, which reads numbers more evenly.',
   pivot: ['More control didn’t mean better insights.', 'We had to change the structure, not add features.'],
 };
 
 export const sorceaData = {
-  lead: 'More features wouldn’t fix it. Skyn had started from a real spreadsheet, so I went back to its columns. Customers wanted to know what sells, where and to whom. The spreadsheet had no sales field. It could tell us what people rate, where they live and what skin they have.',
-  cant: ['Which products sell', 'Where they sell', 'Who buys them'],
-  match: 'The app’s quiz works out your skin type and matches you to products. Skyn counts those as skin profile matches.',
-  questions: [
-    { q: 'Which products do people rate highest?', uses: ['product'] },
-    { q: 'Where do the reviewers live?', uses: ['city', 'product'] },
-    { q: 'How do ratings differ by skin?', uses: ['gender', 'age', 'tone', 'type', 'goals', 'product'] },
+  lead: 'Skyn had started from a real spreadsheet, so I reread its columns. Brands wanted to know about sales. The spreadsheet had none, but it knew what people rated, where they lived and what skin they had.',
+  // What brands asked, and the nearest question the columns could answer.
+  pairs: [
+    { asked: 'What sells best?', missing: 'Units sold', held: 'What do people rate highest?', uses: ['product', 'rating'] },
+    { asked: 'Where does it sell?', missing: 'Store', held: 'Where do reviewers live?', uses: ['city'] },
+    { asked: 'Who buys it?', missing: 'Buyer', held: 'What skin do reviewers have?', uses: ['tone', 'type', 'goals'] },
   ],
-  fields: [['gender', 'Gender'], ['age', 'Age'], ['city', 'City'], ['tone', 'Skin tone'], ['type', 'Skin type'], ['goals', 'Skin goals']],
-  product: ['Product # URL', 'Product # Rating', 'Product # Experience'],
-  needs: 'Every question ran through one field, and it was the weakest one we had.',
-  productNote: 'Products were stored by number, not name. Naming them was the change everything else depended on. The number stays on the product as a quiet ID, because two sizes or shades can share a name.',
-  rename: [['Product 2', 'ILIA · Super Serum Skin Tint'], ['Product 7', 'The Ordinary · Niacinamide 10%'], ['Product 12', 'Revlon · ColorStay Foundation']],
+  columns: [['gender', 'Gender'], ['age', 'Age'], ['city', 'City'], ['tone', 'Skin tone'], ['type', 'Skin type'], ['goals', 'Skin goals'], ['product', 'Product'], ['rating', 'Rating']],
+  // Sample rows.
+  rows: [
+    ['Female', '34', 'Chicago', 'Fair', 'Dry', 'Hydration', 'Product 2', '4.5'],
+    ['Male', '29', 'San Francisco', 'Medium', 'Combination', 'Smooth texture', 'Product 12', '4.0'],
+    ['Female', '27', 'Austin', 'Chestnut', 'Mature', 'Even tone', 'Product 7', '4.0'],
+    ['Male', '31', 'Seattle', 'Olive', 'Oily', 'Refined pores', 'Product 2', '5.0'],
+  ],
+  names: [
+    ['2', 'ILIA', 'Super Serum Skin Tint', '4.6'],
+    ['7', 'The Ordinary', 'Niacinamide 10%', '4.2'],
+    ['12', 'Revlon', 'ColorStay Foundation', '3.9'],
+  ],
+  namesTitle: 'One column still got in the way: products were numbers.',
+  namesText: 'A brand can’t act on “Product 2”, so naming products came before any new feature.',
 };
 
 // Confirmed by Atharva, 23 Dec 2026.
 export const sorceaPushback = {
-  text: 'I had designed rich chart interactions and animations for the dashboard. Engineering warned they would slow it down on lower-end machines. So we changed the question to “which interactions actually help someone decide?”',
-  split: [
+  title: 'Engineering pushed back on my charts.',
+  steps: [
+    ['What I designed', 'Rich chart interactions and animations, right on the dashboard.'],
+    ['What engineering warned', 'On lower-end machines, all that motion would slow the dashboard down.'],
     ['Stayed on the dashboard', 'The light ones: tooltips and highlights.'],
     ['Moved to a detail view', 'Richer exploration, for when someone wants to dig in.'],
   ],
+  ask: 'So we asked: which interactions actually help someone decide?',
 };
 
 export const sorceaResults = {

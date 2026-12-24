@@ -16,7 +16,7 @@ body.asu {
 .asu ol,
 .asu ul { margin: 0; padding: 0; list-style: none; }
 .asu li::before { content: none; }
-body.asu .ab-card > :is(.as-hero-text, .as-band, .as-pains, .as-strip, .as-tests, .as-rename, .as-learn, .as-who, .as-scale, .as-craft, .as-impact, .as-trade) { max-width: none; }
+body.asu .ab-card > :is(.as-hero-text, .as-band, .as-pains, .as-strip, .as-tests, .as-rename, .as-learn, .as-who, .as-scale, .as-craft, .as-impact) { max-width: none; }
 .asu picture,
 .asu picture img { display: block; width: 100%; height: auto; }
 
@@ -177,7 +177,7 @@ body.asu #overview { display: block; min-height: 0; padding-top: clamp(96px, 12v
 }
 
 /* Maroon band with a faint white grid: hero and rename bands. */
-body.asu { --maroon-lines: linear-gradient(rgba(140, 29, 64, 0.12) 1px, transparent 1px) -1px -1px / 32px 32px, linear-gradient(90deg, rgba(140, 29, 64, 0.12) 1px, transparent 1px) -1px -1px / 32px 32px; --maroon-grid: linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px) -1px -1px / 32px 32px, linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px) -1px -1px / 32px 32px; }
+body.asu { --glow: radial-gradient(46% 80% at 50% 108%, rgba(214, 40, 96, 0.3), rgba(214, 40, 96, 0)); --maroon-grid: linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px) -1px -1px / 32px 32px, linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px) -1px -1px / 32px 32px; }
 
 /* ── Phones ──
    .as-iphone: a CSS iPhone around a flat screenshot (graphite rim, dynamic island).
@@ -229,9 +229,8 @@ body.asu { --maroon-lines: linear-gradient(rgba(140, 29, 64, 0.12) 1px, transpar
   gap: 32px;
   margin-top: 28px;
   padding: clamp(24px, 3vw, 36px);
-  border: 1px solid rgba(140, 29, 64, 0.18);
   border-radius: 6px;
-  background: var(--maroon-lines), #fff;
+  background: var(--glow), #fff;
   color: var(--ink);
 }
 .as-rename .names { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3em 0.55em; margin: 0; font-size: clamp(26px, 3vw, 42px); font-weight: 500; letter-spacing: -0.03em; }
@@ -275,9 +274,9 @@ body.asu { --maroon-lines: linear-gradient(rgba(140, 29, 64, 0.12) 1px, transpar
 
 /* ── Outcome ── */
 .as-impact { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 32px 0 0; }
-.as-impact div { padding: 22px; border: 1px solid rgba(140, 29, 64, 0.18); border-radius: 6px; background: var(--maroon-lines), #fff; color: var(--ink); }
+.as-impact div { padding: 22px; border: 1px solid transparent; border-radius: 6px; background: radial-gradient(60% 55% at 50% 108%, rgba(214, 40, 96, 0.28), rgba(214, 40, 96, 0)) border-box, #fff; color: var(--ink); }
 .as-impact dt { color: var(--brand); }
-.as-impact div.target { border-style: dashed; }
+.as-impact div.target { border: 1px dashed color-mix(in srgb, var(--brand) 35%, transparent); }
 .as-impact dt { font-size: clamp(30px, 3vw, 44px); font-weight: 500; letter-spacing: -0.04em; line-height: 1; }
 .as-impact dd { margin: 12px 0 0; font-size: 14px; line-height: 1.45; color: inherit; opacity: 0.85; }
 .as-impact em { display: inline-block; margin-top: 10px; padding: 3px 8px; border-radius: 6px; background: var(--brand-soft); color: var(--brand); font: 500 10px/1.4 var(--mono); font-style: normal; letter-spacing: 0.06em; text-transform: uppercase; }
@@ -322,14 +321,6 @@ body.asu .sx-lede a.as-live { color: #fff; text-decoration: none; }
 }
 
 /* ── The trade-off between Version 3 and what launched ── */
-.as-trade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(20px, 3vw, 48px); margin-top: 12px; padding: clamp(24px, 3vw, 36px); border: 1px solid var(--line); border-radius: 6px; background: #fff; }
-.as-trade h3 { margin: 0; font-size: clamp(22px, 2.2vw, 30px); font-weight: 500; line-height: 1.15; letter-spacing: -0.03em; }
-.as-trade .t p { margin: 12px 0 0; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
-.as-trade dl { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2vw, 32px); margin: 0; }
-.as-trade dt { font-size: 14px; font-weight: 500; color: var(--brand); }
-.as-trade dd { margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
-@media (max-width: 1000px) { .as-trade { grid-template-columns: 1fr; } }
-@media (max-width: 560px) { .as-trade dl { grid-template-columns: 1fr; } }
 
 @media (max-width: 760px) {
   .as-tests .pair { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 0 12px 12px; }

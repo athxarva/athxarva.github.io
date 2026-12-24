@@ -12,7 +12,10 @@ import SkynRedraw from '../../components/case/SkynRedraw.astro';
 import SkynFinalRedraw from '../../components/case/SkynFinalRedraw.astro';
 import Brief from '../../components/case/Brief.astro';
 import MetricTag from '../../components/case/MetricTag.astro';
-import SkynStates from '../../components/case/SkynStates.astro';
+import SkynFixes from '../../components/case/SkynFixes.astro';
+import SkynSheet from '../../components/case/SkynSheet.astro';
+import SkynNames from '../../components/case/SkynNames.astro';
+import SkynPushback from '../../components/case/SkynPushback.astro';
 import {
   sorceaSections as sections, sorceaOverview as ov, sorceaResearch as rr, sorceaStory as story, sorceaV1 as v1, sorceaV1Feedback as f1,
   sorceaV2 as v2, sorceaV2Feedback as f2, sorceaData as dt, sorceaPushback as push, sorceaResults as rs, sorceaBrief, sorceaNext,
@@ -20,13 +23,9 @@ import {
 import '../../styles/aibi.css';
 import '../../styles/sorcea.css';
 import '../../styles/dark/sorcea.css';
-import reviewFilters from '../../assets/sorcea/v2-review-filters.webp';
-import reviewViews from '../../assets/sorcea/v2-review-views.webp';
 import insightsShot from '../../assets/sorcea/skyn-insights.webp';
 import phoneShot from '../../assets/sorcea/phone-hands.png';
 
-// Close-ups of Version 2 (SkynRedraw) for the feedback section.
-const SHOT = { filters: reviewFilters, views: reviewViews };
 // Line icons for the pills, the pains and the question map (24px grid, stroked).
 const ICON: Record<string, string> = {
   app: '<rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M11 18.5h2" />',
@@ -170,19 +169,16 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
       </ol>
 
       <p class="ab-eyebrow ab-sub">The tools they already had</p>
-      <div class="sr-vs" data-vs>
-        <div class="sr-vs-switch" role="tablist" aria-label="Compare">
-          <button type="button" role="tab" aria-selected="true" data-side="them">Their tools</button>
-          <button type="button" role="tab" aria-selected="false" data-side="us">Skyn</button>
-          <i aria-hidden="true"></i>
-        </div>
-        <p class="sr-vs-src"><span data-src-them>{rr.them}</span><span data-src-us hidden>What we could do with Sorcea's own data</span></p>
-        <dl class="sr-vs-rows">
+      <table class="sr-vs">
+        <thead>
+          <tr><td></td><th scope="col">Their tools<small>{rr.them}</small></th><th scope="col">Skyn<small>What we could do with Sorcea’s own data</small></th></tr>
+        </thead>
+        <tbody>
           {rr.rows.map(([k, a, b]) => (
-            <div><dt>{k}</dt><dd><span class="them"><i set:html={'<svg viewBox="0 0 16 16"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /></svg>'} />{a}</span><span class="us"><i set:html={'<svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></svg>'} />{b}</span></dd></div>
+            <tr><th scope="row">{k}</th><td class="them"><span><i set:html={'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /></svg>'} />{a}</span></td><td class="us"><span><i set:html={'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>'} />{b}</span></td></tr>
           ))}
-        </dl>
-      </div>
+        </tbody>
+      </table>
       <p class="ab-lead sr-take">{rr.takeaway[0]} <b>{rr.takeaway[1]}</b></p>
     </section>
 
@@ -235,55 +231,20 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
       </header>
       <dl class="sr-fstats">{f2.stats.map(([n, l]) => <div><dt>{l}</dt><dd>{n}</dd></div>)}</dl>
       <MetricTag kind="Usability test" n={f2.testers.n} note={f2.testers.note} />
-      <div class="sr-crops">
-        {f2.notes.map((t, i) => (
-          <figure class="sr-crop">
-            <div class="sr-crop-win" style={`aspect-ratio:${(t.crop[2] * reviewFilters.width) / (t.crop[3] * reviewFilters.height)}`}>
-              <span class="sr-crop-img" style={`width:${10000 / t.crop[2]}%;left:${(-t.crop[0] / t.crop[2]) * 100}%;top:${(-t.crop[1] / t.crop[3]) * 100}%`}>
-                <Picture src={SHOT[t.shot]} formats={['avif', 'webp']} fallbackFormat="webp" widths={[1240, 2480]} sizes="(min-width: 1200px) 1100px, 220vw" alt="" loading="lazy" />
-              </span>
-              <i class="sr-crop-box" style={`left:${((t.r[0] - t.crop[0]) / t.crop[2]) * 100}%;top:${((t.r[1] - t.crop[1]) / t.crop[3]) * 100}%;width:${(t.r[2] / t.crop[2]) * 100}%;height:${(t.r[3] / t.crop[3]) * 100}%`}></i>
-            </div>
-            <figcaption>
-              <p class="sr-crop-n"><b>{i + 1}</b>{t.label}</p>
-              <p>{t.text}</p>
-            </figcaption>
-          </figure>
-        ))}
-      </div>
+      <SkynFixes />
       <p class="ab-note">{f2.font}</p>
       <p class="sr-pivot">{f2.pivot[0]} <span>{f2.pivot[1]}</span></p>
     </section>
 
-    <!-- 06 · Deep dive: customer questions mapped onto the data we held. -->
+    <!-- 06 · Deep dive: what brands asked, against the columns we had. -->
     <section class="ab-card ab-sec" id="data">
       <header class="sx-head">
         <div><p class="ab-eyebrow">06 · Deep dive</p><h2 class="ab-h">{H('data')}</h2></div>
         <div class="sx-lede"><p>{dt.lead}</p></div>
       </header>
-      <div class="sr-map" data-map>
-        <div class="col q">
-          <p class="k">Questions it could answer</p>
-          {dt.questions.map((q, i) => <button type="button" data-q={i} data-uses={q.uses.join(' ')} aria-pressed={i === 0 ? 'true' : 'false'}><span class="ic" set:html={ico('search')} />{q.q}</button>)}
-          <p class="k cant">Questions it couldn’t</p>
-          <ul class="sr-cant">{dt.cant.map((x) => <li>{x}</li>)}</ul>
-        </div>
-        <svg class="wires" data-wires aria-hidden="true"></svg>
-        <div class="col f">
-          <p class="k">What our data held</p>
-          {dt.fields.map(([k, l]) => <span class="fld" data-f={k}>{l}</span>)}
-          <div class="fld prod" data-f="product">
-            <b>Product #</b>
-            <ul>{dt.product.map((x) => <li>{x}</li>)}</ul>
-            <em>Stored by number</em>
-          </div>
-        </div>
-      </div>
-      <p class="sr-mapnote"><b>{dt.needs}</b> {dt.productNote}</p>
-      <p class="sr-mapnote"><b>Skin profile matches.</b> {dt.match}</p>
-      <div class="sr-rename" data-rename aria-label="Products renamed from numbers to real names">
-        {dt.rename.map(([a, b], i) => <p class:list={{ on: i === 0 }}><s>{a}</s><span aria-hidden="true">→</span><b>{b}</b></p>)}
-      </div>
+      <SkynSheet />
+      <header class="sr-sub"><h3>{dt.namesTitle}</h3><p>{dt.namesText}</p></header>
+      <SkynNames />
     </section>
 
     <!-- 07 · The final design, as a screen recording -->
@@ -293,12 +254,9 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
         <div class="sx-lede"><p>V2 gave people access to the data. The final design had to help them decide with it. This follows one question the data can answer: should a brand change its skin tint for dry skin?</p></div>
       </header>
       <SkynFinalRedraw />
-      <p class="ab-note">I redrew all three versions after the project. The home, preview, filters, table and Insights screens were in the original. The skin type comparison, the decision window and the states below are what I’d add now. They weren’t tested or shipped. The screens use sample data. Sorcea’s homepage is the current one. Brand names show what a dataset would look like. They don’t mean those brands use Skyn.</p>
-      <p class="ab-eyebrow ab-sub">What engineering pushed back on</p>
-      <p class="sr-mapnote">{push.text}</p>
-      <dl class="sr-plan">{push.split.map(([k, t]) => <div><dt>{k}</dt><dd>{t}</dd></div>)}</dl>
-      <p class="ab-eyebrow ab-sub">When the data isn’t ready to trust</p>
-      <SkynStates />
+      <p class="ab-note">Redrawn after the project with sample data, and the brands aren’t customers. The skin type comparison and decision window are later ideas, not tested.</p>
+      <header class="sr-sub"><h3>{push.title}</h3><p>{push.ask}</p></header>
+      <SkynPushback />
     </section>
 
     <!-- Results -->
@@ -389,68 +347,5 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
       whileVisible(day, (dt) => { t += dt; paint(); });
       new IntersectionObserver(([e]) => e.isIntersecting && day.classList.add('seen'), { threshold: 0.3 }).observe(day);
     }
-  }
-
-  // 01 · Their tools vs. Skyn: a two-way switch.
-  const vs = document.querySelector<HTMLElement>('[data-vs]');
-  if (vs) {
-    const btns = [...vs.querySelectorAll<HTMLButtonElement>('[data-side]')];
-    const set = (side: string) => {
-      vs.dataset.on = side;
-      btns.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.side === side)));
-      vs.querySelector<HTMLElement>('[data-src-them]')!.hidden = side !== 'them';
-      vs.querySelector<HTMLElement>('[data-src-us]')!.hidden = side !== 'us';
-    };
-    btns.forEach((b) => b.addEventListener('click', () => { set(b.dataset.side!); auto = false; }));
-    set('them');
-    // Flip once on its own the first time it's seen, so people notice it's a switch.
-    let auto = !reduce;
-    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); setTimeout(() => auto && set('us'), 1600); } }, { threshold: 0.6 }).observe(vs);
-  }
-
-  // 06 · Questions to data: wires from each question to the fields it needs.
-  const map = document.querySelector<HTMLElement>('[data-map]');
-  if (map) {
-    const svg = map.querySelector<SVGSVGElement>('[data-wires]')!;
-    const qs = [...map.querySelectorAll<HTMLButtonElement>('[data-q]')];
-    const fields = new Map([...map.querySelectorAll<HTMLElement>('[data-f]')].map((f) => [f.dataset.f!, f]));
-    let cur = 0, timer = 0;
-    const draw = () => {
-      const box = map.getBoundingClientRect();
-      const stacked = getComputedStyle(map).gridTemplateColumns.split(' ').length < 3;
-      svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
-      const q = qs[cur].getBoundingClientRect();
-      const uses = qs[cur].dataset.uses!.split(' ');
-      fields.forEach((f, k) => f.classList.toggle('on', uses.includes(k)));
-      qs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === cur)));
-      svg.innerHTML = stacked ? '' : uses.map((k) => {
-        const f = fields.get(k)!.getBoundingClientRect();
-        const x1 = q.right - box.left, y1 = q.top + q.height / 2 - box.top;
-        const x2 = f.left - box.left, y2 = Math.min(f.bottom - 14, f.top + 20) - box.top;
-        const mx = (x1 + x2) / 2;
-        return `<path class="${k === 'product' ? 'hot' : ''}" d="M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}" />`;
-      }).join('');
-    };
-    const go = (i: number) => { cur = i; draw(); };
-    qs.forEach((b, i) => {
-      b.addEventListener('click', () => { clearInterval(timer); go(i); });
-      b.addEventListener('mouseenter', () => { clearInterval(timer); go(i); });
-    });
-    draw();
-    addEventListener('resize', draw);
-    if (!reduce)
-      new IntersectionObserver(([e], o) => {
-        if (!e.isIntersecting) return;
-        o.disconnect();
-        timer = window.setInterval(() => go((cur + 1) % qs.length), 2600);
-      }, { threshold: 0.4 }).observe(map);
-  }
-
-  // 06 · Product numbers turning into names, one after another.
-  const rename = document.querySelector<HTMLElement>('[data-rename]');
-  if (rename && !reduce) {
-    const rows = [...rename.children] as HTMLElement[];
-    let i = 0;
-    setInterval(() => { rows[i].classList.remove('on'); i = (i + 1) % rows.length; rows[i].classList.add('on'); }, 2800);
   }
 </script>

@@ -33,8 +33,7 @@ body.sorcea .ab-card > .sr-fstats,
 body.sorcea .ab-card > .sr-day,
 body.sorcea .ab-card > .sr-people,
 body.sorcea .ab-card > .sr-walls,
-body.sorcea .ab-card > .sr-vs,
-body.sorcea .ab-card > .sr-map {
+body.sorcea .ab-card > .sr-vs {
   max-width: none;
 }
 .sr-eyebrow {
@@ -213,16 +212,17 @@ body.sorcea .ab-card > .sr-map {
 .sr-fstats div { display: flex; flex-direction: column; }
 .sr-pivot {
   margin-top: 40px;
-  padding: 22px 26px;
-  border-radius: 6px;
-  background: #1d2328;
-  color: #fff;
+  padding: 30px 28px 34px;
+  background: radial-gradient(44% 88% at 50% 108%, color-mix(in srgb, var(--lime) 75%, transparent), transparent 100%) var(--card, #fff);
+  color: var(--ink-2);
   font-size: clamp(20px, 2vw, 26px);
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
 }
-.sr-pivot span { color: var(--lime); }
+.sr-pivot span { color: var(--ink); }
 
 @media (max-width: 899px) {
   .sr-hero-row { flex-direction: column; align-items: flex-start; gap: 24px; }
@@ -237,13 +237,11 @@ body.sorcea .ab-card > .sr-map {
 .sorcea .sr-paths ul,
 .sorcea .sr-chips,
 .sorcea .sr-people,
-.sorcea .sr-walls,
-.sorcea .sr-map ul { margin: 0; padding: 0; list-style: none; }
+.sorcea .sr-walls { margin: 0; padding: 0; list-style: none; }
 .sorcea .sr-paths li::before,
 .sorcea .sr-chips li::before,
 .sorcea .sr-people li::before,
-.sorcea .sr-walls li::before,
-.sorcea .sr-map li::before { content: none; }
+.sorcea .sr-walls li::before { content: none; }
 
 /* Board screenshots keep their full height (aibi.css caps panel images to the viewport). */
 .sorcea .ab-panel .sr-shot img,
@@ -434,26 +432,28 @@ body.sorcea .ab-card > .sr-map {
 .sr-walls .n { justify-self: end; font: 500 12px/1 var(--mono); color: var(--muted); }
 .sr-walls b { grid-column: 1 / -1; font-weight: 500; font-size: 17px; line-height: 1.35; }
 
-.sr-vs { margin-top: 14px; padding: 18px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
-.sr-vs-switch { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 12px; background: #eef1f2; }
-.sr-vs-switch button { position: relative; z-index: 1; padding: 8px 18px; border: 0; background: none; color: var(--ink-2); font: 500 14px/1 inherit; font-family: inherit; cursor: pointer; transition: color 0.3s; }
-.sr-vs-switch button[aria-selected='true'] { color: #fff; }
-.sr-vs-switch i { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 9px; background: #5f666b; transition: transform 0.45s var(--ease), background 0.45s; }
-.sr-vs[data-on='us'] .sr-vs-switch i { transform: translateX(100%); background: var(--brand); }
-.sr-vs-src { margin: 12px 2px 6px; font: 400 12px/1.4 var(--mono); color: var(--muted); }
-.sr-vs-rows { margin: 0; }
-.sr-vs-rows div { display: grid; grid-template-columns: 160px 1fr; gap: 16px; align-items: center; padding: 13px 2px; border-top: 1px solid var(--line); }
-.sr-vs-rows dt { font-weight: 500; font-size: 15px; }
-.sr-vs-rows dd { display: grid; margin: 0; font-size: 16px; }
-.sr-vs-rows dd > span { grid-area: 1 / 1; display: flex; gap: 10px; align-items: center; transition: opacity 0.35s, transform 0.45s var(--ease); }
-.sr-vs-rows i { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; }
-.sr-vs-rows svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.sr-vs-rows .them { color: var(--ink-2); }
-.sr-vs-rows .them i { background: #f1f2f3; color: #8a9297; }
-.sr-vs-rows .us i { background: var(--lime); color: var(--ink); }
-.sr-vs[data-on='them'] .us,
-.sr-vs[data-on='us'] .them { opacity: 0; transform: translateY(6px); pointer-events: none; }
-.sr-vs[data-on='us'] .sr-vs-rows div { transition: background 0.4s; }
+.sr-vs { width: 100%; margin-top: 14px; border-radius: 6px; border-collapse: separate; border-spacing: 0; background: #fff; text-align: left; }
+.sr-vs :is(th, td) { width: 40%; padding: 14px 20px; border-top: 1px solid var(--line); font-size: 16px; font-weight: 400; line-height: 1.4; vertical-align: middle; }
+.sr-vs :is(th, td):first-child { width: 20%; font-size: 15px; font-weight: 500; }
+.sr-vs thead :is(th, td) { padding-block: 20px 16px; border-top: 0; font-weight: 500; vertical-align: top; }
+.sr-vs small { display: block; margin-top: 4px; font-size: 13px; font-weight: 400; color: var(--ink-2); }
+.sr-vs span { display: flex; gap: 10px; align-items: center; }
+.sr-vs i { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; }
+.sr-vs svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sr-vs .them { color: var(--ink-2); }
+.sr-vs .them i { background: #f1f2f3; color: #8a9297; }
+.sr-vs .us i { background: var(--lime); color: var(--ink); }
+/* Phones: the row's name sits above its two answers, which stay side by side. */
+@media (max-width: 640px) {
+  .sr-vs tr { display: grid; grid-template-columns: 1fr 1fr; padding: 14px 16px; border-top: 1px solid var(--line); gap: 8px 14px; }
+  .sr-vs thead tr { border-top: 0; }
+  .sr-vs :is(th, td), .sr-vs :is(th, td):first-child, .sr-vs thead :is(th, td) { width: auto; padding: 0; border: 0; }
+  .sr-vs tbody th { grid-column: 1 / -1; }
+  .sr-vs thead td { display: none; }
+  .sr-vs tbody td { font-size: 14px; }
+  .sr-vs span { gap: 8px; align-items: flex-start; }
+  .sr-vs i { width: 18px; height: 18px; }
+}
 .sr-take b { font-weight: 500; color: var(--ink); }
 
 /* ── Walkthroughs of the earlier prototypes: a light stage, so the final design keeps the dark one. ── */
@@ -475,66 +475,8 @@ body.sorcea .ab-card > .sr-map {
 .sorcea .ab-flow-shot .fx.type { background: #f3f3f3; color: #222; font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; }
 .sorcea #v2 .ab-flow { margin-bottom: 28px; }
 
-/* ── 06 · Deep dive: questions on the left, our fields on the right, wired together. ── */
-.sr-map { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(60px, 0.5fr) minmax(0, 1fr); margin-top: 32px; padding: 24px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
-.sr-map .col { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
-.sr-map .col.q { grid-column: 1; }
-.sr-map .col.f { grid-column: 3; flex-flow: row wrap; align-content: flex-start; gap: 8px; }
-.sr-map .k { width: 100%; margin-bottom: 6px; font: 500 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-.sr-map .q button {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  width: 100%;
-  padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-left: 2px solid transparent;
-  border-radius: 0;
-  background: #fff;
-  box-shadow: none;
-  color: var(--ink-2);
-  font: 500 16px/1.3 inherit;
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 0.2s, color 0.2s, background-color 0.2s;
-}
-.sr-map .q button[aria-pressed='true'] { border-left-color: var(--brand); color: var(--ink); }
-.sr-map .q button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-.sr-map .q .ic { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 8px; background: #fff; color: var(--muted); transition: color 0.2s; }
-.sr-map .q button[aria-pressed='true'] .ic { color: var(--brand); }
-.sr-map .q svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.sr-map .fld { padding: 8px 14px; border: 1px solid var(--line); border-radius: 4px; background: #fff; font-size: 14px; transition: border-color 0.3s, background 0.3s, color 0.3s; color: var(--muted); }
-.sr-map .fld.on { border-color: var(--brand); background: var(--brand-soft); color: var(--ink); }
-.sr-map .prod { width: 100%; margin-top: 6px; padding: 12px 14px; border: 1.5px dashed #b9cbd2; background: #fff; color: var(--ink); }
-.sr-map .prod b { font-weight: 500; }
-.sr-map .prod ul { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px !important; }
-.sr-map .prod li { padding: 4px 8px; border-radius: 6px; background: #fff; font-size: 12px; color: var(--ink-2); }
-.sr-map .prod em { display: inline-block; margin-top: 10px; padding: 3px 8px; border-radius: 6px; background: var(--ink); color: var(--lime); font: 500 10px/1.3 var(--mono); font-style: normal; letter-spacing: 0.06em; text-transform: uppercase; }
-.sr-map .prod.on { border-style: solid; border-color: var(--ink); background: #fbfce4; }
-.sr-map .wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-/* Wires read as data: square, pixel-sized dots that stream from the question to the field. */
-.sr-map .wires { shape-rendering: crispEdges; }
-.sr-map .wires path { fill: none; stroke: var(--brand-2); stroke-width: 3; stroke-linecap: butt; stroke-dasharray: 3 4; opacity: 0; animation: sr-wire-in 0.5s var(--ease) forwards, sr-wire 1.4s linear infinite; }
-.sr-map .wires path.hot { outline: none; stroke: var(--ink); stroke-width: 4; stroke-dasharray: 4 4; animation: sr-wire-in 0.5s var(--ease) forwards, sr-wire-hot 0.9s linear infinite; }
-@keyframes sr-wire-hot { to { stroke-dashoffset: -16; } }
-@keyframes sr-wire-in { to { opacity: 1; } }
-@keyframes sr-wire { to { stroke-dashoffset: -14; } }
-.sr-mapnote { margin-top: 18px; max-width: var(--text-w); font-size: 17px; line-height: 1.55; color: var(--ink-2); }
-.sr-mapnote b { font-weight: 500; color: var(--ink); }
-.sr-rename { display: grid; margin-top: 18px; padding: 18px 22px; border-radius: 6px; background: #1d2328; color: #fff; }
-.sr-rename p { grid-area: 1 / 1; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; opacity: 0; transform: translateY(8px); transition: opacity 0.45s, transform 0.55s var(--ease); }
-.sr-rename p.on { opacity: 1; transform: none; }
-.sr-rename s { padding: 5px 10px; border-radius: 8px; background: #2c343a; color: #93a1a8; font: 500 14px/1.2 var(--mono); }
-.sr-rename span { color: var(--lime); }
-.sr-rename b { padding: 5px 10px; border-radius: 8px; background: var(--lime); color: var(--ink); font-weight: 500; font-size: clamp(15px, 1.5vw, 18px); }
-
 @media (max-width: 899px) {
   .sr-people, .sr-walls, .sr-day { grid-template-columns: 1fr; }
-  .sr-vs-rows div { grid-template-columns: 1fr; gap: 6px; }
-  .sr-map { grid-template-columns: 1fr; gap: 20px; padding: 16px; }
-  .sr-map .col.f { grid-column: 1; }
-  .sr-map .wires { display: none; }
   .sr-path .line li + li { margin-left: 22px; }
   .sr-path .line li + li::before { left: -22px; width: 22px; }
   .sr-chips li { font-size: 11px; padding: 5px 8px; }
@@ -543,9 +485,6 @@ body.sorcea .ab-card > .sr-map {
   .sr-ds .tr span:nth-child(3) { display: none; }
   .sr-chips li:nth-child(3) { --x: -2% !important; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .sr-map .prod.on, .sr-map .wires path { animation: none; stroke-dashoffset: 0; opacity: 1; }
-}
 
 /* Walkthroughs without the chapter rail: one column, pause button tucked top right. */
 .ab-flow.bare { position: relative; grid-template-columns: minmax(0, 1fr); }
@@ -553,17 +492,6 @@ body.sorcea .ab-card > .sr-map {
 .ab-flow.bare .ab-flow-rail { position: absolute; top: clamp(22px, 3.4vw, 42px); right: clamp(20px, 4vw, 56px); padding: 0; }
 .ab-flow.bare .ab-flow-cap { padding-right: 48px; }
 
-/* 05 · close-ups of the V2 screen, one per finding. */
-.sr-crops { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 16px; align-items: start; margin-top: 32px; }
-.sr-crop { margin: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
-.sr-crop-win { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
-.sr-crop-img { position: absolute; display: block; }
-.sr-crop-img img { display: block; width: 100%; height: auto; max-width: none; }
-.sr-crop-box { position: absolute; margin: -6px; padding: 6px; box-sizing: content-box; border: 2px solid var(--brand); border-radius: 4px; box-shadow: 0 0 0 9999px rgba(255, 255, 255, 0.55); }
-.sr-crop figcaption { padding: 16px 18px 18px; font-size: 17px; line-height: 1.4; color: var(--ink); }
-.sr-crop-n { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; font: 500 12px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
-.sr-crop-n b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--lime); color: var(--ink); font-family: inherit; font-weight: 600; font-size: 12px; line-height: 1; letter-spacing: 0; }
-@media (max-width: 899px) { .sr-crops { grid-template-columns: 1fr; } }
 
 /* The laptop screen takes the prototype's own shape (menu bar plus one full screenshot), so nothing is letterboxed. */
 .sorcea .ab-flow-screen { aspect-ratio: auto; height: calc(100cqw / var(--sr, 1.54) + 2.5cqw); }
@@ -594,13 +522,13 @@ body.sorcea .ab-card > .sr-map {
 .sorcea .ab-flow.light .ab-flow-rail .pp { background: #fff; }
 
 /* Frames inside a section: 6px corners, one hairline, white. */
-.sr-people li, .sr-tabs, .sr-nums div, .sr-walls li, .sr-vs, .sr-path, .sr-crop, .sr-fstats div, .sr-map, .sr-pivot, .sr-rename { border-radius: 6px; }
+.sr-people li, .sr-tabs, .sr-nums div, .sr-walls li, .sr-vs, .sr-path, .sr-fstats div, .sr-pivot { border-radius: 6px; }
 .sr-path.alt { background: #fff; }
 
 /* Each frame's top and bottom edges carry on as faint grid lines across the page, out to the
    structural verticals (the sidebar edge and the stages' right edge). */
-.sr-people, .sr-day, .sr-walls, .sr-vs, .sr-path, .sr-crops, .sr-fstats, .sr-map, .sorcea .ab-flow { position: relative; }
-.sr-people::after, .sr-day::after, .sr-walls::after, .sr-vs::after, .sr-path::after, .sr-crops::after, .sr-fstats::after, .sr-map::after,
+.sr-people, .sr-day, .sr-walls, .sr-vs, .sr-path, .sr-fstats, .sorcea .ab-flow { position: relative; }
+.sr-people::after, .sr-day::after, .sr-walls::after, .sr-vs::after, .sr-path::after, .sr-fstats::after,
 .sorcea .ab-flow::after {
   content: '';
   position: absolute;
@@ -616,28 +544,21 @@ body.sorcea .ab-card > .sr-map {
 .sr-day::before { content: ''; position: absolute; top: calc(50% - 0.5px); left: calc(-1 * (var(--gut) + var(--stage-l))); right: calc(-1 * (var(--gut) + var(--stage-r))); height: 1px; z-index: -1; background: var(--grid-line); pointer-events: none; }
 
 /* Spacing: a frame sits 32px under the lead, 16px under its small label; labels open a new block. */
-.sr-people, .sr-paths, .sorcea .sr-paths, .sr-crops, .sr-fstats, .sr-map { margin-top: 32px; }
+.sr-people, .sr-paths, .sorcea .sr-paths, .sr-fstats { margin-top: 32px; }
 .sorcea .ab-sub + .sr-day, .sorcea .ab-sub + .sr-walls, .sorcea .ab-sub + .sr-vs { margin-top: 16px; }
-.sr-fstats + .sr-crops { margin-top: 16px; }
-.sr-people, .sr-day, .sr-walls, .sr-fstats, .sr-crops, .sr-nums { gap: 16px; }
+.sr-people, .sr-day, .sr-walls, .sr-fstats, .sr-nums { gap: 16px; }
 .sr-paths { gap: 16px; }
 @media (max-width: 899px) {
   .sr-day::before { display: none; }
 }
-/* No dark boxes left on the page: the pivot line is lime, the rename strip a white frame. */
-.sr-pivot { background: var(--lime); color: var(--ink); }
-.sr-pivot span { color: var(--brand); }
-.sr-rename { border: 1px solid var(--line); background: #fff; color: var(--ink); }
-.sr-rename s { background: #eef1f2; color: var(--muted); }
-.sr-rename span { color: var(--brand); }
-
 body.sorcea .ab-card > .ab-note { font-size: 14px; color: var(--ink-2); }
 
-/* ── Deep dive: what the data couldn't answer. Final design: the engineering pushback.
-   Results: how the final design would be measured. ── */
-.sr-map .k.cant { margin-top: 14px; }
-.sorcea .sr-map .sr-cant { display: flex; flex-wrap: wrap; gap: 8px; }
-.sr-cant li { padding: 8px 14px; border: 1px dashed #b4bcc0; border-radius: 4px; color: var(--ink-2); font-size: 14px; }
+/* A second heading inside a section: a title and at most one line. */
+.sr-sub { max-width: 46em; margin: clamp(56px, 7vw, 88px) 0 24px; }
+.sr-sub h3 { margin: 0; color: var(--ink); font-size: clamp(22px, 2.2vw, 28px); font-weight: 500; line-height: 1.25; letter-spacing: -0.025em; text-wrap: balance; }
+.sr-sub p { margin: 8px 0 0; color: var(--ink-2); font-size: 17px; line-height: 1.5; }
+
+/* Results: how the final design would be measured. */
 body.sorcea .ab-card > .sr-plan { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: none; margin: 16px 0 0; }
 .sr-plan div { padding: 24px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
 .sr-plan dt { font-size: 18px; font-weight: 500; color: var(--ink); }

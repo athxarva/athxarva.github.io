@@ -2303,8 +2303,7 @@ body.aibi .ab-heardline,
 body.aibi .ab-dropped,
 body.aibi .ab-principles,
 body.aibi .ab-stats,
-body.sorcea .sr-pivot,
-body.sorcea .sr-rename {
+body.sorcea .sr-pivot {
   position: relative;
 }
 body.aibi .cs-nums::after,
@@ -2317,8 +2316,7 @@ body.aibi .ab-heardline::after,
 body.aibi .ab-dropped::after,
 body.aibi .ab-principles::after,
 body.aibi .ab-stats::after,
-body.sorcea .sr-pivot::after,
-body.sorcea .sr-rename::after {
+body.sorcea .sr-pivot::after {
   content: '';
   position: absolute;
   inset: -1px calc(-1 * (var(--gut) + var(--stage-r))) -1px calc(-1 * (var(--gut) + var(--stage-l)));
@@ -2342,15 +2340,12 @@ body.aibi .ab-dropped::after,
 body.aibi .ab-principles::after,
 body.aibi .ab-stats::after,
 body.sorcea .sr-pivot::after,
-body.sorcea .sr-rename::after,
 body.sorcea .sr-people::after,
 body.sorcea .sr-day::after,
 body.sorcea .sr-walls::after,
 body.sorcea .sr-vs::after,
 body.sorcea .sr-path::after,
-body.sorcea .sr-crops::after,
-body.sorcea .sr-fstats::after,
-body.sorcea .sr-map::after {
+body.sorcea .sr-fstats::after {
   right: auto;
   width: calc(100cqw + 2 * var(--gut) + var(--stage-l));
 }
@@ -2369,7 +2364,6 @@ body.aibi .ab-stats::after,
 body.sorcea .sr-people::after,
 body.sorcea .sr-day::after,
 body.sorcea .sr-walls::after,
-body.sorcea .sr-crops::after,
 body.sorcea .sr-fstats::after,
 body.sorcea .sr-pivot::after {
   top: 0;
@@ -2389,9 +2383,7 @@ body.aibi .ab-loop::after,
 body.aibi .ab-map::after,
 body.aibi .ab-merge::after,
 body.sorcea .sr-vs::after,
-body.sorcea .sr-path::after,
-body.sorcea .sr-map::after,
-body.sorcea .sr-rename::after {
+body.sorcea .sr-path::after {
   left: calc(-1 * (var(--gut) + var(--stage-l)) - 1px);
 }
 /* This frame is its own size container, so size its line off its own width instead. */

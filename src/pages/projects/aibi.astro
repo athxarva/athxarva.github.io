@@ -34,7 +34,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const LEDE: Record<string, { q?: string; p: string[] }> = {
   problem: { p: pb.leads },
   before: { p: bf.leads },
-  bet: { q: bt.hmw, p: [bt.lead] },
+  bet: { p: [bt.hmw] },
   first: { p: fd.leads },
   tries: { p: [tr.lead] },
 };

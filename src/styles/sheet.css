@@ -316,8 +316,6 @@ body.sheet.case .ab-heardline,
 body.sheet.case .ab-frame,
 body.sheet.case .sr-vs,
 body.sheet.case .sr-path,
-body.sheet.case .sr-map,
-body.sheet.case .sr-rename,
 body.sheet.case .sr-day {
   border-color: transparent;
   background-color: var(--sx-card);
@@ -429,7 +427,6 @@ body.sheet.case .ab-quote,
 body.sheet.case .ab-note,
 body.sheet.case .ab-proto,
 body.sheet.case .sr-take,
-body.sheet.case .sr-mapnote,
 body.sheet.case .ab-card > .ab-lead {
   max-width: 46em;
 }
@@ -499,13 +496,10 @@ body.sheet.case .sr-nums > div {
   background: var(--sx-card);
 }
 /* Sorcea's frames get the same corners. */
-body.sheet.case .sr-map,
 body.sheet.case .sr-vs,
 body.sheet.case .sr-path,
-body.sheet.case .sr-rename,
 body.sheet.case .sr-day,
 body.sheet.case .sr-tabs,
-body.sheet.case .sr-crop,
 body.sheet.case .sr-pivot {
   border-radius: var(--sx-r);
 }

@@ -1,0 +1,40 @@
+---
+// Deep dive, part two: the same ranking with numbers, then with names. Sample ratings.
+import { sorceaData as dt } from '../../data/sorcea';
+---
+
+<div class="names">
+  {(['Before', 'After'] as const).map((side) => (
+    <figure class:list={{ after: side === 'After' }}>
+      <figcaption>{side}</figcaption>
+      <ol>
+        {dt.names.map(([no, brand, name, rating]) => (
+          <li>
+            <p>{side === 'Before' ? <b>Product {no}</b> : <><b>{name}</b><span>{brand}</span><small>No. {no}</small></>}</p>
+            <div class="bar"><i style={`width:${(Number(rating) / 5) * 100}%`}></i></div>
+            <em>{rating}</em>
+          </li>
+        ))}
+      </ol>
+    </figure>
+  ))}
+</div>
+
+<style>
+  .names { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  figure { margin: 0; padding: 24px; border-radius: var(--sx-r, 6px); background: var(--card, #fff); color: var(--ink); }
+  figcaption { color: var(--ink-2); font-size: 14px; }
+  ol { display: grid; gap: 18px; margin: 20px 0 0; padding: 0; list-style: none; }
+  li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; margin: 0; padding: 0; }
+  li::before { content: none; }
+  p { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; grid-column: 1 / -1; margin: 0; font-size: 16px; line-height: 1.35; }
+  b { font-weight: 500; }
+  p span { color: var(--ink-2); }
+  small { margin-left: auto; color: var(--ink-2); font-size: 13px; }
+  .bar { height: 10px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 7%, transparent); }
+  .bar i { display: block; height: 100%; border-radius: 99px; background: color-mix(in srgb, var(--ink) 26%, transparent); }
+  .after .bar i { background: var(--ink); }
+  .after li:first-child b { background: linear-gradient(transparent 55%, var(--name-hl, var(--lime)) 55%); }
+  em { font-style: normal; font-size: 14px; font-variant-numeric: tabular-nums; }
+  @media (max-width: 720px) { .names { grid-template-columns: 1fr; } figure { padding: 20px; } }
+</style>
