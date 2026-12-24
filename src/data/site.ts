@@ -12,7 +12,7 @@ export const site = {
 };
 
 export const nav: { label: string; href: string; external?: boolean }[] = [
-  { label: 'Work', href: '/' },
+  { label: 'Work', href: '/#case-studies' },
   { label: 'Play', href: '/play' },
   { label: 'About', href: '/about' },
   { label: 'Résumé', href: site.resume, external: true },

@@ -8,8 +8,9 @@ interface Props {
 
 // Full name on the left; links as one comma-separated line in the center, theme switch on the right.
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+// Work is a place on the homepage, not a page: the script below lights it up once the projects are in view.
 const isCurrent = (href: string) =>
-  href === '/' ? path === '/' || path.startsWith('/projects') : path === href || path.startsWith(`${href}/`);
+  href.startsWith('/#') ? path.startsWith('/projects') : path === href || path.startsWith(`${href}/`);
 ---
 
 <header class="hdr">
@@ -18,7 +19,10 @@ const isCurrent = (href: string) =>
       <a href="/" class="name" aria-label={`${site.fullName}, home`}>{site.fullName}</a>
     </div>
 
-    <nav aria-label="Main">
+    <!-- Phones: opens the links below as a full-screen menu. -->
+    <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><i></i><i></i><i></i></button>
+
+    <nav aria-label="Main" id="site-nav">
       <p>
         {nav.map((item, i) => (
           <span>
@@ -148,6 +152,9 @@ const isCurrent = (href: string) =>
     cursor: pointer;
     transition: background 0.2s;
   }
+  .menu {
+    display: none;
+  }
   .theme:hover {
     background: var(--fill-2);
   }
@@ -187,27 +194,141 @@ const isCurrent = (href: string) =>
       inset: -8px;
     }
   }
+  /* Phones: the links move into a full-screen menu under the bar. */
   @media (max-width: 767px) {
-    .hdr-in {
-      font-size: 14px;
-    }
-  }
-  /* Smallest phones: name, four links and the theme switch need tighter gaps to fit. */
-  @media (max-width: 379px) {
     .hdr-in {
       padding: 0 16px;
     }
+    .side.end {
+      order: 1;
+    }
+    .menu {
+      position: relative;
+      order: 2;
+      display: grid;
+      place-content: center;
+      gap: 4px;
+      width: 28px;
+      height: 28px;
+      margin: auto 0;
+      padding: 0;
+      border: 0;
+      border-radius: 2px;
+      background: var(--fill);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .menu::before {
+      content: '';
+      position: absolute;
+      inset: -8px -8px -8px -5px;
+    }
+    .menu:focus-visible {
+      outline: 1px solid var(--ink);
+      outline-offset: 2px;
+    }
+    .menu i {
+      width: 14px;
+      height: 1.5px;
+      border-radius: 1px;
+      background: currentColor;
+      transition: transform 0.3s var(--ease), opacity 0.2s;
+    }
+    .menu[aria-expanded='true'] i:nth-child(1) {
+      transform: translateY(5.5px) rotate(45deg);
+    }
+    .menu[aria-expanded='true'] i:nth-child(2) {
+      opacity: 0;
+    }
+    .menu[aria-expanded='true'] i:nth-child(3) {
+      transform: translateY(-5.5px) rotate(-45deg);
+    }
+    nav {
+      position: absolute;
+      inset: 100% 0 auto;
+      display: block;
+      height: calc(100dvh - 44px);
+      padding: 24px 16px;
+      overflow-y: auto;
+      background: var(--bg);
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.25s, visibility 0s 0.25s;
+    }
+    .menu[aria-expanded='true'] ~ nav {
+      visibility: visible;
+      opacity: 1;
+      transition: opacity 0.25s;
+    }
+    nav p {
+      flex-direction: column;
+      gap: 0;
+    }
+    .hdr nav a {
+      display: block;
+      padding: 10px 0;
+      font: 500 40px/1.1 var(--font-display);
+      letter-spacing: -0.045em;
+    }
+    nav a::before {
+      content: none;
+    }
+    .sep {
+      display: none;
+    }
   }
-  @media (max-width: 339px) {
-    .hdr-in {
-      gap: 8px;
-      font-size: 13px;
+  @media (prefers-reduced-motion: reduce) {
+    nav,
+    .menu i {
+      transition: none !important;
     }
   }
 </style>
 
 <script>
   const root = document.documentElement;
+
+  // Phone menu: the page behind it stays still and out of reach until it closes.
+  const menu = document.querySelector<HTMLButtonElement>('.hdr .menu');
+  const hdr = document.querySelector<HTMLElement>('.hdr');
+  if (menu && hdr) {
+    const isOpen = () => menu.getAttribute('aria-expanded') === 'true';
+    const setOpen = (open: boolean) => {
+      if (open === isOpen()) return;
+      menu.setAttribute('aria-expanded', String(open));
+      menu.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+      root.style.overflow = open ? 'hidden' : '';
+      for (const el of hdr.parentElement!.children) {
+        if (el !== hdr && el instanceof HTMLElement) el.inert = open;
+      }
+    };
+    menu.addEventListener('click', () => setOpen(!isOpen()));
+    hdr.querySelector('nav')!.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) setOpen(false);
+    });
+    addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !isOpen()) return;
+      setOpen(false);
+      menu.focus();
+    });
+    matchMedia('(min-width: 768px)').addEventListener('change', () => setOpen(false));
+  }
+
+  // Homepage: Work lights up while the projects fill the upper half of the screen.
+  const workLink = document.querySelector<HTMLAnchorElement>('.hdr nav a[href="/#case-studies"]');
+  const projects = document.getElementById('case-studies');
+  if (workLink && projects) {
+    new IntersectionObserver(
+      (entries) => {
+        const here = entries[entries.length - 1].isIntersecting;
+        workLink.classList.toggle('on', here);
+        if (here) workLink.setAttribute('aria-current', 'location');
+        else workLink.removeAttribute('aria-current');
+      },
+      { rootMargin: '0px 0px -50% 0px' },
+    ).observe(projects);
+  }
+
   const btn = document.querySelector<HTMLButtonElement>('.hdr .theme');
   const label = () => {
     if (btn) btn.setAttribute('aria-label', `Switch to ${root.dataset.theme === 'dark' ? 'light' : 'dark'} theme`);

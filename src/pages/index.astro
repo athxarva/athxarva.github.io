@@ -42,7 +42,7 @@ const more: (Tile & { name: string; Widget: typeof AmaWidget })[] = [
   <DesktopHero />
 
   <!-- Work: a short sticky note on the left, the project cards on the right. -->
-  <section class="split" aria-labelledby="work-title">
+  <section class="split" id="case-studies" aria-labelledby="work-title">
     <aside class="intro">
       <p class="eyebrow">Projects <span>{String(work.length + more.length).padStart(2, '0')}</span></p>
       <h2 id="work-title">Selected <span class="serif">work.</span></h2>
@@ -53,7 +53,7 @@ const more: (Tile & { name: string; Widget: typeof AmaWidget })[] = [
     <div class="rule" aria-hidden="true"></div>
 
     <div class="col">
-    <div class="work" id="case-studies">
+    <div class="work">
       {work.map(({ Card, ...t }, i) => (
         <a
           class="tile"
@@ -106,12 +106,12 @@ const more: (Tile & { name: string; Widget: typeof AmaWidget })[] = [
     },
     { rootMargin: '0px 0px -10% 0px' },
   );
-  document.querySelectorAll('#case-studies .media, .more .media').forEach((m) => io.observe(m));
+  document.querySelectorAll('.split .media').forEach((m) => io.observe(m));
 
   // Staggered two columns with the tiles in reading order in the markup, so Tab goes 1, 2, 3… as
   // the eye does. Odd tiles sit left, even right; each column stacks without gaps. The script gives
   // every tile its exact rows on a 1px grid; without it the tiles fall back to aligned pairs.
-  const grid = document.querySelector<HTMLElement>('#case-studies');
+  const grid = document.querySelector<HTMLElement>('.split .work');
   const wide = matchMedia('(min-width: 1024px)');
   function place() {
     if (!grid) return;
@@ -148,6 +148,8 @@ const more: (Tile & { name: string; Widget: typeof AmaWidget })[] = [
     max-width: 1460px;
     margin: 0 auto;
     padding: 56px 24px 96px;
+    /* "Work" in the nav lands here, with the note and the first cards level under the bar. */
+    scroll-margin-top: 40px;
   }
   /* Hairline above the section, edge to edge; the vertical rule runs from it down to the footer's box. */
   .split::before {
