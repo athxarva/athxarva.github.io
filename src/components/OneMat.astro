@@ -1,0 +1,441 @@
+---
+// The About page as one scene. The race track is stuck to the cutting mat in a patch of fog, and the
+// car is a sticker. Scroll to it: the fog lifts, the camera leans in, the car drives one lap past the
+// places Atharva lived, and each stop keeps its name. Then the camera pulls back and the mat carries
+// on with the career mapped on it. The lap plays once.
+// Without JavaScript, or with reduced motion, it is the finished mat with the stops listed below it
+// (no .live class). Stickers: src/data/stickers.ts. Stops: src/data/journey.ts.
+import { stickers } from '../data/stickers';
+import { stops } from '../data/journey';
+import { site } from '../data/site';
+
+// Two mats: a wide one, and a tall one for phones. 50 units = 1 "inch".
+// Track is where the circuit's own 0–900 drawing lands: x, y and scale (the styles below repeat it as
+// --kx, --ky and --k, so the mat is right on the first paint).
+const M = 25, IN = 50;
+const mats = {
+  wide: { W: 1200, H: 1750, track: { x: -40, y: 632, k: 1.25 }, park: [470, 1135], mid: 960, end: [480, 1320] },
+  tall: { W: 600, H: 2450, track: { x: -20, y: 1330, k: 0.66 }, park: [228, 1597], mid: 1510, end: [300, 1700] },
+};
+
+// Where each sticker goes: [x, y, width] on the wide mat, then on the tall one.
+// The place ones sit beside the stop they belong to.
+const spots: Record<string, [number[], number[]]> = {
+  sneaker: [[24, 62, 235], [20, 50, 230]],
+  'chicken-plate': [[352, 38, 218], [345, 40, 200]],
+  'balloon-dog': [[20, 206, 285], [24, 420, 270]],
+  'sea-view': [[306, 264, 126], [262, 905, 118]],
+  'ferrari-vip': [[424, 264, 160], [395, 270, 160]],
+  'first-light': [[298, 466, 284], [36, 690, 330]],
+  bobber: [[638, 56, 285], [30, 200, 290]],
+  boston: [[1000, 56, 150], [415, 780, 145]],
+  suitcases: [[680, 272, 172], [410, 470, 150]],
+  'boston-bird': [[930, 312, 228], [32, 910, 200]],
+  'san-francisco': [[535, 640, 120], [212, 1252, 100]], // AiBi
+  'new-york': [[160, 755, 116], [58, 1346, 72]], // Sorcea
+  arizona: [[540, 1045, 165], [264, 1538, 102]], // ASU
+  mandai: [[930, 1266, 150], [468, 1676, 112]], // MIT-WPU, Pune
+  drawing: [[24, 1310, 250], [30, 1920, 270]],
+  'vada-pav': [[322, 1545, 300], [24, 2262, 280]],
+  'pencil-roll': [[664, 1510, 290], [306, 2184, 270]],
+  'money-tree': [[985, 1452, 180], [366, 1912, 190]],
+};
+const place = ([a, b]: [number[], number[]]) => `--wx:${a[0]}px;--wy:${a[1]}px;--ww:${a[2]}px;--tx:${b[0]}px;--ty:${b[1]}px;--tw:${b[2]}px`;
+
+// Stop names, and where each label sits in the circuit's own drawing.
+const labels = [
+  { name: 'MIT-WPU', x: 690, y: 522 }, { name: 'eBizzbuddy', x: 800, y: 36 }, { name: 'ASU', x: 660, y: 414 },
+  { name: 'AiBi', x: 412, y: 205 }, { name: 'Sorcea', x: 284, y: 304 }, { name: '', x: 300, y: 414 },
+];
+
+function printing(w: number, h: number) {
+  const x1 = w - M, y1 = h - M;
+  let grid = '', fine = '', ticks = '';
+  for (let x = M + 10; x < x1; x += 10) (x - M) % IN ? (fine += `M${x} ${M}V${y1}`) : (grid += `M${x} ${M}V${y1}`);
+  for (let y = M + 10; y < y1; y += 10) (y - M) % IN ? (fine += `M${M} ${y}H${x1}`) : (grid += `M${M} ${y}H${x1}`);
+  for (let x = M; x <= x1; x += 10) { const l = (x - M) % IN ? 5 : 9; ticks += `M${x} ${M}v${-l}M${x} ${y1}v${l}`; }
+  for (let y = M; y <= y1; y += 10) { const l = (y - M) % IN ? 5 : 9; ticks += `M${M} ${y}h${-l}M${x1} ${y}h${l}`; }
+  const nums: [number, number, number][] = [];
+  for (let i = 1; i < (x1 - M) / IN; i++) nums.push([M + i * IN + 4, M - 8, i], [M + i * IN + 4, y1 + 15, i]);
+  for (let i = 1; i < (y1 - M) / IN; i++) nums.push([M - 16, M + i * IN - 4, i], [x1 + 5, M + i * IN - 4, i]);
+  return { w, h, x1, y1, grid, fine, ticks, nums };
+}
+const prints = [{ cls: 'wide', ...printing(mats.wide.W, mats.wide.H) }, { cls: 'tall', ...printing(mats.tall.W, mats.tall.H) }];
+
+// The same circuit as components/Journey.astro.
+const TRACK =
+  'M 300 462 L 760 470 C 830 472 870 450 866 400 L 846 150 C 842 90 772 84 766 140 ' +
+  'L 752 370 C 750 400 722 406 708 378 L 620 290 C 590 262 562 248 540 220 ' +
+  'C 515 180 470 150 420 152 C 360 154 330 200 350 236 C 365 262 400 262 430 250 ' +
+  'C 470 234 480 280 440 300 L 150 420 C 110 438 120 466 170 464 L 300 462 Z';
+const last = stops.length - 1;
+---
+
+  <div class="am" data-am data-mats={JSON.stringify(mats)}>
+    <header>
+      <h1>Hi, I’m Atharva. Here’s what <span class="serif">I’m made of.</span></h1>
+      <p><span>Product designer. The rest of me is stuck to this mat.</span></p>
+    </header>
+
+    <div class="run" data-run>
+      <div class="mat" data-mat>
+        <div class="world" data-world>
+          {prints.map((g) => (
+            <svg class={`print ${g.cls}`} viewBox={`0 0 ${g.w} ${g.h}`} aria-hidden="true">
+              <path class="fine" d={g.fine} /><path class="grid" d={g.grid} /><path class="ticks" d={g.ticks} />
+              <rect class="edge" x={M} y={M} width={g.x1 - M} height={g.y1 - M} />
+              {g.nums.map(([x, y, n]) => <text x={x} y={y}>{n}</text>)}
+            </svg>
+          ))}
+
+          <div class="clip"><div class="fog" data-fog></div></div>
+          <svg class="track" viewBox="0 0 900 560" aria-hidden="true">
+            <path class="paper" d={TRACK} />
+            <path class="kerb" d={TRACK} />
+            <path class="kerb red" d={TRACK} />
+            <path class="tar" d={TRACK} data-path />
+            <path class="line" d={TRACK} />
+            <rect class="start" x="296" y="441" width="8" height="42" />
+          </svg>
+          <div class="clip"><div class="fog" data-fog></div></div>
+
+          <h2>And here’s how <span class="serif">I got here.</span></h2>
+
+          {stickers.map((s, i) => (
+            <figure class="sticker" style={`${place(spots[s.id])};--r:${s.r}deg;--d:${i * 45}ms`} tabindex="0" aria-describedby={`fact-${s.id}`} data-sticker>
+              <img src={s.src} alt={s.alt} draggable="false" />
+              <figcaption id={`fact-${s.id}`} role="tooltip">{s.fact}</figcaption>
+            </figure>
+          ))}
+
+          {labels.map((l, i) => (
+            <span class="pin" style={`--px:${l.x};--py:${l.y}`} data-pin aria-hidden="true">
+              <b>{i === last ? '⚑' : i + 1}</b>{l.name && <i>{l.name}</i>}
+            </span>
+          ))}
+
+          <p class="hint">Hover a sticker, or peel one off</p>
+
+          <div class="next" data-next>
+            <p>Next: <span class="serif">your team.</span></p>
+            <span>Open to product design roles in India.</span>
+            <div><a href={site.resume} target="_blank" rel="noopener">Résumé ↗</a><a href={`mailto:${site.email}`}>Email me</a></div>
+          </div>
+
+          <img class="car" src="/images/journey/car.png" alt="Sticker of a LEGO race car, seen from above" data-car />
+        </div>
+      </div>
+    </div>
+
+    {/* The cards come and go with the car, so the whole list is here for screen readers. */}
+    <ol class="unseen" aria-label="Where I have worked and studied">
+      {stops.slice(0, last).map((s) => <li>{`${s.company}, ${s.role}, ${s.dates}, ${s.place}. ${s.result}.`}</li>)}
+    </ol>
+    <ol class="cards" aria-label="Stops on the track">
+      {stops.slice(0, last).map((s, i) => (
+        <li data-card>
+          <span class="no">Stop {i + 1} of {last}</span>
+          <b>{s.company}</b>
+          <span>{s.role}</span>
+          <span class="dim">{s.dates} · {s.place}</span>
+          <p>{s.result}</p>
+          {s.href && <a href={s.href}>Read the case study →</a>}
+        </li>
+      ))}
+    </ol>
+    <button class="skip" type="button" data-skip>Skip the lap</button>
+  </div>
+
+{/* Sizes the mat to its column and opens the lap's runway before the first paint, so nothing jumps
+    and the browser can put a returning reader back where they were. */}
+<script is:inline>
+  (() => {
+    const am = document.querySelector('[data-am]'), run = am.querySelector('[data-run]');
+    const back = performance.getEntriesByType('navigation')[0]?.type === 'back_forward' && sessionStorage.getItem('lap-done') === '1';
+    const live = !back && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Before anything is measured, or the cards would fade out in view as the page loads.
+    am.classList.toggle('live', live);
+    am.classList.toggle('driven', back);
+    const mats = JSON.parse(am.dataset.mats), w = run.clientWidth, tall = w < 720;
+    const m = tall ? mats.tall : mats.wide, s = w / m.W, vh = innerHeight - 44;
+    am.classList.toggle('tall', tall);
+    run.querySelector('[data-mat]').style.height = `${m.H * s}px`;
+    run.querySelector('[data-world]').style.transform = `scale(${s})`;
+    if (live) run.style.height = `${m.H * s + 4 * vh}px`;
+  })();
+</script>
+
+<script>
+  const $ = <E extends Element = HTMLElement>(s: string) => document.querySelector<E>(s)!;
+  const all = (s: string) => [...document.querySelectorAll<HTMLElement>(s)];
+  const root = $('[data-am]'), run = $('[data-run]'), mat = $('[data-mat]'), world = $('[data-world]'), car = $('[data-car]');
+  const path = $<SVGPathElement>('[data-path]'), fogs = all('[data-fog]'), next = $('[data-next]');
+  const cards = all('[data-card]'), pins = all('[data-pin]');
+  type Mat = { W: number; H: number; track: { x: number; y: number; k: number }; park: number[]; mid: number; end: number[] };
+  const mats = JSON.parse(root.dataset.mats!) as { wide: Mat; tall: Mat };
+  const HEADER = 44, N = pins.length;
+  // Scroll lengths in screens: lean in, one stretch per stop, pull back. Four screens in all.
+  const IN = 0.45, STOP = 0.5, OUT = 0.55, DRIVE = 0.6;
+  const LAP = IN + STOP * N + OUT;
+
+  const clamp = (n: number, a = 0, b = 1) => Math.min(b, Math.max(a, n));
+  const smooth = (k: number) => k * k * (3 - 2 * k);
+  const mix = (a: number, b: number, k: number) => a + (b - a) * k;
+  // Not live: reduced motion, or coming back to a mat whose lap is already driven.
+  const calm = !root.classList.contains('live');
+  const len = path.getTotalLength();
+
+  let m: Mat = mats.wide, tall = false, s = 1, vw = 0, vh = 0, topAt = 0;
+  let now = 0, done = calm, passed = -1, raf = 0;
+
+  const at = (t: number) => {
+    const d = (((t % 1) + 1) % 1) * len, T = m.track;
+    const p = path.getPointAtLength(d), q = path.getPointAtLength((d + 3) % len), r = path.getPointAtLength((d - 3 + len) % len);
+    return { x: T.x + p.x * T.k, y: T.y + p.y * T.k, a: (Math.atan2(q.y - r.y, q.x - r.x) * 180) / Math.PI };
+  };
+  const putCar = (x: number, y: number, a: number, hop = 1) => {
+    car.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${a}deg) scale(${hop})`;
+  };
+  const pass = (n: number) => {
+    if (n <= passed) return;
+    passed = n;
+    pins.forEach((el, i) => el.classList.toggle('passed', i <= n));
+    next.classList.toggle('on', n >= N - 1);
+    next.inert = n < N - 1;
+  };
+  // At each stop the camera drifts a little towards the sticker beside it.
+  const look = [[0, 0], [10, 50], [0, 20], [-30, 0], [10, -60], [-60, -115], [0, 0]];
+  // Screens scrolled since the mat stuck.
+  const scrolled = () => clamp((topAt - run.getBoundingClientRect().top) / vh, 0, LAP);
+
+  function size() {
+    tall = run.clientWidth < 720;
+    m = tall ? mats.tall : mats.wide;
+    root.classList.toggle('tall', tall);
+    vw = document.documentElement.clientWidth;
+    vh = innerHeight - HEADER;
+    s = run.clientWidth / m.W;
+    mat.style.height = `${m.H * s}px`;
+    if (done) return rest();
+    // Taller than the window, so it sticks with the track in the middle, then scrolls on.
+    topAt = Math.round(HEADER + vh / 2 - m.mid * s);
+    mat.style.top = `${topAt}px`;
+    run.style.height = `${m.H * s + LAP * vh}px`;
+    now = scrolled();
+    draw(now);
+  }
+
+  // The finished mat: everything labelled, the car home, nothing pinned.
+  function rest() {
+    const c = at(0);
+    pass(N - 1);
+    fogs.forEach((el) => { el.style.opacity = '0'; });
+    world.style.transform = `scale(${s})`;
+    putCar(c.x, c.y, c.a);
+    cards.forEach((el) => { el.classList.remove('on'); el.inert = !calm; });
+    root.classList.remove('close', 'driving');
+  }
+  // The lap plays once: fold the runway away without the page moving under the reader.
+  function finish() {
+    if (done) return;
+    done = true;
+    const before = mat.getBoundingClientRect().top;
+    root.classList.add('done');
+    sessionStorage.setItem('lap-done', '1');
+    mat.style.top = run.style.height = '';
+    rest();
+    scrollBy({ top: mat.getBoundingClientRect().top - before, behavior: 'instant' });
+  }
+
+  function draw(p: number) {
+    const q = clamp((p - IN) / STOP, 0, N);
+    const stop = Math.min(N - 1, Math.floor(q)), f = q - stop;
+    const d = q >= N ? 1 : clamp(f / DRIVE); // 0–1 along this stretch of road
+    const t = (stop + smooth(d)) / N;
+    const lean = Math.min(smooth(clamp(p / IN)), smooth(clamp((LAP - p) / OUT)));
+    if (q > 0) pass(Math.floor(t * N + 0.02) - 1);
+
+    // The car: lifted off the mat, set down on the line, then driven.
+    const c = at(t), lift = smooth(clamp(p / (IN * 0.9)));
+    const x = mix(m.park[0], c.x, lift), y = mix(m.park[1], c.y, lift);
+    putCar(x, y, q > 0 ? c.a : mix(-14, c.a, lift), 1 + 0.25 * Math.sin(Math.PI * lift));
+    const clear = smooth(clamp(p / (IN * 0.8)));
+    fogs.forEach((el, i) => {
+      el.style.opacity = String((1 - clear) * (i ? 0.45 : 1));
+      el.style.transform = `scale(${1 + clear * 0.25})`;
+    });
+
+    // The camera. Close at a stop, wider on the road; at the finish it takes in the last sticker.
+    const box = mat.getBoundingClientRect(), cx0 = vw / 2, cy0 = HEADER + vh / 2;
+    const cover = vw / (m.W * s);
+    const near = Math.max(tall ? 2.6 : 2.3, cover * 1.1), far = Math.max(tall ? 1.75 : 1.5, cover * 1.06), endZ = Math.max(tall ? 1 : 1.75, cover * 1.03);
+    const home = stop === N - 1 ? smooth(clamp((d - 0.45) / 0.55)) : 0;
+    const road = q > 0 ? Math.sin(Math.PI * d) ** 0.8 : 0;
+    const e = q > 0 ? smooth(d) : 0, by = tall ? 0.5 : 1;
+    const lx = x + mix(look[stop][0], look[stop + 1][0], e) * by, ly = y + mix(look[stop][1], look[stop + 1][1], e) * by + (tall ? 45 : 0); // phones: keep the car above the card
+    const Z = mix(near * (far / near) ** road, endZ, home);
+    const z = Z ** lean, k = s * z;
+    let cx = mix((cx0 - box.left) / s, mix(lx, m.end[0], home), lean), cy = mix((cy0 - box.top) / s, mix(ly, m.end[1], home), lean);
+    const hw = vw / 2 / k, hh = vh / 2 / k;
+    cx = clamp(cx, Math.min(hw, m.W - hw), Math.max(hw, m.W - hw)); // stay on the mat
+    if (lean > 0 && hh < m.H / 2) cy = clamp(cy, hh, m.H - hh);
+    world.style.transform = lean ? `translate(${cx0 - box.left - cx * k}px, ${cy0 - box.top - cy * k}px) scale(${k})` : `scale(${s})`;
+    root.classList.toggle('close', lean > 0.02);
+    root.classList.toggle('driving', p > 0.04 && home < 0.5);
+
+    const live = lean < 0.6 || q <= 0 ? -1 : d >= 0.88 ? stop : d < 0.1 ? stop - 1 : -1;
+    cards.forEach((el, i) => { el.classList.toggle('on', i === live); el.inert = i !== live; });
+  }
+
+  // A mouse wheel moves in jumps, so the camera eases after the scroll position.
+  function tick() {
+    raf = 0;
+    if (done) return;
+    const to = scrolled();
+    now = Math.abs(to - now) < 0.0008 ? to : now + (to - now) * 0.2;
+    draw(now);
+    if (now >= LAP) finish();
+    else if (now !== to) raf = requestAnimationFrame(tick);
+  }
+  addEventListener('scroll', () => { if (!raf && !done) raf = requestAnimationFrame(tick); }, { passive: true });
+  addEventListener('resize', size);
+  if (calm) root.classList.add('done');
+  next.inert = !calm;
+  size();
+  $('[data-skip]').addEventListener('click', () => {
+    scrollTo({ top: run.getBoundingClientRect().top + scrollY - topAt + LAP * vh, behavior: 'instant' });
+    now = LAP;
+    finish();
+  });
+
+  // Peel a sticker off and move it, with a mouse or pen. Touch is left to scrolling.
+  let top = 10;
+  all('[data-sticker]').forEach((el) => {
+    // Slide the fact sideways when it would run past the edge of the mat.
+    const fact = el.querySelector('figcaption')!;
+    const keepIn = () => {
+      const mid = el.offsetLeft + dx + el.offsetWidth / 2, half = fact.offsetWidth / 2 + 8;
+      fact.style.setProperty('--shift', `${Math.max(half - mid, 0) + Math.min(m.W - half - mid, 0)}px`);
+    };
+    el.addEventListener('pointerenter', keepIn);
+    el.addEventListener('focus', keepIn);
+    let id = -1, sx = 0, sy = 0, dx = 0, dy = 0, ox = 0, oy = 0, moving = false;
+    el.addEventListener('pointerdown', (e) => {
+      if (e.button || e.pointerType === 'touch') return;
+      id = e.pointerId; sx = e.clientX; sy = e.clientY; ox = dx; oy = dy;
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== id) return;
+      const mx = (e.clientX - sx) / s, my = (e.clientY - sy) / s;
+      if (!moving) {
+        if (Math.hypot(mx, my) < 4) return;
+        moving = true;
+        el.setPointerCapture(id);
+        el.classList.add('lifted');
+        el.style.zIndex = String(++top);
+      }
+      dx = ox + mx; dy = oy + my;
+      el.style.translate = `${dx}px ${dy}px`;
+    });
+    const drop = () => { id = -1; moving = false; el.classList.remove('lifted'); };
+    el.addEventListener('pointerup', drop);
+    el.addEventListener('pointercancel', drop);
+  });
+</script>
+
+<style>
+  .am { --mat: #0a0a0a; --print: #d8d8d8; --kx: -40px; --ky: 632px; --k: 1.25; width: 100vw; margin-left: calc(50% - 50vw); padding-top: 44px; overflow-x: clip; color: var(--ink); }
+  :global([data-theme='light']) .am { --mat: #fff; --print: #2a2a2a; }
+  .am.tall { --kx: -20px; --ky: 1330px; --k: 0.66; }
+  header { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); max-width: 1264px; margin: 0 auto; border-bottom: 0.5px solid var(--hair); }
+  h1 { margin: 0; padding: 56px 32px 40px; font: var(--h1); letter-spacing: var(--h-track); text-wrap: balance; color: var(--strong); }
+  header p { display: flex; align-items: flex-end; margin: 0; padding: 40px 32px; border-left: 0.5px solid var(--hair); color: var(--muted); font: 400 16px/1.5 var(--font-display); }
+  header p span { max-width: 44ch; }
+
+  .run { width: min(1200px, 100% - 112px); margin: 32px auto 96px; overflow-anchor: none; }
+  .mat { position: sticky; z-index: 5; }
+  .done .mat { position: relative; }
+  .world { position: absolute; left: 0; top: 0; width: 1200px; height: 1750px; transform-origin: 0 0; border-radius: 14px; background: var(--mat); box-shadow: 0 0 0 1px var(--hair), 0 18px 40px -20px rgba(0, 0, 0, 0.5); }
+  .tall .world { width: 600px; height: 2450px; }
+  .print { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .print.tall, .tall .print.wide { display: none; }
+  .tall .print.tall { display: block; }
+  .print path, .print rect { fill: none; stroke: var(--print); }
+  .fine { stroke-width: 0.5; opacity: 0.09; } .grid { stroke-width: 0.75; opacity: 0.3; } .ticks { stroke-width: 0.75; opacity: 0.6; } .edge { stroke-width: 1.5; opacity: 0.7; }
+  .print text { fill: var(--print); font: 500 9px var(--font-display); opacity: 0.75; }
+  h2 { position: absolute; left: 76px; top: 628px; margin: 0; max-width: 9ch; font: 500 44px/1.06 var(--font-display); letter-spacing: var(--h-track); color: var(--strong); }
+  .tall h2 { left: 40px; top: 1126px; }
+
+  /* Fog: a soft ring of haze that hides the grid around the track, with a thinner layer over the
+     track itself. It drifts outwards and clears as the camera leans in. */
+  .fog { left: -60px; top: 510px; width: 1320px; height: 920px; --haze: color-mix(in srgb, var(--mat) 91%, #fff); position: absolute; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, transparent 30%, color-mix(in srgb, var(--haze) 45%, transparent) 50%, var(--haze) 70%, color-mix(in srgb, var(--haze) 60%, transparent) 86%, transparent); }
+
+  .clip { position: absolute; inset: 0; overflow: hidden; border-radius: 14px; pointer-events: none; }
+  .tall .fog { top: 1230px; width: 720px; height: 590px; }
+  .track { left: var(--kx); top: var(--ky); width: calc(900px * var(--k)); position: absolute; overflow: visible; pointer-events: none; }
+  .track path { fill: none; stroke-linejoin: round; }
+  .paper { stroke: #fff; stroke-width: 58; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3)); }
+  .kerb { stroke: #f1efe9; stroke-width: 49; }
+  .kerb.red { stroke: #dc2b24; stroke-dasharray: 9 9; }
+  .tar { stroke: #2c2d30; stroke-width: 41; }
+  .line { stroke: rgba(255, 255, 255, 0.4); stroke-width: 1; stroke-dasharray: 9 11; }
+  .start { fill: #fff; }
+
+  /* A stop: a number until the car has been there, then its name. */
+  .pin { position: absolute; left: calc(var(--kx) + var(--px) * var(--k) * 1px); top: calc(var(--ky) + var(--py) * var(--k) * 1px); z-index: 6; display: flex; align-items: center; height: 28px; padding: 0 2px; box-sizing: border-box; translate: -50% -50%; border: 2.5px solid #fff; border-radius: 99px; background: var(--accent); color: #fff; font: 600 14px/1 var(--font-display); white-space: nowrap; pointer-events: none; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25); transition: background 0.3s, scale 0.3s; }
+  .pin b { min-width: 19px; text-align: center; font-weight: 600; }
+  .pin i { max-width: 0; overflow: hidden; font-style: normal; line-height: 1.3; opacity: 0; transition: max-width 0.45s var(--ease), opacity 0.3s 0.1s, padding 0.45s var(--ease); }
+  :is(.am:not(.live) .pin, .pin.passed) { background: #1e1e20; }
+  :is(.am:not(.live) .pin, .pin.passed) i { max-width: 160px; padding: 0 8px 0 3px; opacity: 1; }
+  .tall .pin { height: 36px; font-size: 20px; } .tall .pin b { min-width: 27px; } .tall.close .pin { scale: 0.62; }
+
+  .sticker { position: absolute; left: var(--wx); top: var(--wy); width: var(--ww); margin: 0; rotate: var(--r); cursor: grab; filter: drop-shadow(0 1px 1px rgba(30, 28, 24, 0.22)) drop-shadow(0 6px 10px rgba(30, 28, 24, 0.12)); outline: none; transition: scale 0.35s var(--ease); }
+  .tall .sticker { left: var(--tx); top: var(--ty); width: var(--tw); }
+  @media (prefers-reduced-motion: no-preference) { .sticker { animation: press 0.5s var(--ease) var(--d) backwards; } }
+  @keyframes press { from { opacity: 0; translate: 0 -14px; scale: 1.12; } }
+  .sticker img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
+  .sticker:is(:hover, :focus-visible) { scale: 1.04; z-index: 50; }
+  .sticker.lifted { cursor: grabbing; scale: 1.07; filter: drop-shadow(0 26px 30px rgba(30, 28, 24, 0.24)); }
+  .sticker:focus-visible img { outline: 2px dashed var(--print); outline-offset: 4px; }
+  figcaption { position: absolute; left: calc(50% + var(--shift, 0px)); bottom: calc(100% + 8px); translate: -50%; width: max-content; max-width: 220px; padding: 9px 13px; border-radius: 12px; background: #1e1e20; color: #f4f4f0; font: 400 14px/1.4 var(--font-display); opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+  .tall figcaption { max-width: 300px; font-size: 24px; }
+  .sticker:is(:hover, :focus-visible):not(.lifted) figcaption { opacity: 1; }
+  .close .sticker { pointer-events: none; }
+  .car { position: absolute; z-index: 7; left: 0; top: 0; width: 92px; height: auto; pointer-events: none; filter: drop-shadow(1.6px 0 #fff) drop-shadow(-1.6px 0 #fff) drop-shadow(0 1.6px #fff) drop-shadow(0 -1.6px #fff) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.4)); }
+  .tall .car { width: 50px; }
+
+  .hint { position: absolute; right: 44px; bottom: 38px; margin: 0; font: 500 13px/1 var(--font-display); color: var(--print); pointer-events: none; }
+  .tall .hint { font-size: 22px; }
+
+  /* The last sticker, pressed on at the finish. It stays on the mat. */
+  .next { position: absolute; z-index: 6; left: 306px; top: 1292px; width: 400px; box-sizing: border-box; padding: 22px 26px 24px; border: 7px solid #fff; border-radius: 26px; background: var(--accent); color: #fff; box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3), 0 14px 26px -12px rgba(0, 0, 0, 0.5); opacity: 0; rotate: -9deg; scale: 1.25; transition: opacity 0.2s, rotate 0.45s var(--ease), scale 0.45s var(--ease); }
+  :is(.am:not(.live) .next, .next.on) { opacity: 1; rotate: -2deg; scale: 1; }
+  .tall .next { left: 36px; top: 1690px; width: 410px; }
+  .next p { margin: 0; font: 500 42px/1.05 var(--font-display); letter-spacing: var(--h-track); }
+  .next > span { display: block; margin: 8px 0 16px; font: 500 16px/1.4 var(--font-display); }
+  .next div { display: flex; gap: 8px; }
+  .next a { padding: 11px 16px; border-radius: 99px; background: #fff; color: #1e1e20; font: 500 15px/1 var(--font-display); text-decoration: none; }
+  .next a + a { background: #1e1e20; color: #fff; }
+  .tall .next > span, .tall .next a { font-size: 20px; } .tall .next a { padding: 16px 20px; }
+
+  .unseen { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .am:not(.live, .driven) .unseen { display: none; }
+  .cards { margin: 0; padding: 0; list-style: none; }
+  .cards li { display: grid; gap: 3px; width: min(380px, calc(100vw - 32px)); box-sizing: border-box; padding: 16px 18px; border: 5px solid #fff; border-radius: 16px; background: #1e1e20; color: #f4f4f0; font: 400 14px/1.4 var(--font-display); box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3), 0 18px 34px -12px rgba(0, 0, 0, 0.55); }
+  .cards b { font: 500 20px/1.25 var(--font-display); letter-spacing: -0.02em; }
+  .cards p { margin: 6px 0 0; font-size: 15px; } .cards .dim { color: #a9a9b0; } .cards .no { color: #ff7a66; font-weight: 500; font-size: 12px; } .cards a { margin-top: 6px; color: #fff; font-weight: 500; text-underline-offset: 3px; }
+  .am.live .cards li { position: fixed; z-index: 20; left: clamp(16px, 4vw, 56px); bottom: 40px; opacity: 0; visibility: hidden; rotate: -5deg; scale: 1.08; transition: opacity 0.2s, rotate 0.35s var(--ease), scale 0.35s var(--ease), visibility 0s 0.2s; }
+  .am.live .cards li.on { opacity: 1; visibility: visible; rotate: -1.2deg; scale: 1; transition: opacity 0.2s, rotate 0.35s var(--ease), scale 0.35s var(--ease); }
+  .am:not(.live) .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; max-width: 1136px; margin: 0 auto 96px; padding: 0 16px; }
+  .am.driven .cards { display: none; }
+  .am:not(.live) .run { margin-bottom: 40px; }
+
+  .skip { position: fixed; z-index: 21; right: clamp(16px, 4vw, 56px); bottom: 40px; padding: 12px 16px; border: 0; border-radius: 99px; background: #1e1e20; color: #f4f4f0; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18); font: 500 14px/1 var(--font-display); cursor: pointer; opacity: 0; visibility: hidden; transition: opacity 0.25s; }
+  .driving .skip { opacity: 1; visibility: visible; }
+  @media (max-width: 767px) {
+    header { display: block; } h1 { padding: 40px 16px 16px; } header p { padding: 0 16px 32px; border-left: 0; }
+    .run { width: calc(100% - 32px); margin-top: 16px; }
+    .skip { top: 58px; bottom: auto; }
+    .am.live .cards li { left: 16px; bottom: 76px; }
+  }
+</style>

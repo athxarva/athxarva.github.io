@@ -1,20 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
-import CuttingMat from '../components/CuttingMat.astro';
-import Journey from '../components/Journey.astro';
+import OneMat from '../components/OneMat.astro';
 import { site } from '../data/site';
 ---
 
 <Base title={`About · ${site.fullName}`}>
-  <!-- Hairlines run down both sides of the column and across it between sections. -->
+  <!-- Hairlines run down both sides of the column. The mat opens past them for the lap. -->
   <div class="frame">
-    <CuttingMat
-      title="Hi, I’m Atharva. Here’s what"
-      accent="I’m made of."
-      intro="Product designer. The rest of me is stuck to this mat."
-    />
-    <div class="across" aria-hidden="true"></div>
-    <Journey />
+    <OneMat />
   </div>
 </Base>
 
@@ -24,12 +17,6 @@ import { site } from '../data/site';
     margin: 0 auto;
     border: solid var(--hair);
     border-width: 0 0.5px;
-  }
-  /* Crosses the side lines and carries on to the window edges. */
-  .across {
-    width: 100vw;
-    margin-left: calc(50% - 50vw);
-    border-top: 0.5px solid var(--hair);
   }
   @media (max-width: 1311px) {
     .frame {
