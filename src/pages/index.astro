@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import Preloader from '../components/Preloader.astro';
 import DiveHero from '../components/DiveHero.astro';
 import DesktopHero from '../components/desktop/DesktopHero.astro';
 import AthGPT from '../components/AthGPT.astro';
@@ -11,7 +10,7 @@ import TeslaWidget from '../components/work/widgets/TeslaWidget.astro';
 import AmaWidget from '../components/work/widgets/AmaWidget.astro';
 import { featured, others } from '../data/site';
 
-// Desktop-wallpaper hero on top (components/desktop), work below it.
+// Quiet hero on top, widgets behind its crooked patch (components/desktop), work below it.
 // Work tiles after kaachow.xyz, built from the Figma project cards. Each tile is a small live
 // mockup that tells its project's "from → to" story; it plays only while it is on screen.
 const [sorcea, aibi, asu, water] = featured;
@@ -36,9 +35,7 @@ const more: (Tile & { name: string; Widget: typeof AmaWidget })[] = [
 
 ---
 
-<Base preloader>
-  <!-- Power-up intro: once per session, see html.power in Base -->
-  <Preloader />
+<Base>
   <!-- Try-out intro: only active at /?dive -->
   <DiveHero />
   <!-- ───────────── Hero + work ───────────── -->

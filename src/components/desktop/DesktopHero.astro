@@ -1,6 +1,7 @@
 ---
-// Desktop-wallpaper hero: the headline sits on a wallpaper, framed by widgets and photo tiles,
-// after Atharva's Mac-desktop references. No menu bar or dock: only the wallpaper idea.
+// Homepage hero. It starts quiet: a crooked name patch, the headline and one line on what he does.
+// Rotating the patch straight (or clicking it) brings in the desktop wallpaper and its widgets and
+// photo tiles. `quiet` on .desk is the closed state; without JavaScript everything simply shows.
 // Working widgets: music player, Pune clock, next F1 race, to-do list. Photos are placeholders
 // until his own are added in src/data/desktop.ts.
 import { site } from '../../data/site';
@@ -12,7 +13,15 @@ const first = tracks[0];
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 ---
 
-<section class="desk" aria-labelledby="desk-title">
+<section class="desk" aria-labelledby="desk-title" data-desk>
+  <script is:inline>
+    // Before first paint: start quiet, unless this visitor already opened the widgets this session.
+    (() => {
+      let open = false;
+      try { open = sessionStorage.getItem('desk-open') === '1'; } catch {}
+      if (!open) document.currentScript.parentElement.classList.add('quiet');
+    })();
+  </script>
   <!-- Wallpaper: the waves image redrawn as a faint grid of characters, with gulls crossing. -->
   <canvas class="wall" data-ascii data-src="/images/desktop/waves-2.webp" aria-hidden="true"></canvas>
   <div class="gulls" aria-hidden="true"><Flock count={5} top={0.08} bottom={0.42} /></div>
@@ -49,7 +58,6 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
       <script type="application/json" data-tracks set:html={JSON.stringify(tracks)} />
     </div>
 
-    <Photo class="w pa" photo={photos.a} style="--i:1" />
     <Photo class="w pb" photo={photos.b} style="--i:2">
       <button class="note-btn" type="button" data-pin="yosemite" aria-controls="pop-yosemite" aria-expanded="false" aria-label="About this photo"></button>
     </Photo>
@@ -90,7 +98,17 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
 
     <!-- Headline -->
     <div class="head">
+      <button class="patch" type="button" data-patch aria-label="Name patch: Hello, my name is Atharva. Straighten it to show music, photos and more about me">
+        <img src={photos.a.src} width="1604" height="981" alt="" draggable="false" />
+        <span class="sel" aria-hidden="true">
+          <i></i><i></i><i></i><i></i>
+          <svg class="turn" viewBox="0 0 24 24"><path d="M5 5.5c7 0 12.5 4.5 13 12.5M13.5 14l4.6 4.6L22 13.6" /></svg>
+          <b data-lean>-10°</b>
+        </span>
+      </button>
       <h1 id="desk-title">I take hard problems and hand back easy <span class="serif">screens.</span></h1>
+      <p class="sub">Product designer who builds. AI products and SaaS workflows.</p>
+      <button class="tidy" type="button" data-tidy>Tidy up</button>
     </div>
 
     <!-- Next F1 race (Jolpica F1 API, free, no key). Country code and round number in big F1-red type,
@@ -160,6 +178,10 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
     </Photo>
   </div>
 
+  <!-- Drawn by the script: faint outlines of the hidden tiles, and the alignment guides. -->
+  <div class="ghosts" aria-hidden="true" data-ghosts></div>
+  <div class="guides" aria-hidden="true" data-guides></div>
+
   <!-- Glass popovers for the photo tiles. Hover a tile (or tap it) to open one; the script
        places it beside its tile. -->
   <div class="pop" id="pop-yosemite" role="group" aria-label="Yosemite">
@@ -175,6 +197,192 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
 </section>
 
 <script>
+  // ── The crooked patch ── Straightening it opens the hero. Until someone reaches for it, it tries to
+  // straighten itself, nearly makes it and slips back: three tries at most, then it stays still.
+  {
+    const desk = document.querySelector<HTMLElement>('[data-desk]');
+    const patch = desk?.querySelector<HTMLButtonElement>('[data-patch]');
+    if (desk && patch) {
+      const LEAN = -10; // degrees
+      const label = desk.querySelector<HTMLElement>('[data-lean]')!;
+      const tidyBtn = desk.querySelector<HTMLButtonElement>('[data-tidy]')!;
+      const ghosts = desk.querySelector<HTMLElement>('[data-ghosts]')!;
+      const guides = desk.querySelector<HTMLElement>('[data-guides]')!;
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const closed = () => desk.classList.contains('quiet');
+      const clamp = (n: number) => Math.min(1, Math.max(0, n));
+      let angle = LEAN;
+      let tries: number[] = [];
+      let raf = 0;
+
+      /** A tile's box, measured from the hero's corner. Null when the layout hides it (phones). */
+      const boxOf = (el: Element) => {
+        const d = desk.getBoundingClientRect(), b = el.getBoundingClientRect();
+        return b.width ? { x: b.left - d.left, y: b.top - d.top, w: b.width, h: b.height } : null;
+      };
+      const tile = (cls: string) => boxOf(desk.querySelector(`.grid > .${cls}`)!);
+
+      const drawGhosts = () => {
+        ghosts.replaceChildren();
+        desk.querySelectorAll('.grid > .w').forEach((w) => {
+          const b = boxOf(w);
+          if (!b) return;
+          const g = document.createElement('i');
+          g.style.cssText = `left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px`;
+          ghosts.append(g);
+        });
+      };
+
+      // The closer to level, the more the outlines of the hidden tiles show.
+      const lean = (a: number) => {
+        angle = a;
+        desk.style.setProperty('--lean', `${a}deg`);
+        desk.style.setProperty('--near', String(closed() ? clamp(1 - Math.abs(a / LEAN)) ** 1.5 : 0));
+        label.textContent = `${Math.round(a)}°`;
+      };
+      const ask = () => (label.textContent = 'Straighten me');
+
+      const hush = () => {
+        tries.forEach(clearTimeout);
+        tries = [];
+        cancelAnimationFrame(raf);
+        desk.classList.remove('nudging');
+      };
+      const attempt = () => {
+        if (!closed() || desk.getBoundingClientRect().bottom < innerHeight * 0.4) return;
+        drawGhosts();
+        desk.classList.add('nudging');
+        const t0 = performance.now();
+        const step = (t: number) => {
+          const ms = t - t0;
+          if (ms < 800) lean(LEAN + 8 * (1 - (1 - ms / 800) ** 3));
+          else if (ms < 1250) lean(LEAN + 8 + Math.sin(ms / 28) * 0.5);
+          else if (ms < 1850) {
+            const k = (ms - 1250) / 600;
+            lean(LEAN + 8 * Math.exp(-7 * k) * Math.cos(11 * k));
+          } else {
+            lean(LEAN);
+            desk.classList.remove('nudging');
+            ask();
+            return;
+          }
+          raf = requestAnimationFrame(step);
+        };
+        raf = requestAnimationFrame(step);
+      };
+
+      const drawGuides = () => {
+        const p = boxOf(patch)!;
+        const cx = p.x + p.w / 2, cy = p.y + p.h / 2;
+        const line = (axis: 'x' | 'y', at: number, delay: number) => {
+          const el = document.createElement('i');
+          el.className = axis;
+          el.style.cssText = axis === 'x' ? `left:${at}px;transform-origin:50% ${cy}px` : `top:${at}px;transform-origin:${cx}px 50%`;
+          guides.append(el);
+          el.animate([{ transform: axis === 'x' ? 'scaleY(0)' : 'scaleX(0)' }, { transform: 'none' }], {
+            duration: 480,
+            delay,
+            easing: 'cubic-bezier(.22,1,.36,1)',
+            fill: 'both',
+          });
+        };
+        line('x', cx, 0);
+        line('y', cy, 0);
+        if (matchMedia('(min-width: 1024px)').matches) {
+          const left = tile('music')!, right = tile('clock')!, low = tile('work')!;
+          [left.x, left.x + left.w, right.x, right.x + right.w].forEach((x, i) => line('x', x, 180 + i * 40));
+          [left.y, low.y, low.y + low.h].forEach((y, i) => line('y', y, 220 + i * 40));
+        }
+        guides
+          .animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, delay: 1300, fill: 'forwards' })
+          .finished.then((a) => { guides.replaceChildren(); a.cancel(); }, () => {});
+      };
+
+      const remember = (open: boolean) => {
+        try { sessionStorage.setItem('desk-open', open ? '1' : '0'); } catch {}
+      };
+      const open = () => {
+        if (!closed()) return;
+        hush();
+        const focused = patch.matches(':focus-visible');
+        desk.classList.remove('quiet');
+        lean(0);
+        patch.disabled = true;
+        if (focused) tidyBtn.focus({ preventScroll: true });
+        if (!still) drawGuides();
+        remember(true);
+      };
+      const tidy = () => {
+        desk.querySelector<HTMLButtonElement>('[data-playing] [data-play]')?.click(); // no music from a hidden player
+        guides.getAnimations().forEach((a) => a.cancel());
+        guides.replaceChildren();
+        desk.classList.add('quiet');
+        patch.disabled = false;
+        lean(LEAN);
+        ask();
+        patch.focus({ preventScroll: true });
+        remember(false);
+      };
+      tidyBtn.addEventListener('click', tidy);
+
+      // Reaching for it ends the nudge and says what to do.
+      const reach = () => {
+        if (!closed()) return;
+        hush();
+        drawGhosts();
+      };
+      const invite = () => {
+        if (!closed() || desk.classList.contains('turning')) return;
+        reach();
+        lean(LEAN);
+        ask();
+      };
+      patch.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && angle === LEAN || desk.classList.contains('nudging')) invite(); });
+      patch.addEventListener('focus', () => { if (patch.matches(':focus-visible')) invite(); });
+
+      const bearing = (e: PointerEvent) => {
+        const b = patch.getBoundingClientRect();
+        return (Math.atan2(e.clientY - b.top - b.height / 2, e.clientX - b.left - b.width / 2) * 180) / Math.PI;
+      };
+      patch.addEventListener('pointerdown', (e) => {
+        if (!closed() || e.button) return;
+        e.preventDefault();
+        reach();
+        const x = e.clientX, y = e.clientY, grab = bearing(e) - angle;
+        let moved = false;
+        desk.classList.add('turning');
+        const move = (m: PointerEvent) => {
+          if (Math.hypot(m.clientX - x, m.clientY - y) > 4) moved = true;
+          if (!moved || !closed()) return;
+          const a = ((((bearing(m) - grab + 180) % 360) + 360) % 360) - 180;
+          if (Math.abs(a) < 1.5) open();
+          else lean(a);
+        };
+        const up = (u: PointerEvent) => {
+          removeEventListener('pointermove', move);
+          removeEventListener('pointerup', up);
+          removeEventListener('pointercancel', up);
+          desk.classList.remove('turning');
+          if (closed() && u.type === 'pointerup' && (!moved || Math.abs(angle) < 5)) open();
+        };
+        addEventListener('pointermove', move);
+        addEventListener('pointerup', up);
+        addEventListener('pointercancel', up);
+      });
+      // Keyboard and assistive tech: a click with no pointer behind it.
+      patch.addEventListener('click', (e) => { if (e.detail === 0) open(); });
+
+      if (closed()) {
+        lean(LEAN);
+        if (still) ask();
+        else tries = [1600, 7500, 16000].map((ms) => window.setTimeout(attempt, ms));
+      } else {
+        lean(0);
+        patch.disabled = true;
+      }
+    }
+  }
+
   // ── The bike ── Click it and it rides out of its tile and off the screen, leaving the tile empty. It
   // turns up parked on the footer; "Put it back" sends it home. Returns false if it's already out.
   let rideOut = () => false;
@@ -661,15 +869,16 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
   }
   /* Character grid: subtle by design, it should read as texture first and waves second. */
   .wall {
-    opacity: 0.55;
+    opacity: 0.34;
+    transition: opacity 1s;
     pointer-events: none;
     /* The waves thin out over their last stretch instead of stopping on a line. --v is where they
        end (the bottom of the first screen), set by the script. */
     -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--v, 100%) * 0.62), transparent var(--v, 100%));
     mask-image: linear-gradient(to bottom, #000 calc(var(--v, 100%) * 0.62), transparent var(--v, 100%));
   }
-  :global([data-theme='dark']) .wall {
-    opacity: 0.45;
+  :global([data-theme='dark']) .desk:not(.quiet) .wall {
+    opacity: 0.26;
   }
   .gulls {
     position: absolute;
@@ -677,6 +886,7 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
     z-index: -1;
     pointer-events: none;
     opacity: 0.7;
+    transition: opacity 1s;
   }
   /* Fine grain over the whole wallpaper, like a printed photo. */
   .desk::before {
@@ -698,7 +908,7 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
     grid-template-columns: repeat(2, minmax(0, 1.3fr)) repeat(8, minmax(0, 1fr)) repeat(2, minmax(0, 1.3fr));
     grid-template-rows: minmax(150px, 1fr) minmax(96px, 0.7fr) minmax(130px, 1fr) minmax(170px, 1.1fr);
     grid-template-areas:
-      'music music pa   pa   .    .    .    .    pb   pb   clock clock'
+      'music music .    .    .    .    .    .    pb   pb   clock clock'
       'cap   cap   head head head head head head head head wx    tools'
       'cap   cap   head head head head head head head head tall  tall'
       'todo  todo  work work wide wide wide .    .    .    tall  tall';
@@ -709,7 +919,6 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
     margin: 0 auto;
   }
   .music { grid-area: music; }
-  .grid > :global(.pa) { grid-area: pa; }
   .grid > :global(.pb) { grid-area: pb; }
   .clock { grid-area: clock; }
   .grid > :global(.cap) { grid-area: cap; }
@@ -731,7 +940,8 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
     box-shadow:
       0 1px 0 rgba(255, 255, 255, 0.06) inset,
       0 10px 30px -12px rgba(0, 0, 0, 0.35);
-    animation: drop 0.7s var(--ease) calc(var(--i, 0) * 60ms + 120ms) both;
+    /* Waits for the alignment guides to reach the edges it lands on. */
+    animation: drop 0.7s var(--ease) calc(var(--i, 0) * 60ms + 420ms) both;
     transition: transform 0.35s var(--ease);
   }
   .grid > :global(.w:hover) {
@@ -1138,27 +1348,174 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 14px;
     padding: 8px 4%;
     text-align: center;
-    animation: rise 0.8s var(--ease) both;
+  }
+  /* The waves stay clear of the words. */
+  .desk:not(.quiet) .head {
+    background: radial-gradient(closest-side, var(--wall) 50%, transparent);
   }
   .head h1 {
-    max-width: 15ch;
-    margin: 0;
+    max-width: 24ch;
+    margin: 50px 0 0;
     font: var(--h1);
-    /* Bigger than the shared h1. Also capped by height, so it stays clear of the tiles. */
-    font-size: clamp(40px, min(5.55vw, 9svh), 92px);
-    line-height: 1;
-    letter-spacing: -0.045em;
+    font-size: clamp(25px, 2.5vw, 38px);
+    line-height: 1.14;
+    letter-spacing: -0.035em;
     text-wrap: balance;
   }
   .sub {
     max-width: 44ch;
-    margin: 0;
+    margin: 12px 0 0;
     font: 400 15px/1.4 var(--font-display);
-    opacity: 0.68;
+    letter-spacing: -0.015em;
+    color: var(--muted);
+    text-wrap: balance;
   }
+  .tidy {
+    margin-top: 14px;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 99px;
+    background: var(--fill);
+    color: var(--ink-2);
+    font: 500 13px/1 var(--font-display);
+    cursor: pointer;
+    transition: opacity 0.4s 0.8s, background-color 0.2s;
+  }
+  .tidy:hover {
+    background: var(--fill-2);
+  }
+
+  /* ───── The crooked patch ───── */
+  .patch {
+    position: relative;
+    width: clamp(128px, min(10.5vw, 19svh), 160px);
+    padding: 0;
+    border: 0;
+    background: none;
+    rotate: var(--lean, 0deg);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: rotate 0.35s cubic-bezier(0.34, 1.7, 0.6, 1);
+  }
+  .patch:disabled {
+    cursor: default;
+  }
+  .turning,
+  .turning .patch {
+    cursor: grabbing;
+  }
+  :is(.turning, .nudging) .patch {
+    transition: none;
+  }
+  .patch img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.3));
+  }
+  /* Selection box, as in a design tool, with the turn arrow and the angle. */
+  .sel {
+    position: absolute;
+    inset: -9px;
+    border: 1.5px solid var(--accent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s;
+  }
+  .quiet .sel {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .sel i {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border: 1.5px solid var(--accent);
+    background: var(--bg);
+  }
+  .sel i:nth-child(1) { left: -5px; top: -5px; }
+  .sel i:nth-child(2) { right: -5px; top: -5px; }
+  .sel i:nth-child(3) { left: -5px; bottom: -5px; }
+  .sel i:nth-child(4) { right: -5px; bottom: -5px; }
+  .turn {
+    position: absolute;
+    right: -34px;
+    top: -26px;
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+    padding: 12px;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: rotate 0.3s var(--ease);
+  }
+  .patch:hover .turn {
+    rotate: 14deg;
+  }
+  .sel b {
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    translate: -50% 7px;
+    padding: 4px 7px;
+    border-radius: 4px;
+    background: var(--accent);
+    color: #160301;
+    font: 600 12px/1 var(--font-display);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .ghosts,
+  .guides {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .ghosts {
+    opacity: 0;
+  }
+  /* A hint, not a wireframe. */
+  .quiet .ghosts {
+    opacity: calc(var(--near, 0) * 0.28);
+  }
+  .ghosts :global(i) {
+    position: absolute;
+    border: 1px dashed currentColor;
+    border-radius: var(--r);
+  }
+  .guides :global(i) {
+    position: absolute;
+    background: var(--accent);
+  }
+  .guides :global(.x) { top: 0; bottom: 0; width: 1px; }
+  .guides :global(.y) { left: 0; right: 0; height: 1px; }
+
+  /* ───── Quiet: only the patch and the words ───── */
+  .quiet .grid > :global(.w) {
+    animation: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.35s, visibility 0s 0.35s;
+  }
+  .quiet .thread * {
+    animation: none; /* the chat starts typing when it appears */
+  }
+  .quiet :is(.wall, .gulls) {
+    opacity: 0;
+  }
+  .quiet .tidy {
+    opacity: 0;
+    visibility: hidden;
+    transition: none;
+  }
+
   /* ───── iMessage chat ───── */
   .chat {
     --chat-bg: #ffffff;
@@ -1623,12 +1980,6 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
       transform: translateY(-18px) scale(0.96);
     }
   }
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(14px);
-    }
-  }
   @keyframes spin {
     to {
       transform: rotate(1turn);
@@ -1642,22 +1993,32 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
 
   /* ───── Tablet: fewer columns, headline on top ───── */
   @media (max-width: 1023px) {
-    .head h1 {
-      font-size: clamp(34px, 11.2vw, 78px);
-    }
     .grid {
       height: auto;
       min-height: 0;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      grid-template-rows: none;
+      grid-template-rows: 62svh;
       grid-auto-rows: 150px;
       grid-template-areas:
         'head  head  head  head'
-        'head  head  head  head'
         'music music clock clock'
-        'cap   pa    wx    tools'
-        'cap   todo  todo  tall'
-        'work  work  wide  tall';
+        'cap   cap   wx    tools'
+        'cap   cap   todo  todo'
+        'work  work  tall  tall'
+        'wide  wide  tall  tall';
+    }
+    /* Closed, the tiles take no room, so the work section shows on the first screen. */
+    .quiet {
+      min-height: 0;
+    }
+    .quiet .grid {
+      display: block;
+    }
+    .quiet .head {
+      height: 62svh;
+    }
+    .quiet .grid > :global(.w) {
+      display: none;
     }
     .grid > :global(.pb) {
       display: none;
@@ -1672,11 +2033,9 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
     }
     .grid {
       grid-template-columns: 1fr 1fr;
-      grid-template-rows: repeat(3, 132px) 176px;
+      grid-template-rows: 62svh 176px;
       grid-auto-rows: 132px;
       grid-template-areas:
-        'head  head'
-        'head  head'
         'head  head'
         'music music'
         'clock wx'
@@ -1685,7 +2044,6 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
         'todo  tall'
         'todo  work';
     }
-    .grid > :global(.pa),
     .grid > :global(.wide) {
       display: none;
     }
@@ -1710,9 +2068,14 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .grid > :global(.w),
-    .head {
+    .grid > :global(.w) {
       animation: none;
+    }
+    .patch,
+    .turn,
+    .wall,
+    .gulls {
+      transition: none;
     }
     .disc,
     .eq i,

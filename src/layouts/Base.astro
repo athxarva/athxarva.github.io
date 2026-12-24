@@ -15,8 +15,6 @@ interface Props {
   themeLock?: 'light' | 'dark';
   /** Theme until the visitor picks one. Dark unless a page says otherwise. */
   themeDefault?: 'light' | 'dark';
-  /** Decide before first paint whether the page's <Preloader /> plays (homepage only). */
-  preloader?: boolean;
 }
 const {
   title = site.title,
@@ -26,7 +24,6 @@ const {
   showHeader = true,
   themeLock,
   themeDefault = 'dark',
-  preloader = false,
 } = Astro.props;
 ---
 
@@ -45,34 +42,6 @@ const {
         if (t === 'light' || t === 'dark') d.dataset.theme = t;
       })();
     </script>
-    {preloader && (
-      <script is:inline>
-        // Power-up intro: once per session, before first paint. Skipped for reduced motion, ?dive and #links,
-        // and when the session can't be remembered. See components/Preloader.astro.
-        (function () {
-          if (location.hash || new URLSearchParams(location.search).has('dive')) return;
-          if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-          try {
-            if (sessionStorage.getItem('preloaded')) return;
-            sessionStorage.setItem('preloaded', '1');
-          } catch (e) { return; }
-          var c = document.documentElement.classList;
-          c.add('power');
-          // Coming from another page: no page transition, or the header would skip the dim.
-          addEventListener('pagereveal', function (e) {
-            if (!e.viewTransition) return;
-            e.viewTransition.ready.catch(function () {});
-            e.viewTransition.skipTransition();
-          }, { once: true });
-          // Failsafe: whatever happens, everything is lit 5s after the first frame.
-          requestAnimationFrame(function () {
-            setTimeout(function () {
-              c.add('go', 'talk', 'lit');
-            }, 5000);
-          });
-        })();
-      </script>
-    )}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />

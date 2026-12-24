@@ -47,8 +47,7 @@
     // `over` is whatever is on top at the pointer, so something covering a card counts as leaving it.
     function update(over: Element | null) {
       const label = over?.closest<HTMLElement>('[data-cursor-label]')?.dataset.cursorLabel;
-      const intro = root.classList.contains('power') && !root.classList.contains('lit');
-      if (!label || intro || !mouse.matches) return hide();
+      if (!label || !mouse.matches) return hide();
       if (layers[0].textContent !== label) {
         for (const l of layers) l.textContent = label;
         half = layers[0].offsetWidth / 2;
