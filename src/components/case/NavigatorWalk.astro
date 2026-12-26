@@ -235,15 +235,6 @@ const tick = '<svg viewBox="0 0 16 16"><path d="M3.5 8.500l3 3 6-6.500" /></svg>
   .nv-walk .results .page { transition: transform 0.9s cubic-bezier(0.6, 0, 0.2, 1); }
   .nv-walk .down.on ~ .page, .nv-walk .rate .page { transform: translateY(calc(-392 * var(--u))); }
 
-  /* On small screens the form fits the window, so the typed text is never cut off. */
-  @container (max-width: 880px) {
-    .nv-walk .pane:is(.goal, .background) { left: 0; translate: none; }
-    .nv-walk :is(.goal, .background) :is(.bar, .body) { padding-inline: calc(20 * var(--u)); }
-    .nv-walk .gold { grid-template-columns: calc(315 * var(--u)) 1fr; padding-inline: calc(20 * var(--u)); }
-    .nv-walk .win .gold h3 { flex-wrap: wrap; font-size: calc(27 * var(--u)); }
-    .nv-walk .win .browse, .nv-walk .win .feat { text-align: left; }
-  }
-
   /* ASU's own green confirmation. */
   .nv-walk .toast { bottom: calc(82 * var(--u)); border: 1px solid #78be20; border-radius: 0; background: #e8f4dc; color: #191919; font-weight: 700; }
   .nv-walk .toast i { width: calc(22 * var(--u)); height: calc(22 * var(--u)); background: #191919; color: #fff; }

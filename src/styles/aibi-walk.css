@@ -19,7 +19,7 @@
 .aibi-walk .cap { font-family: inherit; }
 :where(.aibi-walk) .frame {
   --ring: clamp(6px, 1.1cqw, 13px);
-  --w: max(100cqw - 2 * var(--ring), 860px);
+  --w: calc(100cqw - 2 * var(--ring));
   --u: calc(var(--w) / 1240);
   padding: var(--ring);
   border-radius: calc(14 * var(--u) + var(--ring));
@@ -104,12 +104,6 @@
 
 .aibi-note { margin: 10px 0 0; color: #5f5c66; font-size: 15px; line-height: 1.45; }
 
-/* On small screens the page is wider than the window, so it slides to keep the cursor in view. */
-@container (max-width: 880px) {
-  :where(.aibi-walk) .pane { left: var(--ox, 0%); translate: calc(-1 * var(--ox, 0%)) 0; }
-  :where(.aibi-walk) .toast { left: calc((var(--w) + 2 * var(--ring) - 100cqw) * var(--x, 0.5) + 14 * var(--u)); }
-  .aibi-walk.exploring .toast { left: calc((var(--w) + 2 * var(--ring) - 100cqw) * var(--sx, 0) + 14 * var(--u)); }
-}
 @media (prefers-reduced-motion: reduce) { .aibi-walk .sk * { animation: none !important; transition: none !important; } }
 
 /* In the case study: as wide as the stages, with my notes on V1 and V2 below. */

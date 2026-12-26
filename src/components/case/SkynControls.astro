@@ -77,21 +77,23 @@ const { flow } = Astro.props;
   :global([data-skyn][popover] > :is(.sk, .cap)) { width: min(100%, calc((100vh - 110px) * 1.56)); max-width: none; margin-inline: auto; }
   @media (max-width: 720px) {
     .cap { flex-wrap: wrap; }
-    /* Two rows: the step name beside the round buttons, then the switch. */
-    .cap p { flex: 1 1 90px; gap: 8px; }
-    .cap b { font-size: 16px; }
-    .modes { order: 1; flex: 1 0 100%; margin: 0; }
+    /* The step name beside the round buttons, a line on what it shows (the type in the Mac is small), then the switch. */
+    .cap p { display: contents; }
+    .cap b { flex: 1 1 90px; min-width: 0; font-size: 16px; }
+    .cap .sr-only { position: static; order: 1; flex: 1 0 100%; width: auto; height: auto; min-height: 2.8em; margin: 0; overflow: visible; clip: auto; clip-path: none; white-space: normal; font-size: 14px; line-height: 1.4; }
+    .modes { order: 2; flex: 1 0 100%; margin: 0; }
     .modes button { flex: 1; }
   }
 
-  /* Explore: the cursor goes away, a ring marks the next thing to click, and small screens scroll sideways. */
+  /* Explore: the cursor goes away, a ring marks the next thing to click. */
   :global([data-skyn].exploring [data-cursor]) { display: none; }
-  :global([data-skyn].exploring .win) { overflow: auto hidden; scrollbar-width: none; user-select: none; }
-  :global([data-skyn].exploring .pane) { left: 0; translate: none; overflow: hidden; }
+  :global([data-skyn].exploring .win) { user-select: none; }
   :global([data-skyn].exploring :is([data-t], [data-off], [data-go])) { cursor: pointer; }
   :global([data-skyn].exploring :is(.fx:not(.on), .field:has(.val.on) .menu, .body:has(.flag.on) .menu, .pane:has(.toast.on) .pop)) { pointer-events: none; }
   :global(.hot) { position: absolute; z-index: 8; padding: 0; border: 0; background: none; outline: 2px solid #0a0a0a; outline-offset: 3px; cursor: pointer; animation: hot 1.8s ease-in-out infinite; }
   :global(.hot[hidden]) { display: none; }
+  /* A finger-sized target, however small the button looks. */
+  :global(.hot::after) { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); translate: -50% -50%; }
   :global(.hot:focus-visible) { outline-width: 3px; }
   :global(.hot.nudge) { animation: nudge 0.5s ease-out; }
   @keyframes -global-hot { 50% { outline-color: rgba(10, 10, 10, 0.35); outline-offset: 6px; } }

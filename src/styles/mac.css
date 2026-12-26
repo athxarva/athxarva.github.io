@@ -2,7 +2,7 @@
    menu bar, cut off by the bottom of its box. Markup in components/case/MacBar.astro.
    Hooked to .frame:has(> .mac-bar), so screens without a MacBar keep their own frame. The doubled
    class lifts it over each component's scoped styles and the dark-mode files.
-   --ring, --w and --u come from the component; the toasts' maths needs --ring as the side padding. */
+   --ring, --w and --u come from the component; */
 .sk.sk.sk.sk:has(> .frame > .mac-bar) { padding-bottom: 0; }
 html body .frame.frame.frame.frame:has(> .mac-bar) {
   --edge-1: #c4c2cb; --edge-2: #e2e0e6;
@@ -46,3 +46,42 @@ html body .mac-bar + .win.win.win.win { border-radius: 0; box-shadow: none; }
 .mac-notch::after { content: ''; position: absolute; left: 50%; top: 34%; width: 4px; height: 4px; translate: -50% 0; border-radius: 50%; background: #1f2433; box-shadow: inset 0 0 1px 1px #2c3550; }
 /* No room for the menus and icons beside the notch on a phone. */
 @container (max-width: 620px) { .mac-bar .menu, .mac-bar > :last-child svg { display: none; } }
+
+/* Phones: the whole Mac fits, so you see the page first. Then a camera moves in on what the cursor
+   is doing and back out for the result (--z, --ox and --oy come from flow-player.ts). */
+@container (max-width: 620px) {
+  .mac-bar { --bar: 14px; }
+  .mac-notch { height: calc(var(--ring) + 13px); }
+  html body .mac-bar + .win .pane.pane.pane {
+    transform-origin: var(--ox, 50%) var(--oy, 50%);
+    scale: calc(1 + (var(--z, 1) - 1) * var(--cam, 1));
+    transition: opacity 0.4s, visibility 0s 0.4s, scale 0.8s cubic-bezier(0.5, 0, 0.2, 1);
+  }
+  html body .mac-bar + .win .pane.pane.pane.on { transition: opacity 0.4s, scale 0.8s cubic-bezier(0.5, 0, 0.2, 1); }
+  html body .exploring .mac-bar + .win .pane.pane.pane { scale: none; }
+  html body .mac-bar + .win .cursor.cursor { scale: 0.5; transform-origin: 0 0; }
+}
+@media (max-width: 720px) {
+  .sk.sk.sk.sk:has(> .frame > .mac-bar) { padding: 14px 10px 0; border-radius: 14px; }
+}
+/* Enlarged on an upright phone: the prototype turns sideways to use the long side of the screen,
+   with the controls in a column beside the Mac. */
+@media (max-width: 720px) and (orientation: portrait) {
+  html body [data-skyn][popover] {
+    --cam: 0.4;
+    inset: 0 auto auto 100%;
+    flex-direction: row-reverse;
+    align-items: flex-end;
+    gap: 12px;
+    width: 100dvh;
+    max-width: none !important;
+    height: 100dvw;
+    padding: 12px max(12px, env(safe-area-inset-bottom)) 0 max(12px, env(safe-area-inset-top));
+    transform-origin: 0 0;
+    rotate: 90deg;
+  }
+  html body [data-skyn][popover] > .sk.sk.sk.sk { flex: none; width: calc((100dvw - 40px) * 1.5); margin: 0; padding: 4px 4px 0; border: 0; background: none; }
+  html body [data-skyn][popover] > .cap { flex: 1; align-self: stretch; align-content: flex-start; width: auto; min-width: 0; margin: 0; }
+  html body [data-skyn][popover] > .cap .modes { flex-direction: column; border-radius: 22px; }
+  html body [data-skyn][popover] > .cap .modes button { flex: none; height: 40px; }
+}

@@ -405,7 +405,8 @@ const flow: Chapter[] = [
   .over { position: absolute; z-index: 3; inset: calc(48 * var(--u)) 0 0; background: rgba(30, 28, 36, 0.18); visibility: hidden; transition: opacity 0.3s, visibility 0s 0.3s; }
   .over.on { visibility: visible; transition: opacity 0.3s; }
   .solved.on ~ .over { opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0s 0.3s; }
-  .panel { position: absolute; inset: 0 0 0 auto; display: flex; flex-direction: column; width: calc(400 * var(--u)); padding: calc(24 * var(--u)); background: #fff; transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  /* .over first, so the page's own .case .panel box doesn't leak in. */
+  .over .panel { position: absolute; inset: 0 0 0 auto; margin: 0; border-radius: 0; display: flex; flex-direction: column; width: calc(400 * var(--u)); padding: calc(24 * var(--u)); background: #fff; transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
   .over.on .panel, .aiming .panel { transform: none; }
   .solved.on ~ .over .panel { transform: translateX(100%); }
   .aibi-walk .panel h3 { color: var(--dark); font-size: calc(18 * var(--u)); font-weight: 700; }

@@ -7,6 +7,8 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Turn "go to that button" into a position, as a fraction of the page the button is on.
 const aim = (flow: HTMLElement) => {
+  // On a phone the whole screen shows first, the camera moves in while things happen (styles/mac.css), then out to show the result.
+  const phone = flow.querySelector('.sk')!.clientWidth < 620;
   flow.classList.add('aiming');
   flow.querySelectorAll<HTMLElement>('[data-flow-panel]').forEach((pane) => {
     const box = pane.getBoundingClientRect();
@@ -15,9 +17,8 @@ const aim = (flow: HTMLElement) => {
       const r = pane.querySelector(`[data-t="${a[1]}"]`)!.getBoundingClientRect();
       return ['move', (r.left + r.width * 0.55 - box.left) / box.width, (r.top + r.height * 0.55 - box.top) / box.height, a[2] ?? 900];
     });
-    pane.dataset.play = JSON.stringify(play);
-    // Where the cursor ends up, so on small screens the notification lands in the visible part.
-    pane.style.setProperty('--x', String(play.filter((a) => a[0] === 'move').pop()![1]));
+    pane.dataset.zoom = '2.3';
+    pane.dataset.play = JSON.stringify(phone ? [['zoom', 0], ['wait', 900], ['zoom', 1], ...play, ['zoom', 0], ['wait', 1300]] : play);
   });
   flow.classList.remove('aiming');
 };
@@ -106,18 +107,16 @@ const explorer = (flow: HTMLElement, plans: ReturnType<typeof plan>[]) => {
     navs[1].classList.toggle('hint', !h && cur < panes.length - 1);
     if (h) {
       const el = spot(h.key), r = el.getBoundingClientRect(), w = win.getBoundingClientRect();
-      const x = r.left - w.left + win.scrollLeft;
-      hot.style.cssText = `left:${x}px;top:${r.top - w.top}px;width:${r.width}px;height:${r.height}px;border-radius:max(6px, ${getComputedStyle(el).borderTopLeftRadius})`;
+      // Enlarged on a phone, the whole prototype is turned 90°, so up on the page is left on the screen.
+      const side = getComputedStyle(flow).rotate === '90deg';
+      const [x, y, wide, high] = side ? [r.top - w.top, w.right - r.right, r.height, r.width] : [r.left - w.left, r.top - w.top, r.width, r.height];
+      hot.style.cssText = `left:${x}px;top:${y}px;width:${wide}px;height:${high}px;border-radius:max(${Math.min(6, high / 4)}px, ${getComputedStyle(el).borderTopLeftRadius})`;
       if (aimed !== h.key) {
         aimed = h.key;
         const label = el.previousElementSibling;
         hot.setAttribute('aria-label', (label?.matches('label') ? (label as HTMLElement) : el).innerText.trim().replace(/\s+/g, ' ') || (h.key === 'try' ? 'Try Sorcea' : h.key));
-        // Centre it, or line up its left edge when it's wider than the window.
-        win.scrollTo({ left: r.width > w.width ? x - 14 : x + r.width / 2 - w.width / 2, behavior: reduce ? 'auto' : 'smooth' });
       }
     }
-    const room = win.scrollWidth - win.clientWidth;
-    panes[cur].style.setProperty('--sx', String(room > 1 ? win.scrollLeft / room : 1));
     requestAnimationFrame(follow);
   };
 
@@ -156,7 +155,7 @@ const explorer = (flow: HTMLElement, plans: ReturnType<typeof plan>[]) => {
       desc.parentElement!.setAttribute('aria-live', 'polite');
       enter(cur); follow();
     } else {
-      seq++; hot.remove(); win.scrollLeft = 0;
+      seq++; hot.remove();
       desc.parentElement!.removeAttribute('aria-live');
       tabs[cur].click();
     }

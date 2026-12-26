@@ -355,15 +355,12 @@ const I = {
   .walk :is(h3, h4, p, ul, ol) { margin: 0; padding: 0; list-style: none; }
   .sk :is(i, em) { font-style: normal; }
   .sk * { box-sizing: border-box; }
-  .frame { --ring: clamp(7px, 1.1cqw, 13px); --w: max(100cqw - 2 * var(--ring), 860px); --u: calc(var(--w) / 1240); padding: var(--ring); border-radius: calc(16 * var(--u) + var(--ring)); background: rgba(10, 10, 10, 0.055); box-shadow: 0 calc(30 * var(--u)) calc(60 * var(--u)) calc(-24 * var(--u)) rgba(10, 10, 10, 0.24); }
+  .frame { --ring: clamp(7px, 1.1cqw, 13px); --w: calc(100cqw - 2 * var(--ring)); --u: calc(var(--w) / 1240); padding: var(--ring); border-radius: calc(16 * var(--u) + var(--ring)); background: rgba(10, 10, 10, 0.055); box-shadow: 0 calc(30 * var(--u)) calc(60 * var(--u)) calc(-24 * var(--u)) rgba(10, 10, 10, 0.24); }
   .win { position: relative; height: calc(760 * var(--u)); overflow: hidden; border-radius: calc(16 * var(--u)); background: #fafafa; }
 
-  /* One page per step. On small screens the page is wider than the window and slides to keep the cursor in view. */
+  /* One page per step. */
   .pane { position: absolute; top: 0; left: 0; width: var(--w); height: 100%; background: #fafafa; opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0s 0.4s; }
   .pane.on { opacity: 1; visibility: visible; transition: opacity 0.4s; }
-  @container (max-width: 880px) {
-    .pane { left: var(--ox, 0%); translate: calc(-1 * var(--ox, 0%)) 0; }
-  }
   .fx { opacity: 0; transition: opacity 0.2s, transform 0.25s; }
   .fx.on { opacity: 1; }
   .flag { position: absolute; }
@@ -610,12 +607,6 @@ const I = {
   .toast { position: absolute; z-index: 4; top: calc(70 * var(--u)); right: calc(32 * var(--u)); display: flex; align-items: center; gap: calc(9 * var(--u)); height: calc(40 * var(--u)); padding: 0 calc(16 * var(--u)) 0 calc(13 * var(--u)); border-radius: calc(10 * var(--u)); background: var(--ink); color: #fff; font-weight: 600; white-space: nowrap; transform: translateX(calc(100% + 40 * var(--u))); transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s; }
   .toast { font: 600 calc(13 * var(--u)) / 1.4 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: -0.01em; }
   .toast.on { transform: none; }
-  @container (max-width: 880px) {
-    .toast { right: calc((var(--w) + 2 * var(--ring) - 100cqw) * (1 - var(--x, 0.5)) + 14 * var(--u)); }
-  }
-  @container (max-width: 880px) {
-    :global(.exploring) .toast { right: calc((var(--w) + 2 * var(--ring) - 100cqw) * (1 - var(--sx, 1)) + 14 * var(--u)); }
-  }
   .toast svg { width: calc(16 * var(--u)); height: calc(16 * var(--u)); fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; color: var(--lime); stroke-width: 2; }
 
   .cursor { position: absolute; z-index: 9; left: 50%; top: 60%; pointer-events: none; }
