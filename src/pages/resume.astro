@@ -1,0 +1,15 @@
+---
+// The résumé at its own address, for shared links. On the rest of the site it opens as an overlay.
+import Base from '../layouts/Base.astro';
+import Resume from '../components/Resume.astro';
+---
+
+<Base title="Résumé · Atharva Wagh" description="Atharva Wagh, product designer: AI, B2B SaaS and data-heavy products.">
+  <div class="page"><Resume /></div>
+</Base>
+
+<style>
+  /* The whole page fits the first screen, under the 44px site bar. */
+  .page { --bar-top: 44px; --room: calc(100dvh - 76px); margin: 60px 0 64px; }
+  @media (max-width: 1023px) { .page { margin: 44px 0 0; } }
+</style>

@@ -59,7 +59,7 @@ const elsewhere = [
       <nav class="cell" aria-label="Footer pages">
         <p class="label">Pages</p>
         <ul>
-          {nav.filter((item) => !item.external).map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+          {nav.filter((item) => item.href !== site.resume).map((item) => <li><a href={item.href}>{item.label}</a></li>)}
         </ul>
       </nav>
 
@@ -67,7 +67,7 @@ const elsewhere = [
         <p class="label">Elsewhere</p>
         <ul>
           {elsewhere.map((l) => (
-            <li><a href={l.href} target="_blank" rel="noopener">{l.label}</a></li>
+            <li><a href={l.href} target={l.href.startsWith('/') ? undefined : '_blank'} rel="noopener">{l.label}</a></li>
           ))}
         </ul>
       </nav>
@@ -79,7 +79,7 @@ const elsewhere = [
             <span data-copy-label>Copy email</span>
             <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M11 3.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
           </button>
-          <a class="btn" href={site.resume} target="_blank" rel="noopener">
+          <a class="btn" href={site.resume}>
             View resume
             <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
           </a>

@@ -141,9 +141,7 @@ const TRACK =
             <p class="result">{s.result}</p>
             {s.href && <a class="go" href={s.href}>Read the case study <span aria-hidden="true">→</span></a>}
             {s.cta && (
-              <a class="go cta" href={s.cta.href} target="_blank" rel="noopener">
-                {s.cta.label} <span aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span>
-              </a>
+              <a class="go cta" href={s.cta.href}>{s.cta.label} <span aria-hidden="true">→</span></a>
             )}
           </li>
         ))}

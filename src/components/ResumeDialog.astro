@@ -1,0 +1,62 @@
+---
+// Opens the résumé over the current page. Any link to /resume does it; without JavaScript, or in a new
+// tab, the same link goes to the /resume page. While open the address is /resume, so Back closes it.
+import Resume from './Resume.astro';
+---
+
+<dialog class="rd" data-resume aria-label="Résumé">
+  <div class="sheet" data-lenis-prevent tabindex="-1" autofocus><Resume closable /></div>
+</dialog>
+
+<style>
+  .rd { --room: calc(100dvh - 32px); width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; overflow: hidden; border: 0; background: none; color: var(--ink); }
+  .rd::backdrop { background: rgba(10, 10, 10, 0.72); }
+  .sheet { height: 100%; padding: 16px 0; overflow-y: auto; overscroll-behavior: contain; outline: 0; }
+  .rd[open] { animation: up 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+  .rd[open]::backdrop { animation: fade 0.25s; }
+  @keyframes up { from { opacity: 0; transform: translateY(28px); } }
+  @keyframes fade { from { opacity: 0; } }
+  @media (max-width: 1023px) { .sheet { padding: 0; } }
+  @media (prefers-reduced-motion: reduce) { .rd[open], .rd[open]::backdrop { animation: none; } }
+</style>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-resume]');
+  if (dialog) {
+    const root = document.documentElement;
+    const lenis = () => (window as any).__lenis;
+    let title = document.title;
+    const open = () => {
+      title = document.title;
+      history.pushState({ resume: true }, '', '/resume');
+      document.title = 'Résumé · Atharva Wagh';
+      root.style.overflow = 'hidden';
+      lenis()?.stop();
+      dialog.showModal();
+      dialog.querySelector('.sheet')!.scrollTop = 0;
+    };
+    const shut = () => {
+      if (dialog.open) dialog.close();
+      document.title = title;
+      root.style.overflow = '';
+      lenis()?.start();
+    };
+    // Every way out goes through Back, so the address always matches what's on screen.
+    const leave = () => dialog.open && history.back();
+    addEventListener('popstate', (e) => {
+      if (dialog.open) shut();
+      else if (e.state?.resume) location.reload(); // Forward again: show the page itself
+    });
+    dialog.addEventListener('cancel', (e) => { e.preventDefault(); leave(); });
+    dialog.addEventListener('click', (e) => {
+      const t = e.target as Element;
+      if (t.closest('[data-resume-close]') || !t.closest('.paper, .bar')) leave(); // the ✕, or anywhere off the page
+    });
+    document.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (!(e.target as Element).closest?.('a[href="/resume"]') || dialog.open) return;
+      e.preventDefault();
+      open();
+    });
+  }
+</script>

@@ -6,7 +6,10 @@ export const site = {
   fullName: 'Atharva Wagh',
   title: 'Atharva Portfolio',
   email: 'a3wagh@gmail.com',
-  resume: 'https://drive.google.com/file/d/1_zVXmJIU2yx_5KKRmKuhNGe4nPszH5Fq/view?usp=sharing',
+  /** Opens as an overlay (components/ResumeDialog.astro). The text is in data/resume.ts. */
+  resume: '/resume',
+  /** The PDF behind the Download button, on Google Drive. For a new one, swap the id and update data/resume.ts. */
+  resumeDownload: 'https://drive.google.com/uc?export=download&id=1_zVXmJIU2yx_5KKRmKuhNGe4nPszH5Fq',
   linkedin: 'https://www.linkedin.com/in/atharvawagh/',
   status: 'Open to work',
   /** AthGPT's AI backend: the deployed Worker's URL (see worker/README.md). Empty = prewritten answers only. */
@@ -17,7 +20,7 @@ export const nav: { label: string; href: string; external?: boolean }[] = [
   { label: 'Work', href: '/#case-studies' },
   { label: 'Play', href: '/play' },
   { label: 'About', href: '/about' },
-  { label: 'Résumé', href: site.resume, external: true },
+  { label: 'Résumé', href: site.resume },
 ];
 
 // "Prev." chips in the header. Add `logo` (a path to a mono PNG/SVG) to show a logo instead of initials.

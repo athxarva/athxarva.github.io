@@ -69,7 +69,7 @@ const first = starters.map((id) => byId.get(id)!);
 
     // ── Rendering: paragraphs, "- " bullets, **bold**, and links to this site's own pages or to
     // addresses used in the written answers. Built as DOM nodes, never HTML strings.
-    const OWN_PAGE = /^\/(projects\/[a-z0-9-]+|about|play)\/?$/;
+    const OWN_PAGE = /^\/(projects\/[a-z0-9-]+|about|play|resume)\/?$/;
     const KNOWN = new Set(entries.flatMap((e) => [...e.a.matchAll(/\]\(([^)\s]+)\)/g)].map((m) => m[1])));
     KNOWN.add(`mailto:${site.email}`);
     function inline(text: string, into: HTMLElement) {
