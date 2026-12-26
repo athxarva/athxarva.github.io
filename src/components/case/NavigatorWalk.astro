@@ -5,6 +5,7 @@
 import { getImage } from 'astro:assets';
 import '../../styles/aibi-walk.css';
 import SkynControls from './SkynControls.astro';
+import MacBar from './MacBar.astro';
 import { spark } from '../../data/navigator';
 import logo from '../../assets/asu/walk-logo.png';
 import compass from '../../assets/asu/walk-compass.png';
@@ -56,6 +57,7 @@ const tick = '<svg viewBox="0 0 16 16"><path d="M3.5 8.500l3 3 6-6.500" /></svg>
   <SkynControls flow={flow.map(({ title, text }) => ({ title, text }))} />
   <div class="sk">
     <div class="frame">
+      <MacBar app="Safari" />
       <div class="win" data-flow-screen role="img" aria-label={flow[0].alt}>
         {flow.map((f, k) => {
           const results = f.kind === 'picks' || f.kind === 'rate';

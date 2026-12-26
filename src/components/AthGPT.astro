@@ -1,39 +1,22 @@
 ---
-// AthGPT: a few questions about me in the home page's sticky intro column, after rachelchen.tech's
-// RacheLLM (welcome line, ↳ suggestions). There is no AI and no backend: each question has one
-// answer, written by hand below. Answers can use "- " bullets, **bold** and links to this site.
+// AthGPT: a chat in the home page's sticky intro column, after rachelchen.tech's RacheLLM (welcome
+// line, ↳ suggestions). Every answer is written by hand in src/data/askme.ts. A typed question gets
+// the closest one (src/scripts/ask-match.ts); if nothing is close it says so. No AI.
+//
+// For later: once site.askUrl is set, questions with no written answer go to the Worker in worker/,
+// which asks Claude. For local tests, PUBLIC_ASK_URL overrides site.askUrl.
+import { site } from '../data/site';
+import { byId, starters } from '../data/askme';
 
-// Keep the facts in step with src/data/about-me.md and the case studies. AiBi is under NDA: its
-// answer is approved public text only. PlayArt.astro shows the start of the engineers answer.
-const qa = [
-  {
-    q: 'How do you design AI products?',
-    a: 'My first question is how much autonomy the AI should have: suggest, prepare, act after approval, or act alone.\n\n- **Clarity** about what the AI is doing\n- **Transparency** into its decisions\n- **Control**, so a person makes the last call\n- **Feedback**, so it gets better\n\nFor transparency, see [the Arizona Water Chatbot](/projects/azwaterchatbot). Every answer can open its source.',
-  },
-  {
-    q: 'What did you work on at AiBi?',
-    a: 'Auditors chased independence declarations over dozens of emails. I designed a workflow that takes them from request to letter in three clicks.\n\n[The full case study](/projects/aibi) is under NDA.',
-  },
-  {
-    q: 'Which of your AI products have launched?',
-    a: 'Two I designed at Arizona State University:\n\n- [ASU Navigator](/projects/careercatalyst): say your goal and background, and it picks three programs, each with a reason. It launched in July 2025.\n- [Arizona Water Chatbot](/projects/azwaterchatbot): it answers residents’ questions about water. The redesign launched, and about 50,000 people have used it.',
-  },
-  {
-    q: 'How do you work with engineers?',
-    a: 'I bring engineers in early. Before I polish anything, we talk through feasibility, edge cases and what’s expensive to build. I also treat handoff as product behaviour, not screens: states, breakpoints, empty states and long content, not just the happy path.',
-  },
-  {
-    q: 'Where are you based?',
-    a: 'I’m a product designer based in Pune, open to roles in India. There’s more [about me here](/about).',
-  },
-];
+const askUrl: string = import.meta.env.PUBLIC_ASK_URL || site.askUrl;
+const first = starters.map((id) => byId.get(id)!);
 ---
 
-<section class="gpt" aria-labelledby="gpt-title" data-gpt>
+<section class="gpt" aria-labelledby="gpt-title" data-gpt data-ask-url={askUrl || undefined}>
   <header class="gpt-head">
     <button type="button" class="gpt-handle" data-gpt-handle aria-expanded="false" aria-controls="gpt-drawer">
       <h3 id="gpt-title"><span class="gpt-dot" aria-hidden="true"></span>AthGPT</h3>
-      <span class="gpt-hint">Prewritten answers</span>
+      <span class="gpt-hint">Ask about my work</span>
       <svg class="gpt-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10l4-4 4 4" /></svg>
     </button>
     <button type="button" class="gpt-reset" data-gpt-reset aria-label="Start over" title="Start over" hidden>
@@ -44,48 +27,62 @@ const qa = [
   <!-- Closed by default. Drag the handle up (or click it) to open, down to close. -->
   <div class="gpt-drawer" id="gpt-drawer" data-gpt-drawer inert>
   <div class="gpt-scroll" data-gpt-scroll>
-    <p class="gpt-sub" data-gpt-intro>I wrote short answers to a few common questions. Pick one.</p>
+    <p class="gpt-sub" data-gpt-intro>Pick a question, or type your own below.</p>
     <ol class="gpt-log" data-gpt-log aria-live="polite"></ol>
-    <!-- Stays under the conversation; each question drops out once it's asked. -->
+    <!-- Stays under the conversation; after each answer it becomes a few related questions. -->
     <ul class="gpt-suggest" data-gpt-questions aria-label="Questions">
-      {qa.map(({ q, a }) => (
-        <li><button type="button" data-q={q} data-a={a}><span aria-hidden="true">↳</span>{q}</button></li>
+      {first.map(({ id, q }) => (
+        <li><button type="button" data-id={id}><span aria-hidden="true">↳</span>{q}</button></li>
       ))}
     </ul>
   </div>
-  <p class="gpt-note">I wrote these answers myself. No AI is replying.</p>
+  <form class="gpt-form" data-gpt-form>
+    <input type="text" name="q" maxlength="600" autocomplete="off" enterkeyhint="send" placeholder="Ask about my work" aria-label="Your question" aria-describedby="gpt-note" />
+    <button type="submit" aria-label="Send" disabled>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" /></svg>
+    </button>
+  </form>
+  <p class="gpt-note" id="gpt-note">{askUrl ? 'I wrote most of these answers. An AI fills the gaps, and it can be wrong.' : 'I wrote these answers myself. No AI is replying.'}</p>
   </div>
 </section>
 
 <noscript><style>[data-gpt] { display: none !important; }</style></noscript>
 
 <script>
+  import { byId, entries, starters, type Entry } from '../data/askme';
+  import { match } from '../scripts/ask-match';
+  import { site } from '../data/site';
+
   const box = document.querySelector<HTMLElement>('[data-gpt]');
   if (box) {
     const scroller = box.querySelector<HTMLElement>('[data-gpt-scroll]')!;
     const intro = box.querySelector<HTMLElement>('[data-gpt-intro]')!;
     const log = box.querySelector<HTMLOListElement>('[data-gpt-log]')!;
     const list = box.querySelector<HTMLUListElement>('[data-gpt-questions]')!;
-    const questions = [...list.querySelectorAll<HTMLButtonElement>('button')];
     const resetBtn = box.querySelector<HTMLButtonElement>('[data-gpt-reset]')!;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
     // Set while an answer is being revealed: shows the rest of it at once.
     let finish: (() => void) | null = null;
+    // Everything asked and answered so far, so a typed follow-up makes sense to the AI.
+    let history: { role: 'user' | 'assistant'; content: string }[] = [];
 
-    // ── Rendering: paragraphs, "- " bullets, **bold**, and links to this site's own pages.
-    // Built as DOM nodes, never HTML strings.
-    const SAFE_LINK = /^\/(projects\/[a-z0-9-]+|about)\/?$/;
+    // ── Rendering: paragraphs, "- " bullets, **bold**, and links to this site's own pages or to
+    // addresses used in the written answers. Built as DOM nodes, never HTML strings.
+    const OWN_PAGE = /^\/(projects\/[a-z0-9-]+|about|play)\/?$/;
+    const KNOWN = new Set(entries.flatMap((e) => [...e.a.matchAll(/\]\(([^)\s]+)\)/g)].map((m) => m[1])));
+    KNOWN.add(`mailto:${site.email}`);
     function inline(text: string, into: HTMLElement) {
       const re = /\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*/g;
       let at = 0;
       for (const m of text.matchAll(re)) {
         into.append(text.slice(at, m.index));
         if (m[1] !== undefined) {
-          if (SAFE_LINK.test(m[2])) {
+          if (OWN_PAGE.test(m[2]) || KNOWN.has(m[2])) {
             const a = document.createElement('a');
             a.href = m[2];
             a.textContent = m[1];
+            if (m[2].startsWith('http')) { a.target = '_blank'; a.rel = 'noopener'; }
             into.append(a);
           } else into.append(m[1]);
         } else {
@@ -135,27 +132,61 @@ const qa = [
       if (force || near) scroller.scrollTo({ top: scroller.scrollHeight, behavior: reduce.matches ? 'auto' : 'smooth' });
     }
 
+    // ── Suggestions: the starters at first, then questions related to the last answer.
+    const seen = new Set<string>(); // ids already answered in this chat
+    let last: Entry | undefined;
+    function suggest(ids: string[]) {
+      list.replaceChildren(...ids.map((id) => {
+        const li = document.createElement('li');
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.id = id;
+        const arrow = document.createElement('span');
+        arrow.setAttribute('aria-hidden', 'true');
+        arrow.textContent = '↳';
+        b.append(arrow, byId.get(id)!.q);
+        li.append(b);
+        return li;
+      }));
+      list.hidden = !ids.length;
+    }
+    /** Up to three not asked yet: the entry's own follow-ups first, then the starters. */
+    const followUps = (entry?: Entry) =>
+      [...new Set([...(entry?.next ?? []), ...starters])].filter((id) => !seen.has(id)).slice(0, 3);
+
     // ── Asking
-    function ask(button: HTMLButtonElement) {
+    /** Shows a question and a written reply. */
+    function say(question: string, answer: string, next: string[]) {
       finish?.();
       intro.hidden = true;
       resetBtn.hidden = false;
-      button.parentElement!.hidden = true;
-      list.hidden = questions.every((b) => b.parentElement!.hidden);
-      // The clicked button is gone, so hand focus to the next question.
-      focusNext(questions.indexOf(button));
       // Busy until the whole answer is in, so screen readers get it once, not word by word.
       log.setAttribute('aria-busy', 'true');
-      addMsg('user', button.dataset.q!);
+      addMsg('user', question);
       const { li, body } = addMsg('assistant');
-      reveal(button.dataset.a!, li, body);
+      history.push({ role: 'user', content: question }, { role: 'assistant', content: answer });
+      suggest(next);
+      reveal(answer, li, body);
       scrollDown(true);
     }
-    // The next question still unasked after `from` (wrapping round), or the reset button.
-    function focusNext(from = -1) {
-      const order = [...questions.slice(from + 1), ...questions.slice(0, from + 1)];
-      const next = order.find((b) => !b.parentElement!.hidden) ?? resetBtn;
-      next.focus({ preventScroll: true });
+    function answer(entry: Entry, question = entry.q) {
+      seen.add(entry.id);
+      last = entry;
+      say(question, entry.a, followUps(entry));
+    }
+    function focusNext() {
+      (list.querySelector<HTMLButtonElement>('button') ?? resetBtn).focus({ preventScroll: true });
+    }
+    /** A typed question: the closest written answer, a choice of close ones, or an honest “no answer”. */
+    function askTyped(question: string) {
+      if (last && /^(tell me more|more|say more|go on|continue|what else|anything else|and)\W*$/i.test(question)) {
+        return say(question, 'Sure. Which part?', followUps(last));
+      }
+      const found = match(question, last);
+      if (found.kind === 'answer') return answer(found.entry, question);
+      if (box!.dataset.askUrl && asked < MAX_ASKED) return askAI(question);
+      if (found.kind === 'maybe') return say(question, 'I’m not sure I got that. Did you mean one of these?', found.options.map((e) => e.id));
+      say(question, `I haven’t written an answer for that one. [Email me](mailto:${site.email}) and I’ll reply myself, or try one of these.`, followUps());
     }
     // Word by word after a short pause; all at once with reduced motion. The answer is built once
     // and its text filled in, so a link keeps its focus and its click while the rest appears.
@@ -198,10 +229,108 @@ const qa = [
       li.classList.add('thinking');
       timer = window.setTimeout(step, 450);
     }
-    questions.forEach((b) => b.addEventListener('click', (e) => {
-      // The list moves up after each pick, so the second half of a double click would land on another question.
-      if (e.detail < 2) ask(b);
-    }));
+
+    const form = box.querySelector<HTMLFormElement>('[data-gpt-form]')!;
+    const input = form.querySelector('input')!;
+    const send = form.querySelector('button')!;
+
+    // ── For later: the AI, streamed from the Worker. Never called while site.askUrl is empty.
+    const MAX_ASKED = 6; // AI answers per chat
+    const MAX_PAIRS = 5; // earlier questions sent along; the Worker takes 12 messages at most
+    let asked = 0;
+    let busy = false;
+    const syncForm = () => { send.disabled = busy || !input.value.trim(); };
+    async function askAI(question: string) {
+      finish?.();
+      asked += 1;
+      busy = true;
+      syncForm();
+      intro.hidden = true;
+      resetBtn.hidden = false;
+      log.setAttribute('aria-busy', 'true');
+      addMsg('user', question);
+      const { li, body } = addMsg('assistant');
+      li.classList.add('thinking');
+      scrollDown(true);
+
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 60_000);
+      let replaced = false; // another question was picked, or the chat was reset
+      const stop = () => { replaced = true; controller.abort(); settleUp(); };
+      const settleUp = () => {
+        clearTimeout(timeout);
+        if (finish === stop) finish = null;
+        busy = false;
+        li.classList.remove('thinking');
+        log.removeAttribute('aria-busy');
+        syncForm();
+      };
+      finish = stop;
+
+      let text = '';
+      let problem = '';
+      try {
+        const res = await fetch(box!.dataset.askUrl!, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: [...history.slice(-2 * MAX_PAIRS), { role: 'user', content: question }] }),
+          signal: controller.signal,
+        });
+        if (!res.ok || !res.body) {
+          if (res.status === 429) problem = 'That’s a lot of questions at once. Try again in a minute.';
+          throw new Error(`AthGPT: ${res.status}`);
+        }
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        while (true) {
+          const { value, done } = await reader.read();
+          if (replaced) return;
+          text += decoder.decode(value, { stream: !done });
+          if (text.trim()) {
+            li.classList.remove('thinking');
+            render(text, body);
+            scrollDown();
+          }
+          if (done) break;
+        }
+        if (!text.trim()) throw new Error('AthGPT: empty answer');
+        history.push({ role: 'user', content: question }, { role: 'assistant', content: text.trim() });
+      } catch {
+        if (replaced) {
+          if (!text.trim()) body.textContent = 'Stopped.';
+          return;
+        }
+        // Failed questions don't count, and what was typed comes back to try again.
+        asked -= 1;
+        const sorry = document.createElement('p');
+        sorry.textContent = problem || (text.trim() ? 'The answer got cut off. Try again, or email me.' : 'I couldn’t answer just now. Try again, or email me.');
+        body.append(sorry);
+        if (!input.value) input.value = question;
+      }
+      settleUp();
+      scrollDown();
+    }
+    input.addEventListener('input', syncForm);
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const question = input.value.trim();
+      if (!question || busy) return;
+      input.value = '';
+      askTyped(question);
+      if (document.activeElement === send) input.focus({ preventScroll: true }); // the button is about to be disabled
+      syncForm();
+    });
+    // A browser may restore typed text on reload.
+    syncForm();
+
+    list.addEventListener('click', (e) => {
+      const id = (e.target as HTMLElement).closest('button')?.dataset.id;
+      // The list changes after each pick, so the second half of a double click would land on another question.
+      if (!id || e.detail > 1) return;
+      answer(byId.get(id)!);
+      // The clicked button is gone, so hand focus to the next question.
+      focusNext();
+    });
     // Focus moves on after each click, so a held Enter key would run through every question.
     list.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.repeat) e.preventDefault(); });
 
@@ -329,8 +458,13 @@ const qa = [
     resetBtn.addEventListener('click', () => {
       finish?.();
       log.replaceChildren();
-      questions.forEach((b) => { b.parentElement!.hidden = false; });
-      list.hidden = false;
+      history = [];
+      asked = 0;
+      seen.clear();
+      last = undefined;
+      input.value = '';
+      syncForm();
+      suggest(starters);
       intro.hidden = false;
       resetBtn.hidden = true;
       scroller.scrollTop = 0;
@@ -532,7 +666,7 @@ const qa = [
   .gpt-suggest[hidden] {
     display: none;
   }
-  .gpt-suggest button {
+  .gpt-suggest :global(button) {
     display: flex;
     gap: 8px;
     width: 100%;
@@ -546,10 +680,10 @@ const qa = [
     cursor: pointer;
     transition: color 0.15s;
   }
-  .gpt-suggest button span {
+  .gpt-suggest :global(button span) {
     color: var(--ink-soft);
   }
-  .gpt-suggest button:hover {
+  .gpt-suggest :global(button:hover) {
     color: var(--strong);
   }
 
@@ -624,17 +758,75 @@ const qa = [
     }
   }
 
+  .gpt-form {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 12px 0 0;
+    padding: 4px;
+    border-radius: 10px;
+    background: var(--fill);
+  }
+  .gpt-form:focus-within {
+    outline: 1px solid var(--ink);
+    outline-offset: -1px;
+  }
+  .gpt-form input {
+    flex: 1;
+    min-width: 0;
+    height: 28px;
+    padding: 0 8px;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: var(--strong);
+    font: 400 13px/1.3 var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  .gpt-form input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+  .gpt-form button {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: var(--ink);
+    color: var(--bg);
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .gpt-form button:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+  .gpt-form svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
   .gpt-note {
     margin: 8px 0 0;
     font: 400 11px/1.3 var(--font-display);
     color: var(--muted);
   }
-  .gpt button:focus-visible {
+  .gpt :global(button:focus-visible) {
     outline: 1px solid var(--ink);
     outline-offset: 2px;
   }
   /* The list sits in a scroll area that would clip an outer ring. */
-  .gpt .gpt-suggest button:focus-visible {
+  .gpt .gpt-suggest :global(button:focus-visible) {
     border-radius: 4px;
     outline-offset: -1px;
   }
@@ -654,6 +846,15 @@ const qa = [
     }
     .gpt-scroll {
       max-height: 360px;
+    }
+    /* 16px stops iOS zooming in on focus; 44px is a comfortable tap. */
+    .gpt-form input {
+      height: 44px;
+      font-size: 16px;
+    }
+    .gpt-form button {
+      width: 44px;
+      height: 44px;
     }
   }
   @media (prefers-reduced-motion: reduce) {

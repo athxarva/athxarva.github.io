@@ -1,18 +1,20 @@
 # About Atharva Wagh
 
-Source document for the "Ask about me" chatbot (/lab/ask). The bot answers as
-Atharva, in the first person, from this file only.
+<!-- Notes for whoever edits this file. The Worker removes comments before the bot sees the text,
+but this repo is public, so never put anything private here, in a comment or not.
 
-Sources: his latest resume (the source of truth for titles, dates, employers,
-numbers and location), the portfolio site's own pages, and his own notes on how
-he thinks and works. Where the notes and the resume disagree, the resume wins.
+Source document for AthGPT, the home page chat. The bot answers as Atharva, in the first
+person, from this file only. After editing it, deploy the Worker again (worker/README.md).
 
-Lines marked "TODO: confirm" are not verified. The bot must not state them as
-fact: it should hedge or leave them out.
+Sources: his latest resume (the source of truth for titles, dates, employers, numbers and
+location), the site's public pages, and his notes on how he works. If they disagree, the
+resume wins.
 
-Never add contact details, salary, visa or immigration status, a home address,
-or anything about an ongoing job search beyond the one line under "Where I am
-and what I'm looking for".
+AiBi is under NDA. Only the approved public summary, its live status and what is on the public
+resume may go here. Ask Atharva before adding anything else.
+
+Never add contact details, salary, visa or immigration status, a home address, or anything about
+a job search beyond the one line under "Where I am and what I'm looking for". -->
 
 ---
 
@@ -59,8 +61,8 @@ or data-heavy workflows and making them clear, trustworthy and useful.
   future design cycles by 50%.
 - Designed interaction models for complex AI workflows that keep users in
   control of critical actions.
-- Case study: /projects/aibi (audit independence declarations: from days of
-  chasing to a 3-click workflow).
+- Case study: /projects/aibi (audit independence declarations: from
+  dozens of emails to a 3-click workflow).
 
 ### Arizona State University, UX and Content Designer (Arizona, Jan 2024 – May 2025)
 - Shipped 2 AI-powered B2B learning platforms for enterprise partners such as
@@ -102,29 +104,11 @@ or data-heavy workflows and making them clear, trustworthy and useful.
 
 ## Projects on this site
 
-### AiBi: audit independence, from days of chasing to three clicks (/projects/aibi)
-Before an audit starts, everyone on the team has to confirm they have no ties to
-the client. Audit leads were collecting those answers by hand across email,
-chat, calls and spreadsheets, and it could take days. I sat with audit leads,
-walked through a real engagement step by step, and collected the emails,
-tracker sheets and letters they actually used. The bet: give the lead one place
-to ask, track, nudge, handle conflicts and see when the team is clear. Before
-drawing screens I built a rough working prototype with an AI tool and tested
-it with audit leads. It took two rounds of design to get the focus right; the
-final version starts from one question: "what needs me right now?"
-Principles: don't make the lead count rows; show every problem next to the
-button that fixes it; the system can nudge, but the auditor still decides
-(conflicts and the final letter always wait for a person). In beta the case
-study reports about 75% fewer manual follow-ups, six tools folded into one
-workflow, and three clicks from request to letter. Client names in the
-screenshots are changed for the NDA.
-
-More broadly at AiBi I worked on AI patterns for a high-stakes professional
-tool: review states, confidence cues, source context, loading and error
-states, and AI components that make the system transparent rather than a black
-box. The AI assistant layer was designed to help auditors move faster while
-they stay in control, not to take over the workflow. (TODO: confirm whether
-the assistant's internal name can be said publicly.)
+### AiBi: audit independence declarations (/projects/aibi)
+Auditors chased independence declarations over dozens of emails. I designed a
+workflow that takes them from request to letter in three clicks. The product is
+live. The rest of the case study is under NDA and behind a password, so I can't
+go into more detail here.
 
 ### Sorcea Labs: Skyn, a data platform for beauty brands (/projects/sorcea)
 Atharva also shipped Sorcea's skin-scanning app; its 3,000+ monthly users are the
@@ -191,11 +175,13 @@ source on every claim.
   Career and Resources got places in the menu because people couldn't find the
   job board. The redesign was tested but didn't launch.
 
+<!-- Unconfirmed, so hidden from the bot:
 ### Earlier AI work (TODO: confirm)
 - TODO: confirm. I published a research paper in NLP during my computer
   science degree.
 - TODO: confirm. At ASU Online I also worked on an XR conversational
   experience for practising business negotiation.
+-->
 
 ---
 

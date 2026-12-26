@@ -11,6 +11,7 @@ import labs from '../../assets/sorcea/labs-home.webp';
 import world from '../../assets/sorcea/world-dots.json';
 
 import SkynControls from './SkynControls.astro';
+import MacBar from './MacBar.astro';
 
 // ── The walkthrough
 const flow: { title: string; text: string; alt: string; play: unknown[] }[] = [
@@ -149,6 +150,7 @@ const I = {
   <SkynControls flow={flow} />
   <div class="sk">
     <div class="frame">
+      <MacBar app="Skyn" />
       <div class="win" data-flow-screen role="img" aria-label={flow[0].alt}>
         <div class="pane on" {...pane(0)}>
           <Image src={labs} alt="" class="labs" loading="eager" /><i class="try" data-t="try"></i>

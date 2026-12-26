@@ -30,7 +30,6 @@
   background-color: var(--sx-card);
   background-image: linear-gradient(var(--stage-grid-c) 1px, transparent 1px), linear-gradient(90deg, var(--stage-grid-c) 1px, transparent 1px);
 }
-:root[data-theme='dark'] body.sheet.case.asu .nv-walk .frame { background: rgba(255, 255, 255, 0.08); box-shadow: none; }
 
 /* The drawings are transparent with dark lines, so they sit on the same cream plate as the research ones. */
 :root[data-theme='dark'] body.sheet.case.asu :is(.as-craft .tall, .as-craft .icons) picture { box-sizing: content-box; margin: -10px; padding: 10px; border-radius: 4px; background: #fbf6f0; }

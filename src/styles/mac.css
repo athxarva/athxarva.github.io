@@ -1,0 +1,48 @@
+/* The MacBook lid around every case-study walkthrough: black glass, camera notch, aluminium edge,
+   menu bar, cut off by the bottom of its box. Markup in components/case/MacBar.astro.
+   Hooked to .frame:has(> .mac-bar), so screens without a MacBar keep their own frame. The doubled
+   class lifts it over each component's scoped styles and the dark-mode files.
+   --ring, --w and --u come from the component; the toasts' maths needs --ring as the side padding. */
+.sk.sk.sk.sk:has(> .frame > .mac-bar) { padding-bottom: 0; }
+html body .frame.frame.frame.frame:has(> .mac-bar) {
+  --edge-1: #c4c2cb; --edge-2: #e2e0e6;
+  position: relative;
+  padding: var(--ring) var(--ring) 0;
+  border-radius: clamp(14px, 2cqw, 22px) clamp(14px, 2cqw, 22px) 0 0;
+  background: #0c0c0e;
+  box-shadow: 0 0 0 1.5px var(--edge-1), 0 0 0 3px var(--edge-2), 0 -20px 60px -30px rgba(36, 34, 52, 0.28);
+}
+html[data-theme='dark'] body .frame.frame.frame.frame:has(> .mac-bar) { --edge-1: #55525c; --edge-2: #2a2830; }
+html body .mac-bar + .win.win.win.win { border-radius: 0; box-shadow: none; }
+
+.mac-bar {
+  --bar: clamp(16px, 2.4cqw, 28px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--bar);
+  padding: 0 calc(var(--bar) * 0.55);
+  border-radius: 4px 4px 0 0;
+  background: #121214;
+  color: #f2f2f4;
+  font: 500 calc(var(--bar) * 0.45) / 1 -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif;
+  white-space: nowrap;
+}
+.mac-bar > span { display: flex; align-items: center; gap: calc(var(--bar) * 0.62); }
+.mac-bar b { font-weight: 700; }
+.mac-bar svg { display: block; width: auto; height: calc(var(--bar) * 0.45); fill: currentColor; }
+.mac-bar .apple { height: calc(var(--bar) * 0.52); }
+.mac-notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 4;
+  width: clamp(56px, 13%, 150px);
+  height: calc(var(--ring) + clamp(16px, 2.4cqw, 28px) * 0.92);
+  translate: -50% 0;
+  border-radius: 0 0 clamp(5px, 0.9cqw, 10px) clamp(5px, 0.9cqw, 10px);
+  background: #000;
+}
+.mac-notch::after { content: ''; position: absolute; left: 50%; top: 34%; width: 4px; height: 4px; translate: -50% 0; border-radius: 50%; background: #1f2433; box-shadow: inset 0 0 1px 1px #2c3550; }
+/* No room for the menus and icons beside the notch on a phone. */
+@container (max-width: 620px) { .mac-bar .menu, .mac-bar > :last-child svg { display: none; } }

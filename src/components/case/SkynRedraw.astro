@@ -7,6 +7,7 @@
 // Sized in --u, 1/1240 of the window's width. scripts/flow-player.ts runs `play`: it switches `.fx`
 // elements on by data-fx. ['to', key, ms] is a cursor move to [data-t=key], measured on load.
 import SkynControls from './SkynControls.astro';
+import MacBar from './MacBar.astro';
 interface Props {
   v: 1 | 2;
 }
@@ -161,6 +162,7 @@ const I = {
   <SkynControls flow={flow} />
   <div class="sk">
     <div class="frame">
+      <MacBar app="Skyn" />
       <div class="win" data-flow-screen role="img" aria-label={flow[0].alt}>
         {flow.map((f, k) => {
           const n = k + 1;
@@ -363,7 +365,7 @@ const I = {
   .sk :is(i, em) { font-style: normal; }
   .sk * { box-sizing: border-box; }
 
-  /* The see-through border around the window. */
+  /* Sizes the window; the MacBook lid around it is drawn in styles/mac.css. */
   .frame {
     --ring: clamp(7px, 1.1cqw, 13px);
     --w: max(100cqw - 2 * var(--ring), 860px);

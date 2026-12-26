@@ -8,6 +8,7 @@ import { getImage } from 'astro:assets';
 import '../../../styles/aibi-walk.css';
 import ModelPage from './ModelPage.astro';
 import SkynControls from '../SkynControls.astro';
+import MacBar from '../MacBar.astro';
 import carGrey from '../../../assets/tesla/car-grey.png';
 import dash from '../../../assets/tesla/hifi-dashboard.jpg';
 import logo from '../../../assets/tesla/logo.png';
@@ -90,6 +91,7 @@ const long = (k: string) => ['price', 'color', 'wheels', 'save'].includes(k);
   <SkynControls flow={flow.map(({ title, text }) => ({ title, text }))} />
   <div class="sk">
     <div class="frame">
+      <MacBar app="Safari" />
       <div class="win" data-flow-screen role="img" aria-label={flow[0].alt}>
         {flow.map((f, k) => (
           <div class:list={['pane', `tw-${f.kind}`, { on: k === 0 }]} data-flow-panel={k} data-play={JSON.stringify(f.play)} data-alt={f.alt} aria-hidden="true">
@@ -378,7 +380,6 @@ const long = (k: string) => ['price', 'color', 'wheels', 'save'].includes(k);
 
   /* Controls and stage in dark. The product's screens stay light. */
   :root[data-theme='dark'] body.tesla .tw[data-skyn] .sk { border-color: var(--line); background-color: var(--sx-card); background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px); }
-  :root[data-theme='dark'] body.tesla .tw .frame { background: rgba(255, 255, 255, 0.08); box-shadow: none; }
   :root[data-theme='dark'] body.tesla .tw[popover] { background: var(--canvas); }
   :root[data-theme='dark'] body.tesla .tw .cap { color: var(--ink-2); }
   :root[data-theme='dark'] body.tesla .tw .cap b { color: var(--ink); }

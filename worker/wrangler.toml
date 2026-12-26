@@ -1,4 +1,4 @@
-# Cloudflare Worker that proxies the portfolio's "Ask about me" chat to the Claude API.
+# Cloudflare Worker that proxies the portfolio's AthGPT chat to the Claude API.
 # Deploy steps are in README.md. The API key is a Worker secret, never in this file.
 name = "atharva-ask"
 main = "src/index.ts"

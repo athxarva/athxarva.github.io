@@ -63,7 +63,6 @@
 
 /* Product walkthroughs: the stage goes dark, the app window keeps its own light colours. */
 :root[data-theme='dark'] body.sheet.case.aibi-cs .aibi-walk .sk { border-color: transparent; background-color: var(--sx-card); background-image: linear-gradient(var(--stage-grid-c) 1px, transparent 1px), linear-gradient(90deg, var(--stage-grid-c) 1px, transparent 1px); }
-:root[data-theme='dark'] body.sheet.case.aibi-cs .aibi-walk .frame { background: rgba(255, 255, 255, 0.08); box-shadow: 0 calc(30 * var(--u)) calc(60 * var(--u)) calc(-24 * var(--u)) #000; }
 :root[data-theme='dark'] body.sheet.case.aibi-cs .aibi-walk .win,
 :root[data-theme='dark'] body.sheet.case.aibi-cs .dm { --ink: #1b1a1f; --ink-2: #55535c; --muted: #8b8993; --line: #e7e6eb; --brand: #6a0dad; --brand-soft: #f3ecfb; --ok: #2f7d4f; --ok-soft: #eaf5ee; --wait: #b3661b; color-scheme: light; }
 :root[data-theme='dark'] body.sheet.case.aibi-cs .aibi-note { color: var(--muted); }

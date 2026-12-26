@@ -1,0 +1,859 @@
+---
+// Lab, THROWAWAY: a quiet hero with fourteen ways to switch the widgets on. For comparing only.
+// The widgets are simplified stand-ins for the real ones in components/desktop/DesktopHero.astro.
+// Pick a version with the bar, left/right arrow keys, keys 1-9 and 0, or a #1..#14 link.
+import Base from '../../layouts/Base.astro';
+import { tools } from '../../data/desktop';
+
+const versions = [
+  { name: 'Crooked patch', tip: 'Leave it alone for a moment, then straighten it' },
+  { name: 'Stretchy word', tip: 'Drag the corner of “screens.”, or click it' },
+  { name: 'Loose thread', tip: 'Pull the red thread, or click its end' },
+  { name: 'Zoom out', tip: 'Press minus, or pinch on a trackpad' },
+  { name: 'Faulty letter', tip: 'Tap the letter that is not lit' },
+  { name: 'Lamp cord', tip: 'Pull the cord down and let go. Pull again to switch off' },
+  { name: 'Peeling patch', tip: 'Peel the lifted corner, or click the patch' },
+  { name: 'Unread badge', tip: 'Clear the red badge' },
+  { name: 'Waiting cursor', tip: 'Type anything. Every key brings something in' },
+  { name: 'Hidden layers', tip: 'Move your mouse around, then click or drag a box' },
+  { name: 'Full stop', tip: 'Press the red full stop' },
+  { name: 'Throw the patch', tip: 'Grab the patch and throw it' },
+  { name: 'Dial', tip: 'Turn it up as far as you like' },
+  { name: 'Keycap', tip: 'Press the key, or A on your keyboard' },
+];
+---
+
+<Base title="Lab · Hero switches">
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+
+  <div class="hs" data-v="1">
+    <div class="bar" role="group" aria-label="Hero versions">
+      {versions.map((v, i) => (
+        <button type="button" data-pick={i + 1} data-tip={v.tip} title={v.name}><i>{i + 1}</i><span>{v.name}</span></button>
+      ))}
+      <p data-tipline>{versions[0].tip}</p>
+    </div>
+
+    <section class="stage" aria-labelledby="hs-title">
+      <canvas class="wall" aria-hidden="true"></canvas>
+      <svg class="stitch" aria-hidden="true">
+        <defs><mask id="hs-mask" maskUnits="userSpaceOnUse"><path data-mask /></mask></defs>
+        <path data-line mask="url(#hs-mask)" />
+      </svg>
+
+      <div class="center">
+        <div class="frame" aria-hidden="true"><span>Hero</span></div>
+        <button class="patch" type="button" aria-label="Name patch: Hello, my name is Atharva. Show more about me">
+          <img src="/images/desktop/name-patch.webp" alt="" draggable="false" />
+          <span class="sel" aria-hidden="true"><i></i><i></i><i></i><i></i><b data-deg>-10°</b><em><svg viewBox="0 0 24 24"><path d="M5 5.5c7 0 12.5 4.5 13 12.5M13.5 14l4.6 4.6L22 13.6" /></svg></em></span>
+          <span class="level" aria-hidden="true"></span>
+          <span class="fold" aria-hidden="true"></span>
+          <span class="badge" aria-hidden="true" data-badge>10</span>
+        </button>
+        <h1 id="hs-title">
+          <span class="ln">I take h<span class="faulty" role="button" aria-label="a">a</span>rd problems and</span>{' '}
+          <span class="ln">hand back easy <span class="serif word">screens<span class="stop" role="button" aria-label=".">.</span><span class="sel" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span></span>
+        </h1>
+        <p class="sub">Product designer who builds. AI products and SaaS workflows.</p>
+        <div class="foot">
+          <div class="zoom" role="group" aria-label="Zoom">
+            <button type="button" data-zoom="1" aria-label="Zoom out">−</button>
+            <span data-pct>100%</span>
+            <button type="button" data-zoom="0" aria-label="Zoom in">+</button>
+          </div>
+          <input class="prompt" type="text" aria-label="Type anything to show more about me" autocomplete="off" spellcheck="false" maxlength="40" />
+          <button class="dial" type="button" aria-label="Turn up to show more about me"><i></i>{Array.from({ length: 11 }, (_, i) => <b style={`--a:${i * 27 - 135}deg`}></b>)}</button>
+          <button class="cap" type="button" aria-label="Press to show more about me"><span>A</span></button>
+          <button class="tidy" type="button">Tidy up</button>
+        </div>
+      </div>
+
+      <div class="widgets" aria-hidden="true">
+        <div class="w music" style="--x:1.7;--y:4;--ww:18;--h:22;--dx:-1;--dy:0"><small>On repeat</small><b>Fillet Mignion</b><span>KR$NA, Seedhe Maut & Raftaar</span><i class="disc"></i></div>
+        <div class="w chat" style="--x:1.7;--y:28.5;--ww:18;--h:37;--dx:-1;--dy:0">
+          <p>hey! 👋</p><p>so what do you do?</p><p class="me">Product designer for AI products and SaaS</p><p class="me">MS in HCI from ASU 🎓</p><p class="me">Based in Pune 📍</p>
+        </div>
+        <div class="w todo" style="--x:1.7;--y:68;--ww:18;--h:28;--dx:-1;--dy:0"><b>Today</b><s>Turn dozens of emails into 3 clicks</s><s>Turn raw data into an insights workflow</s><span>○ Find my next team in India</span></div>
+        <div class="w pic" style="--x:20.7;--y:72;--ww:17;--h:24;--dx:0;--dy:1"><img src="/images/desktop/ascend.webp" alt="" /></div>
+        <div class="w pic" style="--x:38.7;--y:72;--ww:24;--h:24;--dx:0;--dy:1"><img src="/images/desktop/bike-backdrop.jpg" alt="" /><img src="/images/desktop/bike.webp" alt="" /></div>
+        <div class="w pic" style="--x:63.7;--y:72;--ww:15.6;--h:24;--dx:0;--dy:1"><img src="/images/desktop/yosemite.jpg" alt="" style="object-position:50% 62%" /></div>
+        <div class="w pic" style="--x:80.3;--y:46;--ww:18;--h:50;--dx:1;--dy:0"><img src="/images/desktop/me-selfie.jpg" alt="" /><em>Come,<br />say hi.</em></div>
+        <div class="w tools" style="--x:89.8;--y:28.5;--ww:8.5;--h:15;--dx:1;--dy:0">
+          {tools.map((t) => <span style={`background:${t.bg}`}><svg viewBox="0 0 24 24" fill={t.fg}><path d={t.path} /></svg></span>)}
+        </div>
+        <div class="w f1" style="--x:80.3;--y:28.5;--ww:8.5;--h:15;--dx:1;--dy:0"><b>BHR<br />01</b><span>Bahrain GP</span></div>
+        <div class="w clock" style="--x:80.3;--y:4;--ww:18;--h:22;--dx:1;--dy:0"><small>Pune, India</small><b data-time>--:--</b></div>
+      </div>
+
+      <div class="ghosts" aria-hidden="true"></div>
+      <div class="ring" aria-hidden="true"></div>
+      <div class="marquee" aria-hidden="true"></div>
+      <button class="cord" type="button" aria-label="Lamp cord. Pull to show more about me"><i></i></button>
+      <div class="guides" aria-hidden="true"></div>
+      <svg class="dangle" aria-hidden="true"><path /></svg>
+      <button class="knot" type="button" aria-label="Pull the thread to show more about me"></button>
+    </section>
+
+  </div>
+</Base>
+
+<script>
+  const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const root = $('.hs'), stage = $('.stage'), patch = $('.patch'), word = $('.word'), knot = $('.knot');
+  const letter = $('.faulty'), deg = $('[data-deg]'), guides = $('.guides');
+  const widgets = [...document.querySelectorAll<HTMLElement>('.w')];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const EASE = 'cubic-bezier(.22,1,.36,1)';
+  const prompt = $<HTMLInputElement>('.prompt'), cord = $('.cord'), ghosts = $('.ghosts'), marquee = $('.marquee');
+  const stop = $('.stop'), dial = $('.dial'), cap = $('.cap'), ring = $('.ring');
+  let run = 0, level = 0;
+  let keys = 0, v = 1, on = false, timers: number[] = [];
+  const later = (f: () => void, ms: number) => timers.push(window.setTimeout(f, calm.matches ? 0 : ms));
+  const clamp = (n: number, a = 0, b = 1) => Math.min(b, Math.max(a, n));
+
+  function open() {
+    if (on) return;
+    on = true;
+    root.classList.add('on');
+  }
+  const show = (w: HTMLElement) => w.classList.add('in');
+
+  // Back to the quiet hero.
+  function tidy() {
+    timers.forEach(clearTimeout);
+    timers = [];
+    on = false;
+    root.classList.remove('on', 'lit', 'sewn', 'zooming', 'peek', 'nudging');
+    patch.style.removeProperty('--c');
+    $('[data-badge]').textContent = '10';
+    prompt.value = '';
+    keys = 0;
+    run++;
+    patch.style.removeProperty('translate');
+    if (v === 12) patch.style.removeProperty('rotate');
+    setDial(0);
+    widgets.forEach((w) => w.getAnimations().forEach((a) => a instanceof CSSTransition || a.cancel()));
+    widgets.forEach((w) => w.classList.remove('in'));
+    guides.replaceChildren();
+    turn(TILT);
+    if (v === 1) nudge();
+    stretch(0);
+    zoom(0);
+    hang();
+    // One small nudge if nobody has touched it, then it stays still.
+    later(() => {
+      if (on || calm.matches) return;
+      if (v === 10) return void ghosts.animate([{ opacity: 0 }, { opacity: 0.6 }, { opacity: 0 }], { duration: 1600 });
+      const el = [patch, word, knot, $('.zoom'), letter, cord, patch, $('[data-badge]'), prompt, null, stop, patch, dial, cap][v - 1]!;
+      if (v === 1) return; // has its own nudge
+      const k = [0, -5, 3, 0].map((y) => ({ translate: `0 ${y}px` }));
+      el.animate(k, { duration: 600, easing: 'ease-in-out' });
+    }, 4000);
+  }
+
+  function pick(n: number) {
+    patch.style.removeProperty('rotate');
+    v = n;
+    learned = false;
+    root.style.setProperty('--near', '0');
+    root.dataset.v = String(n);
+    document.querySelectorAll<HTMLElement>('[data-pick]').forEach((b) => {
+      const mine = Number(b.dataset.pick) === n;
+      b.setAttribute('aria-pressed', String(mine));
+      if (mine) $('[data-tipline]').textContent = b.dataset.tip!;
+    });
+    history.replaceState(null, '', `#${n}`);
+    // No leftovers from the last version: jump straight to the quiet hero.
+    root.classList.add('snap');
+    tidy();
+    void root.offsetWidth;
+    root.classList.remove('snap');
+    if (n === 9 && matchMedia('(hover: hover)').matches) prompt.focus({ preventScroll: true });
+  }
+
+  // Drag with a click fallback. `move` gets the pointer event and the distance from the start.
+  function drag(el: HTMLElement, only: number, h: { always?: boolean; start?: (e: PointerEvent) => void; move: (e: PointerEvent, dx: number, dy: number) => void; end: (moved: boolean) => void }) {
+    let moved = false;
+    el.addEventListener('pointerdown', (e) => {
+      if (v !== only || (on && !h.always) || e.button) return;
+      e.preventDefault();
+      moved = false;
+      const x = e.clientX, y = e.clientY;
+      h.start?.(e);
+      const move = (m: PointerEvent) => {
+        if (Math.hypot(m.clientX - x, m.clientY - y) > 4) moved = true;
+        if (moved && (!on || h.always)) h.move(m, m.clientX - x, m.clientY - y);
+      };
+      const up = () => {
+        removeEventListener('pointermove', move);
+        removeEventListener('pointerup', up);
+        removeEventListener('pointercancel', up);
+        root.classList.remove('dragging');
+        if (!on || h.always) h.end(moved);
+      };
+      root.classList.add('dragging');
+      addEventListener('pointermove', move);
+      addEventListener('pointerup', up);
+      addEventListener('pointercancel', up);
+    });
+    // Keyboard: a click with no pointer behind it.
+    el.addEventListener('click', (e) => { if (v === only && (!on || h.always) && e.detail === 0) h.end(false); });
+  }
+
+  // ── 1. Crooked patch ──
+  const TILT = -10;
+  let angle = TILT, grab = 0, learned = false;
+  function turn(a: number) {
+    angle = a;
+    patch.style.setProperty('--r', `${a}deg`);
+    deg.textContent = `${Math.round(a)}°`;
+    // The closer to level, the more of what is hiding shows through.
+    if (v === 1) root.style.setProperty('--near', String(on ? 0 : clamp(1 - Math.abs(a / TILT)) ** 1.5));
+  }
+  // The nudge: the patch tries to straighten itself, nearly makes it, and slips back. Three tries at most,
+  // stopping for good once someone reaches for it.
+  function nudge() {
+    const ask = () => { if (v === 1 && !on) deg.textContent = 'Straighten me'; };
+    if (learned || calm.matches) return ask();
+    const id = run;
+    const attempt = () => {
+      if (id !== run || on) return;
+      root.classList.add('nudging');
+      const t0 = performance.now(), out = (k: number) => 1 - (1 - k) ** 3;
+      const step = (t: number) => {
+        if (id !== run || on) return;
+        const ms = t - t0;
+        if (ms < 800) turn(TILT + 8 * out(ms / 800));
+        else if (ms < 1250) turn(TILT + 8 + Math.sin(ms / 28) * 0.5);
+        else if (ms < 1850) { const k = (ms - 1250) / 600; turn(TILT + 8 * Math.exp(-7 * k) * Math.cos(11 * k)); }
+        else { turn(TILT); root.classList.remove('nudging'); return ask(); }
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    [1600, 7500, 16000].forEach((ms) => later(attempt, ms));
+  }
+  function reach() {
+    if (v !== 1 || on) return;
+    learned = true;
+    run++;
+    root.classList.remove('nudging');
+  }
+  patch.addEventListener('pointerenter', () => { if (v !== 1 || on || learned) return; reach(); turn(TILT); deg.textContent = 'Straighten me'; });
+  patch.addEventListener('focus', () => { if (v === 1 && !on && patch.matches(':focus-visible')) { reach(); turn(TILT); deg.textContent = 'Straighten me'; } });
+  const bearing = (e: PointerEvent) => {
+    const r = patch.getBoundingClientRect();
+    return (Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180) / Math.PI;
+  };
+  function straight() {
+    learned = true;
+    run++;
+    open();
+    turn(0);
+    const s = stage.getBoundingClientRect(), p = patch.getBoundingClientRect();
+    const px = p.left - s.left + p.width / 2, py = p.top - s.top + p.height / 2;
+    const line = (axis: 'x' | 'y', at: number, delay: number) => {
+      const el = document.createElement('i');
+      el.className = axis;
+      el.style.cssText = axis === 'x' ? `left:${at}px;transform-origin:50% ${py}px` : `top:${at}px;transform-origin:${px}px 50%`;
+      guides.append(el);
+      const flat = axis === 'x' ? 'scaleY(0)' : 'scaleX(0)';
+      el.animate([{ transform: flat }, { transform: 'none' }], { duration: calm.matches ? 0 : 480, delay, easing: EASE, fill: 'both' });
+    };
+    line('x', px, 0);
+    line('y', py, 0);
+    if (innerWidth > 767) {
+      [1.7, 19.7, 80.3, 98.3].forEach((x, i) => line('x', (x / 100) * s.width, 180 + i * 40));
+      [4, 72, 96].forEach((y, i) => line('y', (y / 100) * s.height, 220 + i * 40));
+    }
+    widgets.forEach((w, i) => later(() => show(w), 480 + i * 60));
+    later(() => guides.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500 }).finished.then(() => guides.replaceChildren(), () => {}), 1900);
+  }
+  drag(patch, 1, {
+    start: (e) => { reach(); grab = bearing(e) - angle; },
+    move: (e) => {
+      const a = ((bearing(e) - grab + 540) % 360) - 180;
+      Math.abs(a) < 1.5 ? straight() : turn(a);
+    },
+    end: (moved) => { if (!moved || Math.abs(angle) < 5) straight(); },
+  });
+
+  // ── 2. Stretchy word ──
+  function stretch(p: number) {
+    word.style.setProperty('--p', String(p));
+    if (v !== 2) return;
+    widgets.forEach((w, i) => w.classList.toggle('in', p > (i + 0.7) / (widgets.length + 0.5)));
+  }
+  let pull = 0;
+  function settle(to: number) {
+    const from = pull, t0 = performance.now(), ms = calm.matches ? 1 : 700 * Math.abs(to - from) + 1;
+    if (to) open();
+    const step = (t: number) => {
+      if (v !== 2 || (to === 1 && !on)) return;
+      const k = clamp((t - t0) / ms);
+      pull = from + (to - from) * k;
+      stretch(pull);
+      if (k < 1) requestAnimationFrame(step);
+      else pull = 0;
+    };
+    requestAnimationFrame(step);
+  }
+  drag(word, 2, {
+    start: () => (pull = 0),
+    move: (_e, dx, dy) => {
+      pull = clamp((dx + dy) / 170);
+      root.classList.toggle('peek', pull > 0.05);
+      stretch(pull);
+    },
+    end: (moved) => { root.classList.remove('peek'); settle(!moved || pull > 0.35 ? 1 : 0); },
+  });
+
+  // ── 3. Loose thread ──
+  let rest = { x: 0, y: 0 }, tip = { x: 0, y: 0 };
+  function hang(to?: { x: number; y: number }) {
+    const s = stage.getBoundingClientRect(), box = patch.offsetParent!.getBoundingClientRect();
+    const ax = box.left - s.left + patch.offsetLeft + patch.offsetWidth * 0.93;
+    const ay = box.top - s.top + patch.offsetTop + patch.offsetHeight * 0.95;
+    rest = { x: ax + 48, y: ay + 34 };
+    tip = to ?? rest;
+    const slack = Math.max(0, 40 - Math.hypot(tip.x - rest.x, tip.y - rest.y) / 3);
+    $('.dangle path').setAttribute('d', `M ${ax} ${ay} C ${ax + slack} ${ay + 20}, ${tip.x - slack * 1.4} ${tip.y - 22}, ${tip.x} ${tip.y}`);
+    knot.style.transform = `translate(${tip.x - 22}px, ${tip.y - 22}px)`;
+  }
+  function sew() {
+    open();
+    root.classList.add('sewn');
+    const s = stage.getBoundingClientRect();
+    const pts = [patch, ...widgets].map((el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left - s.left + r.width / 2, y: r.top - s.top + r.height / 2 };
+    });
+    const phone = innerWidth < 768; // there the thread would cross the headline, so it starts at the widgets
+    let d = phone ? '' : `M ${pts[0].x} ${pts[0].y}`, total = 0;
+    const at = pts.slice(1).map((p, i) => {
+      const q = pts[i], wob = i % 2 ? 26 : -26;
+      d += phone && !i ? `M ${p.x} ${p.y}` : ` Q ${(p.x + q.x) / 2 + wob} ${(p.y + q.y) / 2 + wob} ${p.x} ${p.y}`;
+      return (total += Math.hypot(p.x - q.x, p.y - q.y));
+    });
+    const line = $<SVGPathElement>('[data-line]'), mask = $<SVGPathElement>('[data-mask]');
+    line.setAttribute('d', d);
+    mask.setAttribute('d', d);
+    const m = $('#hs-mask');
+    m.setAttribute('width', String(s.width));
+    m.setAttribute('height', String(stage.scrollHeight));
+    const len = mask.getTotalLength(), MS = calm.matches ? 1 : 2200;
+    mask.style.strokeDasharray = `${len}`;
+    mask.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: MS, fill: 'both' });
+    widgets.forEach((w, i) => later(() => show(w), (at[i] / total) * MS - 60));
+  }
+  drag(knot, 3, {
+    move: (e, dx, dy) => {
+      hang({ x: rest.x + dx, y: rest.y + dy });
+      if (Math.hypot(dx, dy) > 110) sew();
+    },
+    end: (moved) => (moved ? hang() : sew()),
+  });
+
+  // ── 4. Zoom out ──
+  let z = 0;
+  function zoom(n: number) {
+    z = clamp(n);
+    root.style.setProperty('--z', String(z));
+    $('[data-pct]').textContent = `${Math.round(100 - z * 50)}%`;
+    if (v !== 4) return;
+    widgets.forEach(show);
+    on = z > 0;
+    root.classList.toggle('on', z > 0.02);
+  }
+  document.querySelectorAll<HTMLElement>('[data-zoom]').forEach((b) =>
+    b.addEventListener('click', () => { root.classList.remove('zooming'); zoom(Number(b.dataset.zoom)); }),
+  );
+  stage.addEventListener('wheel', (e) => {
+    if (v !== 4 || !e.ctrlKey) return; // a trackpad pinch arrives as ctrl + wheel
+    e.preventDefault();
+    root.classList.add('zooming');
+    zoom(z + e.deltaY / 90);
+  }, { passive: false });
+
+  // ── 5. Faulty letter ──
+  function light() {
+    if (v !== 5 || on) return;
+    open();
+    root.classList.add('lit');
+    widgets.forEach((w, i) => later(() => show(w), 700 + i * 110));
+  }
+  letter.addEventListener('click', light);
+  letter.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); light(); } });
+
+  // ── 6. Lamp cord ── the only one that is also its own off switch
+  let drop = 0;
+  const cordAt = (y: number) => { drop = y; cord.style.setProperty('--y', `${y}px`); };
+  function lamp() {
+    if (on) return tidy();
+    open();
+    root.classList.add('lit');
+    widgets.forEach((w, i) => later(() => show(w), 200 + ((i * 7) % 10) * 80));
+  }
+  drag(cord, 6, {
+    always: true,
+    move: (_e, _x, dy) => cordAt(dy < 0 ? 0 : 90 * (1 - Math.exp(-dy / 70))),
+    end: (moved) => {
+      const pulled = !moved || drop > 28;
+      if (!moved) cordAt(46);
+      setTimeout(() => cordAt(0), moved ? 0 : 140);
+      if (pulled) setTimeout(lamp, moved ? 40 : 180);
+    },
+  });
+
+  // ── 7. Peeling patch ── everything was stuck behind it
+  function peel() {
+    open();
+    patch.style.setProperty('--c', '0px');
+    const p = patch.getBoundingClientRect();
+    widgets.forEach((w, i) => {
+      show(w);
+      if (calm.matches) return;
+      const b = w.getBoundingClientRect();
+      const x = p.left + p.width / 2 - b.left - b.width / 2, y = p.top + p.height / 2 - b.top - b.height / 2;
+      w.animate(
+        [{ transform: `translate(${x}px, ${y}px) scale(.1) rotate(${i % 2 ? 25 : -25}deg)`, opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: 'none', opacity: 1 }],
+        { duration: 850, delay: i * 45, easing: EASE, fill: 'backwards' },
+      );
+    });
+  }
+  drag(patch, 7, {
+    move: (_e, dx, dy) => {
+      const c = clamp(24 - (dx + dy) / 1.6, 0, patch.offsetHeight);
+      patch.style.setProperty('--c', `${c}px`);
+      if (c > patch.offsetHeight * 0.85) peel();
+    },
+    end: (moved) => (moved ? patch.style.removeProperty('--c') : peel()),
+  });
+
+  // ── 8. Unread badge ──
+  drag(patch, 8, {
+    move: () => {},
+    end: () => {
+      open();
+      widgets.forEach((w, i) => later(() => {
+        show(w);
+        $('[data-badge]').textContent = String(widgets.length - 1 - i);
+        if (!calm.matches) w.animate([{ transform: 'scale(.8)' }, { transform: 'scale(1.04)', offset: 0.6 }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
+      }, i * 130));
+    },
+  });
+
+  // ── 9. Waiting cursor ──
+  const order = [0, 9, 2, 6, 4, 8, 1, 5, 7, 3];
+  prompt.addEventListener('input', () => {
+    if (on) return;
+    root.classList.add('peek');
+    while (keys < Math.min(prompt.value.length, widgets.length)) show(widgets[order[keys++]]);
+    if (keys >= widgets.length) { root.classList.remove('peek'); open(); prompt.blur(); }
+  });
+  prompt.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || on) return;
+    open();
+    order.slice(keys).forEach((n, i) => later(() => show(widgets[n]), i * 60));
+    prompt.blur();
+  });
+
+  // ── 10. Hidden layers ── outlines of the widgets show only around the mouse
+  widgets.forEach((w) => {
+    const g = document.createElement('i');
+    g.style.cssText = w.style.cssText;
+    ghosts.append(g);
+  });
+  const inStage = (e: PointerEvent) => { const s = stage.getBoundingClientRect(); return { x: e.clientX - s.left, y: e.clientY - s.top }; };
+  stage.addEventListener('pointermove', (e) => {
+    if (v !== 10 || on) return;
+    const m = inStage(e);
+    ghosts.style.setProperty('--mx', `${m.x}px`);
+    ghosts.style.setProperty('--my', `${m.y}px`);
+  });
+  let from = { x: 0, y: 0 }, last = from;
+  function rest10() {
+    const s = stage.getBoundingClientRect();
+    marquee.style.display = 'none';
+    open();
+    widgets
+      .map((w) => { const b = w.getBoundingClientRect(); return { w, d: Math.hypot(b.left - s.left + b.width / 2 - last.x, b.top - s.top + b.height / 2 - last.y) }; })
+      .sort((a, b) => a.d - b.d)
+      .forEach(({ w }, i) => later(() => show(w), i * 60));
+  }
+  drag(stage, 10, {
+    start: (e) => (from = last = inStage(e)),
+    move: (e) => {
+      last = inStage(e);
+      const l = Math.min(from.x, last.x), t = Math.min(from.y, last.y), W = Math.abs(from.x - last.x), H = Math.abs(from.y - last.y);
+      marquee.style.cssText = `display:block;left:${l}px;top:${t}px;width:${W}px;height:${H}px`;
+      const s = stage.getBoundingClientRect();
+      widgets.forEach((w) => {
+        const b = w.getBoundingClientRect(), x = b.left - s.left, y = b.top - s.top;
+        w.classList.toggle('in', x < l + W && x + b.width > l && y < t + H && y + b.height > t);
+      });
+    },
+    end: (moved) => {
+      if (moved && !widgets.some((w) => w.classList.contains('in'))) marquee.style.display = 'none';
+      else rest10();
+    },
+  });
+
+  // Widgets in order of distance from a point on the stage.
+  function byDistance(x: number, y: number) {
+    const s = stage.getBoundingClientRect();
+    return widgets
+      .map((w) => { const b = w.getBoundingClientRect(); return { w, d: Math.hypot(b.left - s.left + b.width / 2 - x, b.top - s.top + b.height / 2 - y) }; })
+      .sort((a, b) => a.d - b.d);
+  }
+  const middle = (el: HTMLElement) => { const s = stage.getBoundingClientRect(), b = el.getBoundingClientRect(); return { x: b.left - s.left + b.width / 2, y: b.top - s.top + b.height / 2 }; };
+
+  // ── 11. Full stop ── a ring spreads from it and leaves the widgets behind
+  function ripple() {
+    if (v !== 11 || on) return;
+    const m = middle(stop);
+    open();
+    const far = byDistance(m.x, m.y), max = far[far.length - 1].d + 200;
+    ring.style.cssText = `left:${m.x}px;top:${m.y}px`;
+    if (!calm.matches) ring.animate([{ width: '0px', height: '0px', opacity: 1 }, { width: `${max * 2}px`, height: `${max * 2}px`, opacity: 0.15 }], { duration: 1100, easing: 'linear' });
+    far.forEach(({ w, d }) => later(() => show(w), (d / max) * 1100));
+  }
+  stop.addEventListener('click', ripple);
+  stop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ripple(); } });
+
+  // ── 12. Throw the patch ── each wall it hits knocks some widgets loose
+  let at12 = { x: 0, y: 0 }, trail: { x: number; y: number; t: number }[] = [];
+  const place = (x: number, y: number, a = 0) => { at12 = { x, y }; patch.style.translate = `${x}px ${y}px`; patch.style.rotate = `${a}deg`; };
+  function fly(vx: number, vy: number) {
+    const s = stage.getBoundingClientRect(), b = patch.getBoundingClientRect(), id = ++run;
+    const L = s.left - b.left + at12.x, T = s.top - b.top + at12.y;
+    const R = L + s.width - patch.offsetWidth, B = T + Math.min(s.height, innerHeight - 92) - patch.offsetHeight;
+    open();
+    if (calm.matches) { widgets.forEach(show); place(0, 0); return; }
+    let { x, y } = at12, a = 0, hits = 0, prev = performance.now();
+    const t0 = prev;
+    const hit = () => {
+      hits++;
+      const m = middle(patch);
+      byDistance(m.x, m.y).filter(({ w }) => !w.classList.contains('in')).slice(0, 3).forEach(({ w }, i) => later(() => show(w), i * 70));
+    };
+    const step = (t: number) => {
+      if (id !== run) return;
+      const dt = Math.min(0.03, (t - prev) / 1000);
+      prev = t;
+      if (hits < 4 && t - t0 < 3500) {
+        x += vx * dt; y += vy * dt; a += vx * dt * 0.25;
+        if (x < L || x > R) { x = clamp(x, L, R); vx *= -0.92; hit(); }
+        if (y < T || y > B) { y = clamp(y, T, B); vy *= -0.92; hit(); }
+      } else {
+        widgets.forEach(show);
+        const k = 1 - Math.exp(-dt * 7);
+        a -= 360 * Math.round(a / 360);
+        x -= x * k; y -= y * k; a -= a * k;
+        if (Math.hypot(x, y) < 0.5) return place(0, 0);
+      }
+      place(x, y, a);
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  drag(patch, 12, {
+    start: (e) => { run++; at12 = { x: 0, y: 0 }; trail = [{ x: e.clientX, y: e.clientY, t: performance.now() }]; },
+    move: (e, dx, dy) => {
+      place(dx, dy, dx / 30);
+      trail.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+      trail = trail.slice(-5);
+    },
+    end: (moved) => {
+      if (!moved) return fly(900, -760);
+      const a = trail[0], b = trail[trail.length - 1], dt = Math.max(8, performance.now() - a.t) / 1000;
+      const vx = (b.x - a.x) / dt, vy = (b.y - a.y) / dt, speed = Math.hypot(vx, vy);
+      if (speed < 250) { patch.style.translate = ''; patch.style.rotate = ''; return; } // put down, not thrown
+      const k = clamp(speed, 900, 1900) / speed;
+      fly(vx * k, vy * k);
+    },
+  });
+
+  // ── 13. Dial ── stops anywhere from nothing to everything
+  function setDial(n: number) {
+    level = clamp(Math.round(n), 0, widgets.length);
+    dial.style.setProperty('--turn', `${level * 27 - 135}deg`);
+    dial.querySelectorAll('b').forEach((b, i) => b.classList.toggle('lit', level > 0 && i <= level));
+    if (v !== 13) return;
+    on = level > 0;
+    root.classList.toggle('on', on);
+    order.forEach((w, i) => widgets[w].classList.toggle('in', i < level));
+  }
+  let from13 = 0;
+  drag(dial, 13, {
+    always: true,
+    start: () => (from13 = level),
+    move: (_e, dx, dy) => setDial(from13 + (dx - dy) / 14),
+    end: (moved) => {
+      if (moved) return;
+      const to = level === widgets.length ? 0 : widgets.length, dir = Math.sign(to - level);
+      Array.from({ length: Math.abs(to - level) }, (_, i) => level + dir * (i + 1)).forEach((n, i) => later(() => setDial(n), i * 70));
+    },
+  });
+
+  // ── 14. Keycap ──
+  function press() {
+    if (v !== 14 || on) return;
+    cap.classList.add('down');
+    later(() => cap.classList.remove('down'), 130);
+    later(() => {
+      open();
+      const m = middle(cap);
+      byDistance(m.x, m.y).forEach(({ w }, i) => later(() => {
+        show(w);
+        if (!calm.matches) w.animate([{ transform: 'translateY(46px)' }, { transform: 'translateY(-9px)', offset: 0.6 }, { transform: 'none' }], { duration: 460, easing: 'ease-out' });
+      }, i * 45));
+    }, 110);
+  }
+  cap.addEventListener('click', press);
+
+  // ── Shared ──
+  $('.tidy').addEventListener('click', tidy);
+  document.querySelectorAll<HTMLElement>('[data-pick]').forEach((b) => b.addEventListener('click', () => pick(Number(b.dataset.pick))));
+  addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target === prompt) return;
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (step) pick(((v - 1 + step + 14) % 14) + 1);
+    else if (/^[0-9]$/.test(e.key)) pick(Number(e.key) || 10);
+    else if (v === 14 && e.key.toLowerCase() === 'a') press();
+    else if (v === 9 && !on && e.key.length === 1 && e.key !== ' ') prompt.focus({ preventScroll: true }); });
+  $('[data-time]').textContent = new Date().toLocaleTimeString('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' });
+
+  // The waves wallpaper as characters, drawn once per size.
+  const wall = $<HTMLCanvasElement>('.wall'), img = new Image();
+  function paint() {
+    if (!img.naturalWidth) return;
+    const W = stage.clientWidth, H = wall.clientHeight, dpr = Math.min(devicePixelRatio, 2), cols = Math.ceil(W / 7), rows = Math.ceil(H / 11);
+    const small = Object.assign(document.createElement('canvas'), { width: cols, height: rows });
+    const c = small.getContext('2d')!, k = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+    c.drawImage(img, (W - img.naturalWidth * k) / 14, (H - img.naturalHeight * k) / 22, (img.naturalWidth * k) / 7, (img.naturalHeight * k) / 11);
+    const px = c.getImageData(0, 0, cols, rows).data, g = wall.getContext('2d')!;
+    wall.width = W * dpr;
+    wall.height = H * dpr;
+    g.scale(dpr, dpr);
+    g.font = '10px ui-monospace, Menlo, monospace';
+    g.fillStyle = getComputedStyle(root).color;
+    const ramp = ' .,:;-~=+*xo#%@';
+    for (let y = 0; y < rows; y++)
+      for (let x = 0; x < cols; x++) {
+        const i = (y * cols + x) * 4, a = px[i + 3] / 255;
+        const ch = ramp[Math.floor((((px[i] + px[i + 1] + px[i + 2]) / 765) * a) * (ramp.length - 1))];
+        if (ch !== ' ') g.fillText(ch, x * 7, y * 11 + 9);
+      }
+  }
+  img.onload = paint;
+  img.src = '/images/desktop/waves-2.webp';
+  new MutationObserver(paint).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+  let width = innerWidth;
+  addEventListener('resize', () => { paint(); if (innerWidth !== width) { width = innerWidth; tidy(); } });
+
+  pick(Number(location.hash.slice(1)) || 1);
+  document.fonts?.ready.then(() => { if (!on) hang(); });
+</script>
+
+<style>
+  .hs { --red: #e5202b; --z: 0; padding-top: 44px; color: var(--ink); overflow-x: clip; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+  .snap, .snap * { transition: none !important; }
+
+  /* Version picker: part of the test page, not the design. */
+  .bar { display: flex; align-items: center; gap: 4px; height: 48px; padding: 0 24px; border-bottom: 0.5px solid var(--hair); font: 500 13px/1 var(--font-display); }
+  .bar button { display: flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 11px; border-radius: 8px; color: var(--muted); white-space: nowrap; }
+  .bar button:hover { color: var(--ink); }
+  .bar button[aria-pressed='true'] { background: var(--fill-2); color: var(--ink); }
+  .bar i { font-style: normal; opacity: 0.55; }
+  .bar button:not([aria-pressed='true']) span { display: none; }
+  .bar button:is(:nth-of-type(6), :nth-of-type(11)) { margin-left: 14px; }
+  .bar p { margin: 0 0 0 auto; color: var(--muted); white-space: nowrap; }
+
+  /* The hero */
+  .stage { position: relative; height: calc(100svh - 92px); min-height: 620px; overflow: hidden; }
+  .wall { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1s; -webkit-mask: linear-gradient(#000 40%, transparent 95%); mask: linear-gradient(#000 40%, transparent 95%); pointer-events: none; }
+  .on .wall { opacity: 0.14; }
+  .center { position: absolute; inset: 0 0 8%; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 16px; text-align: center; pointer-events: none; }
+  .center > * { pointer-events: auto; }
+  h1 { margin: 28px 0 0; font: var(--h1); font-size: clamp(25px, 2.5vw, 38px); line-height: 1.14; letter-spacing: -0.035em; }
+  .ln { display: block; white-space: nowrap; }
+  .sub { margin: 12px 0 0; font: 400 15px/1.4 var(--font-display); letter-spacing: -0.015em; color: var(--muted); }
+  .foot { display: grid; place-items: center; height: 36px; margin-top: 14px; }
+  .foot > * { grid-area: 1 / 1; }
+  .tidy { padding: 9px 14px; border-radius: 99px; background: var(--fill); font: 500 13px/1 var(--font-display); color: var(--ink-2); opacity: 0; visibility: hidden; transition: opacity 0.4s 0.6s; }
+  .on .tidy { opacity: 1; visibility: visible; }
+
+  /* Selection box, shared by the patch and the word */
+  .sel { position: absolute; inset: -9px; border: 1.5px solid var(--accent); opacity: 0; pointer-events: none; }
+  .on .sel { transition: opacity 0.4s; }
+  .sel i { position: absolute; width: 9px; height: 9px; background: var(--bg); border: 1.5px solid var(--accent); }
+  .sel i:nth-child(1) { left: -5px; top: -5px; } .sel i:nth-child(2) { right: -5px; top: -5px; }
+  .sel i:nth-child(3) { left: -5px; bottom: -5px; } .sel i:nth-child(4) { right: -5px; bottom: -5px; }
+  .sel b { position: absolute; left: 50%; top: 100%; translate: -50% 7px; padding: 4px 7px; border-radius: 4px; background: var(--accent); color: #160301; font: 600 12px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+
+  /* 1 */
+  .patch { position: relative; width: clamp(128px, 10.5vw, 160px); cursor: default; touch-action: none; user-select: none; }
+  .patch img { display: block; width: 100%; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35)); }
+  [data-v='1'] .patch { rotate: var(--r); cursor: grab; transition: rotate 0.35s cubic-bezier(0.34, 1.7, 0.6, 1); }
+  [data-v='1'].dragging .patch { cursor: grabbing; transition: none; }
+  [data-v='1']:not(.on) .patch .sel { opacity: 1; }
+  [data-v='1'] h1, [data-v='3'] h1 { margin-top: 50px; }
+  [data-v='1'].nudging .patch { transition: none; }
+  .sel em { display: none; }
+  [data-v='1']:not(.on) .patch em { position: absolute; right: -34px; top: -26px; display: grid; place-items: center; width: 44px; height: 44px; pointer-events: auto; }
+  .sel svg { width: 20px; fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: rotate 0.3s var(--ease); }
+  .patch:hover .sel svg { rotate: 14deg; }
+  .sel b { white-space: nowrap; }
+  /* Where the patch should sit: a level outline that never tilts. */
+  .level { display: none; position: absolute; inset: -9px; z-index: -1; rotate: calc(-1 * var(--r)); border: 1px dashed var(--ink-40); }
+  [data-v='1']:not(.on) .level { display: block; }
+  [data-v='1']:not(.on) .ghosts { opacity: calc(var(--near) * 0.9); transition: none; }
+  .guides { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+  .guides :global(i) { position: absolute; background: var(--accent); }
+  .guides :global(.x) { top: 0; bottom: 0; width: 1px; } .guides :global(.y) { left: 0; right: 0; height: 1px; }
+
+  /* 2 */
+  .word { --p: 0; position: relative; display: inline-block; line-height: 0.8; }
+  h1 .word { font-size: calc(1.12em * (1 + 0.4 * var(--p))); }
+  .word .sel { inset: -4px -8px -8px; }
+  [data-v='2'] .word { cursor: nwse-resize; touch-action: none; user-select: none; }
+  [data-v='2']:not(.on) .word .sel { opacity: 1; }
+
+  /* 3 */
+  .stitch, .dangle { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke: var(--red); stroke-linecap: round; overflow: visible; }
+  .stitch { z-index: 1; stroke-width: 3; opacity: 0; }
+  .sewn .stitch { opacity: 1; }
+  .stitch [data-line] { stroke-dasharray: 11 8; }
+  .stitch [data-mask] { stroke: #fff; stroke-width: 8; }
+  .dangle { z-index: 5; stroke-width: 3; }
+  .knot { position: absolute; left: 0; top: 0; z-index: 6; width: 44px; height: 44px; cursor: grab; touch-action: none; }
+  .knot::after { content: ''; position: absolute; inset: 15px; border: 3px solid var(--red); border-radius: 50%; }
+  .hs:not([data-v='3']) :is(.dangle, .knot), .sewn :is(.dangle, .knot) { display: none; }
+  .sewn .w::after { content: ''; position: absolute; inset: 5px; z-index: 3; border: 2px dashed var(--red); border-radius: 13px; }
+
+  /* 4 */
+  .zoom { display: none; align-items: center; border-radius: 10px; background: var(--fill-2); font: 500 13px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+  .zoom button { width: 40px; height: 36px; font-size: 18px; } .zoom span { width: 42px; }
+  [data-v='4'] .zoom { display: flex; } [data-v='4'] .tidy { display: none; }
+  .frame { position: absolute; inset: 8% 21.5% 24%; border: 1.5px solid var(--line); opacity: 0; pointer-events: none !important; }
+  .frame span { position: absolute; left: 0; bottom: calc(100% + 6px); font: 500 12px/1 var(--font-display); color: var(--muted); }
+  [data-v='4'] .frame { opacity: var(--z); }
+  [data-v='4'] .center { scale: calc(1.12 - 0.2 * var(--z)); transition: scale 0.8s var(--ease); }
+  [data-v='4'] .widgets { transform-origin: 50% 46%; scale: calc(2.1 - 1.1 * var(--z)); transition: scale 0.8s var(--ease); }
+  .zooming :is(.center, .widgets) { transition: none !important; }
+
+  /* 5 */
+  .faulty { position: relative; display: inline-block; }
+  .faulty::after { content: ''; position: absolute; inset: -8px -14px; }
+  [data-v='5'] .faulty { cursor: pointer; }
+  [data-v='5']:not(.on) .faulty { opacity: 0.2; animation: faulty 5s linear infinite; }
+  [data-v='5'].lit .faulty { animation: catch 0.9s linear; }
+  @keyframes faulty { 0%, 60%, 67%, 82%, 100% { opacity: 0.16; } 62%, 65% { opacity: 0.6; } 80% { opacity: 0.42; } }
+  @keyframes catch { 0%, 45% { opacity: 0.2; } 20% { opacity: 0.8; } 70% { opacity: 1; text-shadow: 0 0 28px currentColor; } 100% { opacity: 1; } }
+
+  /* 6 */
+  .cord { --y: 0px; position: absolute; left: 66%; top: 0; z-index: 6; width: 44px; height: 30%; translate: -50% var(--y); cursor: grab; touch-action: none; transition: translate 0.6s cubic-bezier(0.3, 2.2, 0.5, 1); }
+  .cord::before { content: ''; position: absolute; left: 50%; bottom: 18px; height: calc(100% + 100px); border-left: 1.5px solid var(--ink-40); }
+  .cord i { position: absolute; left: 50%; bottom: 0; width: 11px; height: 20px; translate: -50%; border-radius: 4px 4px 7px 7px; background: var(--ink); }
+  .cord:hover i { background: #ffd894; }
+  .dragging .cord { cursor: grabbing; transition: none; }
+  .hs:not([data-v='6']) .cord { display: none; }
+  [data-v='6'] .stage::before { content: ''; position: absolute; inset: 0; background: radial-gradient(60% 75% at 66% 0, rgba(255, 205, 130, 0.2), transparent); opacity: 0; transition: opacity 0.5s; pointer-events: none; }
+  [data-v='6'].on .stage::before { opacity: 1; }
+  [data-v='6'] .center { opacity: 0.72; transition: opacity 0.3s; } [data-v='6'].on .center { opacity: 1; }
+
+  /* 7 */
+  @property --c { syntax: '<length>'; inherits: true; initial-value: 0px; }
+  [data-v='7'] .patch { --c: 24px; cursor: grab; transition: --c 0.35s var(--ease); }
+  [data-v='7']:not(.on) .patch:hover { --c: 34px; }
+  [data-v='7'].dragging .patch { cursor: grabbing; transition: none; }
+  [data-v='7'] .patch img { clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%); }
+  .fold { display: none; position: absolute; right: 0; bottom: 0; width: var(--c); height: var(--c); filter: drop-shadow(-3px -3px 4px rgba(0, 0, 0, 0.45)); }
+  .fold::before { content: ''; position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 0 100%); background: linear-gradient(135deg, #d9d2c0, #fffaf0 40%, #b9b09b 52%); }
+  [data-v='7'] .fold { display: block; }
+
+  /* 8 */
+  .badge { display: none; position: absolute; right: -11px; top: -11px; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 13px; background: #ff3b30; color: #fff; font: 600 14px/26px var(--font-display); font-variant-numeric: tabular-nums; text-align: center; box-shadow: 0 0 0 3px var(--bg); }
+  [data-v='8'] .patch { cursor: pointer; } [data-v='8'] .badge { display: block; }
+  [data-v='8'].on .badge { scale: 0; transition: scale 0.25s 1.35s; }
+
+  /* 9 */
+  .prompt { display: none; width: 260px; padding: 0; border: 0; outline: 0; background: none; color: var(--ink); caret-color: var(--accent); font: 400 22px/36px var(--font-display); text-align: center; }
+  [data-v='9'] .foot { margin-top: 22px; }
+  [data-v='9']:not(.on) .prompt { display: block; }
+  .prompt:not(:focus) { background: linear-gradient(var(--accent), var(--accent)) center / 2px 24px no-repeat; animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { background-size: 0 0; } }
+
+  /* 10 */
+  .ghosts { --mx: -400px; --my: -400px; position: absolute; inset: 0; z-index: 1; opacity: 0; transition: opacity 0.4s; pointer-events: none; }
+  .ghosts :global(i) { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: calc(var(--ww) * 1%); height: calc(var(--h) * 1%); border: 1.5px dashed var(--ink-60); border-radius: 18px; background: var(--fill); }
+  [data-v='10']:not(.on) .stage:hover .ghosts { opacity: 1; -webkit-mask: radial-gradient(circle 280px at var(--mx) var(--my), #000 20%, transparent); mask: radial-gradient(circle 280px at var(--mx) var(--my), #000 20%, transparent); }
+  [data-v='10']:not(.on) .stage { cursor: crosshair; user-select: none; touch-action: pan-y; }
+  .marquee { display: none; position: absolute; z-index: 5; border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); pointer-events: none; }
+
+  /* 11 */
+  .stop { position: relative; display: inline-block; }
+  [data-v='11'] .stop { color: var(--accent); cursor: pointer; }
+  [data-v='11'] .stop::after { content: ''; position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; translate: -50% -50%; border-radius: 50%; }
+  [data-v='11']:not(.on) .stop { animation: beat 2.6s var(--ease) infinite; transform-origin: 45% 62%; }
+  @keyframes beat { 0%, 60%, 100% { scale: 1; } 75% { scale: 1.7; } }
+  .ring { position: absolute; z-index: 4; width: 0; height: 0; translate: -50% -50%; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--accent); opacity: 0; pointer-events: none; }
+
+  /* 12 */
+  [data-v='12'] .patch { z-index: 5; cursor: grab; } [data-v='12'].dragging .patch { cursor: grabbing; }
+  [data-v='12']:not(.on):not(.dragging) .patch { transition: translate 0.4s var(--ease), rotate 0.4s var(--ease); }
+
+  /* 13 */
+  .dial, .cap { display: none; }
+  .hs:is([data-v='13'], [data-v='14']) .foot { height: 72px; margin-top: 26px; }
+  .hs[data-v='13'] .tidy { display: none; }
+  [data-v='13'] .dial { --turn: -135deg; position: relative; display: block; width: 72px; height: 72px; cursor: ns-resize; touch-action: none; }
+  .dial i { position: absolute; inset: 13px; border-radius: 50%; background: linear-gradient(var(--fill-2), var(--fill)), var(--tile); box-shadow: 0 5px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 var(--fill-2); rotate: var(--turn); transition: rotate 0.15s; }
+  .dial i::after { content: ''; position: absolute; left: 50%; top: 5px; width: 2.5px; height: 11px; translate: -50%; border-radius: 2px; background: var(--accent); }
+  .dial b { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: var(--ink-40); transform: rotate(var(--a)) translateY(-33px); }
+  .dial b.lit { background: var(--accent); }
+
+  /* 14 */
+  [data-v='14']:not(.on) .cap { display: block; width: 56px; height: 60px; border-radius: 13px; background: color-mix(in srgb, var(--ink) 34%, var(--bg)); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35); }
+  .cap span { display: grid; place-items: center; width: 48px; height: 48px; margin: 0 auto; border-radius: 10px; background: var(--ink); color: var(--bg); font: 600 19px/1 var(--font-display); translate: 0 -5px; transition: translate 0.08s; }
+  .cap:hover span { translate: 0 -4px; } .cap:active span, .cap.down span { translate: 0 2px; }
+
+  /* Widgets */
+  .widgets { position: absolute; inset: 0; z-index: 2; font: 400 13px/1.35 var(--font-display); letter-spacing: -0.01em; }
+  .w { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: calc(var(--ww) * 1%); height: calc(var(--h) * 1%); padding: 16px; border-radius: 18px; background: var(--tile); overflow: hidden; display: flex; flex-direction: column; gap: 5px; opacity: 0; visibility: hidden; translate: calc(var(--dx) * 40px) calc(var(--dy) * 40px); transition: opacity 0.35s, translate 0.6s var(--ease), visibility 0s 0.35s; }
+  .w.in { opacity: 1; visibility: visible; translate: 0; transition: opacity 0.35s, translate 0.6s var(--ease); }
+  [data-v='4'] .w { translate: 0; transition: none; }
+  :is([data-v='5'], [data-v='6'], [data-v='7'], [data-v='8'], [data-v='10'], [data-v='14']) .w { translate: 0; } :is([data-v='5'], [data-v='6']) .w.in { animation: tube 0.7s linear; }
+  @keyframes tube { 0% { opacity: 0; } 15% { opacity: 0.35; } 30% { opacity: 0.1; } 100% { opacity: 1; } }
+  .w small { color: var(--muted); font-size: 12px; } .w b { font-weight: 600; font-size: 16px; } .w span { color: var(--muted); }
+  .music > span { max-width: 55%; }
+  .disc { position: absolute; right: -36px; top: 50%; width: 150px; aspect-ratio: 1; translate: 0 -50%; border-radius: 50%; background: radial-gradient(circle, #111 4%, #d8402c 5% 38%, #0c0c0c 39%); }
+  .chat { justify-content: flex-end; } .chat p { margin: 0; padding: 7px 11px; border-radius: 15px; background: var(--fill-2); align-self: flex-start; } .chat .me { align-self: flex-end; background: #0a6cff; color: #fff; }
+  .todo { justify-content: space-between; } .todo s { color: var(--muted); } .todo span { color: var(--ink); }
+  .pic { padding: 0; } .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .pic em { position: absolute; left: 16px; top: 14px; color: #fff; font: 600 24px/1.05 var(--font-display); }
+  .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; padding: 10px; } .tools span { display: grid; place-items: center; border-radius: 10px; min-height: 0; } .tools svg { width: 20px; }
+  .f1 { justify-content: space-between; padding: 12px; } .f1 b { color: #f0301f; font-size: 21px; line-height: 0.95; } .f1 span { color: var(--ink); font-size: 12px; }
+  .clock { justify-content: center; } .clock b { font-size: 34px; letter-spacing: -0.04em; }
+
+  @media (max-width: 767px) {
+    .bar { flex-wrap: wrap; height: auto; padding: 6px 8px; gap: 0; justify-content: space-between; } .bar button { flex: 0 0 14.28%; justify-content: center; padding: 0; } .bar button[data-pick] span { display: none; } .bar button:is(:nth-of-type(6), :nth-of-type(11)) { margin-left: 0; }
+    .bar p { width: 100%; margin: 4px 0 2px; font-size: 12px; text-align: center; white-space: normal; }
+    .stage { height: auto; min-height: 0; }
+    .wall { height: 70svh; }
+    .center { position: relative; inset: auto; min-height: 74svh; }
+    .ghosts, .marquee { display: none !important; } .cord { left: 84%; height: 24svh; }
+    .ln { display: inline; white-space: normal; }
+    .sub { max-width: 30ch; }
+    .frame { inset: 8% 8px 2%; }
+    .widgets { position: relative; display: none; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px 8px; }
+    .on .widgets, .peek .widgets { display: grid; }
+    .w { position: relative; left: auto; top: auto; width: auto; height: 170px; }
+    .chat, .todo { grid-column: 1 / -1; height: auto; }
+    [data-v='4'] .center { scale: calc(1 - 0.1 * var(--z)); } [data-v='4'] .widgets { scale: calc(1.3 - 0.3 * var(--z)); }
+  }
+  @media (prefers-reduced-motion: reduce) { .hs *, .hs { animation: none !important; transition: none !important; } }
+</style>

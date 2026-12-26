@@ -9,6 +9,8 @@ export const site = {
   resume: 'https://drive.google.com/file/d/1bJl9N0FVKreh15LrT9fJxT6OkN0PfkJg/view?usp=sharing',
   linkedin: 'https://www.linkedin.com/in/atharvawagh/',
   status: 'Open to work',
+  /** AthGPT's AI backend: the deployed Worker's URL (see worker/README.md). Empty = prewritten answers only. */
+  askUrl: '',
 };
 
 export const nav: { label: string; href: string; external?: boolean }[] = [
@@ -33,6 +35,8 @@ export type Featured = {
   company: string;
   title: string;
   year: string;
+  /** Where the work ended up, shown before the year on the home cards. Live = the product is in use today. */
+  status: 'Live' | 'Vision';
   tags: string[];
   cover: string;
   coverBg: string;
@@ -46,6 +50,7 @@ export const featured: Featured[] = [
     company: 'SORCEA LABS',
     title: 'From raw data mess to insights workflow',
     year: '2025',
+    status: 'Vision',
     tags: ['B2B', 'Dashboards'],
     cover: '/images/projects/sorcea.png',
     coverBg: 'linear-gradient(180deg,#f7f7a8 0%,#f3f39a 100%)',
@@ -57,6 +62,7 @@ export const featured: Featured[] = [
     company: 'STEALTH STARTUP - AiBi',
     title: 'From sending dozens of emails to a 3-click workflow',
     year: '2026',
+    status: 'Live',
     tags: ['Shipped', 'B2B', 'SaaS'],
     cover: '/images/projects/aibi.png',
     coverBg: 'linear-gradient(180deg,#b9a2f2 0%,#9b6ee6 100%)',
@@ -68,6 +74,7 @@ export const featured: Featured[] = [
     company: 'ASU NAVIGATOR',
     title: 'From choice overload to personalized recommendations',
     year: '2025',
+    status: 'Live',
     tags: ['B2C', 'AI workflow', 'Shipped'],
     cover: '/images/projects/careercatalyst.png',
     coverBg: 'linear-gradient(180deg,#e0607e 0%,#b8324f 100%)',
@@ -79,6 +86,7 @@ export const featured: Featured[] = [
     company: 'ARIZONA WATER CHATBOT',
     title: 'From complex water data to clear answers',
     year: '2024',
+    status: 'Live',
     tags: ['AI', 'Research', 'Redesign'],
     cover: '/images/projects/azwater.png',
     coverBg: 'linear-gradient(180deg,#5d8ff0 0%,#2f5fd3 100%)',
@@ -108,7 +116,7 @@ export const others: Other[] = [
     external: true,
     title: 'AMA Phoenix Website Redesign',
     subtitle: 'Giving careers a place in the menu',
-    tag: 'B2C',
+    tag: 'Client work',
     cover: '/images/projects/ama.png',
   },
   {

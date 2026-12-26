@@ -10,6 +10,7 @@
 // NDA: keep all wording in this markup, never in the script or styles.
 import '../../../styles/aibi-walk.css';
 import SkynControls from '../SkynControls.astro';
+import MacBar from '../MacBar.astro';
 import send from '../../../assets/aibi/ui/send.svg';
 
 const YES = 'Yes, I am independent', NO = 'No, I have a conflict';
@@ -57,6 +58,7 @@ const flow = [
   <SkynControls flow={flow.map(({ title, text }) => ({ title, text }))} />
   <div class="sk">
     <div class="frame">
+      <MacBar app="AiBi" />
       <div class="win" data-flow-screen role="img" aria-label={flow[0].alt}>
         {flow.map((f, k) => (
           <div class:list={['pane', { on: k === 0 }]} data-flow-panel={k} data-play={JSON.stringify(f.play)} data-alt={f.alt} aria-hidden="true">

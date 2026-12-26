@@ -9,6 +9,7 @@
 // NDA: keep all wording in this markup, never in the script or styles.
 import '../../../styles/aibi-walk.css';
 import SkynControls from '../SkynControls.astro';
+import MacBar from '../MacBar.astro';
 import search from '../../../assets/aibi/ui/search.svg';
 import notif from '../../../assets/aibi/ui/notif.svg';
 import translate from '../../../assets/aibi/ui/translate.svg';
@@ -88,6 +89,7 @@ const flow: Chapter[] = [
   <SkynControls flow={flow.map(({ title, text }) => ({ title, text }))} />
   <div class="sk">
     <div class="frame">
+      <MacBar app="AiBi" />
       <div class="win" data-flow-screen role="img" aria-label={flow[0].alt}>
         {flow.map((f, k) => {
           const here = f.kind === 'letter' ? 2 : f.kind === 'declare' ? 1 : 0;

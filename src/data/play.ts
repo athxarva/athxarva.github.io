@@ -2,6 +2,7 @@
 // The wall is one bento: a grid of small squares, 16 across (12 on tablets). `at` places a piece
 // on it (`mid` on tablets), and the pieces must tile the grid with no holes. List them roughly top to bottom: phones, the viewer and
 // the Tab key use this order.
+import { site } from './site';
 
 export type PlayItem = {
   id: string;
@@ -142,8 +143,8 @@ export const play: PlayItem[] = [
   {
     id: 'athgpt',
     title: 'AthGPT',
-    note: 'Prewritten answers about me, on the Work page',
-    alt: 'AthGPT, a small set of prewritten answers: the question “How do you work with engineers?” is picked and its answer types itself out',
+    note: site.askUrl ? 'Ask about my work, on the Work page' : 'Prewritten answers about me, on the Work page',
+    alt: 'AthGPT, a chat that answers with things I wrote: the question “How do you work with engineers?” is picked and its answer types itself out',
     at: [1, 11, 4, 4],
     mid: [1, 11, 4, 4],
     phone: '1 / 1',
