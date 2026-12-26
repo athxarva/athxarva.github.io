@@ -6,7 +6,7 @@ export const site = {
   fullName: 'Atharva Wagh',
   title: 'Atharva Portfolio',
   email: 'a3wagh@gmail.com',
-  resume: 'https://drive.google.com/file/d/1bJl9N0FVKreh15LrT9fJxT6OkN0PfkJg/view?usp=sharing',
+  resume: 'https://drive.google.com/file/d/1_zVXmJIU2yx_5KKRmKuhNGe4nPszH5Fq/view?usp=sharing',
   linkedin: 'https://www.linkedin.com/in/atharvawagh/',
   status: 'Open to work',
   /** AthGPT's AI backend: the deployed Worker's URL (see worker/README.md). Empty = prewritten answers only. */
