@@ -3,14 +3,12 @@
 
 export const sorceaSections = [
   { id: 'overview', label: 'Overview' },
-  { id: 'research', label: 'Research', h: 'First: who would use it, and what got in their way?' },
-  { id: 'v1', label: 'Version 1', h: 'Our first instinct: simplify it with a guided wizard.' },
-  { id: 'v1-feedback', label: 'What testing showed', h: 'Testing showed simplicity had become a constraint.' },
-  { id: 'v2', label: 'Version 2', h: 'V2 worked, but it still wasn’t ready to ship.' },
-  { id: 'v2-feedback', label: 'Feedback and changes', h: 'Feedback and changes.' },
+  { id: 'research', label: 'Research', h: 'One question took five to seven tools.' },
+  { id: 'v1', label: 'Version 1', h: 'A guided wizard was easy to follow, and too rigid.' },
+  { id: 'v2', label: 'Version 2', h: 'Opening it up worked, but only for experts.' },
   { id: 'data', label: 'Deep dive', h: 'Before designing again, I went back to the data.' },
   { id: 'flow', label: 'The final design', h: 'From a question to a decision, in one place.' },
-  { id: 'results', label: 'Results', h: 'What changed, and what I can’t claim yet.' },
+  { id: 'results', label: 'Results', h: 'What I can’t claim yet, and how I’d find out.' },
 ];
 
 export const sorceaOverview = {
@@ -22,7 +20,7 @@ export const sorceaOverview = {
     ['3', 'versions, each a reaction to the last'],
     ['1.5 months', 'from brief to prototype'],
   ],
-  lead: 'I shipped Sorcea’s skin-scanning app, which grew to 3,000+ monthly users. Investors cared about its data more than the app. This page is about Skyn, my prototype of a platform that would let beauty brands use that data.',
+  lead: 'I shipped Sorcea’s skin-scanning app, which grew to 3,000+ monthly users. Investors cared more about its data. Skyn is my prototype of a way for beauty brands to use it.',
   meta: [
     ['Role', 'Product designer'],
     ['Timeline', '1.5 months'],
@@ -33,12 +31,12 @@ export const sorceaOverview = {
 
 // Opening story: two steps on one pinned stage.
 export const sorceaStory = [
-  { label: 'The opportunity', setup: 'Investors and customers kept asking about the app’s data.', lead: 'The data could be', hl: 'the product.', detail: 'Skin type · tone · goals · ratings · reviews' },
-  { label: 'The ask', setup: 'So the founders came to me with a brief.', lead: 'Give brands', hl: 'the real data.', detail: 'A working prototype · 1.5 months' },
+  { label: 'The opportunity', lead: 'The data could be', hl: 'the product.' },
+  { label: 'The ask', lead: 'Give brands', hl: 'the real data.' },
 ]
 
 export const sorceaResearch = {
-  lead: 'I started with my own research into how beauty teams work with data. Three kinds of users came up again and again, and they all hit the same walls.',
+  lead: 'Three kinds of users came up again and again, all stuck between a question and an answer.',
   users: [
     { who: 'Brand managers', want: 'Is this trend real, or just noise?', tag: 'Decide' },
     { who: 'Analysts', want: 'Let me get to the raw data and slice it.', tag: 'Dig in' },
@@ -50,11 +48,6 @@ export const sorceaResearch = {
     ['2–3 h', 'to answer one question by hand'],
   ],
   method: 'Estimates from my own research, not from timing people at work. The clock is an illustration.',
-  pains: [
-    { icon: 'check', t: 'Hard to tell if a trend was real' },
-    { icon: 'layers', t: 'So much data that decisions stalled' },
-    { icon: 'steps', t: 'Too many steps from question to answer' },
-  ],
   them: 'Spate, Trendalytics, NIQ, Circana, Launchmetrics',
   rows: [
     ['Data sources', 'Spread across sources', 'One dataset Sorcea collects itself'],
@@ -63,19 +56,14 @@ export const sorceaResearch = {
     ['Charts', 'Pretty, but you can’t act on them', 'Charts you can click into'],
     ['Built for', 'Data analysts', 'Anyone on the team'],
   ],
-  takeaway: ['The tools they had were built for data people, and polished in ways that didn’t help anyone decide.', 'So the MVP had one job: one place, one source, and a short path from question to answer.'],
 };
 
 // The prototypes themselves, with their steps and captions, live in components/case/SkynRedraw.astro and SkynFinalRedraw.astro.
 export const sorceaV1 = {
-  lead: 'We took the filters people asked for most and turned them into a step-by-step flow. Clean, structured, hard to get lost in. Here’s the prototype we tested, redrawn.',
+  lead: 'The most-requested filters, one step at a time. A tree test and early feedback showed analysts wanted to see the data first and move around in it.',
 };
 
 export const sorceaV1Feedback = {
-  leads: [
-    'The MVP was easy to follow, but too rigid for how analysts actually worked. A tree test and early customer feedback showed they needed to move between demographics, combine filters, and get to raw data when they needed it.',
-    'For V2, we opened the flow up for flexibility and control, without bringing back the complexity we’d just removed.',
-  ],
   expected: ['Open Skyn', 'Create project', 'Apply preset filters', 'Analyze trends', 'Insights'],
   actual: {
     start: ['Open Skyn', 'Choose dataset', 'Explore the dataset'],
@@ -85,31 +73,22 @@ export const sorceaV1Feedback = {
 };
 
 export const sorceaV2 = {
-  lead: 'V2 dropped the steps. You land on the data, with filters, views and table controls one click away.',
-  after: 'Users liked the extra control, and stakeholders were happy to move to launch. But deeper testing showed it worked for power users, not yet for everyone else.',
-  turn: 'The question changed from “Does this work?” to “Can this work beyond experts?”',
+  lead: 'You land on the data, with filters and views one click away. It worked for power users. Newer ones wanted major changes, so I changed the structure instead of adding features.',
 };
 
 export const sorceaV2Feedback = {
-  // 15–20 people every other week (confirmed by Atharva, 23 Dec 2026). The original page's percentages had no method, so these stay in words.
-  stats: [
-    ['Hidden filters', 'Most testers missed key filters buried in dropdowns'],
-    ['Numbered products', 'Most expected product names, not internal numbers'],
-    ['Newer users', 'Most wanted major changes before they could use it'],
-  ],
-  testers: { n: '15–20 people every other week', note: 'Analysts, data scientists and other stakeholders from the beauty brands we were pitching to.' },
+  // 15–20 people every other week (confirmed by Atharva, 23 Dec 2026). The original page's percentages had no method, so they stay out.
+  testers: { n: '15–20 people every other week', note: 'Analysts, data scientists and others from the brands we were pitching to.' },
   // Each control that failed, and what replaced it (drawn in components/case/SkynFixes.astro).
   notes: [
-    { text: 'Filters were the most-used part, but they hid inside a dropdown.', fix: 'Always open in a sidebar.' },
-    { text: 'Developers couldn’t tell views from filters. They did almost the same thing.', fix: 'Each table control says what it does.' },
-    { text: 'Products were numbered, not named, so product-level analysis was hard.', fix: 'Real names, plus a quiet ID.' },
+    { text: 'Most testers missed the filters inside a dropdown.', fix: 'Always open in a sidebar.' },
+    { text: 'Developers couldn’t tell views from filters.', fix: 'Each table control says what it does.' },
+    { text: 'Nobody knew what “Product 2” was.', fix: 'Real names, plus a quiet ID.' },
   ],
-  font: 'Data entries also moved from Plus Jakarta Sans to Roboto, which reads numbers more evenly.',
-  pivot: ['More control didn’t mean better insights.', 'We had to change the structure, not add features.'],
 };
 
 export const sorceaData = {
-  lead: 'Skyn had started from a real spreadsheet, so I reread its columns. Brands wanted to know about sales. The spreadsheet had none, but it knew what people rated, where they lived and what skin they had.',
+  lead: 'Brands asked about sales. The spreadsheet had none, but it knew what people rated, where they lived and what skin they had.',
   // What brands asked, and the nearest question the columns could answer.
   pairs: [
     { asked: 'What sells best?', missing: 'Units sold', held: 'What do people rate highest?', uses: ['product', 'rating'] },
@@ -124,13 +103,6 @@ export const sorceaData = {
     ['Female', '27', 'Austin', 'Chestnut', 'Mature', 'Even tone', 'Product 7', '4.0'],
     ['Male', '31', 'Seattle', 'Olive', 'Oily', 'Refined pores', 'Product 2', '5.0'],
   ],
-  names: [
-    ['2', 'ILIA', 'Super Serum Skin Tint', '4.6'],
-    ['7', 'The Ordinary', 'Niacinamide 10%', '4.2'],
-    ['12', 'Revlon', 'ColorStay Foundation', '3.9'],
-  ],
-  namesTitle: 'One column still got in the way: products were numbers.',
-  namesText: 'A brand can’t act on “Product 2”, so naming products came before any new feature.',
 };
 
 // Confirmed by Atharva, 23 Dec 2026.
@@ -146,16 +118,11 @@ export const sorceaPushback = {
 };
 
 export const sorceaResults = {
-  stats: [
-    ['5–7 → 1', 'tools for one analysis, if brands bring their questions to Skyn', 'Design target'],
-    ['Always open', 'Filters moved out of a dropdown and into a fixed sidebar'],
-    ['Real names', 'Products went from “Product 2” to a name you can recognise'],
-  ],
   next: [
-    ['Time to an answer', 'Give people the same question twice, once with the tools they use today and once with Skyn, and time both.', 'Half the time'],
-    ['Trust in the answer', 'After each answer, ask how sure they are on a scale of 1 to 7. Then check whether the answer was right.', 'Sure, and right'],
+    ['Time to an answer', 'Time the same question with today’s tools, then with Skyn.', 'Half the time'],
+    ['Trust in the answer', 'Ask how sure they are, 1 to 7. Then check if they were right.', 'Sure, and right'],
   ] as [string, string, string][],
-  note: 'Skyn is a vision. The 3,000+ monthly users are the scanner app’s, not Skyn’s. Versions 1 and 2 were tested with 15–20 people every other week. I have no test, usage or sales numbers for the final design.',
+  note: 'I tested versions 1 and 2. The final design is a vision, with no test, usage or sales numbers. This is the plan I’d run.',
 };
 
 export const sorceaBrief = {

@@ -1,0 +1,117 @@
+/* Shared by every case study: the picture that opens the page, the large screens that speak for
+   themselves, and the fold that keeps supporting evidence one press away. */
+@media (min-width: 900px) {
+  body.case.aibi #overview {
+    padding-top: 0;
+  }
+}
+/* Flush with the top of the page and both vertical lines, with the headline still in the first screen. */
+body.case #overview > [data-media] {
+  height: clamp(280px, 54vh, 560px);
+  margin-top: 0;
+  max-width: none;
+}
+/* Phones: flush with the screen's top and both edges, and only as tall as the picture. */
+@media (max-width: 899px) {
+  body.case.aibi #overview {
+    padding-top: 0;
+  }
+  body.case #overview > [data-media] {
+    height: clamp(230px, 62vw, 480px);
+    margin-left: calc(-1 * var(--gut) - var(--stage-l));
+  }
+}
+body.case .ab-card > :is(.cs-open, .cs-big, .cs-more) {
+  max-width: none;
+}
+
+/* A large screen on the project's colour, no caption. */
+.cs-big {
+  margin: clamp(32px, 4vw, 56px) calc(-1 * var(--gut) - var(--stage-r)) 0 calc(-1 * var(--gut));
+  padding: clamp(24px, 5vw, 72px) clamp(16px, 6vw, 96px);
+  overflow: hidden;
+}
+.cs-big img {
+  display: block;
+  width: 100%;
+  max-width: 1200px;
+  height: auto;
+  margin: 0 auto;
+  border-radius: clamp(6px, 0.8vw, 12px);
+}
+
+@media (max-width: 899px) {
+  .cs-big {
+    margin-left: calc(-1 * var(--gut) - var(--stage-l));
+  }
+  body.case #overview > [data-media] figcaption {
+    right: 10px;
+    bottom: 8px;
+    padding: 3px 8px;
+    font-size: 10px;
+  }
+}
+
+/* "See the evidence": closed until asked for. */
+.cs-more {
+  margin-top: 24px;
+  border-block: 1px solid var(--grid-line);
+}
+.cs-more > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  font-size: 15px;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+}
+.cs-more > summary::-webkit-details-marker {
+  display: none;
+}
+.cs-more > summary::after {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: -4px 4px 0 0;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.cs-more[open] > summary::after {
+  margin-top: 4px;
+  transform: rotate(225deg);
+}
+.cs-more > summary:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.cs-more[open] {
+  padding-bottom: 24px;
+}
+.cs-more > summary + * {
+  margin-top: 4px;
+}
+/* A smaller heading that starts the second half of a section. */
+.cs-sub {
+  margin-top: clamp(40px, 5vw, 64px);
+  max-width: 28em;
+}
+.cs-sub + * {
+  margin-top: 24px;
+}
+.cs-sub h3 {
+  font-size: clamp(19px, 1.7vw, 22px);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.cs-sub p {
+  margin-top: 8px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}

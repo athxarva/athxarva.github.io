@@ -156,58 +156,8 @@ p {
   padding-right: 0.06em;
 }
 
-/* Scroll reveal */
-[data-reveal] {
-  opacity: 0;
-  transform: translateY(28px);
-  transition:
-    opacity 0.8s var(--ease),
-    transform 0.8s var(--ease);
-  transition-delay: var(--d, 0s);
-}
-[data-reveal].in {
-  opacity: 1;
-  transform: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-  [data-reveal] {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-}
-
-/* ── Moving between pages ──
-   The browser keeps a picture of the old page and hands over to the new one: the old page fades and
-   lifts away, the new one rises into place, and the header stays put. Browsers without
-   cross-page view transitions just open the page as usual. */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-}
-::view-transition-old(root) {
-  animation: page-out 0.22s cubic-bezier(0.4, 0, 1, 1) both;
-}
-::view-transition-new(root) {
-  animation: page-in 0.5s 0.12s var(--ease) both;
-}
-::view-transition-group(site-header) {
-  z-index: 1;
-}
-@keyframes page-out {
-  to {
-    opacity: 0;
-    transform: translateY(-12px);
-  }
-}
-@keyframes page-in {
-  from {
-    opacity: 0;
-    transform: translateY(28px);
   }
 }

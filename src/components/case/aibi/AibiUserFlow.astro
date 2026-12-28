@@ -1,0 +1,246 @@
+---
+// The new user flow: five steps across, with two side routes. Someone missing gets a reminder and
+// goes back to answering; a conflict goes to the lead, then on to the letter. Steps that fix
+// something the leads told us carry a "Before" line.
+type Step = { who: string; h: string; t: string; was?: string };
+interface Props { flow: Record<'ask' | 'answer' | 'list' | 'remind' | 'resolve' | 'letter', Step> }
+const { flow } = Astro.props;
+const order = ['ask', 'answer', 'list', 'remind', 'check', 'resolve', 'letter'] as const;
+// What is written on the line into a step.
+const via: Record<string, string> = { remind: 'Someone’s missing', check: 'All in', resolve: 'Yes', letter: 'No' };
+---
+
+<figure class="uf" aria-label="The new user flow. The lead asks the team, each person answers one question, and the lead watches a live list. If someone is missing, AiBi reminds them and they answer. When all answers are in, any conflict goes to the lead to decide. Then the letter fills itself in.">
+  <ol>
+    {order.map((id) => id === 'check' ? (
+      <li class="check">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 1 99 50 50 99 1 50z" /></svg>
+        <b>Any conflict?</b>
+        <span class="via">{via.check}</span>
+      </li>
+    ) : (
+      <li class:list={['step', id, { auto: flow[id].who === 'AiBi' }]}>
+        <span class="who">{flow[id].who}</span>
+        <b>{flow[id].h}</b>
+        <p>{flow[id].t}</p>
+        {flow[id].was && <p class="was"><span>Before</span> {flow[id].was}</p>}
+        {via[id] && <span class="via">{via[id]}</span>}
+        {(id === 'remind' || id === 'resolve') && <span class="back" aria-hidden="true"></span>}
+      </li>
+    ))}
+  </ol>
+</figure>
+
+<style>
+  .uf {
+    --line-c: color-mix(in srgb, var(--brand) 55%, transparent);
+    --gap: 46px;
+    --drop: 64px;
+    margin: 16px 0 0;
+    padding: clamp(20px, 2.6vw, 36px);
+    border-radius: 6px;
+    background: var(--sx-card, #fff);
+  }
+  .uf ol {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--drop) var(--gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .uf li {
+    position: relative;
+    grid-row: 1;
+  }
+  .uf .step {
+    display: flex;
+    flex-direction: column;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .uf .auto {
+    border-color: transparent;
+    background: var(--brand-soft);
+  }
+  .uf b {
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.25;
+  }
+  .uf .who {
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: var(--brand);
+  }
+  .uf p {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .uf .was {
+    margin-top: auto;
+    padding-top: 14px;
+    color: var(--ink);
+  }
+  .uf .was span {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+  .uf .check {
+    display: grid;
+    place-items: center;
+    padding: 0 22%;
+    text-align: center;
+  }
+  .uf .check svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .uf .check path {
+    fill: none;
+    stroke: var(--brand);
+    stroke-width: 1.25;
+    vector-effect: non-scaling-stroke;
+  }
+  .uf .check b {
+    position: relative;
+  }
+
+  .uf .via {
+    position: absolute;
+    font-size: 12px;
+    line-height: 1.3;
+    white-space: nowrap;
+    color: var(--ink-2);
+  }
+  .uf .back {
+    position: absolute;
+    box-sizing: border-box;
+    pointer-events: none;
+  }
+
+  /* Links: ::before is the line into a step, ::after its arrowhead. */
+  .uf li + li::before,
+  .uf li + li::after {
+    content: '';
+    position: absolute;
+    box-sizing: border-box;
+  }
+  .uf li + li::after {
+    width: 7px;
+    height: 7px;
+    border: solid var(--brand);
+    border-width: 1.5px 1.5px 0 0;
+  }
+
+  @media (min-width: 1100px) {
+    .uf .ask { grid-column: 1; }
+    .uf .answer { grid-column: 2; }
+    .uf .list { grid-column: 3; }
+    .uf .check { grid-column: 4; }
+    .uf .letter { grid-column: 5; }
+    .uf .remind { grid-area: 2 / 3; }
+    .uf .resolve { grid-area: 2 / 4; }
+
+    .uf li:is(.answer, .list, .check, .letter)::before {
+      right: 100%;
+      top: 50%;
+      width: calc(var(--gap) - 4px);
+      border-top: 1.5px solid var(--line-c);
+    }
+    .uf li:is(.answer, .list, .check, .letter)::after {
+      right: calc(100% + 4px);
+      top: calc(50% - 3px);
+      transform: rotate(45deg);
+    }
+    .uf li:is(.remind, .resolve)::before {
+      left: 50%;
+      bottom: 100%;
+      height: calc(var(--drop) - 4px);
+      border-left: 1.5px solid var(--line-c);
+    }
+    .uf li:is(.remind, .resolve)::after {
+      left: calc(50% - 3px);
+      bottom: calc(100% + 4px);
+      transform: rotate(135deg);
+    }
+    .uf .via {
+      right: calc(100% + 10px);
+      bottom: calc(50% + 6px);
+    }
+    .uf :is(.remind, .resolve) .via {
+      left: calc(50% + 12px);
+      right: auto;
+      bottom: calc(100% + var(--drop) / 2 - 8px);
+    }
+    /* The ways on: left and up to "Answer", right and up to "Letter". */
+    .uf .back {
+      bottom: 50%;
+      width: calc(50% + var(--gap));
+      height: calc(50% + var(--drop) - 4px);
+      border: solid var(--line-c);
+    }
+    .uf .remind .back {
+      right: 100%;
+      border-width: 0 0 1.5px 1.5px;
+      border-bottom-left-radius: 8px;
+    }
+    .uf .resolve .back {
+      left: 100%;
+      border-width: 0 1.5px 1.5px 0;
+      border-bottom-right-radius: 8px;
+    }
+    .uf .back::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      width: 7px;
+      height: 7px;
+      border: solid var(--brand);
+      border-width: 1.5px 1.5px 0 0;
+      transform: rotate(-45deg);
+    }
+    .uf .remind .back::after { left: -4.5px; }
+    .uf .resolve .back::after { right: -4.5px; }
+  }
+
+  /* Narrow: one column, with the side routes set in beside the main line. */
+  @media (max-width: 1099px) {
+    .uf { --drop: 40px; --in: 40px; }
+    .uf ol { grid-template-columns: minmax(0, 1fr); }
+    .uf li { grid-row: auto; }
+    .uf .was { margin-top: 0; }
+    .uf .was span { display: inline; }
+    .uf .was span::after { content: ':'; }
+    .uf .check { padding: 16px; justify-items: start; border: 1.25px solid var(--brand); border-radius: 8px; }
+    .uf .check svg { display: none; }
+    .uf :is(.remind, .resolve) { margin-left: var(--in); }
+    .uf li + li::before {
+      left: 18px;
+      bottom: 100%;
+      height: calc(var(--drop) - 4px);
+      border-left: 1.5px solid var(--line-c);
+    }
+    .uf li + li::after {
+      left: 15.5px;
+      bottom: calc(100% + 4px);
+      transform: rotate(135deg);
+    }
+    .uf .via { left: 32px; bottom: calc(100% + 11px); }
+    /* The main line runs on past the side route. */
+    .uf .back {
+      left: calc(18px - var(--in));
+      top: calc(-1 * var(--drop));
+      bottom: calc(-1 * var(--drop));
+      border-left: 1.5px solid var(--line-c);
+    }
+  }
+</style>

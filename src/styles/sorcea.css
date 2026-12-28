@@ -19,14 +19,8 @@ body.sorcea {
 body.sorcea #overview {
   display: block;
   min-height: 0;
-  padding-top: clamp(96px, 12vh, 140px);
   padding-bottom: 0;
 }
-.sr-hero-text {
-  max-width: 1180px;
-  padding-right: var(--gut);
-}
-body.sorcea .ab-card > .sr-hero-text,
 body.sorcea .ab-card > .sr-band,
 body.sorcea .ab-card > .sr-paths,
 body.sorcea .ab-card > .sr-fstats,
@@ -36,50 +30,7 @@ body.sorcea .ab-card > .sr-walls,
 body.sorcea .ab-card > .sr-vs {
   max-width: none;
 }
-.sr-eyebrow {
-  font: var(--label); letter-spacing: var(--label-track);
-  color: #5b7a20;
-}
-.sr-h1 {
-  max-width: 14em;
-  margin-top: 18px;
-  text-wrap: balance;
-  font: var(--h1); letter-spacing: var(--h-track);
-}
-.sr-hero-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 40px;
-  margin-top: 28px;
-}
-.sr-hero-lead {
-  max-width: 34em;
-  font-size: clamp(16px, 1.25vw, 18px);
-  line-height: 1.55;
-  color: var(--ink-2);
-}
-.sr-hero-meta {
-  display: grid;
-  grid-template-columns: repeat(4, auto);
-  gap: 28px;
-  margin: 0;
-}
-.sr-hero-meta dt {
-  font: 500 11px/1 var(--mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.sr-hero-meta dd {
-  margin: 8px 0 0;
-  font-size: 14px;
-  white-space: nowrap;
-}
 /* ── Story stage: four steps, one card each. ── */
-.sr-story {
-  height: 380vh;
-}
 .sr-story [data-beat='4'] .s4 {
   opacity: 1;
   transform: none;
@@ -225,9 +176,6 @@ body.sorcea .ab-card > .sr-vs {
 .sr-pivot span { color: var(--ink); }
 
 @media (max-width: 899px) {
-  .sr-hero-row { flex-direction: column; align-items: flex-start; gap: 24px; }
-  .sr-hero-meta { grid-template-columns: 1fr 1fr; gap: 16px 24px; }
-  .sr-hero-meta dd { white-space: normal; }
   body.sorcea #overview { padding-top: 72px; }
   .sr-fstats { grid-template-columns: 1fr; }
 }
@@ -566,3 +514,7 @@ body.sorcea .ab-card > .sr-plan { display: grid; grid-template-columns: 1fr 1fr;
 .sr-plan .goal { margin-top: 18px; color: var(--ink); font-weight: 500; }
 .sr-plan .goal span { margin-right: 10px; color: var(--ink-2); font-weight: 400; }
 @media (max-width: 720px) { body.sorcea .ab-card > .sr-plan { grid-template-columns: 1fr; } }
+
+/* The large screen under the walkthrough. */
+.sr-big { background: linear-gradient(#f3f6a8, var(--lime)); }
+.sr-paths { margin-top: clamp(32px, 4vw, 56px); }

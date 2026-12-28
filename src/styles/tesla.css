@@ -28,20 +28,11 @@ body.tesla .ab-card > :not(.sx-head) { max-width: none; }
 }
 
 /* ── Hero ── */
-body.tesla #overview { display: block; min-height: 0; padding-top: clamp(96px, 12vh, 140px); padding-bottom: 0; }
+body.tesla #overview { display: block; min-height: 0; padding-bottom: 0; }
 @media (min-width: 900px) {
   body.tesla .cs-side { transition: none; }
   body.tesla #overview { margin-left: var(--stage-l); padding-left: var(--gut); }
 }
-.tx-hero-text { max-width: 1180px; padding-right: var(--gut); }
-.tx-eyebrow { font: var(--label); letter-spacing: var(--label-track); color: var(--brand); }
-.tx-h1 { max-width: 15em; margin-top: 18px; text-wrap: balance; font: var(--h1); letter-spacing: var(--h-track); }
-.tx-hero-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; margin-top: 28px; }
-.tx-hero-lead { max-width: 34em; font-size: clamp(16px, 1.25vw, 18px); line-height: 1.55; color: var(--ink-2); }
-.tx-hero-meta { display: grid; grid-template-columns: repeat(2, auto); gap: 20px 32px; margin: 0; }
-.tx-hero-meta dt { font: 500 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-.tx-hero-meta dd { margin: 8px 0 0; font-size: 14px; white-space: nowrap; }
-@media (max-width: 1100px) { .tx-hero-row { flex-direction: column; align-items: flex-start; } }
 .tx-band {
   margin: clamp(40px, 6vh, 64px) calc(-1 * var(--gut) - var(--stage-r)) 0 calc(-1 * var(--gut));
   padding: clamp(28px, 4.5vw, 64px) clamp(20px, 6vw, 96px) 0;
@@ -57,7 +48,6 @@ body.tesla #overview { display: block; min-height: 0; padding-top: clamp(96px, 1
 .tx-browser > .bar span { margin-left: 12px; padding: 3px 12px; border-radius: 6px; background: #fff; color: var(--muted); font: 400 11px/1.4 var(--mono); }
 
 /* ── Story: one configurator card that changes per beat ── */
-.tx-story { height: 380vh; }
 .tx-story .ab-heads { width: min(860px, 92%); }
 .tx-vis { position: relative; width: min(520px, 92%); height: 330px; margin-top: clamp(22px, 4vh, 40px); }
 .tx-cfg { position: relative; padding: 22px; border: 1px solid var(--line); border-radius: 6px; background: #fff; box-shadow: 0 24px 50px -30px rgba(0, 0, 0, 0.45); }
@@ -94,15 +84,13 @@ body.tesla #overview { display: block; min-height: 0; padding-top: clamp(96px, 1
 .tx-methods { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 32px; }
 .tx-methods li { display: grid; gap: 18px; padding: 16px 18px; font-size: 15px; font-weight: 500; }
 .tx-methods span { font: 500 11px/1 var(--mono); color: var(--muted); }
-.tx-plan { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: 12px; margin-top: 12px; }
-.tx-plan > div { padding: 22px; }
-.tx-plan .hyp p:last-child { margin: 12px 0 0; font-size: 19px; line-height: 1.4; letter-spacing: -0.01em; }
+.tx-plan { display: grid; gap: 12px; margin-top: 12px; }
 .tx-plan > ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .tx-plan .scen > li { padding: 22px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
 .tx-plan .scen b { display: block; font-size: 16px; font-weight: 500; line-height: 1.35; }
 .tx-plan .scen ul { display: grid; gap: 8px; margin-top: 14px; }
 .tx-plan .scen ul li { font-size: 14.5px; line-height: 1.4; color: var(--ink-2); }
-@media (max-width: 900px) { .tx-methods { grid-template-columns: repeat(2, 1fr); } .tx-plan { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .tx-methods { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 640px) { .tx-plan > ol { grid-template-columns: 1fr; } }
 
 /* ── Heuristics ── */
@@ -244,4 +232,3 @@ body.tesla #overview { display: block; min-height: 0; padding-top: clamp(96px, 1
 [data-beat='2'] .tx-cfg .avail, [data-beat='3'] .tx-cfg .avail { opacity: 0; }
 body.tesla .ab-card > .mtag { margin: 14px 0 24px; }
 body.tesla .mtag { --brand: #c8102e; }
-@media (max-width: 640px) { .tx-hero-meta dd { white-space: normal; } }

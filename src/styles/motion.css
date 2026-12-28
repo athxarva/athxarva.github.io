@@ -1,0 +1,96 @@
+/* ───────── Moving between pages, and things arriving on them ─────────
+   After ericsin.com. A link fades the old page out, then the new one fades in while the header or
+   the case-study sidebar holds still. On the new page the first things sharpen into place one after
+   another; further down, text rises in and big pictures open from their bottom edge.
+   The waiting state is only ever set by the script in layouts/Base.astro, so without it (or with
+   reduced motion) everything is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+::view-transition {
+  background: var(--bg);
+}
+::view-transition-image-pair(root) {
+  isolation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  animation: page-out 0.28s ease both;
+}
+::view-transition-new(root) {
+  animation: page-in 0.3s 0.24s ease-out both;
+}
+::view-transition-group(site-header),
+::view-transition-group(case-side) {
+  z-index: 1;
+}
+@media (min-width: 900px) {
+  .cs-side {
+    view-transition-name: case-side;
+  }
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ── Arriving ── */
+@keyframes blur-in {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(6px);
+  }
+}
+@keyframes clip-reveal {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes scale-up {
+  from {
+    scale: 1.06;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mo-wait {
+    opacity: 0;
+  }
+  .mo-blur {
+    animation: blur-in 0.7s var(--ease) var(--mo-d, 0ms) backwards;
+  }
+  .mo-rise {
+    animation: rise-in 0.65s var(--ease) var(--mo-d, 0ms) backwards;
+  }
+  .mo-clip {
+    animation: clip-reveal 0.9s var(--ease) var(--mo-d, 0ms) backwards;
+  }
+  .mo-clip :is(img, video) {
+    animation: scale-up 0.9s var(--ease) var(--mo-d, 0ms) backwards;
+  }
+}
+@media print {
+  .mo-wait {
+    opacity: 1;
+  }
+}

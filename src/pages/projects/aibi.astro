@@ -5,9 +5,10 @@ import { Image, Picture } from 'astro:assets';
 import AibiFirst from '../../components/case/aibi/AibiFirst.astro';
 import AibiTries from '../../components/case/aibi/AibiTries.astro';
 import AibiFinal from '../../components/case/aibi/AibiFinal.astro';
+import AibiUserFlow from '../../components/case/aibi/AibiUserFlow.astro';
 import DroppedMock from '../../components/case/aibi/DroppedMock.astro';
 import CaseStudy from '../../layouts/CaseStudy.astro';
-import Glance from '../../components/case/Glance.astro';
+import CaseOpen from '../../components/case/CaseOpen.astro';
 import CaseSidebar from '../../components/case/CaseSidebar.astro';
 import SectionPill from '../../components/case/SectionPill.astro';
 import { aibiSections as sections, aibiOverview as ov, aibiNext, aibiProblem as pb, aibiBefore as bf, aibiBet as bt, aibiFirst as fd } from '../../data/aibi';
@@ -19,9 +20,9 @@ import completedShot from '../../assets/aibi/completed.png';
 
 // Illustrative content for the opening (not real data).
 const steps = [
-  { label: 'The audit', setup: 'Before an audit, everyone on the team signs one form.', lead: 'The form took', hl: 'minutes.', detail: 'Independence declaration · one question' },
-  { label: 'The chase', setup: 'Then someone has to collect every answer.', lead: 'The chasing took', hl: 'days.', detail: 'Emails · calls · tracker sheet v3' },
-  { label: 'With AiBi', setup: 'I put the whole job on one screen.', lead: 'Now it’s', hl: '3 clicks.', detail: 'Send · track · send the letter' },
+  { label: 'The audit', lead: 'The form took', hl: 'minutes.' },
+  { label: 'The chase', lead: 'The chasing took', hl: 'days.' },
+  { label: 'With AiBi', lead: 'Now it’s', hl: '3 clicks.' },
 ];
 const reminders = [
   { day: 'Day 1', text: 'Reminder sent to 6 people' },
@@ -30,14 +31,7 @@ const reminders = [
   { day: 'Day 4', text: 'Still waiting on 3 people', late: true },
 ];
 const pad = (n: number) => String(n).padStart(2, '0');
-// Each section's short paragraph, shown to the right of its title.
-const LEDE: Record<string, { q?: string; p: string[] }> = {
-  problem: { p: pb.leads },
-  before: { p: bf.leads },
-  bet: { p: [bt.hmw] },
-  first: { p: fd.leads },
-  tries: { p: [tr.lead] },
-};
+const H = (id: string) => sections.find((x) => x.id === id)!.h;
 // Line icons for the loop's tools (24×24, stroked).
 const ICONS: Record<string, string> = {ask: `<path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/>`, wait: `<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5 5h14l2 8v6H3v-6z"/>`, chase: `<path d="M4 5h16v10H9l-5 4z"/>`, log: `<path d="M3 4h18v16H3z"/><path d="M3 9h18M3 14h18M9 4v16"/>`};
 // Tool logos for "How it worked". Shared drive has no logo yet, so it keeps a plain folder glyph.
@@ -64,24 +58,17 @@ const FOLDER = '<path d="M3 6.5h5l1.5 1.5H17v7.5H3z"/>';
   <SectionPill name="AiBi" sections={sections.map(({ id, label }) => ({ id, label }))} color="#6a0dad" />
 
   <main class="ab-main">
-    <!-- Overview opens the page, beside the sidebar. The story stage comes in after it. -->
+    <!-- The finished tracker first, then the headline and the details. -->
     <section class="ab-card ab-sec ai-hero" id="overview">
-      <div class="ai-hero-text">
-        <p class="ai-eyebrow">{ov.eyebrow}</p>
-        <h1 class="ai-h1">{ov.h1}</h1>
-        <Glance stats={ov.glance} fit={ov.fit} />
-        <div class="ai-hero-row">
-          <p class="ai-hero-lead">{ov.lead}</p>
-          <dl class="ai-hero-meta">{ov.meta.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-        </div>
-      </div>
-      <figure class="ai-band">
-        <div class="ai-browser">
-          <p class="bar" aria-hidden="true"><i></i><i></i><i></i><span>app.aibi.ai/independence</span></p>
-          <Picture src={completedShot} formats={['avif', 'webp']} fallbackFormat="webp" widths={[800, 1280, 1920]} sizes="(min-width: 1200px) 1000px, 92vw" alt="The finished tracker with everyone answered and the independence letter ready." loading="eager" />
-        </div>
-        <figcaption>{ov.nda}</figcaption>
-      </figure>
+      <CaseOpen eyebrow={ov.eyebrow} title={ov.h1} lead={ov.lead} meta={ov.meta} stats={ov.glance}>
+        <figure class="ai-band mo-clip" data-media>
+          <div class="ai-browser">
+            <p class="bar" aria-hidden="true"><i></i><i></i><i></i><span>app.aibi.ai/independence</span></p>
+            <Picture src={completedShot} formats={['avif', 'webp']} fallbackFormat="webp" widths={[800, 1280, 1920]} sizes="(min-width: 1200px) 1000px, 92vw" alt="The finished tracker with everyone answered and the independence letter ready." loading="eager" />
+          </div>
+          <figcaption>{ov.nda}</figcaption>
+        </figure>
+      </CaseOpen>
     </section>
 
     <!-- Opening: one framed stage, one centred idea per step. Pinned while you scroll. -->
@@ -95,9 +82,7 @@ const FOLDER = '<path d="M3 6.5h5l1.5 1.5H17v7.5H3z"/>';
             {steps.map((s, i) => (
               <div class={`ab-step s${i + 1}`}>
                 <p class="ab-label">{s.label}</p>
-                <p class="ab-setup">{s.setup}</p>
                 <p class="ab-state">{s.lead} <span>{s.hl}</span></p>
-                <p class="ab-detail">{s.detail}</p>
               </div>
             ))}
           </div>
@@ -128,160 +113,173 @@ const FOLDER = '<path d="M3 6.5h5l1.5 1.5H17v7.5H3z"/>';
     </section>
 
 
-    {sections.slice(1).map((s, i) => (
-      <section class:list={['ab-card', 'ab-sec', { dark: s.dark }]} id={s.id}>
-        <header class="sx-head">
-          <div><p class="ab-eyebrow">{pad(i + 1)} · {s.label}</p><h2 class="ab-h">{s.h}</h2></div>
-          {LEDE[s.id] && (
-            <div class="sx-lede">
-              {LEDE[s.id].q && <p class="sx-q">{LEDE[s.id].q}</p>}
-              {LEDE[s.id].p.map((t) => <p>{t}</p>)}
-            </div>
-          )}
-        </header>
-        {s.id === 'problem' ? (
-          <Fragment>
-            <!-- The loop, drawn through the tools the lead actually used. A dot travels
-                 Email → Inbox → Chat and phone → Spreadsheet and back; each lap is a day,
-                 and the tallies in the middle keep climbing until the team is clear. -->
-            <figure class="ab-loop" data-loop data-team={JSON.stringify(pb.team)} data-noise={JSON.stringify(pb.noise)} aria-label="Illustration: one lead emails the team, waits on the inbox, chases by chat and phone, and logs answers in a spreadsheet, lap after lap, for five days until all eight people have answered.">
-              <svg class="ab-loop-path" aria-hidden="true">
-                <path class="track" data-track />
-                <path class="trail" data-trail />
-                <g data-arrows></g>
-                <text class="again" text-anchor="middle" dominant-baseline="middle" data-again>again tomorrow ↺</text>
-                <circle class="dot" r="6" data-dot />
-              </svg>
-              <div class="ab-loop-grid">
-                {pb.stations.map((st, i) => (
-                  <article class:list={['tool', `t-${st.id}`]} data-station={i}>
-                    <header>
-                      <svg viewBox="0 0 24 24" aria-hidden="true" set:html={ICONS[st.id]} />
-                      <span>{st.tool}</span>
-                      <em>{String(i + 1).padStart(2, '0')} {st.step}</em>
-                    </header>
-                    <div class="tool-body" data-body></div>
-                  </article>
-                ))}
-                <div class="hub" data-hub>
-                  <p class="hub-day"><small>Day</small><b data-day>1</b></p>
-                  <p class="hub-status" data-status>0 of {pb.team.length} cleared</p>
-                  <p class="hub-tally"><span><b data-t="emails">0</b>emails</span><span><b data-t="pings">0</b>pings</span><span><b data-t="calls">0</b>calls</span></p>
-                </div>
-              </div>
-              <figcaption>Illustration of a typical week for one audit lead. Names are made up.</figcaption>
-            </figure>
-            <blockquote class="ab-quote">
-              <p>{pb.quote}</p>
-              <cite>{pb.quoteBy}</cite>
-            </blockquote>
-            <p class="ab-eyebrow ab-sub">{pb.painsTitle}</p>
-            <ol class="ab-pains">
-              {pb.pains.map(([h, t], i) => <li><span>{pad(i + 1)}</span><b>{h}</b><p>{t}</p></li>)}
-            </ol>
-          </Fragment>
-        ) : s.id === 'before' ? (
-          <Fragment>
-            <!-- The old workflow as a map: each step, the tools it lived in, and where it broke. -->
-            <figure class="ab-map" aria-label="The old workflow: six steps spread across six tools.">
-              <p class="ab-map-top">
-                <b>{new Set(bf.steps.flatMap((x) => x.tools)).size} tools</b> for one job
-              </p>
-              <ol>
-                {bf.steps.map((x, i) => (
-                  <li>
-                    <span class="n">{pad(i + 1)}</span>
-                    <b>{x.step}</b>
-                    <span class="tools">{x.tools.map((t) => <span class="chip">{TOOL_LOGOS[t] ? <Image src={TOOL_LOGOS[t]} alt="" width={36} height={36} class="logo" /> : <svg class="logo glyph" viewBox="0 0 20 20" aria-hidden="true" set:html={FOLDER} />}{t}</span>)}</span>
-                    <p>{x.broke}</p>
-                  </li>
-                ))}
-              </ol>
-            </figure>
-            <p class="ab-reframe">{bf.reframe[0]} <span>{bf.reframe[1]}</span></p>
-          </Fragment>
-        ) : s.id === 'bet' ? (
-          <Fragment>
-            <!-- Six tools fold into one place: the chips slide into the window when it scrolls into view. -->
-            <figure class="ab-merge" data-merge aria-label="Six separate tools fold into one place with request, track, remind, conflicts and letter.">
-              <ul class="ab-merge-from">
-                {[...new Set(bf.steps.flatMap((x) => x.tools))].map((t, i) => <li style={`--i:${i}`}>{t}</li>)}
-              </ul>
-              <span class="ab-merge-arrow" aria-hidden="true">→</span>
-              <div class="ab-merge-to">
-                <p class="bar"><i></i><i></i><i></i><span>AiBi</span></p>
-                <ul>
-                  {bt.merged.map((m, i) => <li style={`--i:${i}`}><span class="tick" aria-hidden="true"></span>{m}</li>)}
-                </ul>
-              </div>
-            </figure>
-            <p class="ab-eyebrow ab-sub">{bt.heardTitle}</p>
-            <ol class="ab-heard">
-              {bt.heard.map(([h, d]) => (
-                <li>
-                  <p class="q">{h}</p>
-                  <span class="to" aria-hidden="true">→</span>
-                  <p>{d}</p>
-                </li>
-              ))}
-            </ol>
-            <p class="ab-note">{bt.heardNote}</p>
-          </Fragment>
-        ) : s.id === 'first' ? (
-          <Fragment>
-            <AibiFirst />
-            <p class="ab-reframe">{fd.turn[0]} <span>{fd.turn[1]}</span></p>
-          </Fragment>
-        ) : s.id === 'tries' ? (
-          <Fragment>
-            {tr.versions.map((v) => (
-              <Fragment>
-                <p class="ab-try-head"><span class="tag">{v.tag}</span>{v.title}</p>
-                <AibiTries v={v.v} />
-                <ul class="ai-notes" aria-label="My notes on this version">{v.notes.map((n) => <li><b>{n.label}</b>{n.text}</li>)}</ul>
-                <div class="ab-verdict">
-                  <div><p class="ab-eyebrow">What it solved</p><ul class="ok">{v.solved.map((x) => <li>{x}</li>)}</ul></div>
-                  <div><p class="ab-eyebrow">What it didn’t</p><ul class="no">{v.missed.map((x) => <li>{x}</li>)}</ul></div>
-                </div>
-                <p class="ab-heardline"><span>What leads told us</span>{v.heard}</p>
-              </Fragment>
-            ))}
-            <p class="ab-reframe"><span>{tr.turn}</span></p>
-          </Fragment>
-        ) : s.id === 'skipped' ? (
-          <ul class="ab-dropped">
-            {dr.map((d) => (
-              <li>
-                <div class="thumb"><DroppedMock kind={d.mock} /><span class="stamp">Dropped</span></div>
-                <b>{d.h}</b>
-                <p>{d.t}</p>
-              </li>
-            ))}
+    <!-- 01 · The problem. The loop is drawn through the tools the lead used: a dot travels
+         Email → Inbox → Chat and phone → Spreadsheet and back, one lap a day, until the team is clear. -->
+    <section class="ab-card ab-sec" id="problem">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">01 · The problem</p><h2 class="ab-h">{H('problem')}</h2></div>
+        <div class="sx-lede"><p>{pb.lead}</p></div>
+      </header>
+      <figure class="ab-loop" data-loop data-team={JSON.stringify(pb.team)} data-noise={JSON.stringify(pb.noise)} aria-label="Illustration: one lead emails the team, waits on the inbox, chases by chat and phone, and logs answers in a spreadsheet, lap after lap, for five days until all eight people have answered.">
+        <svg class="ab-loop-path" aria-hidden="true">
+          <path class="track" data-track />
+          <path class="trail" data-trail />
+          <g data-arrows></g>
+          <text class="again" text-anchor="middle" dominant-baseline="middle" data-again>again tomorrow ↺</text>
+          <circle class="dot" r="6" data-dot />
+        </svg>
+        <div class="ab-loop-grid">
+          {pb.stations.map((st, i) => (
+            <article class:list={['tool', `t-${st.id}`]} data-station={i}>
+              <header>
+                <svg viewBox="0 0 24 24" aria-hidden="true" set:html={ICONS[st.id]} />
+                <span>{st.tool}</span>
+                <em>{String(i + 1).padStart(2, '0')} {st.step}</em>
+              </header>
+              <div class="tool-body" data-body></div>
+            </article>
+          ))}
+          <div class="hub" data-hub>
+            <p class="hub-day"><small>Day</small><b data-day>1</b></p>
+            <p class="hub-status" data-status>0 of {pb.team.length} cleared</p>
+            <p class="hub-tally"><span><b data-t="emails">0</b>emails</span><span><b data-t="pings">0</b>pings</span><span><b data-t="calls">0</b>calls</span></p>
+          </div>
+        </div>
+        <figcaption>Illustration of a typical week for one audit lead. Names are made up.</figcaption>
+      </figure>
+      <blockquote class="ab-quote">
+        <p>{pb.quote}</p>
+        <cite>{pb.quoteBy}</cite>
+      </blockquote>
+      <p class="ab-eyebrow ab-sub">{pb.painsTitle}</p>
+      <ol class="ab-pains">
+        {pb.pains.map(([h, t], i) => <li><span>{pad(i + 1)}</span><b>{h}</b><p>{t}</p></li>)}
+      </ol>
+    </section>
+
+    <!-- 02 · The old workflow: each step, the tools it lived in, and where it broke. -->
+    <section class="ab-card ab-sec" id="before">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">02 · How it worked</p><h2 class="ab-h">{H('before')}</h2></div>
+        <div class="sx-lede"><p>{bf.lead}</p></div>
+      </header>
+      <figure class="ab-map" aria-label="The old workflow: six steps spread across six tools.">
+        <p class="ab-map-top">
+          <b>{new Set(bf.steps.flatMap((x) => x.tools)).size} tools</b> for one job
+        </p>
+        <ol>
+          {bf.steps.map((x, i) => (
+            <li>
+              <span class="n">{pad(i + 1)}</span>
+              <b>{x.step}</b>
+              <span class="tools">{x.tools.map((t) => <span class="chip">{TOOL_LOGOS[t] ? <Image src={TOOL_LOGOS[t]} alt="" width={36} height={36} class="logo" /> : <svg class="logo glyph" viewBox="0 0 20 20" aria-hidden="true" set:html={FOLDER} />}{t}</span>)}</span>
+              <p>{x.broke}</p>
+            </li>
+          ))}
+        </ol>
+      </figure>
+      <p class="ab-reframe">{bf.reframe[0]} <span>{bf.reframe[1]}</span></p>
+    </section>
+
+    <!-- 03 · The bet: six tools fold into one place, then the flow that replaced them. -->
+    <section class="ab-card ab-sec" id="bet">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">03 · The bet</p><h2 class="ab-h">{H('bet')}</h2></div>
+        <div class="sx-lede"><p>{bt.lead}</p></div>
+      </header>
+      <figure class="ab-merge" data-merge aria-label="Six separate tools fold into one place with request, track, remind, conflicts and letter.">
+        <ul class="ab-merge-from">
+          {[...new Set(bf.steps.flatMap((x) => x.tools))].map((t, i) => <li style={`--i:${i}`}>{t}</li>)}
+        </ul>
+        <span class="ab-merge-arrow" aria-hidden="true">→</span>
+        <div class="ab-merge-to">
+          <p class="bar"><i></i><i></i><i></i><span>AiBi</span></p>
+          <ul>
+            {bt.merged.map((m, i) => <li style={`--i:${i}`}><span class="tick" aria-hidden="true"></span>{m}</li>)}
           </ul>
-        ) : s.id === 'flow' ? (
-          <AibiFinal />
-        ) : s.id === 'principles' ? (
-          <ol class="ab-principles">
-            {pr.map(([h, t], i) => (
-              <li><span class="n">{pad(i + 1)}</span><div><b>{h}</b><p>{t}</p></div></li>
-            ))}
-          </ol>
-        ) : s.id === 'results' ? (
-          <Fragment>
-            <dl class="ab-stats">
-              {rs.stats.map(([n, l]) => <div><dt>{l}</dt><dd>{n}</dd></div>)}
-            </dl>
-            <p class="ab-note">{rs.note}</p>
-            <p class="ab-eyebrow ab-sub">What I’m taking with me</p>
-            <ol class="ab-pains">
-              {rs.learned.map(([h, t], i) => <li><span>{pad(i + 1)}</span><b>{h}</b><p>{t}</p></li>)}
-            </ol>
-          </Fragment>
-        ) : (
-          <div class="ab-todo">Next up</div>
-        )}
-      </section>
-    ))}
+        </div>
+      </figure>
+      <p class="ab-eyebrow ab-sub">{bt.flowTitle}</p>
+      <AibiUserFlow flow={bt.flow} />
+      <p class="ab-note">{bt.flowNote}</p>
+    </section>
+
+    <!-- 04 · First design -->
+    <section class="ab-card ab-sec" id="first">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">04 · First design</p><h2 class="ab-h">{H('first')}</h2></div>
+        <div class="sx-lede"><p>{fd.lead}</p></div>
+      </header>
+      <AibiFirst />
+      <p class="ab-reframe">{fd.turn[0]} <span>{fd.turn[1]}</span></p>
+    </section>
+
+    <!-- 05 · Versions 1 and 2 -->
+    <section class="ab-card ab-sec" id="tries">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">05 · Versions 1 and 2</p><h2 class="ab-h">{H('tries')}</h2></div>
+        <div class="sx-lede"><p>{tr.lead}</p></div>
+      </header>
+      {tr.versions.map((v) => (
+        <Fragment>
+          <p class="ab-try-head"><span class="tag">{v.tag}</span>{v.title}</p>
+          <p class="ai-line">{v.heard}</p>
+          <AibiTries v={v.v} />
+          <div class="ab-verdict">
+            <div><p class="ab-eyebrow">What it solved</p><ul class="ok">{v.solved.map((x) => <li>{x}</li>)}</ul></div>
+            <div><p class="ab-eyebrow">What it didn’t</p><ul class="no">{v.missed.map((x) => <li>{x}</li>)}</ul></div>
+          </div>
+        </Fragment>
+      ))}
+    </section>
+
+    <!-- 06 · What we dropped -->
+    <section class="ab-card ab-sec" id="skipped">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">06 · What we dropped</p><h2 class="ab-h">{H('skipped')}</h2></div>
+      </header>
+      <ul class="ab-dropped">
+        {dr.map((d) => (
+          <li>
+            <div class="thumb"><DroppedMock kind={d.mock} /><span class="stamp">Dropped</span></div>
+            <b>{d.h}</b>
+            <p>{d.t}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- 07 · The flow -->
+    <section class="ab-card ab-sec" id="flow">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">07 · The flow</p><h2 class="ab-h">{H('flow')}</h2></div>
+        <div class="sx-lede"><p>{tr.turn}</p></div>
+      </header>
+      <AibiFinal />
+    </section>
+
+    <!-- 08 · Principles -->
+    <section class="ab-card ab-sec" id="principles">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">08 · Principles</p><h2 class="ab-h">{H('principles')}</h2></div>
+      </header>
+      <ol class="ab-principles">
+        {pr.map(([h, t], i) => (
+          <li><span class="n">{pad(i + 1)}</span><div><b>{h}</b><p>{t}</p></div></li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- 09 · Results -->
+    <section class="ab-card ab-sec" id="results">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow">09 · Results</p><h2 class="ab-h">{H('results')}</h2></div>
+        <div class="sx-lede"><p>{rs.note}</p></div>
+      </header>
+      <ol class="ab-pains">
+        {rs.learned.map(([h, t], i) => <li><span>{pad(i + 1)}</span><b>{h}</b><p>{t}</p></li>)}
+      </ol>
+    </section>
   </main>
 </CaseStudy>
 

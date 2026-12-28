@@ -55,7 +55,7 @@ html.lenis {
    idea per step, one small piece of UI that changes with the story. */
 .ab-story {
   position: relative;
-  height: 380vh;
+  height: 240vh;
 }
 .ab-pin {
   position: sticky;
@@ -878,6 +878,11 @@ body.aibi {
   margin: 16px 0 0;
   padding: 0;
   list-style: none;
+}
+@media (min-width: 761px) {
+  .ab-pains:has(> li:nth-child(2):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .ab-pains li {
   padding-top: 14px;
@@ -2419,24 +2424,12 @@ body.sorcea .sr-path.alt::after { width: calc(100% + 2 * var(--gut) + var(--stag
 
 /* ── AiBi hero: the same shape as every other case study ──
    Eyebrow, headline, glance numbers, lead and details, then the product on a purple band. */
-body.aibi-cs #overview { display: block; min-height: 0; padding-top: clamp(96px, 12vh, 140px); padding-bottom: 0; }
+body.aibi-cs #overview { display: block; min-height: 0; padding-bottom: 0; }
 @media (min-width: 900px) {
   body.aibi-cs .cs-side { transition: none; }
   body.aibi-cs #overview { margin-left: var(--stage-l); padding-left: var(--gut); }
 }
-body.aibi-cs .ab-card > :is(.ai-hero-text, .ai-band) { max-width: none; }
-.ai-hero-text { max-width: 1180px; padding-right: var(--gut); }
-.ai-eyebrow { font: var(--label); letter-spacing: var(--label-track); color: #6a0dad; }
-.ai-h1 { max-width: 14em; margin-top: 18px; text-wrap: balance; font: var(--h1); letter-spacing: var(--h-track); }
-.ai-hero-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; margin-top: 28px; }
-.ai-hero-lead { max-width: 34em; font-size: clamp(16px, 1.25vw, 18px); line-height: 1.55; color: var(--ink-2); }
-.ai-hero-meta { display: grid; grid-template-columns: repeat(4, auto); gap: 28px; margin: 0; }
-.ai-hero-meta dt { font: 500 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-.ai-hero-meta dd { margin: 8px 0 0; font-size: 14px; white-space: nowrap; }
-@media (max-width: 1100px) {
-  .ai-hero-row { flex-direction: column; align-items: flex-start; }
-  .ai-hero-meta { grid-template-columns: repeat(2, auto); }
-}
+body.aibi-cs .ab-card > :is(.ai-band) { max-width: none; }
 .ai-band {
   position: relative;
   margin: clamp(40px, 6vh, 64px) calc(-1 * var(--gut) - var(--stage-r)) 0 calc(-1 * var(--gut));
@@ -2482,3 +2475,4 @@ body.aibi-cs .ab-card > :is(.ai-hero-text, .ai-band) { max-width: none; }
 @media (prefers-reduced-motion: reduce) { .ab-hot::after, .ab-flow-next { animation: none; } .ab-hot { transition: none; } }
 .ab-flow.step-done .ab-flow-hint .you { visibility: hidden; width: 0; padding: 0; margin-right: -10px; }
 .ab-flow-steps .ring .fill { opacity: min(1, calc(var(--p, 0) * 1000)); }
+.ai-line { max-width: 40em; margin: 8px 0 20px; color: var(--ink-2); font-size: 16px; line-height: 1.5; }

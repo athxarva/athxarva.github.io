@@ -1,0 +1,94 @@
+---
+// How every case study opens: the finished work across the top, then the headline on the left
+// with a short intro and the details on the right, then the 60-second version and three numbers.
+// The slot is the picture band, and brings its own look from the project's stylesheet.
+import Brief from './Brief.astro';
+import Glance from './Glance.astro';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  lead: string;
+  meta: string[][];
+  stats: string[][];
+  /** Key for the 60-second version. Leave out both to skip it. */
+  slug?: string;
+  brief?: Omit<Parameters<typeof Brief>[0], 'slug'>;
+}
+const { eyebrow, title, lead, meta, stats, slug, brief } = Astro.props;
+---
+
+<slot />
+<div class="cs-open">
+  <div class="cs-open-row">
+    <div>
+      <p class="cs-open-k mo-blur" style="--mo-d:200ms">{eyebrow}</p>
+      <h1 class="mo-blur" style="--mo-d:260ms">{title}</h1>
+    </div>
+    <div class="cs-open-side">
+      <p class="cs-open-lead mo-blur" style="--mo-d:320ms">{lead}</p>
+      <dl class="mo-blur" style="--mo-d:380ms">{meta.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    </div>
+  </div>
+  {brief && slug && <Brief slug={slug} {...(brief as any)} />}
+  <Glance stats={stats} />
+</div>
+
+<style>
+  .cs-open {
+    max-width: none;
+    padding-top: clamp(28px, 3vw, 44px);
+  }
+  .cs-open-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 28px clamp(32px, 5vw, 80px);
+    align-items: start;
+  }
+  .cs-open-k {
+    font: var(--label);
+    letter-spacing: var(--label-track);
+    color: var(--brand);
+  }
+  h1 {
+    margin-top: 14px;
+    max-width: 14em;
+    font: 500 clamp(32px, 3.3vw, 50px) / 1.06 var(--font-display);
+    letter-spacing: var(--h-track);
+    text-wrap: balance;
+  }
+  .cs-open-side {
+    padding-top: 26px;
+  }
+  .cs-open-lead {
+    max-width: 34em;
+    font-size: clamp(16px, 1.25vw, 18px);
+    line-height: 1.5;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 24px;
+    max-width: 34em;
+    margin: 26px 0 0;
+  }
+  dt {
+    font: 400 13px/1.3 var(--font-display);
+    color: var(--muted);
+  }
+  dd {
+    margin: 3px 0 0;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  @media (max-width: 1100px) {
+    .cs-open-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .cs-open-side {
+      padding-top: 0;
+    }
+  }
+</style>

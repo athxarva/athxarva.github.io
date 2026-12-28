@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import '../styles/motion.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ResumeDialog from '../components/ResumeDialog.astro';
@@ -72,19 +73,47 @@ const {
     {Astro.url.pathname.replace(/\/$/, '') !== site.resume && <ResumeDialog />}
 
     <script>
-      // Fade-up anything marked data-reveal as it enters the viewport.
-      const io = new IntersectionObserver(
-        (entries) => {
-          for (const e of entries) {
-            if (e.isIntersecting) {
-              e.target.classList.add('in');
-              io.unobserve(e.target);
+      // Things further down the page arrive as you reach them (styles/motion.css): text rises in,
+      // [data-media] pictures open from their bottom edge. Whatever is on the first screen comes in
+      // on its own from the stylesheet, so nothing here runs before the first paint.
+      const RISE = [
+        '.ab-sec:not(#overview) > .sx-head > *',
+        '.ab-sec:not(#overview) > :not(.sx-head, [data-media])',
+        '.split .intro > *',
+        '.split .tile',
+        '.ft > *',
+      ].join();
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            let n = 0;
+            for (const e of entries) {
+              const el = e.target as HTMLElement;
+              // Jumped past it (an anchor, or the browser restoring the scroll): just show it.
+              const passed = !e.isIntersecting && e.boundingClientRect.bottom < 0;
+              if (!e.isIntersecting && !passed) continue;
+              io.unobserve(el);
+              el.classList.remove('mo-wait');
+              if (passed) continue;
+              const name = el.matches('[data-media]') ? 'mo-clip' : 'mo-rise';
+              el.style.setProperty('--mo-d', `${Math.min(n++, 4) * 60}ms`);
+              el.classList.add(name);
+              // Clean up, so no filter or clip stays on something sticky or interactive.
+              el.addEventListener('animationend', (ev) => {
+                if (ev.target !== el) return;
+                el.classList.remove(name);
+                el.style.removeProperty('--mo-d');
+              });
             }
-          }
-        },
-        { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
-      );
-      document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+          },
+          { rootMargin: '0px 0px -8% 0px' },
+        );
+        document.querySelectorAll<HTMLElement>(`${RISE}, .ab-sec:not(#overview) > [data-media]`).forEach((el) => {
+          if (el.getBoundingClientRect().top < innerHeight || getComputedStyle(el).animationName !== 'none') return;
+          el.classList.add('mo-wait');
+          io.observe(el);
+        });
+      }
     </script>
   </body>
 </html>

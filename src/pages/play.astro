@@ -192,7 +192,7 @@ const area = ([col, row, w, h]: number[]) => `${row} / ${col} / span ${h} / span
     color: inherit;
     text-align: left;
     cursor: zoom-in;
-    animation: rise 0.8s var(--ease) var(--d) both;
+    animation: blur-in 0.7s var(--ease) var(--d) both;
   }
   .tile:focus-visible {
     outline: 2px solid var(--ink);
@@ -372,12 +372,6 @@ const area = ([col, row, w, h]: number[]) => `${row} / ${col} / span ${h} / span
     outline-offset: 3px;
   }
 
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(14px);
-    }
-  }
   @keyframes fade {
     from {
       opacity: 0;

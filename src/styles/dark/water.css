@@ -59,7 +59,6 @@
 :root[data-theme='dark'] body.sheet.case.water .wt-anno-list li.on,
 :root[data-theme='dark'] body.sheet.case.water .wt-eye,
 :root[data-theme='dark'] body.sheet.case.water .wt-compare,
-:root[data-theme='dark'] body.sheet.case.water .wt-more,
 :root[data-theme='dark'] body.sheet.case.water .wx .ai ol button[aria-pressed='true'] { background: var(--sx-card); }
 :root[data-theme='dark'] body.sheet.case.water .wt-needs li:not(:first-child) { background: var(--sx-card); }
 :root[data-theme='dark'] body.sheet.case.water .wt-needs li:first-child :is(em, span) { color: rgba(255, 255, 255, 0.86); }

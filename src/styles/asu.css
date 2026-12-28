@@ -16,32 +16,15 @@ body.asu {
 .asu ol,
 .asu ul { margin: 0; padding: 0; list-style: none; }
 .asu li::before { content: none; }
-body.asu .ab-card > :is(.as-hero-text, .as-band, .as-pains, .as-strip, .as-tests, .as-rename, .as-learn, .as-who, .as-scale, .as-craft, .as-impact) { max-width: none; }
+body.asu .ab-card > :is(.as-band, .as-pains, .as-strip, .as-tests, .as-rename, .as-learn, .as-who, .as-scale, .as-craft, .as-impact) { max-width: none; }
 .asu picture,
 .asu picture img { display: block; width: 100%; height: auto; }
 
 /* ── Hero ── */
-body.asu #overview { display: block; min-height: 0; padding-top: clamp(96px, 12vh, 140px); padding-bottom: 0; }
+body.asu #overview { display: block; min-height: 0; padding-bottom: 0; }
 @media (min-width: 900px) {
   body.asu .cs-side { transition: none; }
   body.asu #overview { margin-left: var(--stage-l); padding-left: var(--gut); }
-}
-.as-hero-text { max-width: 1180px; padding-right: var(--gut); }
-.as-eyebrow { font: var(--label); letter-spacing: var(--label-track); color: var(--brand); }
-.as-h1 {
-  max-width: 15em;
-  margin-top: 18px;
-  text-wrap: balance;
-  font: var(--h1); letter-spacing: var(--h-track);
-}
-.as-hero-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; margin-top: 28px; }
-.as-hero-lead { max-width: 34em; font-size: clamp(16px, 1.25vw, 18px); line-height: 1.55; color: var(--ink-2); }
-.as-hero-meta { display: grid; grid-template-columns: repeat(4, auto); gap: 28px; margin: 0; }
-.as-hero-meta dt { font: 500 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-.as-hero-meta dd { margin: 8px 0 0; font-size: 14px; white-space: nowrap; }
-@media (max-width: 1100px) {
-  .as-hero-row { flex-direction: column; align-items: flex-start; }
-  .as-hero-meta { grid-template-columns: repeat(2, auto); }
 }
 
 /* Band: the results screen in a browser, the mobile homepage beside it. */
@@ -85,7 +68,6 @@ body.asu #overview { display: block; min-height: 0; padding-top: clamp(96px, 12v
 @media (max-width: 700px) { .as-phone.hero { display: none; } }
 
 /* ── Story: catalog wall → the question → the pathway ── */
-.as-story { height: 380vh; }
 .as-story .ab-heads { width: min(820px, 92%); }
 .as-vis {
   position: relative;

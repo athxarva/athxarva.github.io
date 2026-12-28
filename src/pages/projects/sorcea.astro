@@ -4,17 +4,15 @@
 // noindex until Atharva says otherwise.
 import { Picture } from 'astro:assets';
 import CaseStudy from '../../layouts/CaseStudy.astro';
-import Glance from '../../components/case/Glance.astro';
+import CaseOpen from '../../components/case/CaseOpen.astro';
 import PixelPond from '../../components/case/PixelPond.astro';
 import CaseSidebar from '../../components/case/CaseSidebar.astro';
 import SectionPill from '../../components/case/SectionPill.astro';
 import SkynRedraw from '../../components/case/SkynRedraw.astro';
 import SkynFinalRedraw from '../../components/case/SkynFinalRedraw.astro';
-import Brief from '../../components/case/Brief.astro';
 import MetricTag from '../../components/case/MetricTag.astro';
 import SkynFixes from '../../components/case/SkynFixes.astro';
 import SkynSheet from '../../components/case/SkynSheet.astro';
-import SkynNames from '../../components/case/SkynNames.astro';
 import SkynPushback from '../../components/case/SkynPushback.astro';
 import {
   sorceaSections as sections, sorceaOverview as ov, sorceaResearch as rr, sorceaStory as story, sorceaV1 as v1, sorceaV1Feedback as f1,
@@ -24,6 +22,7 @@ import '../../styles/aibi.css';
 import '../../styles/sorcea.css';
 import '../../styles/dark/sorcea.css';
 import insightsShot from '../../assets/sorcea/skyn-insights.webp';
+import tableShot from '../../assets/sorcea/skyn-table.webp';
 import phoneShot from '../../assets/sorcea/phone-hands.png';
 
 // Line icons for the pills, the pains and the question map (24px grid, stroked).
@@ -48,9 +47,6 @@ const PILL: Record<string, string> = {
 };
 const ico = (k: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k] ?? ''}</svg>`;
 const H = (id: string) => sections.find((s) => s.id === id)!.h;
-const pad = (n: number) => String(n).padStart(2, '0');
-// Screens annotated on the review boards; spots are % of the screenshot.
-const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t}%;width:${w}%;height:${h}%`;
 ---
 
 <CaseStudy title="Sorcea Labs" description="Skyn, a vision for turning a skincare app's data into something beauty brands could decide with." next={sorceaNext} bodyClass="aibi sorcea sheet nav-in" showHeader={false}>
@@ -65,21 +61,13 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
   <SectionPill name="Sorcea" sections={sections.map(({ id, label }) => ({ id, label }))} color="#34505c" />
 
   <main class="ab-main">
-    <!-- Hero, full width: headline left, details under it, Skyn's Insights screen on a lime band. -->
+    <!-- Hero: Skyn's Insights screen on a lime band, then the headline and the details. -->
     <section class="ab-card ab-sec sr-hero" id="overview">
-      <div class="sr-hero-text">
-        <p class="sr-eyebrow">{ov.eyebrow}</p>
-        <h1 class="sr-h1">{ov.h1}</h1>
-        <Brief slug="sorcea" {...sorceaBrief} />
-        <Glance stats={ov.glance} />
-        <div class="sr-hero-row">
-          <p class="sr-hero-lead">{ov.lead}</p>
-          <dl class="sr-hero-meta">{ov.meta.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-        </div>
-      </div>
-      <figure class="sr-band" role="img" aria-label="Skyn’s Insights screen with sample data: four headline numbers, and a chart of the skin tint’s rating by skin type. Dry skin rates it 3.6, the others 4.3 to 4.5.">
-        <div class="sr-band-shot"><Picture src={insightsShot} formats={['avif', 'webp']} fallbackFormat="webp" widths={[900, 1400, 2000, 2480]} sizes="(min-width: 1300px) 1200px, 92vw" alt="" loading="eager" /></div>
-      </figure>
+      <CaseOpen eyebrow={ov.eyebrow} title={ov.h1} lead={ov.lead} meta={ov.meta} stats={ov.glance} slug="sorcea" brief={sorceaBrief}>
+        <figure class="sr-band mo-clip" data-media role="img" aria-label="Skyn’s Insights screen with sample data: four headline numbers, and a chart of the skin tint’s rating by skin type. Dry skin rates it 3.6, the others 4.3 to 4.5.">
+          <div class="sr-band-shot"><Picture src={insightsShot} formats={['avif', 'webp']} fallbackFormat="webp" widths={[900, 1400, 2000, 2480]} sizes="(min-width: 1300px) 1200px, 92vw" alt="" loading="eager" /></div>
+        </figure>
+      </CaseOpen>
     </section>
 
     <!-- Opening story: one pinned stage, two steps. The real app and the data it
@@ -93,9 +81,7 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
             {story.map((s, i) => (
               <div class={`ab-step s${i + 2}`}>
                 <p class="ab-label">{s.label}</p>
-                <p class="ab-setup">{s.setup}</p>
                 <p class="ab-state">{s.lead} <span>{s.hl}</span></p>
-                <p class="ab-detail">{s.detail}</p>
               </div>
             ))}
           </div>
@@ -126,7 +112,7 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
       </div>
     </section>
 
-    <!-- 01 · Research: who, what an analysis cost them, what got in the way, and the tools they had. -->
+    <!-- 01 · Research: who, and what one analysis cost them. -->
     <section class="ab-card ab-sec" id="research">
       <header class="sx-head">
         <div><p class="ab-eyebrow">01 · Research</p><h2 class="ab-h">{H('research')}</h2></div>
@@ -160,43 +146,30 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
           {rr.stats.map(([n, l]) => <div><dd>{n}</dd><dt>{l}</dt></div>)}
         </dl>
       </div>
-
       <MetricTag kind="Research finding" note={rr.method} />
 
-      <p class="ab-eyebrow ab-sub">What got in their way</p>
-      <ol class="sr-walls">
-        {rr.pains.map((p, i) => <li><span class="ic" set:html={ico(p.icon)} /><span class="n">{pad(i + 1)}</span><b>{p.t}</b></li>)}
-      </ol>
-
-      <p class="ab-eyebrow ab-sub">The tools they already had</p>
-      <table class="sr-vs">
-        <thead>
-          <tr><td></td><th scope="col">Their tools<small>{rr.them}</small></th><th scope="col">Skyn<small>What we could do with Sorcea’s own data</small></th></tr>
-        </thead>
-        <tbody>
-          {rr.rows.map(([k, a, b]) => (
-            <tr><th scope="row">{k}</th><td class="them"><span><i set:html={'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /></svg>'} />{a}</span></td><td class="us"><span><i set:html={'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>'} />{b}</span></td></tr>
-          ))}
-        </tbody>
-      </table>
-      <p class="ab-lead sr-take">{rr.takeaway[0]} <b>{rr.takeaway[1]}</b></p>
+      <details class="cs-more">
+        <summary>How the tools they had compare with Skyn</summary>
+        <table class="sr-vs">
+          <thead>
+            <tr><td></td><th scope="col">Their tools<small>{rr.them}</small></th><th scope="col">Skyn<small>What we could do with Sorcea’s own data</small></th></tr>
+          </thead>
+          <tbody>
+            {rr.rows.map(([k, a, b]) => (
+              <tr><th scope="row">{k}</th><td class="them"><span><i set:html={'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /></svg>'} />{a}</span></td><td class="us"><span><i set:html={'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>'} />{b}</span></td></tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
     </section>
 
-    <!-- 02 · Version 1: the prototype, replayed. -->
+    <!-- 02 · Version 1: the prototype, replayed, then the path we expected against the one analysts took. -->
     <section class="ab-card ab-sec" id="v1">
       <header class="sx-head">
         <div><p class="ab-eyebrow">02 · Version 1</p><h2 class="ab-h">{H('v1')}</h2></div>
         <div class="sx-lede"><p>{v1.lead}</p></div>
       </header>
       <SkynRedraw v={1} />
-    </section>
-
-    <!-- 03 · What testing showed: the path we expected vs. the one analysts took, looping. -->
-    <section class="ab-card ab-sec" id="v1-feedback">
-      <header class="sx-head">
-        <div><p class="ab-eyebrow">03 · What testing showed</p><h2 class="ab-h">{H('v1-feedback')}</h2></div>
-        <div class="sx-lede">{f1.leads.map((t) => <p>{t}</p>)}</div>
-      </header>
       <figure class="sr-paths" aria-label="The flow we expected was one straight line. How analysts worked started from the data and branched.">
         <div class="sr-path">
           <p class="k">What we expected</p>
@@ -213,62 +186,46 @@ const spot = (l: number, t: number, w: number, h: number) => `left:${l}%;top:${t
       </figure>
     </section>
 
-    <!-- 04 · Version 2: the prototype, replayed. -->
+    <!-- 03 · Version 2: the prototype, replayed, then each control that failed and what replaced it. -->
     <section class="ab-card ab-sec" id="v2">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">04 · Version 2</p><h2 class="ab-h">{H('v2')}</h2></div>
+        <div><p class="ab-eyebrow">03 · Version 2</p><h2 class="ab-h">{H('v2')}</h2></div>
         <div class="sx-lede"><p>{v2.lead}</p></div>
       </header>
       <SkynRedraw v={2} />
-      <p class="ab-lead">{v2.after}</p>
-      <p class="ab-reframe"><span>{v2.turn}</span></p>
-    </section>
-
-    <!-- 05 · Feedback and changes -->
-    <section class="ab-card ab-sec" id="v2-feedback">
-      <header class="sx-head">
-        <div><p class="ab-eyebrow">05 · Feedback and changes</p><h2 class="ab-h">What deeper testing showed.</h2></div>
-      </header>
-      <dl class="sr-fstats">{f2.stats.map(([n, l]) => <div><dt>{l}</dt><dd>{n}</dd></div>)}</dl>
-      <MetricTag kind="Usability test" n={f2.testers.n} note={f2.testers.note} />
       <SkynFixes />
-      <p class="ab-note">{f2.font}</p>
-      <p class="sr-pivot">{f2.pivot[0]} <span>{f2.pivot[1]}</span></p>
+      <MetricTag kind="Usability test" n={f2.testers.n} note={f2.testers.note} />
     </section>
 
-    <!-- 06 · Deep dive: what brands asked, against the columns we had. -->
+    <!-- 04 · Deep dive: what brands asked, against the columns we had. -->
     <section class="ab-card ab-sec" id="data">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">06 · Deep dive</p><h2 class="ab-h">{H('data')}</h2></div>
+        <div><p class="ab-eyebrow">04 · Deep dive</p><h2 class="ab-h">{H('data')}</h2></div>
         <div class="sx-lede"><p>{dt.lead}</p></div>
       </header>
       <SkynSheet />
-      <header class="sr-sub"><h3>{dt.namesTitle}</h3><p>{dt.namesText}</p></header>
-      <SkynNames />
     </section>
 
-    <!-- 07 · The final design, as a screen recording -->
+    <!-- 05 · The final design, as a screen recording, then one large screen. -->
     <section class="ab-card ab-sec" id="flow">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">07 · The final design</p><h2 class="ab-h">{H('flow')}</h2></div>
-        <div class="sx-lede"><p>V2 gave people access to the data. The final design had to help them decide with it. This follows one question the data can answer: should a brand change its skin tint for dry skin?</p></div>
+        <div><p class="ab-eyebrow">05 · The final design</p><h2 class="ab-h">{H('flow')}</h2></div>
+        <div class="sx-lede"><p>One question, followed to the end: should a brand change its skin tint for dry skin?</p></div>
       </header>
       <SkynFinalRedraw />
-      <p class="ab-note">Redrawn after the project with sample data, and the brands aren’t customers. The skin type comparison and decision window are later ideas, not tested.</p>
-      <header class="sr-sub"><h3>{push.title}</h3><p>{push.ask}</p></header>
+      <p class="ab-note">Redrawn after the project with sample data. The skin type comparison and decision window are later ideas, not tested.</p>
+      <figure class="cs-big sr-big" data-media><Picture src={tableShot} formats={['avif', 'webp']} fallbackFormat="webp" widths={[900, 1400, 2000, 2480]} sizes="(min-width: 1300px) 1200px, 92vw" alt="Skyn’s data table: products with their ratings and reviews, and the filters always open on the left." /></figure>
+      <header class="cs-sub"><h3>{push.title}</h3><p>{push.ask}</p></header>
       <SkynPushback />
     </section>
 
-    <!-- Results -->
+    <!-- 06 · What is known, and how I'd find out the rest. -->
     <section class="ab-card ab-sec" id="results">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">08 · Results</p><h2 class="ab-h">{H('results')}</h2></div>
+        <div><p class="ab-eyebrow">06 · Results</p><h2 class="ab-h">{H('results')}</h2></div>
+        <div class="sx-lede"><p>{rs.note}</p></div>
       </header>
-      <dl class="ab-stats">{rs.stats.map(([n, l, kind]) => <div><dt>{l}{kind && <MetricTag kind={kind as any} />}</dt><dd>{n}</dd></div>)}</dl>
-      <p class="ab-lead">{rs.note}</p>
-      <p class="ab-eyebrow ab-sub">How I’d measure the final design</p>
       <dl class="sr-plan">{rs.next.map(([k, how, goal]) => <div><dt>{k}</dt><dd>{how}</dd><dd class="goal"><span>Target</span>{goal}</dd></div>)}</dl>
-      <MetricTag kind="Design target" note="A plan, not a result. I haven’t run this." />
     </section>
   </main>
 </CaseStudy>

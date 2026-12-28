@@ -4,8 +4,7 @@
 // images from ~/Downloads/Portfolio (Finsync folder, fslf*, fsmf*) in src/assets/finsync/.
 import { Picture } from 'astro:assets';
 import CaseStudy from '../../layouts/CaseStudy.astro';
-import Brief from '../../components/case/Brief.astro';
-import Glance from '../../components/case/Glance.astro';
+import CaseOpen from '../../components/case/CaseOpen.astro';
 import MetricTag from '../../components/case/MetricTag.astro';
 import CaseSidebar from '../../components/case/CaseSidebar.astro';
 import WebToApp from '../../components/case/WebToApp.astro';
@@ -37,18 +36,14 @@ import mSpending from '../../assets/finsync/m-spending.jpg';
 const sections = [
   { id: 'overview', label: 'Overview' },
   { id: 'research', label: 'Research' },
-  { id: 'competitors', label: 'Competitors' },
-  { id: 'lofi', label: 'Low fidelity' },
-  { id: 'feedback', label: 'Feedback' },
+  { id: 'app', label: 'From site to app' },
   { id: 'testing', label: 'Testing' },
   { id: 'final', label: 'Final design' },
   { id: 'style', label: 'Style guide' },
-  { id: 'learnings', label: 'Learnings' },
 ];
 const num = (id: string) => String(sections.findIndex((s) => s.id === id)).padStart(2, '0');
 
 const glance = [['4 → 1', 'apps for spending, cards, splits, stocks', 'Design target'], ['12', 'people interviewed', 'Research finding'], ['7 of 12', 'found splitting costs a chore', 'Research finding']];
-const fit = ['Product designer', 'FinTech concept', 'Research → tested UI'];
 const meta = [
   ['Role', 'Product designer'],
   ['Timeline', 'Aug – Nov 2024'],
@@ -88,7 +83,6 @@ const quant = [
   ['Most', 'switch between 3–5 apps to manage their money'],
   ['Most', 'don’t have a clear view of their monthly spending'],
 ];
-const themes = ['Missed payments', 'Little help with financial literacy', 'Too many investment choices'];
 
 const rivals = ['Splitwise', 'Spendee', 'Chase', 'Robinhood', 'Apple Stocks', 'Finsync'];
 const matrix: [string, number[]][] = [
@@ -98,10 +92,10 @@ const matrix: [string, number[]][] = [
 ];
 
 const tabs = [
-  { id: 'dashboard', label: 'Dashboard', img: dashboard, t: 'Spending, transactions and trends in one view. The first version kept each feature apart, which felt as scattered as the apps it replaced.' },
-  { id: 'cards', label: 'Cards', img: cards, t: 'Every connected card on one dashboard, with balances and transfers.' },
-  { id: 'stocks', label: 'Stocks', img: stocks, t: 'People wanted investments next to spending. Pinned stocks sit up top.' },
-  { id: 'learn', label: 'Learn', img: learn, t: 'Finance basics, from budgeting to investing, for people who asked to learn in the app.' },
+  { id: 'dashboard', label: 'Dashboard', img: dashboard },
+  { id: 'cards', label: 'Cards', img: cards },
+  { id: 'stocks', label: 'Stocks', img: stocks },
+  { id: 'learn', label: 'Learn', img: learn },
 ];
 const phones = [
   [mHome, 'Home'],
@@ -126,12 +120,6 @@ const type = [
   ['$8,235.74', 'Roboto Semibold · 14 (data)', 'font-family:Roboto,sans-serif;font-weight:600;font-size:14px'],
 ];
 
-const learnings = [
-  ['Research early', 'Splits and Pinned stocks came straight from what people said in interviews and tests.'],
-  ['Pivot on feedback', 'Moving from a website to desktop and mobile apps made Finsync easier to use on the go.'],
-  ['Know the market', 'None of the five apps I looked at covered splits, budgets and investments together. That was the gap.'],
-];
-
 const next = [
   { title: 'Tesla Usability Study', kind: 'Coursework', href: '/projects/tesla' },
   { title: 'ASU Navigator', kind: 'AI, B2C', href: '/projects/careercatalyst' },
@@ -150,20 +138,20 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
 
   <main class="ab-main">
     <section class="ab-card ab-sec fs-hero" id="overview">
-      <div class="fs-hero-text">
-        <p class="fs-eyebrow">Concept · FinTech · 2024</p>
-        <h1 class="fs-h1">Spending, cards, splits and stocks in one app, instead of four.</h1>
-        <Brief slug="finsync" {...brief} />
-        <Glance stats={glance} fit={fit} />
-        <div class="fs-hero-row">
-          <p class="fs-hero-lead">Finsync is a finance app concept from my product design course. I researched it, designed it for desktop and mobile, and tested it with real users.</p>
-          <dl class="fs-hero-meta">{meta.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-        </div>
-      </div>
-      <figure class="fs-band" role="img" aria-label="Finsync's desktop dashboard and its mobile home screen.">
-        <div class="fs-window"><Picture {...pic(dashboard, '(min-width: 1200px) 960px, 88vw')} loading="eager" /></div>
-        <div class="fs-phone"><Picture {...pic(mHome, '220px')} loading="eager" /></div>
-      </figure>
+      <CaseOpen
+        eyebrow="Concept · FinTech · 2024"
+        title="Spending, cards, splits and stocks in one app, instead of four."
+        lead="A finance app concept from my product design course. I researched it, designed it for desktop and mobile, and tested it with real users."
+        meta={meta}
+        stats={glance}
+        slug="finsync"
+        brief={brief}
+      >
+        <figure class="fs-band mo-clip" data-media role="img" aria-label="Finsync's desktop dashboard and its mobile home screen.">
+          <div class="fs-window"><Picture {...pic(dashboard, '(min-width: 1200px) 960px, 88vw')} loading="eager" /></div>
+          <div class="fs-phone"><Picture {...pic(mHome, '220px')} loading="eager" /></div>
+        </figure>
+      </CaseOpen>
     </section>
 
     <!-- Story: four apps → time lost switching → one view. -->
@@ -186,11 +174,11 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
       </div>
     </section>
 
-    <!-- 01 · Research -->
+    <!-- Research -->
     <section class="ab-card ab-sec" id="research">
       <header class="sx-head">
         <div><p class="ab-eyebrow">{num('research')} · Research</p><h2 class="ab-h">12 interviews, one pattern: too many apps.</h2></div>
-        <div class="sx-lede"><p>I spoke to 12 people in person, from students to retirees. Market reports backed up what they said: 4 hours a week go to managing money across apps (Plaid), and 43% find juggling 3–4 apps slow and complicated (Aite-Novarica).</p></div>
+        <div class="sx-lede"><p>From students to retirees. Market reports agree: 4 hours a week go to managing money across apps (Plaid), and 43% find juggling them slow and complicated (Aite-Novarica).</p></div>
       </header>
       <div class="fs-research">
         <div class="fs-who">
@@ -201,26 +189,13 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
         <div>
         <ol class="fs-quant">{quant.map(([n, t]) => <li><b>{n}</b><span>{t}</span></li>)}
         </ol>
-        <div class="fs-src"><MetricTag kind="Research finding" n="12 people" note="In-person interviews for a course project. A small group, so read these as a pattern, not a market figure." /></div>
+        <div class="fs-src"><MetricTag kind="Research finding" n="12 people" note="A small group, so a pattern, not a market figure." /></div>
         </div>
       </div>
       <div class="fs-qual">
         <blockquote>“I often miss payments because I forget which account has auto-pay enabled.”</blockquote>
-        <ul>{themes.map((t) => <li>{t}</li>)}</ul>
       </div>
-      <p class="ab-eyebrow fs-sub">Two personas from the interviews</p>
-      <div class="fs-two">
-        <figure><Picture {...pic(sarah, '(min-width: 1100px) 560px, 90vw')} alt="Persona: Sarah D., a sales manager in her late 20s." /></figure>
-        <figure><Picture {...pic(wade, '(min-width: 1100px) 560px, 90vw')} alt="Persona: Wade W." /></figure>
-      </div>
-    </section>
-
-    <!-- 02 · Competitors -->
-    <section class="ab-card ab-sec" id="competitors">
-      <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('competitors')} · Competitors</p><h2 class="ab-h">Each app did part of the job.</h2></div>
-        <div class="sx-lede"><p>I compared five apps on three jobs. Each did one or two of them. None did all three.</p></div>
-      </header>
+      <header class="cs-sub"><h3>None of the five apps I compared did all three jobs.</h3></header>
       <div class="fs-matrix" role="table" aria-label="Feature comparison">
         <div class="r h" role="row"><span role="columnheader"></span>{rivals.map((b, i) => <span role="columnheader" class:list={{ us: i === rivals.length - 1 }}>{b}</span>)}</div>
         {matrix.map(([f, v]) => (
@@ -230,54 +205,55 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
           </div>
         ))}
       </div>
+      <details class="cs-more">
+        <summary>Two personas from the interviews</summary>
+        <div class="fs-two">
+          <figure><Picture {...pic(sarah, '(min-width: 1100px) 560px, 90vw')} alt="Persona: Sarah D., a sales manager in her late 20s." /></figure>
+          <figure><Picture {...pic(wade, '(min-width: 1100px) 560px, 90vw')} alt="Persona: Wade W." /></figure>
+        </div>
+      </details>
     </section>
 
-    <!-- 03 · Low fidelity -->
-    <section class="ab-card ab-sec" id="lofi">
+    <!-- From a website to an app -->
+    <section class="ab-card ab-sec" id="app">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('lofi')} · Low fidelity</p><h2 class="ab-h">It started as a website.</h2></div>
-        <div class="sx-lede"><p>I mapped five areas (Wallet, Cards, Stocks, Splits and Learn) around one dashboard, then wireframed a responsive site.</p></div>
-      </header>
-      <FinFlow />
-      <div class="fs-lofi">
-        <figure><Picture {...pic(lofiDesktop, '(min-width: 1100px) 700px, 70vw')} alt="Low-fi desktop landing page." /><figcaption>Desktop</figcaption></figure>
-        <figure class="m"><Picture {...pic(lofiMobile, '200px')} alt="Low-fi mobile landing page." /><figcaption>Mobile</figcaption></figure>
-      </div>
-    </section>
-
-    <!-- 04 · Feedback -->
-    <section class="ab-card ab-sec" id="feedback">
-      <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('feedback')} · Feedback</p><h2 class="ab-h">From a website to an app.</h2></div>
-        <div class="sx-lede"><p>My professor and peers pushed for something people could use on the go, so Finsync became a desktop and mobile app.</p></div>
+        <div><p class="ab-eyebrow">{num('app')} · From site to app</p><h2 class="ab-h">It started as a website.</h2></div>
+        <div class="sx-lede"><p>My professor and peers pushed for something people could use on the go, so it became a desktop and mobile app.</p></div>
       </header>
       <WebToApp />
+      <details class="cs-more">
+        <summary>The site map and the first wireframes</summary>
+        <FinFlow />
+        <div class="fs-lofi">
+          <figure><Picture {...pic(lofiDesktop, '(min-width: 1100px) 700px, 70vw')} alt="Low-fi desktop landing page." /></figure>
+          <figure class="m"><Picture {...pic(lofiMobile, '200px')} alt="Low-fi mobile landing page." /></figure>
+        </div>
+      </details>
     </section>
 
-    <!-- 05 · Testing -->
+    <!-- Testing -->
     <section class="ab-card ab-sec" id="testing">
       <header class="sx-head">
         <div><p class="ab-eyebrow">{num('testing')} · Testing</p><h2 class="ab-h">Two fixes from watching people use it.</h2></div>
-        <div class="sx-lede"><p>I ran usability tests on the mid-fi app before the final design. This was coursework, so the group was small. It was enough to find problems, not to prove the design works for everyone.</p></div>
+        <div class="sx-lede"><p>A small round on the mid-fi app. Enough to find problems, not to prove it works for everyone.</p></div>
       </header>
       <article class="fs-test">
-        <div class="t"><p class="ab-eyebrow">Insight 1</p><h3>Dates weren’t enough</h3><p>People wanted to dig into spending by more than date. The final filters cover category, transaction type and amount too.</p></div>
-        <figure class="shot"><Picture {...pic(filters, '(min-width: 1100px) 640px, 90vw')} alt="Transaction history with search and a date filter." /><figcaption>Transaction history with a date filter</figcaption></figure>
+        <div class="t"><h3>Dates weren’t enough</h3><p>The final filters cover category, type and amount too.</p></div>
+        <figure class="shot"><Picture {...pic(filters, '(min-width: 1100px) 640px, 90vw')} alt="Transaction history with search and a date filter." /></figure>
       </article>
       <article class="fs-test">
-        <div class="t"><p class="ab-eyebrow">Insight 2</p><h3>Pin the stocks you watch</h3><p>People kept searching for the same stocks. A pinned row keeps favourites one tap away.</p></div>
+        <div class="t"><h3>Pin the stocks you watch</h3><p>People kept searching for the same ones.</p></div>
         <div class="fs-ba">
-          <figure class="shot"><Picture {...pic(beforePinned, '(min-width: 1100px) 320px, 45vw')} alt="Before: top assets chosen by the app." /><figcaption>Before: top assets</figcaption></figure>
-          <figure class="shot"><Picture {...pic(pinned, '(min-width: 1100px) 320px, 45vw')} alt="After: your pinned stocks." /><figcaption>After: your pinned stocks</figcaption></figure>
+          <figure class="shot"><Picture {...pic(beforePinned, '(min-width: 1100px) 320px, 45vw')} alt="Before: top assets chosen by the app." /><figcaption>Before</figcaption></figure>
+          <figure class="shot"><Picture {...pic(pinned, '(min-width: 1100px) 320px, 45vw')} alt="After: your pinned stocks." /><figcaption>After</figcaption></figure>
         </div>
       </article>
     </section>
 
-    <!-- 06 · Final design -->
+    <!-- Final design -->
     <section class="ab-card ab-sec" id="final">
       <header class="sx-head">
         <div><p class="ab-eyebrow">{num('final')} · Final design</p><h2 class="ab-h">One place for all of it.</h2></div>
-        <div class="sx-lede"><p>Pick a screen.</p></div>
       </header>
       <div class="fs-tabs" data-tabs>
         <div class="bar" role="tablist">
@@ -286,17 +262,15 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
         {tabs.map((t, i) => (
           <div class="panel" role="tabpanel" id={`fs-p-${t.id}`} hidden={i !== 0}>
             <div class="screen"><Picture {...pic(t.img, '(min-width: 1200px) 1040px, 92vw')} alt={`Finsync ${t.label}`} /></div>
-            <p>{t.t}</p>
           </div>
         ))}
       </div>
       <div class="fs-phones">
-        <p class="ab-eyebrow">And on a phone</p>
         <ul>{phones.map(([img, label]) => <li><div class="ph"><Picture {...pic(img, '(min-width: 1100px) 170px, 40vw')} alt={`Mobile ${label}`} /></div><span>{label}</span></li>)}</ul>
       </div>
     </section>
 
-    <!-- 07 · Style guide -->
+    <!-- Style guide -->
     <section class="ab-card ab-sec" id="style">
       <header class="sx-head">
         <div><p class="ab-eyebrow">{num('style')} · Style guide</p><h2 class="ab-h">Dark, calm, one blue.</h2></div>
@@ -309,13 +283,6 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
       <figure class="fs-comp"><Picture {...pic(components, '(min-width: 1100px) 1100px, 92vw')} alt="Component sheet: icons, cards, status chips, charts and illustrations." /></figure>
     </section>
 
-    <!-- 08 · Learnings -->
-    <section class="ab-card ab-sec" id="learnings">
-      <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('learnings')} · Learnings</p><h2 class="ab-h">What I’d keep doing.</h2></div>
-      </header>
-      <ol class="fs-learn">{learnings.map(([h, t], i) => <li><span>0{i + 1}</span><b>{h}</b><p>{t}</p></li>)}</ol>
-    </section>
   </main>
 </CaseStudy>
 

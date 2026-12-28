@@ -36,22 +36,10 @@ body.finsync .ab-card > :not(.sx-head) { max-width: none; }
 .finsync article p:not(.ab-eyebrow) { margin: 8px 0 0; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
 
 /* ── Hero ── */
-body.finsync #overview { display: block; min-height: 0; padding-top: clamp(96px, 12vh, 140px); padding-bottom: 0; }
+body.finsync #overview { display: block; min-height: 0; padding-bottom: 0; }
 @media (min-width: 900px) {
   body.finsync .cs-side { transition: none; }
   body.finsync #overview { margin-left: var(--stage-l); padding-left: var(--gut); }
-}
-.fs-hero-text { max-width: 1180px; padding-right: var(--gut); }
-.fs-eyebrow { font: var(--label); letter-spacing: var(--label-track); color: var(--brand); }
-.fs-h1 { max-width: 15em; margin-top: 18px; text-wrap: balance; font: var(--h1); letter-spacing: var(--h-track); }
-.fs-hero-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; margin-top: 28px; }
-.fs-hero-lead { max-width: 34em; font-size: clamp(16px, 1.25vw, 18px); line-height: 1.55; color: var(--ink-2); }
-.fs-hero-meta { display: grid; grid-template-columns: repeat(4, auto); gap: 28px; margin: 0; }
-.fs-hero-meta dt { font: 500 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-.fs-hero-meta dd { margin: 8px 0 0; font-size: 14px; white-space: nowrap; }
-@media (max-width: 1100px) {
-  .fs-hero-row { flex-direction: column; align-items: flex-start; }
-  .fs-hero-meta { grid-template-columns: repeat(2, auto); }
 }
 .fs-band {
   position: relative;
@@ -74,7 +62,6 @@ body.finsync #overview { display: block; min-height: 0; padding-top: clamp(96px,
 @media (max-width: 700px) { .fs-phone { display: none; } }
 
 /* ── Story: four apps → time lost → one view ── */
-.fs-story { height: 380vh; }
 .fs-story .ab-heads { width: min(860px, 92%); }
 .fs-vis { position: relative; width: min(760px, 92%); height: 300px; margin-top: clamp(22px, 4vh, 40px); }
 .fs-apps { position: absolute; inset: 0 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }

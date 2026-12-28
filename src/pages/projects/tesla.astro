@@ -5,8 +5,7 @@
 // low-fi wireframes captured from it, build pages and the "before" frame from ~/Downloads.
 import { Picture } from 'astro:assets';
 import CaseStudy from '../../layouts/CaseStudy.astro';
-import Glance from '../../components/case/Glance.astro';
-import Brief from '../../components/case/Brief.astro';
+import CaseOpen from '../../components/case/CaseOpen.astro';
 import MetricTag from '../../components/case/MetricTag.astro';
 import CaseSidebar from '../../components/case/CaseSidebar.astro';
 import SectionPill from '../../components/case/SectionPill.astro';
@@ -29,11 +28,8 @@ import pFan from '../../assets/tesla/persona-enthusiast.jpg';
 
 const sections = [
   { id: 'overview', label: 'Overview' },
-  { id: 'plan', label: 'Test plan' },
-  { id: 'heuristics', label: 'Heuristic audit' },
-  { id: 'accessibility', label: 'Accessibility' },
+  { id: 'audit', label: 'Audit' },
   { id: 'research', label: 'Survey' },
-  { id: 'personas', label: 'Personas' },
   { id: 'testing', label: 'Usability testing' },
   { id: 'findings', label: 'Problems and fixes' },
   { id: 'iterations', label: 'Iterations' },
@@ -43,7 +39,6 @@ const sections = [
 const num = (id: string) => String(sections.findIndex((s) => s.id === id)).padStart(2, '0');
 
 const glance = [['7', 'people tested on nine tasks'], ['76%', 'of tasks finished on tesla.com', 'Usability test', '7 people'], ['25', 'problems found, each with a fix', 'Usability test', '7 people']];
-const fit = ['Usability study', 'Accessibility audit', 'Prototype of the fixes'];
 const meta = [
   ['Role', 'Usability research, redesign'],
   ['Timeline', 'Aug – Dec 2023'],
@@ -64,7 +59,6 @@ const brief = {
   ] as [string, string][],
 };
 
-const methods = ['Heuristic audit', 'WCAG audit', 'Survey', 'Personas and stories', 'Usability testing'];
 // The tasks after feedback on the first test plan: three scenarios, nine tasks.
 const scenarios: [string, string[]][] = [
   ['You want to buy a Model S', ['Compare it with the Model 3', 'Build it to a given spec', 'Check its availability and price']],
@@ -81,9 +75,9 @@ const heuristics: [string, number][] = [
   ['Aesthetic and minimalist design', 4], ['Match with the real world', 4], ['User control and freedom', 4],
 ];
 const issues = [
-  { s: 1, h: 'Recognition rather than recall', t: 'No history of cars you looked at. To find a build you liked, you have to remember it or sign up to save it.', imgs: [[recog, 'The “Save your design” dialog asks for an email.']] },
-  { s: 2, h: 'Visibility of system status', t: 'Availability is never shown, and the headline price already subtracts estimated gas savings.', imgs: [[vis1, 'Model S “from $71,090” after estimated gas savings.'], [vis2, 'An estimated delivery window, but no stock.']] },
-  { s: 4, h: 'Aesthetic and minimalist design', t: 'Clean, confident and well shot. Car landing pages could balance their white space better.', imgs: [[min1, 'Model S landing page.'], [min2, 'Model X landing page.']] },
+  { s: 1, h: 'Recognition rather than recall', t: 'No history of cars you looked at. Remember your build, or sign up to save it.', imgs: [[recog, 'The “Save your design” dialog asks for an email.']] },
+  { s: 2, h: 'Visibility of system status', t: 'No stock shown, and a price with gas savings already taken off.', imgs: [[vis1, 'Model S “from $71,090” after estimated gas savings.'], [vis2, 'An estimated delivery window, but no stock.']] },
+  { s: 4, h: 'Aesthetic and minimalist design', t: 'Clean, confident and well shot.', imgs: [[min1, 'Model S landing page.'], [min2, 'Model X landing page.']] },
 ] as const;
 
 // Survey results, read off the Google Forms charts (11 responses).
@@ -121,20 +115,17 @@ const personas = [
 // Task performance from the testing sheet: how many of the 7 finished each task.
 const success: [string, number][] = [['Compare models', 7], ['Explore', 7], ['Customise a car', 6], ['Learn more', 6], ['Extra features', 6], ['Find the price', 5], ['Check availability', 4], ['Find cars in stock', 4], ['Get back to a car', 3]];
 const quotes = [
-  'I am afraid to click on order or continue because there is no back button, only the Tesla logo.',
   'Will this be reserved or bought if I add my card? It says estimated delivery.',
   'I had no idea this would be in the inventory.',
-  'Constant videos playing make me feel like a lot is going on at once.',
 ];
 
 const proto =
   'https://www.figma.com/proto/uWeG4TfI0TJJsUI8O4UQH8/Tesla?page-id=0%3A1&node-id=567-736&node-type=instance&viewport=1728%2C-550%2C0.08&t=PtSJuierjkAmGbs5-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=940%3A335&show-proto-sidebar=1';
 
 const learnings = [
-  ['Great UI can hide UX debt', 'The site looks excellent. The heuristics found where it still gets in the way.'],
-  ['Accessibility is a standard', 'WCAG turned “feels fine” into a list: two Level A failures and one AA, on the home page alone.'],
-  ['Watch, don’t ask', 'Everyone praised the design. Watching them showed that only one could finish.'],
-  ['Next time, test the fixes', 'I’d test in rounds, with people outside Tesla’s fans, and run the same nine tasks on the redesign.'],
+  ['Great UI can hide UX debt', 'The site looks excellent, and still gets in the way.'],
+  ['Watch, don’t ask', 'Everyone praised the design. Only one could finish.'],
+  ['Next time, test the fixes', 'I’d run the same nine tasks on the redesign.'],
 ];
 
 const next = [
@@ -155,22 +146,22 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
 
   <main class="ab-main">
     <section class="ab-card ab-sec tx-hero" id="overview">
-      <div class="tx-hero-text">
-        <p class="tx-eyebrow">Usability study · Coursework · 2023</p>
-        <h1 class="tx-h1">Everyone liked how tesla.com looked. Only one person in seven could finish every task.</h1>
-        <Brief slug="tesla" {...brief} />
-        <Glance stats={glance} fit={fit} />
-        <div class="tx-hero-row">
-          <p class="tx-hero-lead">A usability study of tesla.com’s car pages: a heuristic review, an accessibility audit, a survey and tests with 7 people. Then I prototyped a fix for every problem they hit.</p>
-          <dl class="tx-hero-meta">{meta.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-        </div>
-      </div>
-      <figure class="tx-band" role="img" aria-label="The redesigned Model S page: a photo of the car with four tiles below it, Build your own, Available now, Help me choose and Compare Model S.">
-        <div class="tx-browser" aria-hidden="true">
-          <p class="bar"><i></i><i></i><i></i><span>tesla.com/models</span></p>
-          <div class="aibi-walk tw live"><div class="sk"><div class="win"><div class="pane tw-model on"><ModelPage /></div></div></div></div>
-        </div>
-      </figure>
+      <CaseOpen
+        eyebrow="Usability study · Coursework · 2023"
+        title="Everyone liked how tesla.com looked. Only one person in seven could finish every task."
+        lead="I audited tesla.com’s car pages, surveyed buyers and watched 7 people try nine tasks. Then I prototyped a fix for every problem they hit."
+        meta={meta}
+        stats={glance}
+        slug="tesla"
+        brief={brief}
+      >
+        <figure class="tx-band mo-clip" data-media role="img" aria-label="The redesigned Model S page: a photo of the car with four tiles below it, Build your own, Available now, Help me choose and Compare Model S.">
+          <div class="tx-browser" aria-hidden="true">
+            <p class="bar"><i></i><i></i><i></i><span>tesla.com/models</span></p>
+            <div class="aibi-walk tw live"><div class="sk"><div class="win"><div class="pane tw-model on"><ModelPage /></div></div></div></div>
+          </div>
+        </figure>
+      </CaseOpen>
     </section>
 
     <!-- Story: the price you see → the build you lose → the redesign. -->
@@ -201,23 +192,10 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
       </div>
     </section>
 
-    <!-- 01 · Test plan -->
-    <section class="ab-card ab-sec" id="plan">
+    <!-- The audit: heuristics, then accessibility -->
+    <section class="ab-card ab-sec" id="audit">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('plan')} · Test plan</p><h2 class="ab-h">How do you improve something already this good?</h2></div>
-        <div class="sx-lede"><p>Five methods, one question: does tesla.com help people compare and choose the right car?</p></div>
-      </header>
-      <ol class="tx-methods">{methods.map((m, i) => <li><span>0{i + 1}</span>{m}</li>)}</ol>
-      <div class="tx-plan">
-        <div class="hyp"><p class="ab-eyebrow">Hypothesis</p><p>Clearer navigation and more accessible information will help people compare models and pick one that fits their budget and needs.</p></div>
-        <ol class="scen">{scenarios.map(([h, ts]) => <li><b>{h}</b><ul>{ts.map((t) => <li>{t}</li>)}</ul></li>)}</ol>
-      </div>
-    </section>
-
-    <!-- 02 · Heuristic audit -->
-    <section class="ab-card ab-sec" id="heuristics">
-      <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('heuristics')} · Heuristic audit</p><h2 class="ab-h">Beautiful, but it forgets you.</h2></div>
+        <div><p class="ab-eyebrow">{num('audit')} · Audit</p><h2 class="ab-h">Beautiful, but it forgets you.</h2></div>
         <div class="sx-lede"><p>Looks scored well against Nielsen’s 10 heuristics. Remembering you and helping you scored worst.</p></div>
       </header>
       <ul class="tx-heur" aria-label="Rating for each heuristic">
@@ -235,43 +213,38 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
           </article>
         ))}
       </div>
-    </section>
-
-    <!-- 03 · Accessibility -->
-    <section class="ab-card ab-sec" id="accessibility">
-      <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('accessibility')} · Accessibility</p><h2 class="ab-h">The home page didn’t meet Level A.</h2></div>
-        <div class="sx-lede"><p>I logged 31 issues on 10 pages. Checked again against WCAG 2.0, the home page alone fails two Level A criteria and one AA.</p></div>
-      </header>
-      <div class="tx-a11y">
-        <ol class="tx-levels">
-          <li class="first"><b>A</b><span>Not met</span><p>2 criteria failed</p></li>
-          <li><b>AA</b><span>Not met</span><p>1 more failed</p></li>
-          <li><b>AAA</b><span>Not met</span><p>Needs A and AA first</p></li>
-        </ol>
-        <table class="tx-wcag">
-          <caption class="sr-only">WCAG 2.0 findings on the tesla.com home page: failures first, then best practice and one to recheck</caption>
-          <thead><tr><th scope="col">Level</th><th scope="col">Issue</th><th scope="col">Criterion and principle</th></tr></thead>
-          <tbody>
-            <tr class="grp"><th colspan="3" scope="rowgroup">Fails WCAG 2.0</th></tr>
-            {wcagFails.map(([l, i, c, p]) => <tr><td><span class:list={['lv', { aa: l === 'AA' }]}>{l}</span></td><td>{i}</td><td>{c}<small>{p}</small></td></tr>)}
-          </tbody>
-          {wcagOther.map(([group, rows]) => (
+      <details class="cs-more">
+        <summary>The home page also failed WCAG 2.0 Level A. See the accessibility audit</summary>
+        <div class="tx-a11y">
+          <ol class="tx-levels">
+            <li class="first"><b>A</b><span>Not met</span><p>2 criteria failed</p></li>
+            <li><b>AA</b><span>Not met</span><p>1 more failed</p></li>
+            <li><b>AAA</b><span>Not met</span><p>Needs A and AA first</p></li>
+          </ol>
+          <table class="tx-wcag">
+            <caption class="sr-only">WCAG 2.0 findings on the tesla.com home page: failures first, then best practice and one to recheck</caption>
+            <thead><tr><th scope="col">Level</th><th scope="col">Issue</th><th scope="col">Criterion and principle</th></tr></thead>
             <tbody>
-              <tr class="grp"><th colspan="3" scope="rowgroup">{group}</th></tr>
-              {rows.map(([i, why]) => <tr><td><span aria-hidden="true">–</span><span class="sr-only">No level</span></td><td>{i}</td><td>{why}</td></tr>)}
+              <tr class="grp"><th colspan="3" scope="rowgroup">Fails WCAG 2.0</th></tr>
+              {wcagFails.map(([l, i, c, p]) => <tr><td><span class:list={['lv', { aa: l === 'AA' }]}>{l}</span></td><td>{i}</td><td>{c}<small>{p}</small></td></tr>)}
             </tbody>
-          ))}
-        </table>
-      </div>
-      <p class="tx-also"><span>Issues by page</span>{pages.map(([k, n]) => <em>{k} <b>{n}</b></em>)}</p>
+            {wcagOther.map(([group, rows]) => (
+              <tbody>
+                <tr class="grp"><th colspan="3" scope="rowgroup">{group}</th></tr>
+                {rows.map(([i, why]) => <tr><td><span aria-hidden="true">–</span><span class="sr-only">No level</span></td><td>{i}</td><td>{why}</td></tr>)}
+              </tbody>
+            ))}
+          </table>
+        </div>
+        <p class="tx-also"><span>Issues by page</span>{pages.map(([k, n]) => <em>{k} <b>{n}</b></em>)}</p>
+      </details>
     </section>
 
-    <!-- 04 · Survey -->
+    <!-- Survey -->
     <section class="ab-card ab-sec" id="research">
       <header class="sx-head">
         <div><p class="ab-eyebrow">{num('research')} · Survey</p><h2 class="ab-h">Most would still rather buy at a showroom.</h2></div>
-        <div class="sx-lede"><p>A survey of 11 people on how they buy cars and how tesla.com treated them.</p></div>
+        <div class="sx-lede"><p>I asked 11 people how they buy cars, and how tesla.com treated them.</p></div>
       </header>
       <div class="tx-charts" data-charts>
         <figure class="c-pie">
@@ -297,31 +270,26 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
           <p class="key"><span><i class="k1"></i>Strong interest</span><span><i class="k2"></i>Other answers</span></p>
         </figure>
       </div>
-      <MetricTag kind="Research finding" n="11 responses" note="An online survey. Small, so it shows leanings, not what car buyers think in general." />
+      <MetricTag kind="Research finding" n="11 responses" note="Small, so it shows leanings, not what car buyers think in general." />
+      <details class="cs-more">
+        <summary>Meet the buyer, the owner and the enthusiast</summary>
+        <ul class="tx-personas">
+          {personas.map(([img, name, role, story]) => (
+            <li>
+              <figure><Picture {...pic(img, '(min-width: 1100px) 380px, 90vw')} alt={`Persona: ${name}, ${role.toLowerCase()}`} /></figure>
+              <p class="ab-eyebrow">{role} · {name}</p>
+              <p class="story">“{story}”</p>
+            </li>
+          ))}
+        </ul>
+      </details>
     </section>
 
-    <!-- 05 · Personas -->
-    <section class="ab-card ab-sec" id="personas">
-      <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('personas')} · Personas</p><h2 class="ab-h">A buyer, an owner and an enthusiast.</h2></div>
-        <div class="sx-lede"><p>Built from the survey. Each came with a user story we tested against.</p></div>
-      </header>
-      <ul class="tx-personas">
-        {personas.map(([img, name, role, story]) => (
-          <li>
-            <figure><Picture {...pic(img, '(min-width: 1100px) 380px, 90vw')} alt={`Persona: ${name}, ${role.toLowerCase()}`} /></figure>
-            <p class="ab-eyebrow">{role} · {name}</p>
-            <p class="story">“{story}”</p>
-          </li>
-        ))}
-      </ul>
-    </section>
-
-    <!-- 06 · Usability testing -->
+    <!-- Usability testing -->
     <section class="ab-card ab-sec" id="testing">
       <header class="sx-head">
         <div><p class="ab-eyebrow">{num('testing')} · Usability testing</p><h2 class="ab-h">Getting back to a car was the hardest task.</h2></div>
-        <div class="sx-lede"><p>I ran 7 sessions in October 2023, five in person and two online. People thought aloud while I timed tasks and noted where they went.</p></div>
+        <div class="sx-lede"><p>Seven sessions, five in person and two online. People thought aloud while I timed them.</p></div>
       </header>
       <div class="tx-test">
         <ul class="tx-success" aria-label="People who finished each task, out of 7">
@@ -335,9 +303,15 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
       </div>
       <MetricTag kind="Usability test" n="7 people" note="On the live tesla.com, 24–29 October 2023, before the redesign." />
       <ul class="tx-quotes">{quotes.map((q) => <li><p>“{q}”</p></li>)}</ul>
+      <details class="cs-more">
+        <summary>The nine tasks</summary>
+        <div class="tx-plan">
+          <ol class="scen">{scenarios.map(([h, ts]) => <li><b>{h}</b><ul>{ts.map((t) => <li>{t}</li>)}</ul></li>)}</ol>
+        </div>
+      </details>
     </section>
 
-    <!-- 07 · Problems and fixes -->
+    <!-- Problems and fixes -->
     <section class="ab-card ab-sec" id="findings">
       <header class="sx-head">
         <div><p class="ab-eyebrow">{num('findings')} · Problems and fixes</p><h2 class="ab-h">25 problems, and a fix for each.</h2></div>
@@ -346,16 +320,16 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
       <FindingsTable />
     </section>
 
-    <!-- 08 · Iterations -->
+    <!-- Iterations -->
     <section class="ab-card ab-sec" id="iterations">
       <header class="sx-head">
         <div><p class="ab-eyebrow">{num('iterations')} · Iterations</p><h2 class="ab-h">One page, three versions.</h2></div>
-        <div class="sx-lede"><p>How the build page got to the final design. Switch versions and try each one.</p></div>
+        <div class="sx-lede"><p>The build page. Switch versions and try each one.</p></div>
       </header>
       <BuildDemo />
     </section>
 
-    <!-- 09 · Redesign -->
+    <!-- Redesign -->
     <section class="ab-card ab-sec" id="redesign">
       <header class="sx-head">
         <div><p class="ab-eyebrow">{num('redesign')} · Redesign</p><h2 class="ab-h">Every change traces back to a finding.</h2></div>
@@ -364,7 +338,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
       <TeslaWalk />
     </section>
 
-    <!-- 10 · Learnings -->
+    <!-- Learnings -->
     <section class="ab-card ab-sec" id="learnings">
       <header class="sx-head">
         <div><p class="ab-eyebrow">{num('learnings')} · Learnings</p><h2 class="ab-h">Improving something already excellent.</h2></div>

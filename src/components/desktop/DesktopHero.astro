@@ -1,5 +1,5 @@
 ---
-// Homepage hero. It starts quiet: a crooked name patch, the headline and one line on what he does.
+// Homepage hero. It starts quiet: a crooked name patch, the headline and a short intro (who, what, where).
 // Rotating the patch straight (or clicking it) brings in the desktop wallpaper and its widgets and
 // photo tiles. `quiet` on .desk is the closed state; without JavaScript everything simply shows.
 // Working widgets: music player, Pune clock, next F1 race, to-do list. Photos are placeholders
@@ -82,17 +82,18 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
       </div>
     </div>
 
-    <!-- iMessage-style chat: the intro line, sent as texts. -->
+    <!-- iMessage-style chat: the intro under the headline, sent as texts. It is in one place at a time:
+         there while the hero is quiet, here once the widgets are in. Same words, minus the links line: change both. -->
     <div class="w cap chat" style="--i:4" role="group" aria-label="Messages">
       <div class="chat-top"><span class="eyebrow">Messages</span><span class="eyebrow">now</span></div>
-      <div class="thread">
-        <span class="stamp" style="--d:0.6s">Today</span>
-        <p class="msg in" style="--d:0.9s">hey! <span aria-hidden="true">👋</span></p>
-        <p class="msg in tail" style="--d:1.3s">so what do you do?</p>
-        <p class="msg out" style="--d:2s">Product designer for AI products and SaaS workflows</p>
-        <p class="msg out" style="--d:2.5s">MS in HCI from ASU <span aria-hidden="true">🎓</span></p>
-        <p class="msg out tail" style="--d:3s">Based in Pune <span aria-hidden="true">📍</span></p>
-        <span class="delivered" style="--d:3.4s">Delivered</span>
+      <div class="thread" data-thread>
+        <span class="stamp" style="--d:1.2s">Today</span>
+        <p class="msg in" style="--d:1.4s">hey! <span aria-hidden="true">👋</span></p>
+        <p class="msg in tail" style="--d:1.7s">so what do you do?</p>
+        <p class="msg out" style="--d:2.3s">Product designer who builds, specialising in AI products and complex SaaS workflows from 0&nbsp;to&nbsp;1.</p>
+        <p class="msg out" style="--d:2.8s">Most recently at <a href="/projects/sorcea">Sorcea Labs</a> and <a href="/projects/aibi">AiBi</a>.</p>
+        <p class="msg out tail" style="--d:3.3s">Based in Pune and open to roles in India.</p>
+        <span class="delivered" style="--d:3.7s">Delivered</span>
       </div>
     </div>
 
@@ -107,7 +108,14 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
         </span>
       </button>
       <h1 id="desk-title">I take hard problems and hand back easy <span class="serif">screens.</span></h1>
-      <p class="sub">Product designer who builds. AI products and SaaS workflows.</p>
+      <div class="sub" data-sub>
+        <p>
+          <span data-line>Product designer who builds, specialising in AI products and complex SaaS workflows from 0&nbsp;to&nbsp;1.</span>{' '}
+          <span data-line>Most recently at <a href="/projects/sorcea">Sorcea Labs</a> and <a href="/projects/aibi">AiBi</a>.</span>{' '}
+          <span data-line>Based in Pune and open to roles in India.</span>
+        </p>
+        <p><span data-line>See my <a href="#case-studies">work</a>, read more <a href="/about">about me</a>, or <a href={`mailto:${site.email}`}>say hello</a>.</span></p>
+      </div>
       <button class="tidy" type="button" data-tidy>Tidy up</button>
     </div>
 
@@ -298,6 +306,43 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
           .finished.then((a) => { guides.replaceChildren(); a.cancel(); }, () => {});
       };
 
+      // Opening fades the intro out where it stands, a sentence at a time, before the chat types it out;
+      // tidying fades it back in the same way. Then the rest of the headline block glides to its new
+      // place instead of jumping.
+      const sub = desk.querySelector<HTMLElement>('[data-sub]')!;
+      const block = [patch, desk.querySelector<HTMLElement>('#desk-title')!, tidyBtn];
+      const tops = () => block.map((el) => el.offsetTop);
+      const glide = (from: number[], delay = 0) => {
+        if (still) return;
+        block.forEach((el, i) => {
+          const dy = from[i] - el.offsetTop;
+          if (dy) el.animate([{ translate: `0 ${dy}px` }, { translate: '0 0' }], { duration: 650, delay, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+        });
+      };
+      const STEP = 280, FADE = 520; // ms between sentences, ms for each
+      const seen = { opacity: 1, filter: 'blur(0)' }, gone = { opacity: 0, filter: 'blur(3px)' };
+      const lines = (el: HTMLElement, frames: Keyframe[], delay = 0) =>
+        [...el.querySelectorAll('[data-line]')].map((l, i) =>
+          l.animate(frames, { duration: FADE, delay: delay + i * STEP, easing: 'ease-in-out', fill: 'both' }));
+      let ghost: HTMLElement | null = null;
+      /** Fades a copy of the intro in place, as the real one is already out of the layout. Returns how long it takes. */
+      const fadeOut = (at: ReturnType<typeof boxOf>) => {
+        if (still || !at) return 0;
+        const copy = (ghost = sub.cloneNode(true) as HTMLElement);
+        copy.classList.add('leaving');
+        copy.inert = true;
+        copy.setAttribute('aria-hidden', 'true');
+        copy.style.cssText = `left:${at.x}px;top:${at.y}px;width:${at.w}px`;
+        desk.append(copy);
+        const all = lines(copy, [seen, gone]);
+        all.at(-1)!.finished.finally(() => copy.remove()).catch(() => {});
+        return (all.length - 1) * STEP + FADE;
+      };
+      const fadeIn = () => {
+        ghost?.remove();
+        if (!still) lines(sub, [gone, seen], 200).forEach((a) => a.finished.then(() => a.cancel(), () => {}));
+      };
+
       const remember = (open: boolean) => {
         try { sessionStorage.setItem('desk-open', open ? '1' : '0'); } catch {}
       };
@@ -305,18 +350,23 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
         if (!closed()) return;
         hush();
         const focused = patch.matches(':focus-visible');
+        const was = tops(), intro = boxOf(sub);
         desk.classList.remove('quiet');
         lean(0);
         patch.disabled = true;
         if (focused) tidyBtn.focus({ preventScroll: true });
         if (!still) drawGuides();
+        glide(was, Math.max(0, fadeOut(intro) - 150)); // as the last sentence goes
         remember(true);
       };
       const tidy = () => {
         desk.querySelector<HTMLButtonElement>('[data-playing] [data-play]')?.click(); // no music from a hidden player
         guides.getAnimations().forEach((a) => a.cancel());
         guides.replaceChildren();
+        const was = tops();
         desk.classList.add('quiet');
+        glide(was);
+        fadeIn();
         patch.disabled = false;
         lean(LEAN);
         ask();
@@ -380,6 +430,39 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
         lean(0);
         patch.disabled = true;
       }
+    }
+  }
+
+  // ── The chat ── CSS leaves a wrapped bubble as wide as it can be; this trims each one to its longest
+  // line. If the answer doesn't fit, bubbles get wider first, then the question goes.
+  {
+    const thread = document.querySelector<HTMLElement>('[data-thread]');
+    const msgs = thread ? [...thread.querySelectorAll<HTMLElement>('.msg')] : [];
+    const trim = () => {
+      msgs.forEach((m) => (m.style.width = ''));
+      const widths = msgs.map((m) => {
+        const box = m.getBoundingClientRect();
+        if (!box.width) return '';
+        const text = document.createRange();
+        text.selectNodeContents(m);
+        const pad = parseFloat(getComputedStyle(m).paddingLeft) * 2;
+        // The pop-in animation scales the bubble, so undo that.
+        return `${Math.ceil((text.getBoundingClientRect().width * m.offsetWidth) / box.width + pad) + 1}px`;
+      });
+      msgs.forEach((m, i) => (m.style.width = widths[i]));
+    };
+    const fit = () => {
+      if (!thread?.offsetHeight) return;
+      for (const level of ['', 'wide', 'answer']) {
+        thread.dataset.fit = level;
+        trim();
+        const first = msgs.find((m) => m.offsetHeight);
+        if (!first || first.offsetTop >= thread.offsetTop) break;
+      }
+    };
+    if (thread) {
+      new ResizeObserver(fit).observe(thread);
+      document.fonts?.ready.then(fit);
     }
   }
 
@@ -1343,11 +1426,13 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
   }
 
   /* ───── Headline ───── */
+  /* Centred by the auto margins on its first and last child. On short screens it grows up into the
+     empty space above instead of down under the tiles. */
   .head {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-end;
     padding: 8px 4%;
     text-align: center;
   }
@@ -1364,16 +1449,49 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
     letter-spacing: -0.035em;
     text-wrap: balance;
   }
+  /* The 50px is room for the tilt label under the patch; straight, there is no label. */
+  .desk:not(.quiet) .head h1 {
+    margin-top: 24px;
+  }
   .sub {
-    max-width: 44ch;
-    margin: 12px 0 0;
-    font: 400 15px/1.4 var(--font-display);
+    max-width: 50ch;
+    margin: 14px 0 0;
+    font: 400 15px/1.5 var(--font-display);
     letter-spacing: -0.015em;
-    color: var(--muted);
-    text-wrap: balance;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+  /* Open, the intro is in the chat widget. `leaving` is the copy that fades out. */
+  .desk:not(.quiet) .sub:not(:global(.leaving)) {
+    display: none;
+  }
+  .sub:global(.leaving) {
+    position: absolute;
+    z-index: 3;
+    max-width: none;
+    margin: 0;
+    text-align: center;
+    pointer-events: none;
+  }
+  .sub p {
+    margin: 0;
+  }
+  .sub p + p {
+    margin-top: 10px;
+  }
+  .sub a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--muted);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.2s;
+  }
+  .sub a:hover {
+    text-decoration-color: currentColor;
   }
   .tidy {
-    margin-top: 14px;
+    margin: 14px 0 auto;
     padding: 10px 14px;
     border: 0;
     border-radius: 99px;
@@ -1391,6 +1509,7 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
   .patch {
     position: relative;
     width: clamp(128px, min(10.5vw, 19svh), 160px);
+    margin-top: auto;
     padding: 0;
     border: 0;
     background: none;
@@ -1522,6 +1641,7 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
     --in-bg: #e9e9eb;
     --in-ink: #0b0b0b;
     --out-bg: #1a8cff;
+    container: chat / size;
     display: flex;
     flex-direction: column;
     padding: 12px 12px 10px;
@@ -1547,17 +1667,36 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
     justify-content: flex-end;
     gap: 3px;
     min-height: 0;
+    /* Room for the bubble tails, which hang past the sides. */
+    margin: 0 -12px;
+    padding: 0 14px;
     overflow: hidden;
   }
   .msg {
     position: relative;
+    box-sizing: border-box;
     max-width: 82%;
+    text-wrap: balance;
     margin: 0;
     padding: 8px 12px;
     border-radius: 18px;
     font: 400 14px/1.25 var(--font-display);
     letter-spacing: -0.01em;
     animation: msg 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) var(--d) both;
+  }
+  .msg a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+  }
+  .msg a:hover {
+    text-decoration-thickness: 2px;
+  }
+  .msg a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 1px;
+    border-radius: 3px;
   }
   .msg.in {
     align-self: flex-start;
@@ -1619,6 +1758,38 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
     font: 500 10px/1 var(--font-display);
     color: #8e8e93;
     animation: fade 0.3s ease var(--d) both;
+  }
+  /* Short tiles: the answer has to fit whole, so the small talk goes first, then size. */
+  @container chat (max-height: 400px) {
+    .stamp,
+    .msg.in:not(.tail) {
+      display: none;
+    }
+    .msg {
+      max-width: 86%;
+      padding: 6px 11px;
+      border-radius: 16px;
+      font-size: 13px;
+    }
+  }
+  @container chat (max-height: 300px) {
+    .msg {
+      padding: 5px 10px;
+      font-size: 12.5px;
+      line-height: 1.2;
+    }
+    .msg.in.tail {
+      margin-bottom: 5px;
+    }
+    .delivered {
+      display: none;
+    }
+  }
+  .thread:is([data-fit='wide'], [data-fit='answer']) .msg {
+    max-width: 97%;
+  }
+  .thread[data-fit='answer'] .msg.in {
+    display: none;
   }
   @keyframes msg {
     from {
@@ -1997,7 +2168,7 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
       height: auto;
       min-height: 0;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      grid-template-rows: 62svh;
+      grid-template-rows: max(62svh, 460px);
       grid-auto-rows: 150px;
       grid-template-areas:
         'head  head  head  head'
@@ -2015,7 +2186,7 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
       display: block;
     }
     .quiet .head {
-      height: 62svh;
+      height: max(62svh, 460px);
     }
     .quiet .grid > :global(.w) {
       display: none;
@@ -2033,14 +2204,15 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
     }
     .grid {
       grid-template-columns: 1fr 1fr;
-      grid-template-rows: 62svh 176px;
+      grid-template-rows: max(62svh, 460px) 176px;
       grid-auto-rows: 132px;
       grid-template-areas:
         'head  head'
         'music music'
         'clock wx'
-        'cap   tools'
-        'cap   tall'
+        'cap   cap'
+        'cap   cap'
+        'tools tall'
         'todo  tall'
         'todo  work';
     }
@@ -2056,15 +2228,6 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
     }
     .record {
       right: -34%;
-    }
-    /* Short chat on phones: skip the opener, smaller bubbles. */
-    .stamp,
-    .msg.in:not(.tail) {
-      display: none;
-    }
-    .msg {
-      padding: 6px 10px;
-      font-size: 12.5px;
     }
   }
   @media (prefers-reduced-motion: reduce) {
