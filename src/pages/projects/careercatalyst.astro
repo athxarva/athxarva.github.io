@@ -118,17 +118,6 @@ const learnings = [
   ['Names set expectations', '“Pathway Builder” promised new courses. “Navigator” promised directions.'],
 ];
 
-const brief = {
-  problem: 'Employees at partner companies got hundreds of ASU programs and no way to tell which ones led to their goal.',
-  role: 'Product designer, working with product and engineering. Research synthesis, three rounds of concepts, usability testing, the final UI and the illustrations.',
-  outcome: 'It launched on CareerCatalyst in July 2025, free to use. I don’t have post-launch numbers to show here.',
-  tradeoff: 'The editable path in Version 3 was too much to build, so we launched three picks. They’re quick to compare and add, but learners lost the order and the control.',
-  decisions: [
-    ['Ask for less', 'People went back to browsing rather than upload a résumé or link LinkedIn. I took both out and kept the text box.'],
-    ['Keep the goal in view', 'Changing it used to mean starting over. Now goal and background sit above the results, ready to edit.'],
-    ['Explain every pick', 'Learners couldn’t tell if a course fit their goal. Each pick says why on the card.'],
-  ] as [string, string][],
-};
 
 const next = [
   { title: 'Sorcea Labs', kind: 'B2B, Dashboards', href: '/projects/sorcea' },
@@ -156,7 +145,6 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
         meta={meta}
         stats={glance}
         slug="careercatalyst"
-        brief={brief}
       >
         <figure class="as-band mo-clip" data-media role="img" aria-label="Navigator's results on a laptop, and the Navigator box on the CareerCatalyst mobile homepage.">
           <div class="as-browser">
@@ -202,7 +190,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <!-- Research -->
     <section class="ab-card ab-sec" id="research">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('research')} · Research</p><h2 class="ab-h">Everything on offer, and no idea where to start.</h2></div>
+        <div><p class="ab-eyebrow">{num('research')} · Research</p><h2 class="ab-h">Learners had hundreds of programs and didn’t know where to start.</h2></div>
         <div class="sx-lede"><p>Uber flagged it first. Interviews, surveys and a competitor scan all led to three questions.</p></div>
       </header>
       <ol class="as-pains">
@@ -221,7 +209,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <!-- Versions 1 and 2, and what testing changed -->
     <section class="ab-card ab-sec" id="versions">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('versions')} · Early versions</p><h2 class="ab-h">Two early ideas, and both asked for too much.</h2></div>
+        <div><p class="ab-eyebrow">{num('versions')} · Early versions</p><h2 class="ab-h">My first two ideas asked people for too much.</h2></div>
         <div class="sx-lede"><p>One imported your profile. The other walked you through steps on your phone. In testing, people skipped the uploads and got lost going back.</p></div>
       </header>
       <div class="as-early">
@@ -274,7 +262,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <!-- Version 3 -->
     <section class="ab-card ab-sec" id="v3">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('v3')} · Version 3</p><h2 class="ab-h">Pathway Builder: one screen, and a path you can edit.</h2></div>
+        <div><p class="ab-eyebrow">{num('v3')} · Version 3</p><h2 class="ab-h">Version 3 put everything on one screen.</h2></div>
         <div class="sx-lede"><p>The steps became one form. It was too much to build, so three picks launched instead.</p></div>
       </header>
       <ol class="as-strip mocks">
@@ -291,7 +279,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <!-- The final design -->
     <section class="ab-card ab-sec" id="final">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('final')} · The final design</p><h2 class="ab-h">Navigator, live on CareerCatalyst.</h2></div>
+        <div><p class="ab-eyebrow">{num('final')} · The final design</p><h2 class="ab-h">The version that launched picks three programs for you.</h2></div>
         <div class="sx-lede">
           <p>Goal, background, then picks you can rate and buy in one go.</p>
           <p><a class="as-live" href="https://careercatalyst.asu.edu/" target="_blank" rel="noopener">Try it live <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.6" /></svg></a></p>
@@ -310,7 +298,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <!-- Retrospective exploration: one course card you can swap -->
     <section class="ab-card ab-sec" id="next">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('next')} · What I’d design next</p><h2 class="ab-h">Give the picks an order, and let people push back.</h2></div>
+        <div><p class="ab-eyebrow">{num('next')} · What I’d design next</p><h2 class="ab-h">I’d put the picks in order and let people swap them.</h2></div>
         <div class="sx-lede"><p>Each card shows its place in the order and why it’s there. If it’s wrong, say what’s off and swap it.</p></div>
       </header>
       <p class="nx-tag"><b>Retrospective exploration</b> Designed after the project. Not launched, not tested.</p>
@@ -320,7 +308,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <!-- Outcome -->
     <section class="ab-card ab-sec" id="outcome">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('outcome')} · Outcome</p><h2 class="ab-h">Launched in July 2025, free to use.</h2></div>
+        <div><p class="ab-eyebrow">{num('outcome')} · Outcome</p><h2 class="ab-h">It launched in July 2025, and it’s free to use.</h2></div>
         <div class="sx-lede"><p>No transcripts, no prerequisites. I don’t have post-launch numbers to show here.</p></div>
       </header>
       <ol class="as-learn">

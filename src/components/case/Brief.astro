@@ -1,34 +1,49 @@
 ---
-// The 60-second version: problem, role, outcome, three decisions and one trade-off,
-// for people who won't scroll the whole case study. A row between the hairlines above the stats, on
-// the same three columns, closed by default. Pressing it unfolds the summary in place. Listen plays a spoken version of about a minute, with or without the dropdown open.
+// The 60-second version of a case study. On the page: a row that opens it, a Listen button, and the
+// three key decisions in plain sight. Opened, it's a small popup over the page: the problem in two
+// sentences, a panel that steps through the decisions with their screens, the facts and the trade-off.
+//
+// It opens at #60-seconds, so the link can be shared, Back closes it, and AiBi's stays behind the
+// page's password. Content: data/quick.ts.
 //
 // Audio: drop a recording at public/audio/brief/<slug>.m4a (or .mp3) and it is used on the next
 // build. Without one, the visitor's own device reads the script in data/briefAudio.ts aloud.
 import { existsSync } from 'node:fs';
+import { Picture } from 'astro:assets';
 import { briefAudio } from '../../data/briefAudio';
+import { quick, type Shot } from '../../data/quick';
 
 interface Props {
-  /** Key for the spoken script and recording. */
   slug: string;
-  problem: string;
-  role: string;
-  outcome: string;
-  decisions: [string, string][];
-  tradeoff: string;
-  /** 'Trade-off' unless the honest answer is a limit on the work. */
-  limitLabel?: string;
 }
-const { slug, problem, role, outcome, decisions, tradeoff, limitLabel = 'Trade-off' } = Astro.props;
+const { slug } = Astro.props;
+const q = quick[slug];
 const script = briefAudio[slug];
 const recording = ['m4a', 'mp3'].map((x) => `/audio/brief/${slug}.${x}`).find((p) => existsSync(`public${p}`));
+const live = Astro.slots.has('live') ? await Astro.slots.render('live') : '';
+
+const pic = (img: ImageMetadata, px: number) => ({
+  src: img, formats: ['avif', 'webp'] as ('avif' | 'webp')[], fallbackFormat: 'webp' as const, loading: 'lazy' as const,
+  widths: [...new Set([480, 800, 1200, 1800, 2600].filter((w) => w < img.width).concat(Math.min(img.width, 2600)))],
+  sizes: `(min-width: 760px) ${Math.round(px)}px, 92vw`,
+});
+// A crop is a window of its own shape, with the whole picture placed behind it.
+function shot({ img, crop = [0, 0, img.width, img.height] }: Shot, of: number) {
+  const [x, y, w, h] = crop;
+  const pc = (n: number) => `${(n * 100).toFixed(3)}%`;
+  return {
+    box: `--r:${(w / h).toFixed(4)};--max:${w}px`,
+    pic: `width:${pc(img.width / w)};left:${pc(-x / w)};top:${pc(-y / h)}`,
+    px: (Math.min(of > 1 ? 360 : 720, 300 * (w / h)) * img.width) / w,
+  };
+}
 ---
 
 <div class="sixty" data-brief>
   <div class="row head" data-controls>
-    <button type="button" class="cell drop" aria-expanded="false" aria-controls="brief-panel" data-drop>
-      <span class="t"><b><span class="clock" aria-hidden="true">🕐</span>Short on time?</b><span class="l">Read the 60-second version</span></span>
-      <span class="ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h10" /><path class="v" d="M8 3v10" /></svg></span>
+    <button type="button" class="cell drop" aria-haspopup="dialog" data-open>
+      <span class="t"><b><span class="clock" aria-hidden="true">🕐</span>Short on time?</b><span class="l">See the 60-second version</span></span>
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M9.500 2.500h4v4M13.500 2.500l-4.500 4.500M6.500 13.500h-4v-4M2.500 13.500l4.500-4.500" /></svg></span>
     </button>
     <button type="button" class="cell listen" aria-label="Listen to the 60-second version" data-listen>
       <span class="t"><b data-listen-label>Listen</b><span class="l">About a minute</span></span>
@@ -40,70 +55,193 @@ const recording = ['m4a', 'mp3'].map((x) => `/audio/brief/${slug}.${x}`).find((p
     <div class="line" aria-hidden="true"><i data-progress></i></div>
     <p class="say" data-say></p>
     <div class="foot">
-      <p data-voice>{recording ? 'I recorded this one.' : 'Read by your device’s voice, from a script I wrote.'}</p>
+      <p>{recording ? 'I recorded this one.' : 'Read by your device’s voice, from a script I wrote.'}</p>
       <button type="button" data-stop>Stop</button>
     </div>
   </div>
 
-  <div class="fold" id="brief-panel" data-panel inert>
-    <div class="in">
-      <dl class="row">
-        <div class="cell" style="--i:0"><dt>Problem</dt><dd>{problem}</dd></div>
-        <div class="cell" style="--i:1"><dt>My role</dt><dd>{role}</dd></div>
-        <div class="cell" style="--i:2"><dt>Outcome</dt><dd>{outcome}</dd></div>
-      </dl>
-      <ol class="row" aria-label="Three key decisions">
-        {decisions.map(([h, t], i) => <li class="cell" style={`--i:${i + 3}`}><span class="k">Decision {i + 1}</span><b>{h}</b><p>{t}</p></li>)}
-      </ol>
-      <div class="row">
-        <div class="cell wide" style="--i:6"><p class="k">{limitLabel}</p><p class="lim">{tradeoff}</p></div>
-        <details class="cell script" style="--i:7" data-script>
-          <summary>Read what the audio says</summary>
-          {script.map((s) => <p>{s}</p>)}
-        </details>
+  <ol class="row keys" aria-label="Three key decisions">
+    {q.decisions.map((d, i) => <li class="cell"><span class="k">Decision {i + 1}</span><b>{d.h}</b><p>{d.t}</p></li>)}
+  </ol>
+  {recording && <audio src={recording} preload="none" data-audio></audio>}
+</div>
+
+<dialog class="qr" aria-label={`${q.title}. The 60-second version.`} data-quick>
+  <div class="scroll" data-lenis-prevent tabindex="-1" autofocus data-scroll>
+    <div class="sheet">
+      <div class="bar">
+        <a class="back" href="/#case-studies"><span aria-hidden="true">←</span> Back to work</a>
+        <div class="acts">
+          <button type="button" class="listen" aria-label="Listen to the 60-second version" data-listen>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path class="play" d="M5.500 3.200v9.600l7.500-4.800z" /><path class="pause" d="M4.500 3.500h2.400v9H4.500zM9.100 3.500h2.400v9H9.100z" /></svg><span data-listen-label>Listen</span>
+          </button>
+          <button type="button" class="x" aria-label="Close the 60-second version" data-close><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.500 3.500 9 9M12.500 3.500l-9 9" /></svg></button>
+        </div>
+        <div class="player" data-player hidden>
+          <div class="line" aria-hidden="true"><i data-progress></i></div>
+          <p class="say" data-say></p>
+          <button type="button" data-stop>Stop</button>
+        </div>
+      </div>
+
+      <header class="top">
+        <h2>{q.title}</h2>
+        <p><strong>{q.problem[0]}</strong> {q.problem[1]}</p>
+      </header>
+
+      <section class="dec" aria-label="Three key decisions" data-dec>
+        <div class="stage">
+          {q.decisions.map((d, i) => (
+            <div class:list={['pane', { on: i === 0, stack: d.stack }]} style={`--n:${Math.max(1, d.shots.length)}`} id={`q-pane-${i}`} role="tabpanel" aria-labelledby={`q-tab-${i}`} data-pane>
+              {d.shots.map((s) => {
+                const c = shot(s, d.shots.length);
+                return (
+                  <figure class="qshot" style={c.box}>
+                    <div class="crop"><Picture {...pic(s.img, c.px)} alt={s.alt} style={c.pic} /></div>
+                    {s.tag && <figcaption>{s.tag}</figcaption>}
+                  </figure>
+                );
+              })}
+              {d.live && <div class="live-shot" role="img" aria-label={d.live}><div inert set:html={live} /></div>}
+            </div>
+          ))}
+          <button type="button" class="auto" aria-label="Pause the slides" data-auto hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path class="play" d="M5.500 3.200v9.600l7.500-4.800z" /><path class="pause" d="M4.500 3.500h2.400v9H4.500zM9.100 3.500h2.400v9H9.100z" /></svg></button>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Key decisions">
+          {q.decisions.map((d, i) => (
+            <button type="button" role="tab" id={`q-tab-${i}`} aria-controls={`q-pane-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-tab-i={i}>
+              <span class="k brand">Decision {i + 1}</span><b>{d.h}</b><span class="t">{d.t}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <dl class="facts">{q.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <p class="gave"><span>{q.limitLabel ?? 'What I gave up'}</span> {q.tradeoff}</p>
+
+      <div class="end">
+        <button type="button" class="full" data-close>Read the full case study</button>
+        <details data-script><summary>Read what the audio says</summary>{script.map((s) => <p>{s}</p>)}</details>
       </div>
     </div>
   </div>
-  {recording && <audio src={recording} preload="none" data-audio></audio>}
-</div>
-<noscript><style is:inline>[data-brief] [data-controls] { display: none !important; } #brief-panel { grid-template-rows: 1fr !important; visibility: visible !important; } #brief-panel .cell { opacity: 1 !important; transform: none !important; }</style></noscript>
+</dialog>
+<noscript><style is:inline>[data-brief] [data-controls] { display: none !important; }</style></noscript>
 
 <script>
   const box = document.querySelector<HTMLElement>('[data-brief]')!;
-  const $ = <T extends HTMLElement>(s: string) => box.querySelector<T>(`[data-${s}]`)!;
-  const panel = $('panel');
-  const drop = $('drop');
-  const listen = $('listen');
-  const player = $('player');
-  const say = $('say');
-  const progress = $('progress');
-  const audio = box.querySelector<HTMLAudioElement>('[data-audio]');
-  const speech = 'speechSynthesis' in window ? window.speechSynthesis : null;
-  if (!audio && !speech) listen.hidden = true;
+  const dialog = document.querySelector<HTMLDialogElement>('[data-quick]')!;
+  document.body.append(dialog); // out of the section, whose text styles aren't meant for it
+  const all = <T extends HTMLElement>(s: string) => [...box.querySelectorAll<T>(`[data-${s}]`), ...dialog.querySelectorAll<T>(`[data-${s}]`)];
+  const $ = <T extends HTMLElement>(s: string) => all<T>(s)[0];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // ── The dropdown
-  function expand(on: boolean) {
-    panel.inert = !on;
-    box.classList.toggle('open', on);
-    drop.setAttribute('aria-expanded', String(on));
+  // ── Opening and closing. The address is the source of truth, so Back, a shared link and the
+  // buttons all end up in sync().
+  const HASH = '#60-seconds';
+  const root = document.documentElement;
+  const lenis = () => (window as any).__lenis;
+  // The screens load once someone reaches for the button, so they're there when it opens.
+  const fetchShots = () => dialog.querySelectorAll('img').forEach((i) => (i.loading = 'eager'));
+  let shown = false; // not dialog.open: the browser may have closed it already
+  function sync() {
+    const on = location.hash === HASH;
+    if (on === shown) return;
+    shown = on;
+    if (on) {
+      root.style.overflow = 'hidden';
+      lenis()?.stop();
+      dialog.showModal();
+      fetchShots();
+      $('scroll').scrollTop = 0;
+      pick(0);
+      setAuto(!reduce);
+    } else {
+      if (dialog.open) dialog.close();
+      root.style.overflow = '';
+      lenis()?.start();
+      setAuto(false);
+      if (playing) stop();
+    }
   }
-  drop.addEventListener('click', () => expand(panel.inert));
+  for (const ev of ['pointerenter', 'focus', 'touchstart']) $('open').addEventListener(ev, fetchShots, { once: true, passive: true });
+  $('open').addEventListener('click', () => {
+    history.pushState({ quick: true }, '', HASH);
+    sync();
+  });
+  function leave() {
+    if (history.state?.quick) return history.back();
+    history.replaceState(null, '', location.pathname + location.search); // came in on a shared link
+    sync();
+  }
+  addEventListener('popstate', sync);
+  dialog.addEventListener('cancel', (e) => { e.preventDefault(); leave(); });
+  dialog.addEventListener('close', () => { if (shown && location.hash === HASH) leave(); });
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) leave(); }); // anywhere outside the popup
+  dialog.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', leave));
+
+  // ── The three decisions. They move on by themselves until someone picks one or presses pause.
+  const dec = dialog.querySelector<HTMLElement>('[data-dec]')!;
+  const tabs = [...dec.querySelectorAll<HTMLButtonElement>('[data-tab-i]')];
+  const panes = [...dec.querySelectorAll<HTMLElement>('[data-pane]')];
+  const autoBtn = $<HTMLButtonElement>('auto');
+  let now = 0;
+  let auto = false;
+  let inView = false;
+  function pick(i: number) {
+    now = i;
+    tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; });
+    panes.forEach((p, k) => { p.classList.toggle('on', k === i); p.setAttribute('aria-hidden', String(k !== i)); });
+  }
+  function setAuto(on: boolean) {
+    auto = on;
+    dec.classList.toggle('auto-on', on && inView);
+    autoBtn.classList.toggle('playing', on);
+    autoBtn.setAttribute('aria-label', on ? 'Pause the slides' : 'Play the slides');
+  }
+  autoBtn.hidden = reduce;
+  autoBtn.addEventListener('click', () => setAuto(!auto));
+  // The line filling over the open tab is the clock.
+  dec.addEventListener('animationend', (e) => { if (e.animationName.includes('q-fill') && auto) pick((now + 1) % tabs.length); });
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; setAuto(auto); }, { root: $('scroll'), threshold: 0.4 }).observe(dec);
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => { setAuto(false); pick(i); });
+    t.addEventListener('keydown', (e) => {
+      const d = /^Arrow(Right|Down)$/.test(e.key) ? 1 : /^Arrow(Left|Up)$/.test(e.key) ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      const n = (i + d + tabs.length) % tabs.length;
+      setAuto(false);
+      pick(n);
+      tabs[n].focus();
+    });
+  });
 
   // ── Listen. One sentence at a time: browsers cut long speech off, and it lets the current line
-  // show on screen and lets pause pick up from the same sentence.
-  const lines = [...box.querySelectorAll('[data-script] p')].flatMap((p) => p.textContent!.match(/[^.?!]+[.?!]+(?:\s|$)/g) ?? [p.textContent!]).map((s) => s.trim());
+  // show on screen and lets pause pick up from the same sentence. The page and the open version
+  // share one player.
+  const listens = all('listen');
+  const players = all('player');
+  const audio = box.querySelector<HTMLAudioElement>('[data-audio]');
+  const speech = 'speechSynthesis' in window ? window.speechSynthesis : null;
+  if (!audio && !speech) listens.forEach((l) => (l.hidden = true));
+  const lines = [...dialog.querySelectorAll('[data-script] p')].flatMap((p) => p.textContent!.match(/[^.?!]+[.?!]+(?:\s|$)/g) ?? [p.textContent!]).map((s) => s.trim());
   const total = lines.join(' ').length;
   let at = 0;
   let playing = false;
   let run = 0; // goes up on every start and stop, so callbacks from an old run are ignored
 
   function paint() {
-    listen.classList.toggle('playing', playing);
-    const label = playing ? 'Pause' : player.hidden ? 'Listen' : 'Resume';
-    $('listen-label').textContent = label;
-    listen.setAttribute('aria-label', `${label === 'Listen' ? 'Listen to' : label} the 60-second version`);
+    const label = playing ? 'Pause' : players[0].hidden ? 'Listen' : 'Resume';
+    all('listen-label').forEach((l) => (l.textContent = label));
+    listens.forEach((l) => {
+      l.classList.toggle('playing', playing);
+      l.setAttribute('aria-label', `${label === 'Listen' ? 'Listen to' : label} the 60-second version`);
+    });
   }
-  const bar = (k: number) => (progress.style.transform = `scaleX(${Math.min(1, k)})`);
+  const bar = (k: number) => all('progress').forEach((p) => (p.style.transform = `scaleX(${Math.min(1, k)})`));
+  const say = (t: string) => all('say').forEach((p) => (p.textContent = t));
+  const show = (on: boolean) => players.forEach((p) => (p.hidden = !on));
   // The clearest English voice on the device. Browsers list joke voices too, so names matter.
   function voice() {
     const all = speech!.getVoices().filter((v) => /^en/i.test(v.lang));
@@ -113,7 +251,7 @@ const recording = ['m4a', 'mp3'].map((x) => `/audio/brief/${slug}.${x}`).find((p
   function speak() {
     const mine = ++run;
     if (at >= lines.length) return stop();
-    say.textContent = lines[at];
+    say(lines[at]);
     bar(lines.slice(0, at).join(' ').length / total);
     const u = new SpeechSynthesisUtterance(lines[at]);
     const v = voice();
@@ -124,9 +262,8 @@ const recording = ['m4a', 'mp3'].map((x) => `/audio/brief/${slug}.${x}`).find((p
   }
   function fail() {
     stop();
-    player.hidden = false;
-    say.textContent = 'The audio won’t play here. You can read it below instead.';
-    expand(true);
+    show(true);
+    say('The audio won’t play here. You can read it in the 60-second version instead.');
     $<HTMLDetailsElement>('script').open = true;
   }
   function stop() {
@@ -134,12 +271,12 @@ const recording = ['m4a', 'mp3'].map((x) => `/audio/brief/${slug}.${x}`).find((p
     playing = false;
     at = 0;
     if (audio) { audio.pause(); audio.currentTime = 0; } else speech?.cancel();
-    player.hidden = true;
+    show(false);
     bar(0);
     paint();
   }
-  listen.addEventListener('click', () => {
-    player.hidden = false;
+  listens.forEach((l) => l.addEventListener('click', () => {
+    show(true);
     playing = !playing;
     if (audio) {
       if (playing) audio.play().catch(fail);
@@ -152,16 +289,18 @@ const recording = ['m4a', 'mp3'].map((x) => `/audio/brief/${slug}.${x}`).find((p
         const mine = run;
         const go = () => { if (mine === run && playing) speak(); };
         if (speech!.getVoices().length) go();
-        else { say.textContent = 'Getting a voice ready…'; setTimeout(go, 400); }
+        else { say('Getting a voice ready…'); setTimeout(go, 400); }
       }
     }
     paint();
-  });
-  $('stop').addEventListener('click', () => { stop(); listen.focus(); });
+  }));
+  all('stop').forEach((b, i) => b.addEventListener('click', () => { stop(); listens[i].focus(); }));
   audio?.addEventListener('timeupdate', () => bar(audio.currentTime / (audio.duration || 1)));
   audio?.addEventListener('ended', stop);
   speech?.getVoices(); // some browsers only start loading voices when asked
   addEventListener('pagehide', stop);
+
+  sync();
 </script>
 
 <style>
@@ -266,17 +405,6 @@ const recording = ['m4a', 'mp3'].map((x) => `/audio/brief/${slug}.${x}`).find((p
     stroke-width: 1.5;
     stroke-linecap: round;
   }
-  .drop .v {
-    transform-origin: center;
-    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  /* Open: the plus turns and folds into a minus. */
-  .open .drop svg {
-    transform: rotate(180deg);
-  }
-  .open .drop .v {
-    transform: scaleY(0);
-  }
   .listen svg {
     fill: currentColor;
   }
@@ -287,7 +415,6 @@ const recording = ['m4a', 'mp3'].map((x) => `/audio/brief/${slug}.${x}`).find((p
   .listen.playing .pause {
     display: inline;
   }
-  .open .drop .ic,
   .listen.playing .ic {
     border-color: var(--brand);
     background: var(--brand);
@@ -302,90 +429,36 @@ const recording = ['m4a', 'mp3'].map((x) => `/audio/brief/${slug}.${x}`).find((p
     .head .cell:hover .t {
       transform: translateX(4px);
     }
-    .sixty:not(.open) .drop:hover svg {
-      transform: rotate(90deg);
-    }
   }
-  .sixty button:focus-visible,
-  .script summary:focus-visible {
+  .sixty button:focus-visible {
     outline: 2px solid var(--sx-ink);
     outline-offset: -2px;
     border-radius: 6px;
   }
 
-  /* ── Unfolding: the height opens, then each cell rises in, left to right */
-  .fold {
-    display: grid;
-    grid-template-rows: 0fr;
-    visibility: hidden;
-    transition: grid-template-rows 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 0.55s;
+  /* ── The three decisions, on the page */
+  .keys li::before {
+    content: none;
   }
-  .open .fold {
-    grid-template-rows: 1fr;
-    visibility: visible;
-    transition-delay: 0s;
-  }
-  /* Clip downwards only, so the lines can still reach the verticals. */
-  .in {
-    min-height: 0;
-    overflow-x: visible;
-    overflow-y: clip;
-  }
-  .fold .cell {
-    opacity: 0;
-    transform: translateY(12px);
-    transition: opacity 0.2s, transform 0.2s;
-  }
-  .open .fold .cell {
-    opacity: 1;
-    transform: none;
-    transition: opacity 0.45s, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-    transition-delay: calc(0.1s + var(--i) * 45ms);
-  }
-  .fold dt,
-  .fold .k {
+  .k {
     display: block;
     margin: 0 0 8px;
     font: 400 14px/1.3 var(--sx-font);
     letter-spacing: 0;
     color: var(--sx-ink-2);
   }
-  .fold dd,
-  .fold .lim {
-    max-width: 60ch;
-    margin: 0;
-    font: 400 15px/1.5 var(--sx-font);
-    color: var(--sx-ink);
-  }
-  .fold li::before {
-    content: none;
-  }
-  .fold li .k {
+  .keys .k,
+  .k.brand {
     color: var(--brand);
   }
-  .fold li b {
+  .keys b {
     display: block;
     font: 500 16px/1.35 var(--sx-font);
     letter-spacing: -0.01em;
   }
-  .fold li p {
+  .keys p {
     margin: 6px 0 0;
     font: 400 15px/1.5 var(--sx-font);
-    color: var(--sx-ink-2);
-  }
-  .fold .wide {
-    grid-column: span 2;
-  }
-  .script summary {
-    width: max-content;
-    max-width: 100%;
-    font: 400 14px/1.3 var(--sx-font);
-    color: var(--sx-ink-2);
-    cursor: pointer;
-  }
-  .script p {
-    margin: 10px 0 0;
-    font: 400 14px/1.5 var(--sx-font);
     color: var(--sx-ink-2);
   }
 
@@ -394,8 +467,8 @@ const recording = ['m4a', 'mp3'].map((x) => `/audio/brief/${slug}.${x}`).find((p
     display: block;
     padding: 20px 20px 14px 0;
   }
-  .player[hidden],
-  .listen[hidden] {
+  [hidden].player,
+  [hidden].listen {
     display: none;
   }
   .player .line {
@@ -443,14 +516,392 @@ const recording = ['m4a', 'mp3'].map((x) => `/audio/brief/${slug}.${x}`).find((p
     cursor: pointer;
   }
 
+  /* ── Opened: a small popup, cut by hairlines like the page under it */
+  .qr {
+    --rule: var(--grid-line, rgba(0, 0, 0, 0.12));
+    --pad: 24px;
+    width: min(760px, 100vw - 32px);
+    max-width: none;
+    height: fit-content;
+    max-height: calc(100dvh - 48px);
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 8px;
+    background: var(--sx-card);
+    color: var(--sx-ink);
+    font-family: var(--sx-font);
+    box-shadow: 0 0 0 1px var(--rule), 0 40px 100px -20px rgba(0, 0, 0, 0.5);
+  }
+  .qr[open] {
+    display: flex;
+  }
+  .qr::backdrop {
+    background: rgba(10, 10, 10, 0.5);
+  }
+  .scroll {
+    flex: 1;
+    min-width: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    outline: 0;
+  }
+  .qr :is(h2, p, dl, dd, figure) {
+    margin: 0;
+    padding: 0;
+  }
+  .qr .k {
+    margin-bottom: 6px;
+  }
+
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 calc(var(--pad) - 12px);
+    border-bottom: 1px solid var(--rule);
+    background: var(--sx-card);
+  }
+  .bar :is(.back, .listen, .x) {
+    min-height: 44px;
+    padding: 0 12px;
+  }
+  .qr .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--sx-ink-2);
+    font: 400 14px/1 var(--sx-font);
+    text-decoration: none;
+  }
+  .acts {
+    display: flex;
+  }
+  .acts button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 0;
+    background: none;
+    color: var(--sx-ink-2);
+    font: 400 14px/1 var(--sx-font);
+    cursor: pointer;
+  }
+  .acts svg,
+  .auto svg {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+  }
+  .x svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+  @media (hover: hover) {
+    .qr :is(.back, .acts button):hover {
+      color: var(--sx-ink);
+    }
+    .qr .full:hover {
+      background: var(--brand);
+      color: var(--sx-card);
+    }
+    .tabs button:hover b {
+      color: var(--brand);
+    }
+  }
+  .qr :is(a, button, summary):focus-visible {
+    outline: 2px solid var(--sx-ink);
+    outline-offset: -4px;
+    border-radius: 6px;
+  }
+  .bar .player {
+    position: relative;
+    flex: 1 0 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 12px;
+    border-top: 1px solid var(--rule);
+  }
+  .bar .player[hidden] {
+    display: none;
+  }
+  .bar .player .say {
+    font-size: 16px;
+  }
+  .bar .player button {
+    padding: 10px 0;
+    border: 0;
+    background: none;
+    color: var(--sx-ink);
+    font: 500 14px/1 var(--sx-font);
+    cursor: pointer;
+  }
+
+  .top {
+    padding: 18px var(--pad) 16px;
+  }
+  .top h2 {
+    font: 500 24px/1.15 var(--font-display);
+    letter-spacing: var(--h-track);
+    text-wrap: balance;
+  }
+  .qr .top p {
+    max-width: 44em;
+    margin-top: 8px;
+    font: 400 15px/1.5 var(--sx-font);
+    color: var(--sx-ink-2);
+    text-wrap: pretty;
+  }
+  .top strong {
+    font-weight: 400;
+    color: var(--sx-ink);
+  }
+  .qr .facts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 14px var(--pad) 0;
+    gap: 12px 20px;
+  }
+  .facts dt {
+    font: 400 13px/1.3 var(--sx-font);
+    color: var(--sx-ink-2);
+  }
+  .qr .facts dd {
+    margin-top: 2px;
+    font: 500 14px/1.35 var(--sx-font);
+    text-wrap: balance;
+  }
+  .qr .gave {
+    padding: 14px var(--pad) 0;
+    font: 400 14px/1.5 var(--sx-font);
+    text-wrap: pretty;
+  }
+  .gave span {
+    margin-right: 6px;
+    color: var(--sx-ink-2);
+  }
+
+  /* ── The decisions: screens above, all three choices always in view below */
+  .dec {
+    border-block: 1px solid var(--rule);
+  }
+  .stage {
+    --sh: clamp(150px, 26vh, 250px);
+    position: relative;
+    display: grid;
+    background: var(--brand-soft);
+  }
+  .pane {
+    grid-area: 1 / 1;
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    min-width: 0;
+    min-height: calc(var(--sh) + 56px);
+    padding: 16px var(--pad);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s, visibility 0s 0.4s;
+  }
+  .pane.on {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  /* Pairs share the width, and neither grows past the stage's height or its own pixels. */
+  .qshot {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: min(calc(var(--sh) * var(--r)), var(--max));
+  }
+  .pane:not(.stack) {
+    align-items: center;
+  }
+  .stack {
+    flex-direction: column;
+    align-items: center;
+  }
+  .stack .qshot {
+    flex: none;
+    width: min(100%, 560px);
+    max-width: none;
+  }
+  .crop {
+    position: relative;
+    aspect-ratio: var(--r);
+    overflow: hidden;
+    border-radius: 6px;
+    box-shadow: 0 0 0 1px var(--rule); /* a border would shift the crop */
+  }
+  .qr .crop :global(img) {
+    position: absolute;
+    max-width: none;
+    height: auto;
+  }
+  .qshot figcaption {
+    margin-top: 6px;
+    font: 400 13px/1.3 var(--sx-font);
+    color: var(--sx-ink-2);
+  }
+  .live-shot {
+    width: min(100%, calc(var(--sh) * 1.6));
+  }
+  .auto {
+    position: absolute;
+    right: 4px;
+    bottom: 0;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    background: none;
+    color: var(--sx-ink-2);
+    cursor: pointer;
+  }
+  .auto[hidden] {
+    display: none;
+  }
+  .auto .pause,
+  .auto.playing .play {
+    display: none;
+  }
+  .auto.playing .pause {
+    display: inline;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--rule);
+  }
+  .tabs button {
+    position: relative;
+    padding: 14px 18px 16px;
+    border: 0;
+    border-left: 1px solid var(--rule);
+    background: none;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  .tabs button:first-child {
+    padding-left: var(--pad);
+    border-left: 0;
+  }
+  .tabs b {
+    font: 500 15px/1.3 var(--sx-font);
+    letter-spacing: -0.01em;
+    transition: color 0.2s;
+  }
+  .tabs .k {
+    font-size: 13px;
+  }
+  .tabs .t {
+    margin-top: 4px;
+    font: 400 14px/1.45 var(--sx-font);
+    color: var(--sx-ink-2);
+  }
+  .tabs button::before {
+    content: '';
+    position: absolute;
+    inset: -2px 0 auto;
+    height: 3px;
+    background: var(--brand);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .tabs [aria-selected='true']::before {
+    transform: none;
+  }
+  .auto-on .tabs [aria-selected='true']::before {
+    animation: q-fill 7s linear;
+  }
+  @keyframes q-fill {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  .end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 24px;
+    padding: 12px var(--pad) 14px;
+  }
+  .full {
+    min-height: 42px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--sx-ink);
+    color: var(--sx-card);
+    font: 500 14px/1 var(--sx-font);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .qr .full:focus-visible {
+    outline-offset: 2px;
+  }
+  .end details {
+    margin-left: auto;
+    font: 400 14px/1.5 var(--sx-font);
+    color: var(--sx-ink-2);
+  }
+  .end details[open] {
+    flex-basis: 100%;
+  }
+  .end summary {
+    width: max-content;
+    padding: 14px 0;
+    cursor: pointer;
+  }
+  .end details p {
+    max-width: 60ch;
+    margin-bottom: 8px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .qr[open]::backdrop {
+      animation: q-fade 0.25s;
+    }
+    @keyframes q-fade {
+      from {
+        opacity: 0;
+      }
+    }
+    .qr[open] {
+      animation: q-up 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes q-up {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.98);
+      }
+    }
+  }
+
   /* Phones: one cell per line, each under its own hairline. */
-  @media (max-width: 700px) {
+  @media (max-width: 759px) {
     .row {
       grid-template-columns: minmax(0, 1fr);
     }
     .sixty .cell,
-    .head .drop,
-    .fold .wide {
+    .head .drop {
       grid-column: auto;
       padding: 16px 0 18px;
     }
@@ -458,13 +909,45 @@ const recording = ['m4a', 'mp3'].map((x) => `/audio/brief/${slug}.${x}`).find((p
       border-left: 0;
       border-top: 1px solid var(--rule);
     }
-    .player {
+    .sixty .player {
       padding-right: 0;
+    }
+    .qr {
+      --pad: 18px;
+      width: calc(100vw - 24px);
+      max-height: calc(100dvh - 32px);
+    }
+    .top h2 {
+      font-size: 23px;
+    }
+    .qr .facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .tabs {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .tabs button,
+    .tabs button:first-child {
+      padding: 12px var(--pad) 14px;
+      border-left: 0;
+    }
+    .tabs button + button {
+      border-top: 1px solid var(--rule);
+    }
+    .stage {
+      --sh: 190px;
+    }
+    .pane {
+      gap: 12px;
+      padding: 16px var(--pad) 28px;
+    }
+    .end details {
+      margin-left: 0;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .sixty,
-    .sixty * {
+    .sixty *,
+    .qr * {
       transition: none !important;
     }
   }

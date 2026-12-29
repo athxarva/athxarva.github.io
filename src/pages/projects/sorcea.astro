@@ -16,7 +16,7 @@ import SkynSheet from '../../components/case/SkynSheet.astro';
 import SkynPushback from '../../components/case/SkynPushback.astro';
 import {
   sorceaSections as sections, sorceaOverview as ov, sorceaResearch as rr, sorceaStory as story, sorceaV1 as v1, sorceaV1Feedback as f1,
-  sorceaV2 as v2, sorceaV2Feedback as f2, sorceaData as dt, sorceaPushback as push, sorceaResults as rs, sorceaBrief, sorceaNext,
+  sorceaV2 as v2, sorceaV2Feedback as f2, sorceaData as dt, sorceaPushback as push, sorceaResults as rs, sorceaNext,
 } from '../../data/sorcea';
 import '../../styles/aibi.css';
 import '../../styles/sorcea.css';
@@ -63,7 +63,7 @@ const H = (id: string) => sections.find((s) => s.id === id)!.h;
   <main class="ab-main">
     <!-- Hero: Skyn's Insights screen on a lime band, then the headline and the details. -->
     <section class="ab-card ab-sec sr-hero" id="overview">
-      <CaseOpen eyebrow={ov.eyebrow} title={ov.h1} lead={ov.lead} meta={ov.meta} stats={ov.glance} slug="sorcea" brief={sorceaBrief}>
+      <CaseOpen eyebrow={ov.eyebrow} title={ov.h1} lead={ov.lead} meta={ov.meta} stats={ov.glance} slug="sorcea">
         <figure class="sr-band mo-clip" data-media role="img" aria-label="Skyn’s Insights screen with sample data: four headline numbers, and a chart of the skin tint’s rating by skin type. Dry skin rates it 3.6, the others 4.3 to 4.5.">
           <div class="sr-band-shot"><Picture src={insightsShot} formats={['avif', 'webp']} fallbackFormat="webp" widths={[900, 1400, 2000, 2480]} sizes="(min-width: 1300px) 1200px, 92vw" alt="" loading="eager" /></div>
         </figure>

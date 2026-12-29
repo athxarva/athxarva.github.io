@@ -2476,3 +2476,10 @@ body.aibi-cs .ab-card > :is(.ai-band) { max-width: none; }
 .ab-flow.step-done .ab-flow-hint .you { visibility: hidden; width: 0; padding: 0; margin-right: -10px; }
 .ab-flow-steps .ring .fill { opacity: min(1, calc(var(--p, 0) * 1000)); }
 .ai-line { max-width: 40em; margin: 8px 0 20px; color: var(--ink-2); font-size: 16px; line-height: 1.5; }
+
+/* 09 · Design system: land on the heading, so the whole board shows on one screen. */
+@media (min-width: 900px) {
+  .aibi #system {
+    scroll-margin-top: calc(28px - clamp(72px, 10vw, 128px));
+  }
+}

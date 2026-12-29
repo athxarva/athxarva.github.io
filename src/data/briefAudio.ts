@@ -46,4 +46,14 @@ export const briefAudio: Record<string, string[]> = {
     'It was a small study. Seven testers and eleven survey answers are enough to find problems, not to speak for every buyer.',
     'The redesign is a prototype, so I have no after number for it.',
   ],
+  aibi: [
+    'This is AiBi, in about a minute.',
+    'Before an audit, everyone on the team confirms they have no ties to the client. The form was quick. Chasing people for it took days, across six tools.',
+    'I was the product designer. I ran the research, tested the first prototype, and designed every screen through to launch.',
+    'I cut the first prototype down to one question. The org chart and client tabs weren’t needed.',
+    'In version one, leads still had to scan the rows to find who was late. So I put whoever needs action on top.',
+    'AiBi sends the reminders. But conflicts and the final letter always wait for a person.',
+    'I dropped an activity panel. It was useful, but not worth the space.',
+    'AiBi shipped. I estimate seventy-five percent fewer follow-ups. I didn’t measure it.',
+  ],
 };

@@ -1,0 +1,249 @@
+---
+// The AiBi design system as a bento box, rebuilt in HTML from his style guide. Icons are the original
+// shapes. The product is light only, so the tiles keep their own light colours in dark mode.
+import icons from './system-icons.json';
+interface Props { colors: string[][]; type: [string, number, string, string, string][] }
+const { colors, type } = Astro.props;
+const I = icons as Record<string, { vb: string; d: string }>;
+const svg = (n: string) => `<svg viewBox="${I[n].vb}" fill="none" aria-hidden="true">${I[n].d}</svg>`;
+const line = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const chev = line('m7 10 5 5 5-5');
+const undo = line('M4 5v5h5M4.6 10A8 8 0 1 1 6 17');
+const folder = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5h6l2 2h7v2H7L3.5 17zM8 11h14l-3.5 8H4.5z"/></svg>';
+const menu = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h6M8 12h12M8 18h12M3.5 12h.01M3.5 18h.01M3.5 6h.01"/><path d="m17 4.5 2 2.5 2-2.5z" fill="currentColor" stroke-width="1"/></svg>';
+const gem = (id: string, a: string, b: string) => `<svg viewBox="1511 672.5 22 22" fill="none" aria-hidden="true"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="1522" y1="675" x2="1522" y2="692"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><g stroke="url(#${id})" stroke-width="1.76" stroke-linecap="round"><path d="M1521.99 678.7 1522 683.4M1526.7 683.4 1517.3 683.41"/><path d="M1521.66 675.095C1521.88 675.005 1522.12 675.005 1522.34 675.095L1528.06 677.465C1528.27 677.554 1528.45 677.726 1528.54 677.942L1530.73 683.248C1530.87 683.578 1530.79 683.958 1530.54 684.21L1522.62 692.128C1522.28 692.473 1521.72 692.473 1521.38 692.128L1513.46 684.21C1513.21 683.958 1513.13 683.578 1513.27 683.248L1515.46 677.942C1515.55 677.726 1515.73 677.554 1515.94 677.465L1521.66 675.095Z"/></g></svg>`;
+const set = 'one form filesearch search upload bell expand lines translate sort edit trash calc info A B C D E F doc pdf word excel note wait chat'.split(' ');
+const weight: Record<string, number> = { Bold: 700, 'Semi bold': 600, Medium: 500 };
+---
+
+<figure class="ds" aria-label="The AiBi design system: colours, buttons, search, status labels, grid headers, type scale, tabs, a stepper, the logo and icons.">
+  <section class="g logo">
+    <h3>Logo</h3>
+    <div><Fragment set:html={gem('ds-a', '#8A2BE2', '#4B0082')} /></div>
+    <div><Fragment set:html={gem('ds-b', '#E6E6FA', '#D8BFD8')} /></div>
+  </section>
+
+  <section class="g colors">
+    <h3>Colour</h3>
+    <ul>
+      {colors.map(([hex, name], i) => <li style={`background:#${hex};color:${i < 3 ? '#fff' : '#1a1a1a'}`}><b>{hex}</b>{name}</li>)}
+    </ul>
+  </section>
+
+  <section class="g buttons">
+    <h3>Buttons</h3>
+    <div class="row">
+      <span class="b fill"><Fragment set:html={folder} />Default</span>
+      <span class="b fill">Add a row</span>
+      <span class="b out">Default</span>
+      <span class="b out on">Default</span>
+      <span class="b drop">Dropdown <Fragment set:html={chev} /></span>
+      <span class="b sq"><Fragment set:html={undo} /></span>
+      <span class="b sq on"><Fragment set:html={undo} /></span>
+      <span class="b txt">Text</span>
+      <span class="b txt on">Text</span>
+      <em>Grid actions</em>
+    </div>
+  </section>
+
+  <section class="g find">
+    <h3>Search</h3>
+    <p class="search">Search for events or tasks <Fragment set:html={svg('search')} /></p>
+  </section>
+
+  <section class="g status">
+    <h3>Status</h3>
+    <div class="row">
+      <span class="count wait">0/0 <Fragment set:html={svg('wait')} /></span>
+      <span class="count ok">0/0 <Fragment set:html={svg('okg')} /></span>
+      <span class="count">0/0 <i><Fragment set:html={undo} /></i></span>
+    </div>
+    <div class="row">
+      <span class="sel ok">Active <Fragment set:html={chev} /></span>
+      <span class="sel off">Inactive <Fragment set:html={chev} /></span>
+      <span class="sel pend">Pending review <Fragment set:html={chev} /></span>
+    </div>
+  </section>
+
+  <section class="g type">
+    <h3>Type</h3>
+    <ul>
+      {type.map(([name, size, w, hex, use]) => (
+        <li style={`font-size:${size}px;font-weight:${weight[w]};color:#${hex}`}>
+          <span>{name}</span><span>{size} px</span><span>{w}</span><span>{hex}</span><span>{use}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="g heads">
+    <h3>Grid headers</h3>
+    <div class="stack">
+      <span class="ch">Column header</span>
+      <span class="ch"><Fragment set:html={svg('lines')} /></span>
+      <span class="ch">Column header <Fragment set:html={svg('sort')} /></span>
+      <span class="ch two">Column header<small>Instruction</small></span>
+      <span class="ch on">Column header <Fragment set:html={menu} /></span>
+    </div>
+  </section>
+
+  <section class="g tabs">
+    <h3>Tabs</h3>
+    <div class="stack">
+      <span class="tab on"><Fragment set:html={svg('calc')} />Selected tab</span>
+      <span class="tab"><Fragment set:html={svg('form')} />Secondary tab</span>
+      <span class="tab off"><Fragment set:html={svg('form')} />Disabled tab</span>
+    </div>
+  </section>
+
+  <section class="g steps">
+    <h3>Stepper</h3>
+    <p class="title">Create template <Fragment set:html={line('M6 6l12 12M18 6 6 18')} /></p>
+    <ol>
+      <li class="on"><i>1</i>Step 1</li>
+      <li><i>2</i>Step 2</li>
+      <li><i>3</i>Step 3</li>
+    </ol>
+  </section>
+
+  <section class="g icons">
+    <h3>Icons</h3>
+    <div class="set">{set.map((n) => <Fragment set:html={svg(n)} />)}</div>
+  </section>
+</figure>
+
+<style>
+  /* Sized so the heading and the whole board fit one laptop screen. */
+  .ds {
+    --dash: rgba(138, 43, 226, 0.5);
+    display: grid;
+    grid-template-columns: 4fr 6fr 3fr 5fr 6fr;
+    grid-template-rows: 160px 160px 80px 112px;
+    grid-template-areas:
+      'lo co bu bu st'
+      'ty ty ty he ta'
+      'ty ty ty he fi'
+      'sp sp ic ic ic';
+    gap: 8px;
+    margin: 24px 0 0;
+    color: #333;
+    color-scheme: light;
+    font: 500 13px/1.3 Inter, var(--font-display);
+  }
+  .g { display: flex; flex-direction: column; min-width: 0; padding: 12px 14px; border: 1px dashed var(--dash); border-radius: 4px; background: #fff; }
+  .logo { grid-area: lo; }
+  .colors { grid-area: co; }
+  .buttons { grid-area: bu; }
+  .type { grid-area: ty; }
+  .status { grid-area: st; }
+  .find { grid-area: fi; }
+  .heads { grid-area: he; }
+  .steps { grid-area: sp; }
+  .icons { grid-area: ic; }
+  .tabs { grid-area: ta; }
+  h3 { margin: 0 0 8px; font-size: 11px; font-weight: 500; line-height: 1; letter-spacing: 0; color: #696969; }
+  /* Whatever sits under a label is centred in the room that is left. */
+  h3 + * { margin-block: auto; }
+  .ds :global(svg) { flex: none; width: 18px; height: 18px; }
+  ul, ol { margin: 0; padding: 0; list-style: none; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .stack { display: grid; justify-items: start; gap: 7px; }
+
+  /* Logo and colour fill their tile, just inside the dashes. */
+  .logo, .colors { position: relative; padding: 5px; }
+  .logo { display: grid; grid-template-rows: 1.5fr 1fr; }
+  .logo h3 { position: absolute; top: 12px; left: 14px; }
+  .logo div { display: grid; place-items: center; margin: 0; }
+  .logo div + div { border-radius: 2px; background: #4b0082; }
+  .logo :global(svg) { width: 56px; height: 56px; }
+  .logo div + div :global(svg) { width: 34px; height: 34px; }
+
+  .colors h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .colors ul { display: grid; flex: 1; grid-template-columns: 1.15fr 1fr 1fr; grid-template-rows: 1fr 1fr; margin: 0; overflow: hidden; border-radius: 2px; }
+  .colors li { display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; min-width: 0; padding: 8px 0 8px 7px; font-size: 11px; }
+  .colors li:first-child { grid-row: span 2; }
+  .colors b { font-size: 13px; font-weight: 600; }
+
+  .b { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 11px; border: 1px solid #c0c0c0; border-radius: 4px; background: #fff; color: #4f4f4f; }
+  .b.fill { border-color: #8a2be2; background: #8a2be2; color: #fff; }
+  .b.out { border-color: #8a2be2; color: #8a2be2; }
+  .b.out.on { background: #f3e9fd; }
+  .b.drop { background: #f9fafb; }
+  .b.sq { padding: 0 6px; }
+  .b.sq.on, .b.txt.on { background: #e6e6fa; color: #333; }
+  .b.txt.on { font-weight: 700; }
+  .buttons em { color: #8a2be2; }
+
+  .status .row { gap: 6px; }
+  .status .row + .row { margin-top: 2px; }
+  .count { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 9px; border: 1px solid #c0c0c0; border-radius: 4px; color: #696969; }
+  .count i { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #696969; color: #fff; }
+  .count i :global(svg) { width: 11px; height: 11px; }
+  .count.wait { background: #fffbe5; color: #a8611a; }
+  .count.ok { border-color: #44916f; background: #c9ffdc; color: #22684a; }
+  .sel { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 96px; height: 28px; padding: 0 6px 0 10px; border: 1px solid #c0c0c0; border-radius: 4px; font-size: 12px; }
+  .sel.ok { background: #c9ffdc; color: #14532d; }
+  .sel.off { background: #f9fafb; color: #737373; }
+  .sel.pend { background: #fff8b2; color: #713f12; }
+
+  .find { background: #e6e6fa; }
+  .search { display: flex; align-items: center; justify-content: space-between; height: 34px; margin-inline: 0; padding: 0 10px; border: 1px solid #c0c0c0; border-radius: 4px; background: #fff; color: #4f4f4f; }
+
+  .type ul { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; column-gap: 10px; }
+  .type li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; padding: 5px 0; line-height: 1.2; white-space: nowrap; }
+
+  .ch { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 10px; border: 1px solid #c0c0c0; background: #f3f4f6; color: #4f4f4f; font-weight: 600; }
+  .ch.two { flex-direction: column; justify-content: center; gap: 0; padding: 3px 10px; }
+  .ch small { font-size: 11px; font-weight: 500; color: #696969; }
+  .ch.on { background: #777695; color: #fff; }
+
+  .tabs .stack { justify-items: stretch; gap: 2px; }
+  .tab { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border-radius: 4px; font-weight: 600; }
+  .tab.on { background: #e6e6fa; }
+  .tab.off { opacity: 0.5; }
+
+  .steps .title { display: flex; align-items: center; justify-content: space-between; margin: auto 0 0; font-size: 14px; font-weight: 700; }
+  .steps ol { display: flex; align-items: center; margin: 8px 0 auto; padding: 8px 10px; border: 1px solid #c0c0c0; border-radius: 4px; }
+  .steps li { display: flex; align-items: center; gap: 6px; color: #737373; white-space: nowrap; }
+  .steps li + li { flex: 1; }
+  .steps li + li::before { content: ''; flex: 1; height: 1px; min-width: 6px; margin: 0 2px 0 8px; background: #c0c0c0; }
+  .steps li.on { color: #8a2be2; font-weight: 600; }
+  .steps li.on + li::before { background: #8a2be2; }
+  .steps i { display: grid; place-items: center; width: 17px; height: 17px; border: 1.5px solid currentColor; border-radius: 50%; font-size: 10px; font-style: normal; }
+  .steps .on i { border-color: #8a2be2; background: #8a2be2; color: #fff; }
+
+  .set { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); justify-items: center; gap: 12px 6px; }
+  .set :global(svg) { width: 22px; height: 22px; }
+
+  /* Narrower laptops: the colour code goes so the type sizes stay true. */
+  @media (max-width: 1400px) {
+    .type li span:nth-child(4) { display: none; }
+    .type ul { grid-template-columns: repeat(4, auto); }
+    .status .row { gap: 4px; }
+    .count { gap: 5px; padding: 0 7px; }
+  }
+  @media (max-width: 1240px) {
+    .ds {
+      grid-template-columns: 1fr 2fr;
+      grid-template-rows: 140px auto 160px 116px 112px 82px 106px;
+      grid-template-areas:
+        'lo co'
+        'ty ty'
+        'he bu'
+        'he st'
+        'ta sp'
+        'ta fi'
+        'ic ic';
+    }
+  }
+  @media (max-width: 760px) {
+    .ds { display: flex; flex-direction: column; }
+    .logo { grid-template-rows: none; grid-template-columns: 1.5fr 1fr; min-height: 120px; }
+    .colors ul { min-height: 140px; }
+    .set { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+    .type ul { grid-template-columns: 1fr auto; }
+    .type li { gap: 1px 12px; }
+    .type li span:nth-child(3) { display: none; }
+    .type li span:nth-child(5) { grid-column: 1 / -1; font-size: 12px; font-weight: 500; color: #696969; }
+  }
+</style>

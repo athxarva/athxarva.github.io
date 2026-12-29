@@ -51,18 +51,6 @@ const meta = [
   ['Focus', 'FinTech, data viz'],
 ];
 
-const brief = {
-  problem: 'People kept their money across a bank, a budgeting app, a splitting app and a stock app. Most of the people I interviewed had no clear view of their monthly spending.',
-  role: 'Product designer on a course project. Interviews, a competitor review, wireframes, usability tests and the final desktop and mobile design.',
-  outcome: 'A tested concept for desktop and mobile. It isn’t a live product, so there are no usage numbers.',
-  limitLabel: 'Small test size',
-  tradeoff: 'This was coursework, so the numbers are small: 12 interviews and a small round of usability tests. They show a pattern. They don’t speak for everyone who manages money.',
-  decisions: [
-    ['Put it all in one app', 'None of the five apps I compared covered splits, budgets and investments together.'],
-    ['Move from a website to an app', 'My professor and peers pushed for something people could use on the go.'],
-    ['Pin the stocks you watch', 'In testing, people kept searching for the same stocks. A pinned row keeps them one tap away.'],
-  ] as [string, string][],
-};
 
 // Story: the four apps a paycheck is spread across.
 const apps = [
@@ -145,7 +133,6 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
         meta={meta}
         stats={glance}
         slug="finsync"
-        brief={brief}
       >
         <figure class="fs-band mo-clip" data-media role="img" aria-label="Finsync's desktop dashboard and its mobile home screen.">
           <div class="fs-window"><Picture {...pic(dashboard, '(min-width: 1200px) 960px, 88vw')} loading="eager" /></div>
@@ -177,7 +164,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <!-- Research -->
     <section class="ab-card ab-sec" id="research">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('research')} · Research</p><h2 class="ab-h">12 interviews, one pattern: too many apps.</h2></div>
+        <div><p class="ab-eyebrow">{num('research')} · Research</p><h2 class="ab-h">The people I interviewed used too many money apps.</h2></div>
         <div class="sx-lede"><p>From students to retirees. Market reports agree: 4 hours a week go to managing money across apps (Plaid), and 43% find juggling them slow and complicated (Aite-Novarica).</p></div>
       </header>
       <div class="fs-research">
@@ -217,7 +204,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <!-- From a website to an app -->
     <section class="ab-card ab-sec" id="app">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('app')} · From site to app</p><h2 class="ab-h">It started as a website.</h2></div>
+        <div><p class="ab-eyebrow">{num('app')} · From site to app</p><h2 class="ab-h">Finsync started as a website and became an app.</h2></div>
         <div class="sx-lede"><p>My professor and peers pushed for something people could use on the go, so it became a desktop and mobile app.</p></div>
       </header>
       <WebToApp />
@@ -234,11 +221,11 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <!-- Testing -->
     <section class="ab-card ab-sec" id="testing">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('testing')} · Testing</p><h2 class="ab-h">Two fixes from watching people use it.</h2></div>
+        <div><p class="ab-eyebrow">{num('testing')} · Testing</p><h2 class="ab-h">Watching people use it led to two fixes.</h2></div>
         <div class="sx-lede"><p>A small round on the mid-fi app. Enough to find problems, not to prove it works for everyone.</p></div>
       </header>
       <article class="fs-test">
-        <div class="t"><h3>Dates weren’t enough</h3><p>The final filters cover category, type and amount too.</p></div>
+        <div class="t"><h3>People needed more than a date filter</h3><p>The final filters cover category, type and amount too.</p></div>
         <figure class="shot"><Picture {...pic(filters, '(min-width: 1100px) 640px, 90vw')} alt="Transaction history with search and a date filter." /></figure>
       </article>
       <article class="fs-test">
@@ -253,7 +240,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <!-- Final design -->
     <section class="ab-card ab-sec" id="final">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('final')} · Final design</p><h2 class="ab-h">One place for all of it.</h2></div>
+        <div><p class="ab-eyebrow">{num('final')} · Final design</p><h2 class="ab-h">The final design puts it all in one app.</h2></div>
       </header>
       <div class="fs-tabs" data-tabs>
         <div class="bar" role="tablist">
@@ -273,7 +260,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <!-- Style guide -->
     <section class="ab-card ab-sec" id="style">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('style')} · Style guide</p><h2 class="ab-h">Dark, calm, one blue.</h2></div>
+        <div><p class="ab-eyebrow">{num('style')} · Style guide</p><h2 class="ab-h">I kept the style dark, with one blue.</h2></div>
         <div class="sx-lede"><p>Lato for the interface, Roboto for numbers. Blue only where you can act.</p></div>
       </header>
       <div class="fs-style">

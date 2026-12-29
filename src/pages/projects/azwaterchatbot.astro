@@ -109,17 +109,6 @@ const changes = [
 
 // Round two also produced a time saving and a usability rating, but there's no record here of how
 // many people took part or how either was measured, so the percentages are out until there is.
-const brief = {
-  problem: 'Arizona has faced drought for 19 years. Water information is scattered, and people couldn’t tell what to trust.',
-  role: 'UX designer and researcher, with professors and engineering. Heuristic review, interviews, two rounds of testing and the redesign.',
-  outcome: 'The redesign launched, and about 50,000 people have used the chatbot. ASU has since rebuilt it. In round two people reached an answer faster, though they had used the bot before.',
-  tradeoff: 'Removing “Action items” took away one way to shape a reply. It also took away a term people didn’t understand.',
-  decisions: [
-    ['Put the source under the reply', 'Trust came up first in our research. “View source” opens the part of the source behind that answer.'],
-    ['Remove “Action items”', 'Some people missed it. Some didn’t know what it meant. Replies now use bullets by default.'],
-    ['Look like a chat', 'You on the right, Blue on the left, history at the side. People already know how that works.'],
-  ] as [string, string][],
-};
 
 const next = [
   { title: 'Tesla Usability Study', kind: 'Coursework', href: '/projects/tesla' },
@@ -146,7 +135,6 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
         meta={meta}
         stats={glance}
         slug="azwaterchatbot"
-        brief={brief}
       >
         <figure class="wt-band mo-clip" data-media role="img" aria-label="The redesigned Arizona Water Chatbot in a browser.">
           <div class="wt-browser">
@@ -185,7 +173,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <!-- Heuristic review -->
     <section class="ab-card ab-sec" id="review">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('review')} · Heuristic review</p><h2 class="ab-h">What was broken in the bot we had.</h2></div>
+        <div><p class="ab-eyebrow">{num('review')} · Heuristic review</p><h2 class="ab-h">The chatbot we started with had six problems.</h2></div>
         <div class="sx-lede"><p>Six issues, rated by severity. Pick one to see it.</p></div>
       </header>
       <div class="wt-review" data-anno>
@@ -219,7 +207,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <!-- Interviews and personas -->
     <section class="ab-card ab-sec" id="research">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('research')} · Interviews</p><h2 class="ab-h">The first question was trust.</h2></div>
+        <div><p class="ab-eyebrow">{num('research')} · Interviews</p><h2 class="ab-h">The first thing people asked about was trust.</h2></div>
         <div class="sx-lede"><p>Four needs came up. We planned one interview, so these are leads, not patterns.</p></div>
       </header>
       <ol class="wt-needs">
@@ -241,7 +229,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <!-- Testing: round 1, then the same people with eye tracking -->
     <section class="ab-card ab-sec" id="testing">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('testing')} · Testing</p><h2 class="ab-h">Five snags in four scenarios.</h2></div>
+        <div><p class="ab-eyebrow">{num('testing')} · Testing</p><h2 class="ab-h">Testing showed us five problems.</h2></div>
         <div class="sx-lede"><p>People asked Blue about their area, Arizona’s future, water quality, and anything they liked.</p></div>
       </header>
       <WaterTests />
@@ -267,7 +255,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <!-- The redesign, annotated -->
     <section class="ab-card ab-sec" id="redesign">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('redesign')} · The redesign</p><h2 class="ab-h">Six things to notice in the redesign.</h2></div>
+        <div><p class="ab-eyebrow">{num('redesign')} · The redesign</p><h2 class="ab-h">Here’s what we changed.</h2></div>
         <div class="sx-lede"><p>Hover or tap a number to see what it does.</p></div>
       </header>
       <div class="wt-anno" data-anno>
@@ -297,7 +285,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <!-- 2024 choices beside the live product, which is ASU's -->
     <section class="ab-card ab-sec" id="today">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('today')} · Then and today</p><h2 class="ab-h">Five 2024 choices I’d revisit now.</h2></div>
+        <div><p class="ab-eyebrow">{num('today')} · Then and today</p><h2 class="ab-h">I’d look again at five of our 2024 choices.</h2></div>
         <div class="sx-lede"><p>ASU has since rebuilt <a href="https://azwaterbot.org/" target="_blank" rel="noopener">Waterbot</a>. I didn’t work on that version. I tried it in December 2026 to see what’s solved.</p></div>
       </header>
       <WaterNow />
@@ -306,7 +294,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <!-- 2026 concept: a source on every claim -->
     <section class="ab-card ab-sec" id="concept">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('concept')} · 2026 concept</p><h2 class="ab-h">What if every claim had its own source?</h2></div>
+        <div><p class="ab-eyebrow">{num('concept')} · 2026 concept</p><h2 class="ab-h">I’d give every claim its own source.</h2></div>
         <div class="sx-lede"><p>The problem still open. Pick a question, then tap a line.</p></div>
       </header>
       <WaterConcept />

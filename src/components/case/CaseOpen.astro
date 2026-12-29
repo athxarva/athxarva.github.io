@@ -1,7 +1,9 @@
 ---
 // How every case study opens: the finished work across the top, then the headline on the left
-// with a short intro and the details on the right, then the 60-second version and three numbers.
-// The slot is the picture band, and brings its own look from the project's stylesheet.
+// with a short intro and the details on the right, then the 60-second version, the
+// three key decisions and three numbers.
+// The slot is the picture band, and brings its own look from the project's stylesheet. A page whose
+// finished screen is drawn in code, not a picture, passes it again as slot="live".
 import Brief from './Brief.astro';
 import Glance from './Glance.astro';
 
@@ -11,11 +13,10 @@ interface Props {
   lead: string;
   meta: string[][];
   stats: string[][];
-  /** Key for the 60-second version. Leave out both to skip it. */
-  slug?: string;
-  brief?: Omit<Parameters<typeof Brief>[0], 'slug'>;
+  /** Key for the 60-second version in data/quick.ts. */
+  slug: string;
 }
-const { eyebrow, title, lead, meta, stats, slug, brief } = Astro.props;
+const { eyebrow, title, lead, meta, stats, slug } = Astro.props;
 ---
 
 <slot />
@@ -30,7 +31,7 @@ const { eyebrow, title, lead, meta, stats, slug, brief } = Astro.props;
       <dl class="mo-blur" style="--mo-d:380ms">{meta.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
     </div>
   </div>
-  {brief && slug && <Brief slug={slug} {...(brief as any)} />}
+  <Brief slug={slug}><slot name="live" slot="live" /></Brief>
   <Glance stats={stats} />
 </div>
 

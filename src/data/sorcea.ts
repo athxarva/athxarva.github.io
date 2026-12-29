@@ -4,11 +4,11 @@
 export const sorceaSections = [
   { id: 'overview', label: 'Overview' },
   { id: 'research', label: 'Research', h: 'One question took five to seven tools.' },
-  { id: 'v1', label: 'Version 1', h: 'A guided wizard was easy to follow, and too rigid.' },
-  { id: 'v2', label: 'Version 2', h: 'Opening it up worked, but only for experts.' },
+  { id: 'v1', label: 'Version 1', h: 'The step-by-step version was easy to follow, but too rigid.' },
+  { id: 'v2', label: 'Version 2', h: 'Version 2 worked for experts, but lost newer users.' },
   { id: 'data', label: 'Deep dive', h: 'Before designing again, I went back to the data.' },
-  { id: 'flow', label: 'The final design', h: 'From a question to a decision, in one place.' },
-  { id: 'results', label: 'Results', h: 'What I can’t claim yet, and how I’d find out.' },
+  { id: 'flow', label: 'The final design', h: 'The final design answers a question in one place.' },
+  { id: 'results', label: 'Results', h: 'I haven’t measured results yet. Here’s how I would.' },
 ];
 
 export const sorceaOverview = {
@@ -123,18 +123,6 @@ export const sorceaResults = {
     ['Trust in the answer', 'Ask how sure they are, 1 to 7. Then check if they were right.', 'Sure, and right'],
   ] as [string, string, string][],
   note: 'I tested versions 1 and 2. The final design is a vision, with no test, usage or sales numbers. This is the plan I’d run.',
-};
-
-export const sorceaBrief = {
-  problem: 'Beauty teams used 5–7 tools to answer one question. Sorcea had its own skin and review data, but no way for brands to use it.',
-  role: 'Product designer, working with product and engineering. Research, three versions, testing and the final design.',
-  outcome: 'A prototype and a clear direction. I tested the first two versions. I have no results for the final one.',
-  tradeoff: 'V2 gave analysts control and lost newer users. More control didn’t mean better insights, so I changed the structure instead of adding features.',
-  decisions: [
-    ['Drop the wizard', 'It was easy to follow but too rigid. Analysts wanted to see the data first, so V2 opened on it.'],
-    ['Keep the filters in view', 'They were the most-used part, and most testers missed them in a dropdown. I moved them to a fixed sidebar.'],
-    ['Fix the product names first', 'Every question ran through a product number nobody recognised. Real names came before new features.'],
-  ] as [string, string][],
 };
 
 export const sorceaNext = [

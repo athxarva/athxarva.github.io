@@ -46,18 +46,6 @@ const meta = [
   ['Tools', 'Figma, Google Docs, Zoom'],
 ];
 
-const brief = {
-  problem: 'People like how tesla.com looks. But it showed a price with gas savings already taken off, hid the cars in stock, and forgot the car you built unless you signed up.',
-  role: 'Usability research, then a redesign. I audited the site, surveyed buyers, wrote the test plan, ran the sessions and prototyped the fixes.',
-  outcome: 'Seven people finished 76% of nine tasks and ran into 25 problems. Each one has a fix in the redesign. It’s a prototype, so I have no after number for it.',
-  limitLabel: 'Constraint',
-  tradeoff: 'A small coursework study: 7 testers and 11 survey answers. Enough to find problems, not to speak for every buyer.',
-  decisions: [
-    ['Show the real price first', 'Starting price and total price now come before any savings.'],
-    ['Save without signing up', 'Five of seven people hit the email wall. Now you can save a build, or come back to it with a code.'],
-    ['Four clear ways in', 'Build, buy from stock, get help or compare. Each car page starts with those four.'],
-  ] as [string, string][],
-};
 
 // The tasks after feedback on the first test plan: three scenarios, nine tasks.
 const scenarios: [string, string[]][] = [
@@ -153,7 +141,6 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
         meta={meta}
         stats={glance}
         slug="tesla"
-        brief={brief}
       >
         <figure class="tx-band mo-clip" data-media role="img" aria-label="The redesigned Model S page: a photo of the car with four tiles below it, Build your own, Available now, Help me choose and Compare Model S.">
           <div class="tx-browser" aria-hidden="true">
@@ -161,6 +148,10 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
             <div class="aibi-walk tw live"><div class="sk"><div class="win"><div class="pane tw-model on"><ModelPage /></div></div></div></div>
           </div>
         </figure>
+        <div class="tx-browser" slot="live">
+          <p class="bar"><i></i><i></i><i></i><span>The redesign</span></p>
+          <div class="aibi-walk tw live"><div class="sk"><div class="win"><div class="pane tw-model on"><ModelPage /></div></div></div></div>
+        </div>
       </CaseOpen>
     </section>
 
@@ -195,7 +186,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <!-- The audit: heuristics, then accessibility -->
     <section class="ab-card ab-sec" id="audit">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('audit')} · Audit</p><h2 class="ab-h">Beautiful, but it forgets you.</h2></div>
+        <div><p class="ab-eyebrow">{num('audit')} · Audit</p><h2 class="ab-h">The site looks great, but it doesn’t remember you.</h2></div>
         <div class="sx-lede"><p>Looks scored well against Nielsen’s 10 heuristics. Remembering you and helping you scored worst.</p></div>
       </header>
       <ul class="tx-heur" aria-label="Rating for each heuristic">
@@ -243,7 +234,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <!-- Survey -->
     <section class="ab-card ab-sec" id="research">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('research')} · Survey</p><h2 class="ab-h">Most would still rather buy at a showroom.</h2></div>
+        <div><p class="ab-eyebrow">{num('research')} · Survey</p><h2 class="ab-h">Most people would still rather buy at a showroom.</h2></div>
         <div class="sx-lede"><p>I asked 11 people how they buy cars, and how tesla.com treated them.</p></div>
       </header>
       <div class="tx-charts" data-charts>
@@ -314,7 +305,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <!-- Problems and fixes -->
     <section class="ab-card ab-sec" id="findings">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('findings')} · Problems and fixes</p><h2 class="ab-h">25 problems, and a fix for each.</h2></div>
+        <div><p class="ab-eyebrow">{num('findings')} · Problems and fixes</p><h2 class="ab-h">I found 25 problems and designed a fix for each.</h2></div>
         <div class="sx-lede"><p>Each square is one of the seven people. Red ones were blocked, orange ones had real trouble.</p></div>
       </header>
       <FindingsTable />
@@ -323,7 +314,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <!-- Iterations -->
     <section class="ab-card ab-sec" id="iterations">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('iterations')} · Iterations</p><h2 class="ab-h">One page, three versions.</h2></div>
+        <div><p class="ab-eyebrow">{num('iterations')} · Iterations</p><h2 class="ab-h">I designed the build page three times.</h2></div>
         <div class="sx-lede"><p>The build page. Switch versions and try each one.</p></div>
       </header>
       <BuildDemo />
@@ -332,7 +323,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <!-- Redesign -->
     <section class="ab-card ab-sec" id="redesign">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('redesign')} · Redesign</p><h2 class="ab-h">Every change traces back to a finding.</h2></div>
+        <div><p class="ab-eyebrow">{num('redesign')} · Redesign</p><h2 class="ab-h">Every change fixes a problem I found.</h2></div>
         <div class="sx-lede"><p><a class="tx-proto" href={proto} target="_blank" rel="noopener">Open the Figma prototype ↗</a></p></div>
       </header>
       <TeslaWalk />
@@ -341,7 +332,7 @@ const pic = (img: ImageMetadata, sizes: string) => ({ src: img, formats: ['avif'
     <!-- Learnings -->
     <section class="ab-card ab-sec" id="learnings">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">{num('learnings')} · Learnings</p><h2 class="ab-h">Improving something already excellent.</h2></div>
+        <div><p class="ab-eyebrow">{num('learnings')} · Learnings</p><h2 class="ab-h">What I learned from redesigning a good site.</h2></div>
       </header>
       <ol class="tx-learn">{learnings.map(([h, t], i) => <li><span>0{i + 1}</span><b>{h}</b><p>{t}</p></li>)}</ol>
     </section>

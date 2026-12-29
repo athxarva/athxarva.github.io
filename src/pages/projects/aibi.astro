@@ -6,13 +6,14 @@ import AibiFirst from '../../components/case/aibi/AibiFirst.astro';
 import AibiTries from '../../components/case/aibi/AibiTries.astro';
 import AibiFinal from '../../components/case/aibi/AibiFinal.astro';
 import AibiUserFlow from '../../components/case/aibi/AibiUserFlow.astro';
+import AibiSystem from '../../components/case/aibi/AibiSystem.astro';
 import DroppedMock from '../../components/case/aibi/DroppedMock.astro';
 import CaseStudy from '../../layouts/CaseStudy.astro';
 import CaseOpen from '../../components/case/CaseOpen.astro';
 import CaseSidebar from '../../components/case/CaseSidebar.astro';
 import SectionPill from '../../components/case/SectionPill.astro';
 import { aibiSections as sections, aibiOverview as ov, aibiNext, aibiProblem as pb, aibiBefore as bf, aibiBet as bt, aibiFirst as fd } from '../../data/aibi';
-import { aibiTries as tr, aibiDropped as dr, aibiPrinciples as pr, aibiResults as rs } from '../../data/aibi';
+import { aibiTries as tr, aibiDropped as dr, aibiPrinciples as pr, aibiSystem as sy, aibiResults as rs } from '../../data/aibi';
 import PixelPond from '../../components/case/PixelPond.astro';
 import '../../styles/aibi.css';
 import '../../styles/dark/aibi.css';
@@ -60,7 +61,7 @@ const FOLDER = '<path d="M3 6.5h5l1.5 1.5H17v7.5H3z"/>';
   <main class="ab-main">
     <!-- The finished tracker first, then the headline and the details. -->
     <section class="ab-card ab-sec ai-hero" id="overview">
-      <CaseOpen eyebrow={ov.eyebrow} title={ov.h1} lead={ov.lead} meta={ov.meta} stats={ov.glance}>
+      <CaseOpen eyebrow={ov.eyebrow} title={ov.h1} lead={ov.lead} meta={ov.meta} stats={ov.glance} slug="aibi">
         <figure class="ai-band mo-clip" data-media>
           <div class="ai-browser">
             <p class="bar" aria-hidden="true"><i></i><i></i><i></i><span>app.aibi.ai/independence</span></p>
@@ -270,10 +271,19 @@ const FOLDER = '<path d="M3 6.5h5l1.5 1.5H17v7.5H3z"/>';
       </ol>
     </section>
 
-    <!-- 09 · Results -->
+    <!-- 09 · Design system -->
+    <section class="ab-card ab-sec" id="system">
+      <header class="sx-head">
+        <div><p class="ab-eyebrow" data-land>09 · Design system</p><h2 class="ab-h">{H('system')}</h2></div>
+        <div class="sx-lede"><p>{sy.lead}</p></div>
+      </header>
+      <AibiSystem colors={sy.colors} type={sy.type} />
+    </section>
+
+    <!-- 10 · Results -->
     <section class="ab-card ab-sec" id="results">
       <header class="sx-head">
-        <div><p class="ab-eyebrow">09 · Results</p><h2 class="ab-h">{H('results')}</h2></div>
+        <div><p class="ab-eyebrow">10 · Results</p><h2 class="ab-h">{H('results')}</h2></div>
         <div class="sx-lede"><p>{rs.note}</p></div>
       </header>
       <ol class="ab-pains">

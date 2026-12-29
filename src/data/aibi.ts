@@ -4,13 +4,14 @@ export const aibiSections = [
   { id: 'overview', label: 'Overview', short: 'Overview' },
   { id: 'problem', label: 'The problem', short: 'Problem', h: 'Audit leads spent days chasing their own team for one answer.' },
   { id: 'before', label: 'How it worked', short: 'Before', h: 'One job was spread across six tools.' },
-  { id: 'bet', label: 'The bet', short: 'Bet', h: 'Put the asking, tracking and chasing in one place.' },
+  { id: 'bet', label: 'The bet', short: 'Bet', h: 'I put asking, tracking and chasing in one place.' },
   { id: 'first', label: 'First design', short: 'First', h: 'I cut the first prototype down to one question.' },
   { id: 'tries', label: 'Versions 1 and 2', short: 'V1, V2', h: 'The first two versions showed everything, so nothing stood out.' },
-  { id: 'skipped', label: 'What we dropped', short: 'Dropped', h: 'The ideas we tried and dropped, and why.' },
-  { id: 'flow', label: 'The flow', short: 'Flow', h: 'From the first request to the letter, in seven steps.' },
-  { id: 'principles', label: 'Principles', short: 'Rules', h: 'Three rules that shaped every screen.' },
-  { id: 'results', label: 'Results', short: 'Results', h: 'An estimated 75% fewer manual follow-ups.' },
+  { id: 'skipped', label: 'What we dropped', short: 'Dropped', h: 'We tried three ideas and dropped them.' },
+  { id: 'flow', label: 'The flow', short: 'Flow', h: 'It takes seven steps to get from the first request to the letter.' },
+  { id: 'principles', label: 'Principles', short: 'Rules', h: 'I followed three rules on every screen.' },
+  { id: 'system', label: 'Design system', short: 'System', h: 'I built the design system from scratch.' },
+  { id: 'results', label: 'Results', short: 'Results', h: 'I estimate 75% fewer manual follow-ups.' },
 ];
 
 export const aibiOverview = {
@@ -157,7 +158,29 @@ export const aibiPrinciples = [
   ['The system can nudge. The auditor still decides.', 'Conflicts and the final letter always wait for a person.'],
 ];
 
-// 09 · Results. ~75% is Atharva's estimate, not a measurement (confirmed 23 Dec 2026).
+// 09 · Design system. The component count is from his résumé; the board follows his style guide.
+export const aibiSystem = {
+  lead: 'I built over 70 reusable components for AiBi. These are the basics.',
+  colors: [
+    ['4B0082', 'Primary dark'],
+    ['6A0DAD', 'Primary'],
+    ['8A2BE2', 'Buttons'],
+    ['E6E6FA', 'Background'],
+    ['F3F4F6', 'Grid'],
+  ],
+  // name, size, weight, colour, where it is used
+  type: [
+    ['X-Large', 24, 'Bold', '333333', 'Metric number'],
+    ['Medium', 18, 'Bold', '333333', 'Page header'],
+    ['Small', 16, 'Bold', '333333', 'Section header'],
+    ['Column header', 14, 'Semi bold', '4F4F4F', 'Grid header'],
+    ['Tab bar text', 14, 'Semi bold', '4F4F4F', 'Primary tab bar'],
+    ['Label', 12, 'Semi bold', '4F4F4F', 'Secondary tab bar and label'],
+    ['Page tab', 12, 'Medium', '4F4F4F', 'Page-level tab bar'],
+  ] as [string, number, string, string, string][],
+};
+
+// 10 · Results. ~75% is Atharva's estimate, not a measurement (confirmed 23 Dec 2026).
 export const aibiResults = {
   note: 'The 75% is my own estimate. I didn’t measure it.',
   learned: [

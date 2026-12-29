@@ -151,7 +151,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
         e.preventDefault();
         close();
         const lenis = (window as any).__lenis;
-        if (lenis) lenis.scrollTo(t, { offset: -24 });
+        // A section can mark where to land (data-land) when it has to fit one screen.
+        if (lenis) lenis.scrollTo(t.querySelector<HTMLElement>('[data-land]') ?? t, { offset: -24 });
         else t.scrollIntoView({ behavior: 'smooth' });
         history.replaceState(null, '', a.hash);
       }),
