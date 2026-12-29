@@ -4,53 +4,86 @@ import { site } from '../data/site';
 import { play } from '../data/play';
 import { quotes } from '../data/quotes';
 import PlayArt from '../components/PlayArt.astro';
+import PlayMat from '../components/PlayMat.astro';
 
-// After kaachow.xyz/play: a full-width wall of tiles with no copy around it. Titles show on hover;
-// a click opens a blurred, scrollable viewer that starts at that tile and carries on through the rest.
-// The wall is one bento grid; each piece says where it sits (see data/play.ts).
-// These draw their own backdrop to the edges; other art covers its tile, cropped if need be.
+// Laid out like Work on the home page: a short note on the left, the pieces on the right. Here they
+// sit in two rows, at their own shapes. The page holds still while scrolling moves them sideways, and
+// carries on to the footer after the last one. A click opens a blurred, scrollable
+// viewer that starts at that piece and carries on through the rest.
+// These draw their own backdrop to the edges; other art covers its tile.
 const fills = ['ascend', 'relay', 'gpt', 'drop'];
-const area = ([col, row, w, h]: number[]) => `${row} / ${col} / span ${h} / span ${w}`;
+
+// Work's staggered columns turned on their side. A row is 100 units tall, so a piece is its ratio × 100
+// units wide; each goes in the shorter row. Tab still follows the eye, left to right.
+const GAP = 11;
+const ends = [1, 1];
+const tiles = play.map((p) => {
+  const row = ends[1] < ends[0] ? 1 : 0;
+  const span = Math.round((p.w / p.h) * 100);
+  const col = ends[row];
+  ends[row] += span + GAP;
+  return { p, place: `${row + 1} / ${col} / auto / span ${span}` };
+});
+const facts = [
+  ['why', 'Why I built it'],
+  ['what', 'What I built'],
+  ['how', 'How I built it'],
+] as const;
+// Drawings and spot art weren't "built".
+const made = { why: 'Why I made it', what: 'What it is', how: 'How I made it' };
+const projects = ['ascend', 'ares', 'relay', 'taste', 'athgpt'];
 ---
 
 <Base title={`Play · ${site.fullName}`} description="Side projects and illustrations by Atharva Wagh.">
-  <h1 class="sr">Play: side projects and illustrations</h1>
+  <div class="track" data-track>
+  <section class="split" aria-labelledby="play-title">
+    <aside class="intro">
+      <p class="eyebrow">Play <span>{String(play.length).padStart(2, '0')}</span></p>
+      <h1 id="play-title"><span class="serif">Experiments.</span></h1>
+      <p class="lede">Apps I wanted for myself, and drawings from in between. Open any one for the story behind it.</p>
 
-  <figure class="quote" id="quote">
-    <blockquote>{quotes[0].text}</blockquote>
-    <figcaption>{quotes[0].by}</figcaption>
-  </figure>
-  {/* Runs before the first paint, then swaps the quote if the page stays open past a change. */}
-  <script is:inline define:vars={{ quotes }}>
-    (() => {
-      const box = document.getElementById('quote');
-      let shown = 0;
-      const pick = () => {
-        const now = new Date();
-        const i = Math.floor(((now.getHours() * 60 + now.getMinutes()) / 1440) * quotes.length);
-        if (i === shown) return;
-        shown = i;
-        box.firstElementChild.textContent = quotes[i].text;
-        box.lastElementChild.textContent = quotes[i].by;
-      };
-      pick();
-      setInterval(pick, 60000);
-    })();
-  </script>
+      <figure class="quote" id="quote">
+        <blockquote>{quotes[0].text}</blockquote>
+        <figcaption>{quotes[0].by}</figcaption>
+      </figure>
+      {/* Runs before the first paint, then swaps the quote if the page stays open past a change. */}
+      <script is:inline define:vars={{ quotes }}>
+        (() => {
+          const box = document.getElementById('quote');
+          let shown = 0;
+          const pick = () => {
+            const now = new Date();
+            const i = Math.floor(((now.getHours() * 60 + now.getMinutes()) / 1440) * quotes.length);
+            if (i === shown) return;
+            shown = i;
+            box.firstElementChild.textContent = quotes[i].text;
+            box.lastElementChild.textContent = quotes[i].by;
+          };
+          pick();
+          setInterval(pick, 60000);
+        })();
+      </script>
+    </aside>
 
-  <div class="wall">
-    {play.map((p, order) => (
-      <button class:list={['tile', { wide: p.wide }]} type="button" data-open={p.id} aria-haspopup="dialog" style={`--d:${Math.min(order, 6) * 80}ms;--at:${area(p.at)};--mid:${area(p.mid)};--phone:${p.phone}`}>
-        <span class:list={['media', p.bg ? 'pad' : !fills.includes(p.art ?? '') && 'cover']} style={p.bg && `background:${p.bg}`}>
-          <span class="fit" style={`--r:${p.w / p.h}`}><PlayArt item={p} /></span>
-          <span class="veil" aria-hidden="true">{p.title}</span>
-        </span>
-        <span class="cap">
-          <span class="cap-t">{p.title}</span>
-          <span class="cap-n">{p.note}</span>
-        </span>
-      </button>
-    ))}
+    <div class="rule" aria-hidden="true"></div>
+
+    <div class="strip" data-strip>
+      <div class="rows" data-rows>
+        <PlayMat />
+        {tiles.map(({ p, place }, i) => (
+          <button class="tile" type="button" data-open={p.id} aria-haspopup="dialog" style={`--d:${Math.min(i, 6) * 80}ms;grid-area:${place}`}>
+            <span class:list={['media', p.bg ? 'pad' : !fills.includes(p.art ?? '') && 'cover']} style={p.bg && `background:${p.bg}`}>
+              <span class="fit" style={`--r:${p.w / p.h}`}><PlayArt item={p} /></span>
+            </span>
+            <span class="caption">
+              <span>{p.title}</span>
+              <span class="dim">{p.kind}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  </section>
   </div>
 
   <dialog class="viewer" aria-label="Play viewer">
@@ -65,10 +98,20 @@ const area = ([col, row, w, h]: number[]) => `${row} / ${col} / span ${h} / span
             {p.live && <button class="run" type="button" data-run={p.live} data-title={p.title}>Play prototype</button>}
           </div>
           <figcaption>
-            <span class="cap-t">{p.title}</span>
-            <span class="cap-n">{p.note}</span>
-            {p.live && <a href={p.live} target="_blank" rel="noopener">Open {p.title} ↗<span class="sr"> (opens in a new tab)</span></a>}
-            {p.link && <a href={p.link.href}>{p.link.label} →</a>}
+            <div class="cap">
+              <h2 class="cap-t">{p.title}</h2>
+              <p class="cap-n">{p.note}</p>
+              {p.live && <a href={p.live} target="_blank" rel="noopener">Open {p.title} ↗<span class="sr"> (opens in a new tab)</span></a>}
+              {p.link && <a href={p.link.href}>{p.link.label} →</a>}
+            </div>
+            <dl class="facts">
+              {facts.map(([key, label]) => p[key] && (
+                <div>
+                  <dt>{projects.includes(p.id) ? label : made[key]}</dt>
+                  <dd>{p[key]}</dd>
+                </div>
+              ))}
+            </dl>
           </figcaption>
         </figure>
       ))}
@@ -82,8 +125,80 @@ const area = ([col, row, w, h]: number[]) => `${row} / ${col} / span ${h} / span
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const root = document.documentElement;
 
+  // Scrolling down the page moves the tiles sideways. The frame is sticky inside a track that is
+  // taller by exactly the distance the tiles travel, so the footer follows the last one. Where the
+  // frame can't fit the window (a phone on its side), or without this script, the strip swipes instead.
+  const track = document.querySelector<HTMLElement>('[data-track]')!;
+  const frame = track.querySelector<HTMLElement>('.split')!;
+  const strip = track.querySelector<HTMLElement>('[data-strip]')!;
+  const rows = strip.querySelector<HTMLElement>('[data-rows]')!;
+  const fits = matchMedia('(min-width: 1024px) and (min-height: 420px), (max-width: 1023px) and (min-height: 560px)');
+  let travel = 0;
+  const move = () => {
+    if (!fits.matches) return;
+    const x = Math.max(0, Math.min(travel, -track.getBoundingClientRect().top));
+    rows.style.transform = `translate3d(${-x}px, 0, 0)`;
+  };
+  const measure = () => {
+    track.toggleAttribute('data-pinned', fits.matches);
+    if (fits.matches) {
+      strip.scrollLeft = 0;
+      travel = Math.max(0, rows.offsetWidth - strip.clientWidth);
+      track.style.height = `${frame.offsetHeight + travel}px`;
+      move();
+    } else {
+      track.style.height = rows.style.transform = '';
+    }
+  };
+  measure();
+  const sizes = new ResizeObserver(measure);
+  [strip, rows, frame].forEach((el) => sizes.observe(el));
+  fits.addEventListener('change', measure);
+  addEventListener('scroll', move, { passive: true });
+
+  const push = (by: number) => scrollBy({ top: by, behavior: 'instant' });
+  // A sideways swipe on a trackpad moves them too.
+  strip.addEventListener('wheel', (e) => {
+    if (!fits.matches || e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    push(e.deltaX);
+  }, { passive: false });
+  // So does a sideways drag, by mouse or finger.
+  let drag: { from: number; x: number } | null = null;
+  let dragged = false;
+  strip.addEventListener('pointerdown', (e) => {
+    dragged = false;
+    if (fits.matches && e.isPrimary && e.button === 0) drag = { from: e.clientX, x: e.clientX };
+  });
+  addEventListener('pointermove', (e) => {
+    if (!drag || !e.isPrimary) return;
+    if (!(e.buttons & 1)) return void (drag = null);
+    if (Math.abs(e.clientX - drag.from) > 6) dragged = true;
+    if (!dragged) return;
+    push(drag.x - e.clientX);
+    drag.x = e.clientX;
+  });
+  ['pointerup', 'pointercancel'].forEach((t) => addEventListener(t, () => (drag = null)));
+  strip.addEventListener('dragstart', (e) => e.preventDefault());
+  // Letting go of a drag is not a click on the tile underneath. Keyboard clicks have no detail.
+  strip.addEventListener('click', (e) => {
+    if (dragged && e.detail) e.stopPropagation();
+  }, true);
+  // Tabbing to a tile that is out of view brings it in.
+  strip.addEventListener('focusin', (e) => {
+    const tile = (e.target as HTMLElement).closest<HTMLElement>('.tile');
+    if (!tile || !fits.matches || !tile.matches(':focus-visible')) return;
+    const t = tile.getBoundingClientRect();
+    const s = strip.getBoundingClientRect();
+    if (t.left < s.left) push(t.left - s.left - 16);
+    else if (t.right > s.right) push(Math.min(t.right - s.right + 24, t.left - s.left - 16));
+  });
+
+  // Opened with the mouse: no focus ring left on the tile after closing.
+  let byMouse: HTMLElement | null = null;
   document.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((tile) => {
-    tile.addEventListener('click', () => {
+    tile.addEventListener('click', (e) => {
+      byMouse = e.detail ? tile : null;
       const from = tile.querySelector('.media')!.getBoundingClientRect();
       dialog.showModal();
       root.classList.add('viewing');
@@ -112,6 +227,7 @@ const area = ([col, row, w, h]: number[]) => `${row} / ${col} / span ${h} / span
   // Closing also unloads a running prototype.
   dialog.addEventListener('close', () => {
     root.classList.remove('viewing');
+    byMouse?.blur();
     dialog.querySelectorAll('iframe').forEach((f) => f.remove());
   });
 
@@ -145,59 +261,148 @@ const area = ([col, row, w, h]: number[]) => `${row} / ${col} / span ${h} / span
     white-space: nowrap;
   }
 
-  /* ───── Quote ───── */
-  .quote {
-    width: auto;
-    max-width: 1540px;
+  /* ───── Same frame as Work on the home page ───── */
+  .track[data-pinned] .split {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+  .split {
+    --top: 92px; /* the fixed header, then a little air */
+    --end: 24px;
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    max-width: 1460px;
     margin: 0 auto;
-    padding: calc(44px + 56px) 24px 48px;
+    padding: var(--top) 24px var(--end);
+  }
+  .split::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--top) - 20px);
+    left: calc(50% - 50vw);
+    right: calc(50% - 50vw);
+    border-top: 0.5px solid var(--hair);
+  }
+  .intro {
+    flex: none;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    width: 320px;
+  }
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    font: var(--label);
+    letter-spacing: var(--label-track);
+    color: var(--muted);
+  }
+  .eyebrow span {
+    padding: 3px 6px;
+    border-radius: 99px;
+    background: var(--fill);
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .intro h1 {
+    font: var(--h3);
+    letter-spacing: var(--h-track);
+    color: var(--strong);
+  }
+  .lede {
+    margin: 16px 0 0;
+    max-width: 34ch;
+    text-wrap: pretty;
+    font: 400 15px/1.35 var(--font-display);
+    letter-spacing: -0.015em;
+    color: var(--muted);
+  }
+  /* Where AthGPT sits on Work. */
+  .quote {
+    margin: auto 0 0;
+    padding-top: 16px;
+    border-top: 0.5px solid var(--hair);
+    font: 400 14px/1.45 var(--font-display);
+    letter-spacing: -0.01em;
   }
   .quote blockquote {
-    max-width: 30em;
     margin: 0;
-    color: var(--strong);
-    font: var(--h2);
-    letter-spacing: var(--h-track);
-    text-wrap: balance;
+    color: var(--ink);
+    text-wrap: pretty;
   }
   .quote figcaption {
-    margin-top: 12px;
+    margin-top: 6px;
     color: var(--muted);
-    font: 400 14px/1.45 var(--font-display);
+  }
+  .rule {
+    align-self: stretch;
+    flex: none;
+    margin: -20px 0 calc(-1 * var(--end)) 16px;
+    border-left: 0.5px solid var(--hair);
   }
 
-  /* ───── Wall ───── */
-  /* Squares, 16 across (12 on tablets): a row is as tall as a column is wide. */
-  .wall {
-    --gap: 16px;
-    --pad: 24px;
-    --n: 16;
-    --side: calc((min(100vw, 1540px) - 2 * var(--pad) - (var(--n) - 1) * var(--gap)) / var(--n));
+  /* ───── Two rows, moving sideways ───── */
+  /* Runs from the rule to the edge of the window, and from the hairline to the bottom of it. The
+     cutting mat lies under the tiles and slides along with them. */
+  .strip {
+    --cap: 29px;
+    --lane: 36px;
+    --above: 52px; /* the mat's ruler, then air */
+    --below: 32px;
+    --note: calc(var(--top) - 20px); /* what sits above the strip */
+    /* Both rows and their captions fill what is left of the window. */
+    --row: max(100px, calc((100svh - var(--note) - var(--above) - var(--below) - 2 * var(--cap) - var(--lane)) / 2));
+    flex: 1;
+    align-self: stretch;
+    min-width: 0;
+    margin: -20px calc(-24px - max(0px, (100vw - 1460px) / 2)) calc(-1 * var(--end)) 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .strip::-webkit-scrollbar {
+    display: none;
+  }
+  /* Clipped, not scrollable: the page's own scroll moves the tiles. */
+  .track[data-pinned] .strip {
+    overflow: clip;
+    touch-action: pan-y pinch-zoom;
+  }
+  .rows {
     display: grid;
-    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-    grid-auto-rows: var(--side);
-    gap: var(--gap);
-    max-width: 1540px;
-    margin: 0 auto;
-    padding: 0 var(--pad) 96px;
+    grid-template-rows: repeat(2, calc(var(--row) + var(--cap)));
+    grid-auto-columns: calc(var(--row) / 100);
+    row-gap: var(--lane);
+    align-content: center;
+    position: relative;
+    width: max-content;
+    height: 100%;
+    padding: var(--above) 48px var(--below) 56px;
   }
   .tile {
-    grid-area: var(--at);
+    position: relative;
     display: block;
-    width: 100%;
     min-width: 0;
     padding: 0;
     border: 0;
     background: none;
     color: inherit;
     text-align: left;
-    cursor: zoom-in;
+    cursor: pointer;
+    user-select: none;
     animation: blur-in 0.7s var(--ease) var(--d) both;
   }
+  /* Keyboard only. */
   .tile:focus-visible {
+    outline: none;
+  }
+  .tile:focus-visible .media {
     outline: 2px solid var(--ink);
-    outline-offset: 3px;
-    border-radius: 4px;
+    outline-offset: 1px;
   }
   .media,
   .shot {
@@ -208,7 +413,7 @@ const area = ([col, row, w, h]: number[]) => `${row} / ${col} / span ${h} / span
     background: var(--tile);
   }
   .media {
-    height: 100%;
+    height: var(--row);
   }
   .media::after {
     content: '';
@@ -240,34 +445,24 @@ const area = ([col, row, w, h]: number[]) => `${row} / ${col} / span ${h} / span
     aspect-ratio: var(--r);
   }
 
-  .veil {
-    position: absolute;
-    inset: auto 0 0;
-    padding: 48px 14px 12px;
-    background: linear-gradient(0deg, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.2) 55%, transparent);
-    color: #fff;
-    font: 400 14px/1.4 var(--font-display);
-    opacity: 0;
-    transition: opacity 0.25s;
+  .caption {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 8px;
+    font: 400 14px/21px var(--font-display);
+    white-space: nowrap;
+    color: var(--ink);
   }
-  .tile:hover .veil,
-  .tile:focus-visible .veil {
-    opacity: 1;
+  .caption > span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .cap {
-    display: none;
-  }
-  .cap-t,
-  .cap-n {
-    display: block;
-    font: 400 14px/1.45 var(--font-display);
-    letter-spacing: -0.01em;
-  }
-  .cap-t {
-    color: var(--strong);
-  }
-  .cap-n {
+  .caption .dim {
     color: var(--muted);
+  }
+  .tile:hover .caption > span:first-child {
+    color: var(--strong);
   }
 
   /* ───── Viewer ───── */
@@ -303,17 +498,52 @@ const area = ([col, row, w, h]: number[]) => `${row} / ${col} / span ${h} / span
     overflow-y: auto;
     overscroll-behavior: contain;
     outline: none;
-    cursor: zoom-out;
   }
-  /* As wide as fits: 880px at most, and never taller than the screen. */
+  /* As wide as fits: 880px at most, and short enough to leave room for the words. Tall pieces keep a
+     readable width for them. */
   .feed figure {
     flex: none;
-    width: min(880px, 100%, calc(76dvh * var(--r)));
+    width: min(880px, 100%, max(560px, calc(58dvh * var(--r))));
     margin: 0;
     cursor: auto;
   }
-  figcaption {
-    margin-top: 12px;
+  .shot {
+    width: min(100%, calc(58dvh * var(--r)));
+    margin-inline: auto;
+  }
+  .feed figcaption {
+    margin-top: 16px;
+  }
+  .cap-t {
+    font: var(--h4);
+    letter-spacing: -0.02em;
+    color: var(--strong);
+  }
+  .cap-n {
+    margin-top: 2px;
+    font: 400 15px/1.45 var(--font-display);
+    letter-spacing: -0.01em;
+    color: var(--muted);
+  }
+  /* Why, what and how, side by side. */
+  .facts {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 24px;
+    margin: 16px 0 0;
+    padding-top: 14px;
+    border-top: 0.5px solid var(--line);
+    font: 400 14px/1.45 var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  .facts dt {
+    color: var(--muted);
+  }
+  .facts dd {
+    margin: 4px 0 0;
+    color: var(--ink);
+    text-wrap: pretty;
   }
   figcaption a {
     display: inline-block;
@@ -377,50 +607,51 @@ const area = ([col, row, w, h]: number[]) => `${row} / ${col} / span ${h} / span
       opacity: 0;
     }
   }
-  /* No hover on touch: a tap opens the piece with its title. */
-  @media (hover: none) {
-    .veil {
-      display: none;
-    }
-  }
+  /* Tablets and phones: the note on top, the strip below it from edge to edge. */
   @media (max-width: 1023px) {
-    .wall {
-      --gap: 12px;
-      --n: 12;
+    .split {
+      flex-direction: column;
+      gap: 28px;
+      padding: 84px 16px 24px;
     }
-    .tile {
-      grid-area: var(--mid);
-    }
-  }
-  /* Phones: two across, the bigger pieces full width, titles under the tiles. */
-  @media (max-width: 767px) {
-    .quote {
-      padding: calc(44px + 36px) 16px 32px;
-    }
-    .wall {
-      --pad: 16px;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-auto-rows: auto;
-      gap: 24px 12px;
-      padding-bottom: 72px;
-    }
-    .tile {
-      grid-area: auto;
-      align-self: start;
-    }
-    .tile.wide {
-      grid-column: 1 / -1;
-    }
-    .media {
-      height: auto;
-      aspect-ratio: var(--phone);
-    }
-    .veil {
+    .split::before,
+    .rule {
       display: none;
     }
-    .cap {
-      display: block;
-      margin-top: 8px;
+    .intro {
+      width: 100%;
+    }
+    .quote {
+      display: none;
+    }
+    .strip {
+      --lane: 24px;
+      --above: 40px;
+      --below: 20px;
+      --note: 240px;
+      flex: 1 0 auto;
+      margin: 0 -16px -24px;
+    }
+    .rows {
+      padding-inline: 40px 24px;
+    }
+  }
+  /* A phone on its side: nothing is pinned, the strip swipes. */
+  @media (max-width: 1023px) and (max-height: 559px) {
+    .strip {
+      --row: 180px;
+    }
+    .caption .dim {
+      display: none;
+    }
+  }
+  @media (max-width: 767px) {
+    .caption .dim {
+      display: none;
+    }
+    .facts {
+      grid-auto-flow: row;
+      gap: 14px;
     }
     .feed {
       gap: 64px;

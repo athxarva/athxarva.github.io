@@ -1,0 +1,103 @@
+---
+// The cutting mat from the About page, very faint, under the tiles on Play. It fills whatever it is
+// put in at a fixed scale (50px = 1 "inch"), so it never stretches, and runs off the right edge.
+interface Props {
+  /** Inches to number along the rulers; anything past the edge is cut off. */
+  inches?: number;
+}
+const { inches = 110 } = Astro.props;
+const across = Array.from({ length: inches }, (_, i) => i + 1);
+const down = across.slice(0, 40);
+---
+
+<svg class="mat" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="mat-grid" x="24" y="24" width="50" height="50" patternUnits="userSpaceOnUse">
+      <path class="fine" d="M10 0V50M20 0V50M30 0V50M40 0V50M0 10H50M0 20H50M0 30H50M0 40H50" />
+      <path class="grid" d="M0 0H50M0 0V50" />
+    </pattern>
+    <pattern id="mat-x" x="24" y="15" width="50" height="9" patternUnits="userSpaceOnUse">
+      <path class="tick" d="M.4 0V9M10 4V9M20 4V9M30 4V9M40 4V9" />
+    </pattern>
+    <pattern id="mat-y" x="15" y="24" width="9" height="50" patternUnits="userSpaceOnUse">
+      <path class="tick" d="M9 .4H0M9 10H4M9 20H4M9 30H4M9 40H4" />
+    </pattern>
+  </defs>
+  <rect class="sheet" width="100%" height="100%" />
+  <rect class="inner" fill="url(#mat-grid)" />
+  <path class="frame" d="M24 24H9999M24 24V9999" />
+  <rect class="ruler-x" fill="url(#mat-x)" />
+  <rect class="ruler-y" fill="url(#mat-y)" />
+  {across.map((n) => <text x={24 + n * 50 + 4} y="13">{n}</text>)}
+  {down.map((n) => <text x="4" y={24 + n * 50 - 4}>{n}</text>)}
+  <svg y="100%" overflow="visible">
+    <path class="angle" d="M24 0L1224 -1200M24 0L717 -1200" />
+  </svg>
+</svg>
+
+<style>
+  .mat {
+    --mat: #000;
+    --print: #d8d8d8;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.32;
+    pointer-events: none;
+  }
+  :global([data-theme='light']) .mat {
+    --mat: #fff;
+    --print: #2a2a2a;
+  }
+  .sheet {
+    fill: var(--mat);
+  }
+  .inner {
+    x: 24px;
+    y: 24px;
+    width: calc(100% - 24px);
+    height: calc(100% - 24px);
+  }
+  .ruler-x {
+    x: 24px;
+    y: 15px;
+    width: calc(100% - 24px);
+    height: 9px;
+  }
+  .ruler-y {
+    x: 15px;
+    y: 24px;
+    width: 9px;
+    height: calc(100% - 24px);
+  }
+  path {
+    fill: none;
+    stroke: var(--print);
+  }
+  .fine {
+    stroke-width: 0.5;
+    opacity: 0.2;
+  }
+  .grid {
+    stroke-width: 1;
+    opacity: 0.45;
+  }
+  .tick {
+    stroke-width: 0.75;
+    opacity: 0.8;
+  }
+  .frame {
+    stroke-width: 1;
+    opacity: 0.6;
+  }
+  .angle {
+    stroke-width: 1;
+    stroke-dasharray: 7 4;
+    opacity: 0.5;
+  }
+  text {
+    fill: var(--print);
+    font: 500 9px var(--font-display);
+  }
+</style>
