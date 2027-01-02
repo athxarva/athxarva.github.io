@@ -19,7 +19,7 @@ const elsewhere = [
 ];
 ---
 
-<!-- After pixeluplabs.com: one hairline box split into columns, with the email as the closing wordmark. -->
+<!-- After pixeluplabs.com: one hairline box split into columns. -->
 <footer class="ft">
   <div class="ft-box">
     {projects?.length ? (
@@ -51,8 +51,17 @@ const elsewhere = [
     ) : null}
     <div class="ft-grid">
       <div class="cell lead">
-        <h2 class="ft-title"><span class="serif">Stay</span> connected</h2>
+        <h2 class="ft-title">Stay connected</h2>
         <p class="ft-note">Open to product design roles and collaborations. <strong>Reach out anytime.</strong></p>
+        <!-- The email sits crooked in the hero patch's selection box, and straightens when you reach for it. -->
+        <div class="ft-mail">
+          <a class="ft-big" href={`mailto:${site.email}`} data-ft-email>
+            <span class="tilt">
+              {site.email}
+              <span class="sel" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></span>
+            </span>
+          </a>
+        </div>
         <p class="ft-copy">Built and designed by {site.name} <span>© {year}</span></p>
       </div>
 
@@ -86,88 +95,19 @@ const elsewhere = [
         </div>
       </div>
     </div>
-
-    <!-- A night sky with a plane passing a cloud, drawn as a character grid in the theme's ink
-         (like the hero's waves), with the email over the stars. -->
-    <div class="ft-sky">
-      <canvas class="ft-art" data-ft-art data-src="/images/footer-night.jpg" aria-hidden="true"></canvas>
-      <a class="ft-big" href={`mailto:${site.email}`}><span>{site.email}</span></a>
-    </div>
   </div>
 </footer>
 
 <script>
-  // Footer art: each cell takes the brightness of the image under it (the cloud, the stars, the plane)
-  // and picks a denser glyph for more light. Stars and the contrail are a pixel or two wide, so a
-  // cell also counts its brightest point, not just the average, or they would vanish.
-  const art = document.querySelector<HTMLCanvasElement>('[data-ft-art]');
-  if (art) {
-    const ctx = art.getContext('2d')!;
-    const img = new Image();
-    const RAMP = ' .,:;-~=+*xo#%@';
-    const SUB = 3; // samples per cell, each way
-    const sample = document.createElement('canvas');
-    const sctx = sample.getContext('2d', { willReadFrequently: true })!;
-    const draw = () => {
-      if (!img.naturalWidth) return;
-      const r = art.getBoundingClientRect();
-      const W = r.width, H = r.height;
-      if (!W || !H) return;
-      // Small cells: the band is short, so the cloud needs fine characters to keep its shape.
-      const CW = W < 700 ? 4 : 5, CH = W < 700 ? 6 : 8;
-      const dpr = Math.min(devicePixelRatio || 1, 2);
-      art.width = Math.round(W * dpr);
-      art.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const cols = Math.ceil(W / CW), rows = Math.ceil(H / CH);
-      sample.width = cols * SUB;
-      sample.height = rows * SUB;
-      // Fit the width and start just above the cloud's top edge (about 15% down the picture), so
-      // the cloud's rim and swirls fill the right half of the band and the stars the left.
-      const iw = img.naturalWidth, ih = img.naturalHeight;
-      const s = W / iw;
-      const dw = W, dh = ih * s;
-      const top = -dh * 0.15;
-      const k = SUB / CW, kh = SUB / CH;
-      sctx.fillStyle = '#000';
-      sctx.fillRect(0, 0, sample.width, sample.height);
-      sctx.drawImage(img, 0, top * kh, dw * k, dh * kh);
-      const px = sctx.getImageData(0, 0, sample.width, sample.height).data;
-      ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = getComputedStyle(art).color;
-      ctx.font = `${CH - 1}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-      ctx.textBaseline = 'top';
-      const sw = sample.width;
-      for (let y = 0; y < rows; y++) {
-        for (let x = 0; x < cols; x++) {
-          let sum = 0, max = 0;
-          for (let sy = 0; sy < SUB; sy++) {
-            for (let sx = 0; sx < SUB; sx++) {
-              const i = ((y * SUB + sy) * sw + x * SUB + sx) * 4;
-              const l = (0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]) / 255;
-              sum += l;
-              if (l > max) max = l;
-            }
-          }
-          // The cloud is nearly all bright, so stretch its range (a steep curve) to bring out the shading
-          // and the swirl lines inside it instead of one solid block.
-          const avg = sum / (SUB * SUB);
-          const ink = Math.pow(avg, 2.6);
-          let ch = '';
-          if (ink >= 0.1) ch = RAMP[Math.min(RAMP.length - 1, 1 + Math.floor(((ink - 0.1) / 0.9) * (RAMP.length - 1)))];
-          else if (max > 0.55) ch = max > 0.85 ? '+' : '.'; // a star, or a bit of the plane's trail
-          if (ch && ch !== ' ') ctx.fillText(ch, x * CW, y * CH);
-        }
-      }
-    };
-    img.onload = draw;
-    img.src = art.dataset.src!;
-    let t = 0;
-    new ResizeObserver(() => {
-      clearTimeout(t);
-      t = window.setTimeout(draw, 120);
-    }).observe(art);
-    new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  // Touch screens have no hover, so there the email straightens once it is fully in view.
+  const email = document.querySelector<HTMLElement>('[data-ft-email]');
+  if (email && matchMedia('(hover: none)').matches) {
+    const seen = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      seen.disconnect();
+      setTimeout(() => email.classList.add('level'), 500);
+    }, { threshold: 1 });
+    seen.observe(email);
   }
 
   document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
@@ -308,7 +248,7 @@ const elsewhere = [
   /* Four columns split by hairlines, like the reference. */
   .ft-grid {
     display: grid;
-    grid-template-columns: 1.3fr 1fr 1fr 1.2fr;
+    grid-template-columns: 1.7fr 1fr 1fr 1.2fr;
     min-height: 300px;
   }
   .cell {
@@ -414,60 +354,73 @@ const elsewhere = [
     outline-offset: 3px;
   }
 
-  /* The night band: the character-grid art fills it, in the page's ink. Behind the email it fades a
-     little so the address stays the first thing you read. */
-  .ft-sky {
-    position: relative;
-    overflow: hidden;
-    border-top: 0.5px solid var(--hair);
-    min-height: clamp(140px, 21cqw, 320px);
-    color: var(--strong);
+  /* The link itself stays level and only its inside turns, so the hover area never moves. */
+  .ft-mail {
+    container-type: inline-size;
+    margin-top: 28px;
   }
-  .ft-art {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0.8;
-    pointer-events: none;
-    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.6) 40%, #000 75%);
-    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.6) 40%, #000 75%);
-  }
-  :global([data-theme='light']) .ft-art {
-    opacity: 0.7;
-  }
-  :global([data-theme='light']) .ft-big span {
-    background-image: radial-gradient(60% 70% at 50% 25%, #0c0c0e 0%, rgba(12, 12, 14, 0.25) 100%);
-  }
-  :global([data-theme='light']) .ft-sky .ft-big:focus-visible {
-    outline-color: var(--ink);
-  }
-
-  /* The email is filled with a white glow that fades to nothing at its feet, so it sinks into the dark. */
   .ft-big {
-    position: relative;
-    z-index: 2;
     display: block;
-    padding: 28px 32px 24px;
-    font: 500 11.4cqw/0.95 var(--font-display);
+    width: fit-content;
+    padding: 8px 0 32px; /* room for the angle label */
+    font: 500 min(11cqw, 44px)/1 var(--font-display);
     letter-spacing: -0.055em;
     white-space: nowrap;
+    color: var(--strong);
   }
-  .ft-big span {
+  .tilt {
+    position: relative;
     display: inline-block;
-    padding-bottom: 0.1em;
-    color: transparent;
-    background: radial-gradient(60% 70% at 50% 25%, #fff 0%, rgba(255, 255, 255, 0.25) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    transition: opacity 0.2s;
+    padding: 0.16em 0.24em 0.24em 0.2em;
+    rotate: -2deg;
+    transition: rotate 0.35s cubic-bezier(0.34, 1.7, 0.6, 1);
   }
-  .ft-big:hover span {
-    opacity: 0.85;
+  .ft-big:is(:hover, :focus-visible, .level) .tilt {
+    rotate: 0deg;
   }
-  .ft-sky .ft-big:focus-visible {
-    outline-color: #fff;
-    outline-offset: -6px;
+  .sel {
+    position: absolute;
+    inset: 0;
+    border: 1.5px solid var(--accent);
+    pointer-events: none;
+  }
+  .sel i {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border: 1.5px solid var(--accent);
+    background: var(--bg);
+  }
+  .sel i:nth-child(1) { left: -5px; top: -5px; }
+  .sel i:nth-child(2) { right: -5px; top: -5px; }
+  .sel i:nth-child(3) { left: -5px; bottom: -5px; }
+  .sel i:nth-child(4) { right: -5px; bottom: -5px; }
+  .sel b {
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    translate: -50% 7px;
+    padding: 4px 7px;
+    border-radius: 4px;
+    background: var(--accent);
+    color: #160301;
+    font: 600 12px/1 var(--font-display);
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .sel b::before {
+    content: '-2°';
+  }
+  .ft-big:is(:hover, :focus-visible, .level) .sel b::before {
+    content: '0°';
+  }
+  .ft .ft-big:focus-visible {
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tilt {
+      transition: none;
+    }
   }
 
   @media (max-width: 1023px) {
@@ -524,9 +477,6 @@ const elsewhere = [
     }
     .cell {
       padding: 24px;
-    }
-    .ft-big {
-      padding: 16px 20px 16px;
     }
   }
 </style>

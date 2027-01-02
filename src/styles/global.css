@@ -10,7 +10,7 @@
 
   /* Headings: four sizes, one weight, one tracking. Use as `font: var(--h2)`.
      h1 page title · h2 section title · h3 title in a narrow column · h4 card title.
-     Outside the case studies a heading ends in one serif italic phrase (.serif). */
+     Headings are plain: no italic or serif accent words. */
   --h1: 500 clamp(36px, 4.4vw, 64px) / 1.04 var(--font-display);
   --h2: 500 clamp(30px, 3.2vw, 44px) / 1.06 var(--font-display);
   --h3: 500 30px / 1.1 var(--font-display);
